@@ -18,8 +18,8 @@ Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date
 - RE: mechanics in docs/mechanics.md. Frame data `tools/framedata.py export --json` (2,804 moves incl. box geometry; docs/chardata.md); every move measured on the native harness by `make -C port fdmeasure` (D64).
 - Port runtime: recomp hybrid (PS2Recomp + our HLE) runs from the user's ISO (`cvs2 --disc`, `tools/build_game.py --iso`): all modes, stages, grooves, 59.94 Hz, audio, saves. P68 scripted fight is the parity reference. port/recomp/README.md.
 - Port render: CPU GS raster default; GS GPU backend (`CVS2_GS_GPU`) matches it at 1x; `render_scale` 2-5 draws on GPU (59.94 fps at 4x). Plugins and HD texture packs launcher-managed (docs/plugins.md). Native stays 448 progressive (user).
-- Port native: 36 matched leaf bodies + 9 VU1 microprograms run native, 0 diffs (port/FLIB.md). Source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, 6/10 equal to recomp (rest differ by load/card latency); sound out via the host (P155, requests equal to recomp); reads every game file from the ISO alone (P189); live keyboard and gamepads (P190). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. Port 3D insertion UNVERIFIED.
-- Updated 2026-12-04 (P190).
+- Port native: 36 matched leaf bodies + 9 VU1 microprograms run native, 0 diffs (port/FLIB.md). Source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, 6/10 equal to recomp (rest differ by load/card latency); sound out via the host (P155, requests equal to recomp); reads every game file from the ISO alone (P189); live keyboard and gamepads (P190); sprites clip at the screen edge (P195). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. Port 3D insertion UNVERIFIED.
+- Updated 2026-12-04 (P195).
 
 ## Next (to-dos live in backlogs, not here)
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
@@ -39,15 +39,15 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | Opus 5.5 P195 close 2026-12-04 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | Opus 5.5 P195 close 2026-12-04 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | – | free |
-| Port | Render/draw | port/shims/host_{draw,render,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | Opus 5.5 P195 2026-12-04 | claimed |
+| Port | Render/draw | port/shims/host_{draw,render,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |

@@ -711,6 +711,10 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
 - **Play.** `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=4294967295
   <wasm2c>/boot_slice` with `save/mc0`, `save/mc1` present (`PORT_BOOT_FRAMES` is read as unsigned).
 
+### Native sprites at the screen edge (P195, 2026-12-04)
+
+A fighter walked to the left wall broke up in the native fight. flTransSS adds the GS drawing offset (flPs2State+0x384 and +0x388) to every tile corner, and `draw_tile` in port/shims/host_ss.c culls a tile whose sum leaves 0..0xFFFF. Retail `flInitialize` sets the offset to 0x800 - width/2 and 0x800 - height/2 (0x1350D8/0x1350E4); the port's `flInitialize` (port/shims/host_render.c) left it 0, so every tile crossing the left or top edge vanished. It now sets both, and port/tests/test_host_ss.c draws a sprite across the left edge (fails without the fix). The P68 trace and paritytest are unchanged; the user confirmed the wall in a windowed run. Native and recomp fight frames still differ along sprite edges everywhere (about 34k pixels, present before the wall; tracked on P154).
+
 ## 4. PS2Recomp services and their native replacements
 
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55

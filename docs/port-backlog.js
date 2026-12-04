@@ -695,7 +695,7 @@
     "title": "Native picture acceptance: title, menus and a fight against recomp frames",
     "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared. Also bring the plugin formats to the HAL: HD texture packs (P113/P114/P144 format) and render plugins (cvs2-4k-upscale: render_scale) load in the native program from <save dir>/plugins, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use).",
     "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole; the native program draws with the installed HD pack and at 4x with the 4K render plugin, with no frame late by more than one period from pack decodes in the st00 fight.",
-    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only.",
+    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
@@ -1168,23 +1168,6 @@
     "origin": "P155 close (2026-12-04)"
    },
    {
-    "id": "P195",
-    "order": 78.722,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md Native fight (P167), Native frames on the host renderer (P165)",
-     "port/shims/host_draw.c"
-    ],
-    "title": "Native fight: character sprites glitch at the left edge of the stage",
-    "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): walking all the way to the left in a fight makes the character sprites glitch. Not seen on the right side (UNVERIFIED). Reproduce with a pad script that walks P1 to the left wall (training), capture native and recomp frames there, find where the native draw differs (sprite clipping, negative screen x, scroll origin, texture coordinates) and fix it in the port.",
-    "done_when": "A scripted native run that walks to the left wall draws the characters the same as the recomp there (frames compared, 0 pixels differ or each difference explained), and the user confirms in a windowed run; paritytest unchanged.",
-    "origin": "User playtest of P190 (2026-12-04)."
-   },
-   {
     "id": "P196",
     "order": 78.723,
     "phase": "Q11",
@@ -1197,8 +1180,8 @@
      "port/shims/host_snd.c",
      "port/tools/wasm_host_audio.c"
     ],
-    "title": "Native sound glitches badly in a fight on the rotating-background stage",
-    "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): in a fight on the stage with the rotating background the sound glitched badly. Stage id UNVERIFIED (ask the user or find the stage with a rotating background layer). Candidates, all UNVERIFIED: frames over budget on that stage starving the per-flip push (port_snd_pump, about 50 ms queued), or a stage-specific stream/voice path. Measure frame times and the host queue (PORT_SND_STATS-style log) on that stage, compare the request log and a PCM capture with the recomp, and fix it in the port.",
+    "title": "Native sound glitches badly in a fight on the Shanghai stage (rotating background)",
+    "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): in a fight on the stage with the rotating background the sound glitched badly. The stage is Shanghai (user, 2026-12-04; still glitching after P195); its stage id is UNVERIFIED. Candidates, all UNVERIFIED: frames over budget on that stage starving the per-flip push (port_snd_pump, about 50 ms queued), or a stage-specific stream/voice path. Measure frame times and the host queue (PORT_SND_STATS-style log) on that stage, compare the request log and a PCM capture with the recomp, and fix it in the port.",
     "done_when": "A windowed native fight on that stage plays without audible glitches (user confirms), the host queue never runs dry in a logged run there, and the headless P68 sound requests and PCM stay as in P155.",
     "origin": "User playtest of P190 (2026-12-04)."
    }
@@ -1269,6 +1252,7 @@
    "P188",
    "P189",
    "P190",
+   "P195",
    "P23",
    "P24",
    "P25",

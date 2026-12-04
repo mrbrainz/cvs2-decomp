@@ -2651,6 +2651,24 @@
   "origin": "P155 split (2026-12-04)"
  },
  {
+  "id": "P195",
+  "order": 78.722,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md Native fight (P167), Native frames on the host renderer (P165)",
+   "port/shims/host_draw.c"
+  ],
+  "title": "Native fight: character sprites glitch at the left edge of the stage",
+  "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): walking all the way to the left in a fight makes the character sprites glitch. Not seen on the right side (UNVERIFIED). Reproduce with a pad script that walks P1 to the left wall (training), capture native and recomp frames there, find where the native draw differs (sprite clipping, negative screen x, scroll origin, texture coordinates) and fix it in the port.",
+  "done_when": "A scripted native run that walks to the left wall draws the characters the same as the recomp there (frames compared, 0 pixels differ or each difference explained), and the user confirms in a windowed run; paritytest unchanged.",
+  "note": "2026-12-04: the port never set the GS drawing offset (flPs2State+0x384/0x388, retail flInitialize 0x1350D8/0x1350E4: 0x800 - width/2, 0x800 - height/2), so host_ss.c draw_tile culled every flTransSS tile crossing the left or top edge; host_render.c flInitialize now sets it (b41cae71), test_host_ss.c checks a tile across the left edge. Scripted walk to the left wall: Ryu drawn whole, pixel difference to the recomp at the wall falls to the edge-only level seen before the wall (noted on P154); walk trace and paritytest unchanged; user confirmed in a windowed run.",
+  "origin": "User playtest of P190 (2026-12-04)."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
