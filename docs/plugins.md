@@ -67,7 +67,7 @@ is active (the first enabled by id; others are logged as not used); a refused on
 | `afs` | list of `{ "archive": 0-3, "dir": "<folder in the pack>", "entries": [fid, ...] }`: entry `fid` of `AFS<archive>.AFS` is read from `<dir>/<fid>.bin` instead of the disc (`ADXF_OpenAfs`) |
 | `data_patches` | file in the pack: ELF data written at PS2 addresses over the guest image at start-up: `"CVS2DP\x01\x00"`, u32 count, then per patch u32 address, u32 length, bytes, zero padding to 4 (little-endian) |
 
-**CvS2 PRO** (`cvs2-pro`, rules `pro`): Capcom vs. SNK 2 PRO by Justin Gibbons
+**CvS2 PRO** (`cvs2-pro`, rules `pro`): Capcom vs. SNK 2 PRO by Justin Gibbins
 (https://romhackplaza.org/romhacks/capcom-vs-snk-2-pro-playstation-2/). It is downloadable from the separate
 distribution repo (cvs2-mods/cvs2-mods releases, https://cvs2-mods.github.io/cvs2-mods/), redistributed with the
 author's permission (user, 2026-12-04; P187); like every disc-derived pack it is never committed here. The release is
