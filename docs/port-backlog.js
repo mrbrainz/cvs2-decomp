@@ -1172,7 +1172,7 @@
     "order": 78.723,
     "phase": "Q11",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Audio",
     "read": [
@@ -1183,7 +1183,26 @@
     "title": "Native sound glitches badly in a fight on the Shanghai stage (rotating background)",
     "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): in a fight on the stage with the rotating background the sound glitched badly. The stage is Shanghai (user, 2026-12-04; still glitching after P195); its stage id is UNVERIFIED. Candidates, all UNVERIFIED: frames over budget on that stage starving the per-flip push (port_snd_pump, about 50 ms queued), or a stage-specific stream/voice path. Measure frame times and the host queue (PORT_SND_STATS-style log) on that stage, compare the request log and a PCM capture with the recomp, and fix it in the port.",
     "done_when": "A windowed native fight on that stage plays without audible glitches (user confirms), the host queue never runs dry in a logged run there, and the headless P68 sound requests and PCM stay as in P155.",
+    "note": "2026-12-04: cause found and fixed (a0fd5ee0): the pump pushed one flip's share (about 800 frames) per flip, so any slow flip ran the device dry; it now refills the host queue to an adaptive target (2,400 frames, raised 1,600 at a time to 4,800 when the queue falls below half, decaying 1 a push), in pushes of up to 2,048 frames. Windowed sweep fights, dry pushes in the fight: st00 festival about 570 -> 4, st01 Shanghai (rotating background, the user's stage) 4 -> 0. Headless P68 trace, PCM and 74 requests identical; make -C port test passes (test_host_snd simulates 30 flips a second). Left: the user listens to a windowed Shanghai fight (could not yet), then close. Frame-rate cause filed as P197.",
     "origin": "User playtest of P190 (2026-12-04)."
+   },
+   {
+    "id": "P197",
+    "order": 78.7225,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/shims/host_gpu_sdl3.c (needs_xblend, the xblend == 1 copy in end_frame; P171/P175 comments)",
+     "docs/native-port.md Native sound keeps real time (P196)",
+     "port/tools/wasm_host_hal.c PORT_HAL_STATS"
+    ],
+    "title": "Windowed GPU at 1x: shader-blend copies drop the festival fight to 30 fps",
+    "description": "P196 measured windowed native fights (PORT_GPU=1, scale 1, sweep pads port/recomp/sweep/st00_C.pad and st01_A.pad): the game work is about 6 ms a frame, but end_frame takes 13-21 ms and the frame period snaps to 33.3 ms on st00 (festival); st01 (Shanghai) holds 16.7 ms with spikes to 34-43 ms. PORT_HAL_XBLEND_STATS=1: about 269 shader-blended runs a frame on st00, 212 on st01. Each run (host_gpu_sdl3.c, d->xblend == 1) ends the render pass, copies the whole render target to rtc and starts a new pass. render_scale 2+ takes no copies (needs_xblend returns 0 off 1x), which is why 4x holds 59.94. First fix to try: copy only the run's bounding rectangle (the union of its draws, already known from the overlap split) instead of the whole target; then measure; if still short, map the GS blends that fixed-function blending reproduces exactly to it (check each against the CPU raster). Fix in port/ only.",
+    "done_when": "Windowed st00 and st01 sweep fights at 1x hold a 16.7 ms frame period (PORT_HAL_STATS p95 under 17.5 ms in the fight); GPU readback frames still equal the CPU raster where they did before (GS GPU backend checks), paritytest and make -C port test pass; the user confirms the festival fight runs at full speed.",
+    "origin": "P196 measurements (2026-12-04); user asked for it next on the board."
    }
   ],
   "completed_ids": [
