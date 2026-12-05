@@ -56,6 +56,7 @@ void w2c_env_0x5Ftzset_js(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u32 a3) { (
 u32 w2c_env_0x5Flocaltime_js(struct w2c_env *i, u64 a0, u32 a1) { (void)i; return nh_localtime(a0, a1); }
 u32 w2c_env_0x5F_syscall_getdents64(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_getdents(a0, a1, a2); }
 u32 w2c_env_0x5F_syscall_unlinkat(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_unlinkat(a0, a1, a2); }
+u32 w2c_env_0x5F_syscall_renameat(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; return nh_renameat(a0, a1, a2, a3); }
 u32 w2c_env_0x5F_syscall_rmdir(struct w2c_env *i, u32 a0) { (void)i; return nh_rmdir(a0); }
 u32 w2c_env_0x5F_syscall_fstat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_fstat(a0, a1); }
 u32 w2c_env_0x5F_syscall_stat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_stat(a0, a1); }

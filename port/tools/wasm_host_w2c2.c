@@ -49,6 +49,7 @@ void i3_env9_X5FtzsetX5Fjs(wasmModuleInstance *i, U32 a0, U32 a1, U32 a2, U32 a3
 U32 i3_env13_X5FlocaltimeX5Fjs(wasmModuleInstance *i, U64 a0, U32 a1) { (void)i; return nh_localtime(a0, a1); }
 U32 i3_env20_X5FX5FsyscallX5Fgetdents64(wasmModuleInstance *i, U32 a0, U32 a1, U32 a2) { (void)i; return nh_getdents(a0, a1, a2); }
 U32 i3_env18_X5FX5FsyscallX5Funlinkat(wasmModuleInstance *i, U32 a0, U32 a1, U32 a2) { (void)i; return nh_unlinkat(a0, a1, a2); }
+U32 i3_env18_X5FX5FsyscallX5Frenameat(wasmModuleInstance *i, U32 a0, U32 a1, U32 a2, U32 a3) { (void)i; return nh_renameat(a0, a1, a2, a3); }
 U32 i3_env15_X5FX5FsyscallX5Frmdir(wasmModuleInstance *i, U32 a0) { (void)i; return nh_rmdir(a0); }
 U32 i3_env17_X5FX5FsyscallX5Ffstat64(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_fstat(a0, a1); }
 U32 i3_env16_X5FX5FsyscallX5Fstat64(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_stat(a0, a1); }
