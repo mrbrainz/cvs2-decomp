@@ -708,8 +708,9 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   `make -C port test` pass; the recomp relinks. The user played a windowed run from the ISO with keyboard and gamepad
   (default and split). Found in that play: sprites glitch at the left wall (P195), sound glitches on the
   rotating-background stage (P196).
-- **Play.** `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=4294967295
-  <wasm2c>/boot_slice` with `save/mc0`, `save/mc1` present (`PORT_BOOT_FRAMES` is read as unsigned).
+- **Play.** `<wasm2c>/boot_slice --disc <iso>` once; later just `<wasm2c>/boot_slice` (P160, section "Native player
+  config and reports"). Before P160: `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1
+  PORT_BOOT_FRAMES=4294967295 <wasm2c>/boot_slice`.
 
 ### Native sprites at the screen edge (P195, 2026-12-04)
 
@@ -729,6 +730,36 @@ A fighter walked to the left wall broke up in the native fight. flTransSS adds t
 - **Fix (host_gpu_sdl3.c).** Primitives whose pixels do not meet commute, so each primitive gets a level instead of a run: a shader-blended one one above the highest level among its pixels, any other the highest level itself. `s_end_frame` draws in level order (queue order within a level) with one copy before each level, covering that level's box. Coverage is a superset: P175 row spans for native triangles (computed once, ends trimmed with port_draw_triangle_x's test), `[floor, ceil)` boxes for native sprites, boxes one pixel wider for anything else. Nothing is stamped before the frame's first shader-blended draw. A batch whose primitives fall in several levels is regrouped by level. Its vertices are written to host memory first: reading the mapped transfer buffer back cost about 55% of the main thread.
 - **After** (wasm2c, windowed, fight frames): st00 67 copies a frame (st01 53); end_frame 19-21 -> about 1 ms; period median 33.3 -> 16.67 ms; per-300-frame max 19-22 ms, one st00 window 31 ms (st01: no more 34-43 ms spikes). Period p95 is 17.4-18.9 ms. Pacing sleeps to absolute 59.94 Hz ticks (`port_wait_vsync`), so the period is tick-to-flip and varies with each frame's work. The guest slept before every st00 fight tick (minimum 0.13 ms, median 7.7 ms), so no frame missed one. The pre-fight menus at baseline had the same p95 spread (17.4-19.5 ms). Host work in the st00 fight is about 9 ms a frame (16.68 minus the median sleep) against about 6 ms in P196; the added cost is the level stamping (profile: `lv_prim`).
 - **Equal to the CPU raster.** Headless readback (`PORT_HEADLESS=1`, `PORT_BOOT_SHOTS`): st00 and st01 fight frames 2600-4399 (10 each) and title frames 100-700 (11, including the 3D ranking) are byte-identical to `PORT_GPU=0`. `make -C port test`, `gputest`, `gpumixedtest` and `paritytest` pass.
+
+### Native player config and reports (P160, 2026-12-05)
+
+port/tools/wasm_host_player.c makes the native executable a player without touching the harness runs.
+- **Player mode.** `--play`, `--disc` or `--save` on the command line, or no `PORT_*` variable in the environment
+  (a desktop launch). Harness runs set `PORT_*` variables and keep their defaults (800 frames, stop at the title
+  entry). The player sets, unless the environment does: `PORT_BOOT_PAST_TITLE=1`, `PORT_BOOT_FRAMES=4294967295`,
+  `PORT_GPU=1`, `PORT_SAVE_DIR`, and `PORT_DISC_IMAGE` (a file) or `PORT_DISC_DIR` (`<folder>/PS2`). Options the host
+  does not know are refused; the rest of argv (the P70 capture) goes to the guest.
+- **game.ini** is where the recomp keeps it (`port_save_dir`): `PORT_SAVE_DIR`, else ./save when ./save or
+  ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2, else
+  $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2; what `SDL_GetPrefPath("", "cvs2")` gives). Keys: `disc=` (an .iso or
+  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). Other lines (the recomp's video,
+  audio and input keys) are kept as they are; the recomp now keeps `save=` too. `--disc` and `--save` are saved as
+  absolute paths once the disc checks out. Precedence: environment, command line, game.ini, default (./disc; the
+  game.ini folder). A missing disc exits 2 with a message (and a dialog in a windowed player).
+- **Reports.** A wasm trap, a guest abort or stack overflow, a host signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; not
+  SIGSEGV/SIGBUS, which the translated memory checks may use) or a freeze (no frame for `PORT_STALL_SECONDS`, default
+  10, 0 = off, after the first frame; exit 3) writes `<save>/reports/<YYYYMMDD-HHMMSS>-<kind>/report.txt`: kind,
+  message, frame, build (`git rev-parse --short` at build time, `-dirty` when port/ differs), translator, time and
+  the `PORT_*` settings, plus a copy of game.ini. The guest reports its frame count after each frame through the
+  import `port_host_frame` (port/tools/boot_slice.c; a no-op under node). The windowed player shows a dialog naming
+  the folder (not for a freeze: the main thread is stuck). `PORT_NO_REPORTS=1` turns reports off,
+  `PORT_NO_DIALOG=1` the dialogs. Not carried over from the recomp (P102): the pad session, cards and last frame in
+  the report, and a replay tool.
+- **Test.** `make -C port playertest` (port/tools/player_test.sh, headless, HOME in scratch): `--disc` written to
+  game.ini and saves in the per-user folder; the next run takes the disc from game.ini; `--save` moves the saves and
+  not game.ini; a missing `--disc` exits 2 and is not saved; `PORT_FORCE_FAIL=trap@120` gives exit 134 and a trap
+  report at frame 120; `freeze@120` with `PORT_STALL_SECONDS=2` gives exit 3 and a freeze report at frame 120.
+  paritytest is equal (701 flips), `make -C port test`, savetest and test_wasm_native.py pass.
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
@@ -773,7 +804,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | Memory card (`sceMc*`) | desktop save files, `host_save.c` (section 3 "Saves like a desktop app"); `host_mcglue` / `stubs_mc` for the card flow | P191 |
 | CD and disc image (`sceCd*`, P97) | `host_file`, `host_iso` | P155 |
 | Native matched bodies (P85) | all bodies are native | none |
-| Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the native host; parity harness against the recomp | P160, P158 |
+| Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | disc/save settings and trap/freeze reports in the native host (section 3 "Native player config and reports"); parity harness against the recomp | P160, P158 |
 
 ## 5. Library TUs kept as asm: how each runs
 

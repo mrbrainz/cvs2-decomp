@@ -67,4 +67,13 @@ int32_t nh_snd_push(uint32_t pcm, uint32_t frames);
 /* P190: pad import (wasm_host_pad.c) */
 int32_t nh_pad_read(uint32_t out);
 
+/* P160: player settings and reports (wasm_host_player.c) */
+void nh_player_init(int *argc, char **argv);   /* takes the host's options out of argv; may exit */
+int nh_player_mode(void);
+void nh_install_crash_handlers(void);
+void nh_frame(uint32_t frame);                 /* import port_host_frame */
+const char *nh_report(const char *kind, const char *message);
+void nh_fail(const char *kind, const char *message, int code); /* report, dialog in player mode, exit(code) */
+void nh_error_dialog(const char *message);    /* wasm_host_hal.c: an SDL message box when SDL3 is in */
+
 #endif

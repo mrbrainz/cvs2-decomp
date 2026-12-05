@@ -10,7 +10,7 @@ static m10_bootX5FsliceInstance m;
 
 void trap(Trap t) {
     fprintf(stderr, "[host] wasm trap: %s\n", trapDescription(t));
-    exit(134);
+    nh_fail("trap", trapDescription(t), 134);   /* P160 report */
 }
 void nh_instantiate(void) { m10_bootX5FsliceInstantiate(&m, NULL); }
 void nh_run_guarded(void (*body)(void)) { body(); }
@@ -60,6 +60,8 @@ void i3_env23_X5FX5FhandleX5FstackX5Foverflow(wasmModuleInstance *i, U32 a0) { (
 /* P165: renderer HAL imports */
 /* P155: audio import */
 U32 i3_env18_portX5FsndX5FhostX5Fpush(wasmModuleInstance *i, U32 p, U32 n) { (void)i; return (U32)nh_snd_push(p, n); }
+/* P160: frame import (reports) */
+void i3_env15_portX5FhostX5Fframe(wasmModuleInstance *i, U32 f) { (void)i; nh_frame(f); }
 /* P190: pad import */
 U32 i3_env18_portX5FpadX5FhostX5Fread(wasmModuleInstance *i, U32 p) { (void)i; return (U32)nh_pad_read(p); }
 U32 i3_env20_portX5FhalX5FhostX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, F32 s, F32 sy, U32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }

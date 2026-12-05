@@ -17,7 +17,7 @@ void nh_run_guarded(void (*body)(void)) {
     trap = wasm_rt_impl_try();
     if (trap) {
         fprintf(stderr, "[host] wasm trap: %s\n", wasm_rt_strerror(trap));
-        exit(134);
+        nh_fail("trap", wasm_rt_strerror(trap), 134);   /* P160 report */
     }
     body();
 }
@@ -66,6 +66,8 @@ u32 w2c_env_emscripten_resize_heap(struct w2c_env *i, u32 a0) { (void)i; return 
 void w2c_env_0x5F_handle_stack_overflow(struct w2c_env *i, u32 a0) { (void)i; nh_stack_overflow(a0); }
 /* P155: audio import */
 u32 w2c_env_port_snd_host_push(struct w2c_env *i, u32 p, u32 n) { (void)i; return (u32)nh_snd_push(p, n); }
+/* P160: frame import (reports) */
+void w2c_env_port_host_frame(struct w2c_env *i, u32 f) { (void)i; nh_frame(f); }
 /* P190: pad import */
 u32 w2c_env_port_pad_host_read(struct w2c_env *i, u32 p) { (void)i; return (u32)nh_pad_read(p); }
 /* P165: renderer HAL imports */

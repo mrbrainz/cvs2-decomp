@@ -5,6 +5,7 @@
 namespace cvs2::recomp {
 struct GameConfig {
     std::string disc, elf_path, save_dir;
+    std::string save;   // P160: the native game's save folder (game.ini save=), kept when the settings are written
     std::string image;  // P97: non-empty when disc is an ISO 9660 image (then elf_path == image)
     int width = 960, height = 720;
     bool audio = true, help = false;

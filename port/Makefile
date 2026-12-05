@@ -217,7 +217,7 @@ clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs savetest test parsetest claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs savetest playertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -400,6 +400,10 @@ paritytest: bootslice-wasm
 # (tools/save_roundtrip.sh; needs the disc image and a built $(NATIVE_BOOT)/boot_slice).
 savetest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/save_roundtrip.sh
+
+# P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless
+playertest:
+	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/player_test.sh
 
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;
 # WASM_TRANSLATOR=wasm2c from wabt, or w2c2). Passes when the dumped state equals the node run's.

@@ -141,3 +141,12 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
     }
 #endif
 }
+
+/* P160: the player's error and report dialog (wasm_host_player.c); stderr already has the message. */
+void nh_error_dialog(const char *message) {
+#ifdef PORT_HAVE_SDL3_GPU
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Capcom vs. SNK 2", message, NULL);
+#else
+    (void)message;
+#endif
+}
