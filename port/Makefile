@@ -380,21 +380,33 @@ boottest-wasm: bootslice-wasm
 	$(PY) tools/test_ee_float.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
 
-# P158: the slice against a recomp probe run of the same pad script to the title entry (tools/parity.py; recording
-# command in docs/native-port.md "Parity with the recomp"). PARITY_RECOMP = that run's directory: trace.csv
-# (CVS2_PROBE_STATE_HASH) and ram_<flip>.ram (CVS2_PROBE_RAMDUMP with CVS2_PROBE_PNG_FLIP=$(PARITY_FLIPS)).
+# P158/P200: the slice against the frozen title baseline (tools/parity_baseline.py; try/parity_baseline/title: the
+# recomp's trace.csv, ram_<flip>.ram, frame_<flip>.png and sound.log of the same pad script; docs/native-port.md
+# "Parity with the recomp"). PARITY_RECOMP=<dir> compares with a live recomp run directory instead (until P202).
+# PARITY_STRICT=1 fails on a difference the allow list (tools/parity_allow.txt) does not accept.
 PARITY_FLIPS ?= 60,156,300,457,458,600,700,701
 comma := ,
-PARITY_RECOMP ?= ../try/scratch/p158/recomp_title
+PARITY_BASE ?= $(abspath ../try/parity_baseline)
+PARITY_RECOMP ?=
+parity_env = PARITY_BASE=$(PARITY_BASE) $(if $(PARITY_RECOMP),PARITY_REF=$(PARITY_RECOMP))
 paritytest: bootslice-wasm
 	$(PY) tools/test_parity.py
-	$(call boot_run,$(WASM_BOOT),PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_ADAPTERS=adapters_used.txt PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(PARITY_FLIPS) node boot_slice.js)
-	$(PY) tools/parity.py trace $(WASM_BOOT)/trace.csv $(PARITY_RECOMP)/trace.csv
+	$(PY) tools/test_parity_baseline.py
+	$(call boot_run,$(WASM_BOOT),PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_ADAPTERS=adapters_used.txt PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(PARITY_FLIPS) PORT_BOOT_SHOTS=$(PARITY_FLIPS) PORT_SOUND_LOG=1 node boot_slice.js)
 	$(PY) tools/parity.py adapters $(WASM_BOOT)/adapters_used.txt $(WASM_BOOT)/adapters.txt --objs $(WASM_BOOT) \
 	  --objdump "$$(em-config LLVM_ROOT)/llvm-objdump"
-	for f in $(subst $(comma), ,$(PARITY_FLIPS)); do $(PY) tools/parity.py ram $(WASM_BOOT)/ram_$$f.ram \
-	  $(PARITY_RECOMP)/ram_$$f.ram --wasm $(WASM_BOOT)/boot_slice.wasm --shadows $(WASM_BOOT)/ram_shadows.txt \
-	  --map ../build/SLUS_202.46.map || exit 1; done
+	$(parity_env) tools/parity_check.sh title $(WASM_BOOT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
+
+# P200: the P68 fight script (recomp/p68_fight.pad from the cards in recomp/mc0,1, 2,600 flips) on the native
+# executable against try/parity_baseline/p68: trace, RAM dumps, frames, sound requests and capture.
+P68_FLIPS ?= 600,793,794,1554,1800,2200,2598
+P68_OUT ?= ../try/scratch/p200/p68
+parityfight: BOOT_CARDS = recomp
+parityfight: BOOT_PAD = $(shell cat recomp/p68_fight.pad)
+parityfight: bootslice-native
+	mkdir -p $(P68_OUT)
+	$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(P68_FLIPS) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm $(abspath $(NATIVE_BOOT))/boot_slice)
+	$(parity_env) tools/parity_check.sh p68 $(P68_OUT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
 
 # P191: desktop saves on the native slice: autosave on leaving Options, reload, RESET SAVE DATA, reload
 # (tools/save_roundtrip.sh; needs the disc image and a built $(NATIVE_BOOT)/boot_slice).

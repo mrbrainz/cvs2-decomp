@@ -1,0 +1,11 @@
+# P200: differences from the frozen parity baselines (try/parity_baseline, port/tools/parity_baseline.py) that are
+# accepted, with the reason. Read by port/tools/parity.py --allow (paritytest, parityfight, mode_sweep.sh).
+# A difference the native port makes on purpose (it may do better than the PS2) is accepted here or by re-recording
+# the entry from the native build (parity_baseline.py record-native ... --reason); never by forcing native code back.
+#
+# ENTRY  CHECK  SELECTOR  REASON (required)
+#   ENTRY     title | p68 | modes/<mode> (fnmatch: modes/*)
+#   trace     FIELD@FROM-[TO]  FIELD sys_mode|fight_nodes|sys_hash|plw0_hash|plw1_hash|rows|*, flips of the baseline
+#   ram       SYMBOL (fnmatch): game-TU data words of that symbol
+#   sound     req|bgm|rms|*@FROM-[TO]: the first difference's flip
+#   frame     FLIP|last<=PIXELS: at most PIXELS pixels differing by more than the tolerance

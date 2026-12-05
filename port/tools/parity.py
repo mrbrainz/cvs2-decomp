@@ -11,8 +11,18 @@
 Classes of a differing word: func (the native value is the table index of the function the recomp word names, or
 the host address of a symbol the host defines where the recomp word points at its PS2 copy: equal), heap (both values are pointers outside the block: allocator addresses differ by design, not compared),
 data (anything else: a real difference). Data words are what needs a cause.
+
+P200: the reference is a frozen baseline (port/tools/parity_baseline.py, try/parity_baseline/<entry>/), recorded from
+the recomp or re-recorded from the native build. Also:
+  sound NATIVE.log BASE.log        sdRequestN sequences (code, id, pan, prio, flip) and BGM starts, with PCM RMS per
+                                   200-flip window when --pcm NATIVE.pcm BASE.pcm are given
+  frame NATIVE.ppm BASE.png|ppm    pixels differing by more than --tol in any channel
+--allow FILE --entry NAME (every command): differences the allow list accepts for that baseline entry are counted
+apart; --strict exits 1 when any other difference remains. Allow list lines (port/tools/parity_allow.txt):
+  ENTRY CHECK SELECTOR REASON...   CHECK trace: FIELD|*@FROM-[TO]; ram: SYMBOL; sound: req|bgm|rms|*@FROM-[TO];
+                                   frame: FLIP|last<=PIXELS. ENTRY may end in * (modes/*). REASON is required.
 """
-import argparse, bisect, csv, re, struct, subprocess, sys
+import argparse, bisect, csv, fnmatch, math, re, struct, subprocess, sys, zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,6 +52,62 @@ def runs(flips):
     return out
 
 
+class Allow:
+    """Allow-list rules of one baseline entry (P200)."""
+    def __init__(self, path=None, entry=None):
+        self.rules = []
+        if not path or not entry:
+            return
+        for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split(None, 3)
+            if len(parts) < 4:
+                sys.exit("parity: %s:%d: ENTRY CHECK SELECTOR REASON (a reason is required)" % (path, n))
+            if fnmatch.fnmatchcase(entry, parts[0]):
+                self.rules.append((parts[1], parts[2], parts[3]))
+
+    @staticmethod
+    def _range(sel):
+        what, _, span = sel.partition("@")
+        lo, _, hi = span.partition("-")
+        return what, int(lo) if lo else 0, int(hi) if hi else 1 << 62
+
+    def flips(self, check, key, flip):
+        for c, sel, reason in self.rules:
+            if c == check:
+                what, lo, hi = self._range(sel)
+                if what in (key, "*") and lo <= flip <= hi:
+                    return reason
+        return None
+
+    def symbol(self, name):
+        return next((r for c, sel, r in self.rules if c == "ram" and fnmatch.fnmatchcase(name, sel)), None)
+
+    def frame(self, name, pixels):
+        for c, sel, reason in self.rules:
+            if c == "frame":
+                what, _, most = sel.partition("<=")
+                if what == name and pixels <= int(most or 0):
+                    return reason
+        return None
+
+
+def allow_of(args):
+    return Allow(getattr(args, "allow", None), getattr(args, "entry", None))
+
+
+def verdict(args, open_diffs, allowed):
+    """--strict: 1 when a difference no allow rule accepts remains."""
+    if getattr(args, "allow", None):
+        print("allowed %d, not allowed %d" % (allowed, open_diffs))
+    if getattr(args, "strict", False) and open_diffs:
+        print("parity: FAIL (%d differences not in the allow list)" % open_diffs)
+        return 1
+    return 0
+
+
 def trace(args):
     nat, rec = read_trace(args.native), read_trace(args.recomp)
     best = None
@@ -53,8 +119,12 @@ def trace(args):
     common = sorted(n for n in rec if n + d in nat)
     print("native %d rows, recomp %d rows; offset native = recomp %+d (%d of %d fields equal)"
           % (len(nat), len(rec), d, best[1], len(common) * len(STATE)))
+    allow, open_diffs, allowed = allow_of(args), 0, 0
     for key in STATE:
         bad = [n for n in common if nat[n + d][key] != rec[n][key]]
+        ok = [n for n in bad if allow.flips("trace", key, n)]
+        allowed += len(ok)
+        open_diffs += len(bad) - len(ok)
         if not bad:
             print("  %-11s equal on every flip" % key)
             continue
@@ -63,6 +133,18 @@ def trace(args):
         print("  %-11s differs on %d flips, first %d (native %s, recomp %s); runs: %s%s"
               % (key, len(bad), bad[0], nat[bad[0] + d][key], rec[bad[0]][key], shown,
                  " ..." if len(rs) > args.runs else ""))
+        if ok:
+            print("  %-11s %d of them allowed: %s" % ("", len(ok), allow.flips("trace", key, ok[0])))
+    missing = [n for n in rec if n + d not in nat]
+    if missing and getattr(args, "allow", None):
+        reason = allow.flips("trace", "rows", missing[0])
+        print("  rows        %d baseline flips the native run lacks, from %d%s"
+              % (len(missing), missing[0], " (allowed: %s)" % reason if reason else ""))
+        if reason:
+            allowed += 1
+        else:
+            open_diffs += 1
+    return verdict(args, open_diffs, allowed)
 
 
 def function_map(fixups, init, symbols):
@@ -140,7 +222,7 @@ def ram(args):
     rec = Path(args.recomp).read_bytes()
     if len(nat) != HI - LO:
         sys.exit("parity: %s is %d bytes, not the block" % (args.native, len(nat)))
-    rec = rec[LO:HI]
+    rec = rec if len(rec) == HI - LO else rec[LO:HI]   # a native baseline holds the block only
     fmap = function_map(args.fixups, Path(args.init).read_bytes(), symbols) if args.fixups else {}
     if args.wasm:
         fmap.update(table_map(args.wasm, symbols, args.wasm_objdump))
@@ -179,10 +261,176 @@ def ram(args):
         other = [e for e in per.values() if not e["game"] and e["data"]]
         print("  outside game TUs: %d symbols, %d data words (shim-owned state, listed with --all)"
               % (len(other), sum(e["data"] for e in other)))
+    allow, open_diffs, allowed = allow_of(args), 0, 0
     for name, e in sorted(per.items(), key=lambda kv: -kv[1]["data"]):
         if (e["data"] and e["game"]) or args.all:
-            print("  %-30s %-14s data %4d heap %4d func %4d  %s" % (name, e["tu"], e["data"], e["heap"], e["func"],
-                                                                 "; ".join(e["first"])))
+            reason = allow.symbol(name) if e["data"] and e["game"] else None
+            print("  %-30s %-14s data %4d heap %4d func %4d  %s%s" % (name, e["tu"], e["data"], e["heap"], e["func"],
+                                                                   "; ".join(e["first"]),
+                                                                   "  [allowed: %s]" % reason if reason else ""))
+            if e["data"] and e["game"]:
+                if reason:
+                    allowed += 1
+                else:
+                    open_diffs += 1
+    return verdict(args, open_diffs, allowed)
+
+
+REQ = re.compile(r"^\[snd\] req code (\S+) id (\S+) pan (-?\d+) prio (-?\d+) flip (\d+)")
+BGM = re.compile(r"^\[snd\] bgm start (-?\d+) flip (\d+)")
+FLIP_RATE = 48000 * 1001 / 60000      # frames a flip (host_snd.c, the probe's CVS2_SND_CAPTURE)
+
+
+def sound_events(path):
+    req, bgm = [], []
+    for line in Path(path).read_text(errors="replace").splitlines():
+        m = REQ.match(line)
+        if m:
+            req.append((m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))))
+        m = BGM.match(line)
+        if m:
+            bgm.append((int(m.group(1)), int(m.group(2))))
+    return req, bgm
+
+
+def rms_windows(path, window):
+    data = Path(path).read_bytes()
+    per = int(round(window * FLIP_RATE)) * 4
+    out = []
+    for at in range(0, len(data) - 3, per):
+        block = data[at:at + per]
+        n = len(block) // 2
+        vals = struct.unpack("<%dh" % n, block[:n * 2])
+        out.append(math.sqrt(sum(v * v for v in vals) / n) if n else 0.0)
+    return out
+
+
+def sound(args):
+    nr, nb = sound_events(args.native)
+    rr, rb = sound_events(args.recomp)
+    allow, open_diffs, allowed = allow_of(args), 0, 0
+
+    def compare(kind, nat, rec, flip_of, show):
+        nonlocal open_diffs, allowed
+        first = next((i for i in range(min(len(nat), len(rec))) if nat[i] != rec[i]), None)
+        if first is None and len(nat) == len(rec):
+            print("  %-4s %d events, equal" % (kind, len(rec)))
+            return
+        at = first if first is not None else min(len(nat), len(rec))
+        flip = flip_of((rec + nat)[at] if at >= len(rec) else rec[at])
+        reason = allow.flips("sound", kind, flip)
+        print("  %-4s native %d, baseline %d events; first difference at event %d (flip %d): native %s, baseline %s%s"
+              % (kind, len(nat), len(rec), at, flip, show(nat[at]) if at < len(nat) else "-",
+                 show(rec[at]) if at < len(rec) else "-", "  [allowed: %s]" % reason if reason else ""))
+        if reason:
+            allowed += 1
+        else:
+            open_diffs += 1
+    print("%s against %s" % (Path(args.native).name, args.recomp))
+    compare("req", nr, rr, lambda e: e[4], lambda e: "code %s id %s pan %d prio %d flip %d" % e)
+    if nb or not rb:
+        compare("bgm", nb, rb, lambda e: e[1], lambda e: "%d flip %d" % e)
+    else:
+        print("  bgm  baseline %d starts; the native log has no bgm lines (not compared)" % len(rb))
+    if args.pcm:
+        nw, rw = rms_windows(args.pcm[0], args.window), rms_windows(args.pcm[1], args.window)
+        silent = [i for i in range(min(len(nw), len(rw))) if rw[i] > args.silence and nw[i] <= args.silence]
+        far = [i for i in range(min(len(nw), len(rw)))
+               if i not in silent and rw[i] > args.silence and abs(nw[i] - rw[i]) > args.rms_tol * rw[i]]
+        print("  rms  %d windows of %d flips (native %d); silent where the baseline is not: %d; RMS off by more "
+              "than %.0f%%: %d" % (len(rw), args.window, len(nw), len(silent), args.rms_tol * 100, len(far)))
+        for kind, bad in (("silent", silent), ("rms", far)):
+            if bad:
+                flip = bad[0] * args.window + 1
+                reason = allow.flips("sound", "rms", flip)
+                print("       %s first at flips %d-%d%s" % (kind, flip, flip + args.window - 1,
+                                                          "  [allowed: %s]" % reason if reason else ""))
+                if reason:
+                    allowed += 1
+                else:
+                    open_diffs += 1
+    return verdict(args, open_diffs, allowed)
+
+
+def read_ppm(data):
+    parts, at = [], 0
+    while len(parts) < 4:                     # P6 W H MAX, whitespace and comments between
+        while data[at:at + 1].isspace():
+            at += 1
+        if data[at:at + 1] == b"#":
+            at = data.index(b"\n", at) + 1
+            continue
+        end = at
+        while not data[end:end + 1].isspace():
+            end += 1
+        parts.append(data[at:end])
+        at = end
+    if parts[0] != b"P6" or parts[3] != b"255":
+        raise ValueError("not an 8-bit P6 PPM")
+    w, h = int(parts[1]), int(parts[2])
+    return w, h, 3, data[at + 1:at + 1 + w * h * 3]
+
+
+def read_png(data):
+    """8-bit RGB/RGBA, non-interlaced (what the probe writes)."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    at, idat, w = 8, b"", None
+    while at < len(data):
+        n, kind = struct.unpack(">I4s", data[at:at + 8])
+        body = data[at + 8:at + 8 + n]
+        if kind == b"IHDR":
+            w, h, depth, ctype, _, _, inter = struct.unpack(">IIBBBBB", body)
+            if depth != 8 or ctype not in (2, 6) or inter:
+                raise ValueError("PNG kind %d/%d/%d not handled" % (depth, ctype, inter))
+            ch = 3 if ctype == 2 else 4
+        elif kind == b"IDAT":
+            idat += body
+        at += 12 + n
+    raw, stride = zlib.decompress(idat), w * ch
+    out, prev = bytearray(), bytearray(stride)
+    for y in range(h):
+        f, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - ch] if i >= ch else 0
+            b, c = prev[i], prev[i - ch] if i >= ch else 0
+            if f == 1:
+                line[i] = (line[i] + a) & 255
+            elif f == 2:
+                line[i] = (line[i] + b) & 255
+            elif f == 3:
+                line[i] = (line[i] + ((a + b) >> 1)) & 255
+            elif f == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        out += line
+        prev = line
+    return w, h, ch, bytes(out)
+
+
+def read_image(path):
+    data = Path(path).read_bytes()
+    return read_png(data) if data[:4] == b"\x89PNG" else read_ppm(data)
+
+
+def frame(args):
+    nw, nh, nc, n = read_image(args.native)
+    rw, rh, rc, r = read_image(args.recomp)
+    allow = allow_of(args)
+    name = args.name or Path(args.recomp).stem.replace("frame_", "")
+    if (nw, nh) != (rw, rh):
+        print("%s: size native %dx%d, baseline %dx%d" % (name, nw, nh, rw, rh))
+        return verdict(args, 1, 0)
+    bad = 0
+    for p in range(nw * nh):
+        i, j = p * nc, p * rc
+        if max(abs(n[i] - r[j]), abs(n[i + 1] - r[j + 1]), abs(n[i + 2] - r[j + 2])) > args.tol:
+            bad += 1
+    reason = allow.frame(name, bad) if bad else None
+    print("%s: %d of %d pixels differ by more than %d%s" % (name, bad, nw * nh, args.tol,
+                                                            "  [allowed: %s]" % reason if reason else ""))
+    return verdict(args, 1 if bad and not reason else 0, 1 if reason else 0)
 
 
 ADAPTER = re.compile(r"(\w[\w ]*?) (\w+)__as_(\w+)\(([^)]*)\) \{ (?:HIT\(\"\w+\"\); )?(.*) \}$")
@@ -315,10 +563,28 @@ def main():
     a.add_argument("--objs", help="the wasm build directory: check whether callers of result-0 adapters use the 0")
     a.add_argument("--objdump", default="llvm-objdump", help="Emscripten's llvm-objdump (em-config LLVM_ROOT)")
     a.set_defaults(fn=adapters)
+    so = sub.add_parser("sound", help="sdRequestN and BGM start sequences (PORT_SOUND_LOG / CVS2_SOUND_LOG lines)")
+    so.add_argument("native")
+    so.add_argument("recomp", help="the baseline's sound.log (or a probe log)")
+    so.add_argument("--pcm", nargs=2, metavar=("NATIVE", "BASE"), help="raw 48 kHz stereo s16le captures")
+    so.add_argument("--window", type=int, default=200, help="flips per RMS window")
+    so.add_argument("--silence", type=float, default=16.0, help="RMS at or below this is silent")
+    so.add_argument("--rms-tol", type=float, default=0.25)
+    so.set_defaults(fn=sound)
+    fr = sub.add_parser("frame", help="a native shot (PPM) against a baseline frame (PNG or PPM)")
+    fr.add_argument("native")
+    fr.add_argument("recomp")
+    fr.add_argument("--tol", type=int, default=8)
+    fr.add_argument("--name", help="the frame's allow-list name (default: from the baseline file, frame_<flip>)")
+    fr.set_defaults(fn=frame)
+    for p in (t, r, so, fr):
+        p.add_argument("--allow", help="allow list (port/tools/parity_allow.txt)")
+        p.add_argument("--entry", help="the baseline entry the allow rules are for (title, p68, modes/<mode>)")
+        p.add_argument("--strict", action="store_true", help="exit 1 on a difference the allow list does not accept")
     args = ap.parse_args()
     if args.cmd == "ram" and bool(args.fixups) != bool(args.init):
         ap.error("--fixups and --init go together")
-    args.fn(args)
+    sys.exit(args.fn(args) or 0)
 
 
 if __name__ == "__main__":
