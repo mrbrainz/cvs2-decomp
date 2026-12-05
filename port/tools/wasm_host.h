@@ -45,6 +45,7 @@ uint32_t nh_ioctl(uint32_t fd, uint32_t op, uint32_t varargs);
 uint32_t nh_mkdirat(uint32_t dirfd, uint32_t path, uint32_t mode);
 uint32_t nh_getdents(uint32_t fd, uint32_t out, uint32_t count);
 uint32_t nh_unlinkat(uint32_t dirfd, uint32_t path, uint32_t flags);
+uint32_t nh_renameat(uint32_t olddirfd, uint32_t oldpath, uint32_t newdirfd, uint32_t newpath);
 uint32_t nh_rmdir(uint32_t path);
 uint32_t nh_stat(uint32_t path, uint32_t buf);
 uint32_t nh_lstat(uint32_t path, uint32_t buf);

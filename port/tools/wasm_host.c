@@ -309,6 +309,9 @@ uint32_t nh_unlinkat(uint32_t dirfd, uint32_t path, uint32_t flags) {
     if (flags && flags != 512) return (uint32_t)-28;
     return unlinkat(host_dirfd(dirfd), guest_str(path), flags ? AT_REMOVEDIR : 0) ? SYSFAIL : 0;
 }
+uint32_t nh_renameat(uint32_t olddirfd, uint32_t oldpath, uint32_t newdirfd, uint32_t newpath) { /* P191 saves */
+    return renameat(host_dirfd(olddirfd), guest_str(oldpath), host_dirfd(newdirfd), guest_str(newpath)) ? SYSFAIL : 0;
+}
 uint32_t nh_rmdir(uint32_t path) { return rmdir(guest_str(path)) ? SYSFAIL : 0; }
 
 static int list_filter(const struct dirent *d) { return strcmp(d->d_name, ".") && strcmp(d->d_name, ".."); }
