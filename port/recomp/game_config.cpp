@@ -31,6 +31,7 @@ bool on_off(const std::string &key, const std::string &value) {
 const char *onoff(bool b) { return b ? "on" : "off"; }
 void set_value(GameConfig &c, const std::string &key, const std::string &value) {
     if (key == "disc") c.disc = value;
+    else if (key == "save") c.save = value;   // P160: the native game's save folder (wasm_host_player.c); not used here
     else if (key == "window") {
         int w = 0, h = 0;
         if (std::sscanf(value.c_str(), "%dx%d", &w, &h) != 2 || w < 320 || h < 240 || w > 7680 || h > 4320)
@@ -71,6 +72,7 @@ void write_settings(const GameConfig &c) {
     out << "# Capcom vs. SNK 2 game settings\n";
     out << "disc=" << c.disc << "\nwindow=" << c.width << 'x' << c.height
         << "\naudio=" << onoff(c.audio) << "\ninput=" << c.input << '\n';
+    if (!c.save.empty()) out << "save=" << c.save << '\n';   // P160: the native game's, kept
     out << "# video (P99): fullscreen on|off (F11 or Cmd+Ctrl+F toggles), aspect 4:3|stretch, scale fit|integer,\n"
            "# filter linear|nearest, vsync on|off, hidpi on|off, deinterlace adaptive|weave|field,\n"
            "# render_scale auto|1|2|3|4|5|fit (P143: above 1 the GS GPU backend draws the frame at that multiple;\n"

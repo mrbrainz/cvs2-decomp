@@ -430,6 +430,26 @@ static void log_sd_request(int code, unsigned id, int pan, int prio) {
     printf("[snd] req code %#x id %#x pan %d prio %d flip %u\n", code, id, pan, prio, frame);
 }
 
+#ifdef __EMSCRIPTEN__
+/* P160: the frame count goes to the host after each frame (no-op under node, tools/wasm_sleep.js). Test aid for the
+   host's reports: PORT_FORCE_FAIL=trap@N executes a wasm trap at frame N; freeze@N stops returning frames there. */
+__attribute__((import_module("env"), import_name("port_host_frame"))) void port_host_frame(unsigned frame);
+void port_host_sleep(double ms);                 /* include/port_os.h */
+static void force_fail(void) {
+    static int kind = -1;
+    static unsigned at;
+    if (kind < 0) {
+        const char *e = getenv("PORT_FORCE_FAIL"), *a = e ? strchr(e, '@') : NULL;
+        kind = !a ? 0 : !strncmp(e, "trap@", 5) ? 1 : !strncmp(e, "freeze@", 7) ? 2 : 0;
+        if (kind) at = (unsigned)strtoul(a + 1, NULL, 10);
+    }
+    if (!kind || frame != at) return;
+    printf("[boot] frame %u: PORT_FORCE_FAIL %s\n", frame, kind == 1 ? "trap" : "freeze");
+    if (kind == 1) __builtin_trap();
+    for (;;) port_host_sleep(1000);
+}
+#endif
+
 /* flFlip waits for the next 60 Hz tick: not counted */
 void port_on_flip(void) {
     fd_on_flip();
@@ -474,7 +494,12 @@ void port_on_frame(void) {
                    now[0], now[1], now[2], now[3], Psw[0], Psw[2], now[10], flpad_root[0].sw);
         }
     }
-    if (++frame >= frame_limit) finish();
+    ++frame;
+#ifdef __EMSCRIPTEN__
+    port_host_frame(frame);                       /* P160: the native host's freeze watchdog and reports */
+    force_fail();
+#endif
+    if (frame >= frame_limit) finish();
 }
 
 int main(int argc, char **argv) {

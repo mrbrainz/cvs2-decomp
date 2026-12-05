@@ -1,0 +1,379 @@
+/* P160: the native executable as a player: disc and save folders from game.ini or the command line, and crash and
+   freeze reports naming the build and frame (docs/native-port.md "Native player config and reports").
+
+   Player mode: any of --play, --disc, --save on the command line, or no PORT_* variable in the environment (a
+   launch from the desktop). Test and harness runs set PORT_* variables and keep their defaults (800 frames, stop
+   at the title entry). In player mode, unless the environment already sets them: PORT_BOOT_PAST_TITLE=1,
+   PORT_BOOT_FRAMES=4294967295 (no limit), PORT_GPU=1, and the disc and save folders below.
+
+   game.ini lives where the recomp player keeps it (port_save_dir in port/shims/host_file.c): PORT_SAVE_DIR, else
+   ./save when ./save or ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2,
+   else $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2). Keys read here: disc= (an .iso or a folder holding PS2/) and
+   save= (where the saves go; game.ini stays put). Other keys are the recomp's and are kept as they are. --disc and
+   --save are written back to game.ini, as the recomp does with its options. Precedence: environment, command
+   line, game.ini, default (disc: ./disc; save: the game.ini folder).
+
+   Reports: a wasm trap, a guest abort or stack overflow, a host crash signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; best
+   effort, the writer is not signal-safe) or a freeze (no frame for PORT_STALL_SECONDS, default 10, 0 = off, once
+   the first frame is out) writes <save>/reports/<YYYYMMDD-HHMMSS>-<kind>/report.txt (kind, message, frame, build,
+   translator, disc, save, PORT_* settings) and a copy of game.ini. The guest reports each frame through the import
+   port_host_frame (port/tools/boot_slice.c). PORT_NO_REPORTS=1 turns reports off; a dialog names the folder in
+   player mode unless PORT_HEADLESS or PORT_NO_DIALOG is set (never for a freeze: the main thread is stuck).
+   Test aid (in the guest): PORT_FORCE_FAIL=trap@N or freeze@N at frame N. */
+#include "wasm_host.h"
+
+#include <errno.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#ifndef NH_BUILD
+#define NH_BUILD "unknown"
+#endif
+#ifndef NH_TRANSLATOR
+#define NH_TRANSLATOR "unknown"
+#endif
+
+extern char **environ;
+
+static int player;
+static char ini_dir[1024];
+static volatile uint32_t cur_frame;
+static volatile int frames_seen;
+
+int nh_player_mode(void) { return player; }
+
+/* ---- folders ------------------------------------------------------------------------------------------- */
+
+static int is_dir(const char *p) { struct stat s; return !stat(p, &s) && S_ISDIR(s.st_mode); }
+static int is_file(const char *p) { struct stat s; return !stat(p, &s) && S_ISREG(s.st_mode); }
+
+static void mkdirs(const char *path) {
+    char tmp[1024], *p;
+    snprintf(tmp, sizeof tmp, "%s", path);
+    for (p = tmp + 1; *p; p++)
+        if (*p == '/') { *p = 0; mkdir(tmp, 0755); *p = '/'; }
+    mkdir(tmp, 0755);
+}
+
+static void user_dir(char *out, size_t n) {
+    const char *home = getenv("HOME");
+#ifdef __APPLE__
+    snprintf(out, n, "%s/Library/Application Support/cvs2", home && *home ? home : ".");
+#else
+    const char *x = getenv("XDG_DATA_HOME");
+    if (x && *x) snprintf(out, n, "%s/cvs2", x);
+    else snprintf(out, n, "%s/.local/share/cvs2", home && *home ? home : ".");
+#endif
+}
+
+static void find_ini_dir(void) {
+    const char *e = getenv("PORT_SAVE_DIR");
+    if (e && *e) snprintf(ini_dir, sizeof ini_dir, "%s", e);
+    else if (is_dir("save") || is_file("portable.txt")) snprintf(ini_dir, sizeof ini_dir, "save");
+    else user_dir(ini_dir, sizeof ini_dir);
+}
+
+/* ---- game.ini ------------------------------------------------------------------------------------------ */
+
+#define MAX_LINES 256
+static char *ini_lines[MAX_LINES];
+static int ini_count;
+
+static char *trim(char *s) {
+    char *e;
+    while (*s == ' ' || *s == '\t') s++;
+    e = s + strlen(s);
+    while (e > s && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\r' || e[-1] == '\n')) *--e = 0;
+    return s;
+}
+
+static void ini_path(char *out, size_t n) { snprintf(out, n, "%s/game.ini", ini_dir); }
+
+static void ini_load(void) {
+    char path[1100], line[2048];
+    FILE *f;
+    ini_path(path, sizeof path);
+    if (!(f = fopen(path, "r"))) return;
+    while (ini_count < MAX_LINES && fgets(line, sizeof line, f)) {
+        size_t n = strlen(line);
+        if (n && line[n - 1] == '\n') line[n - 1] = 0;
+        ini_lines[ini_count++] = strdup(line);
+    }
+    fclose(f);
+}
+
+/* value of key in game.ini, or NULL */
+static const char *ini_get(const char *key) {
+    static char buf[1024];
+    int i;
+    for (i = 0; i < ini_count; i++) {
+        char tmp[2048], *l, *eq;
+        snprintf(tmp, sizeof tmp, "%s", ini_lines[i]);
+        l = trim(tmp);
+        if (!*l || *l == '#' || !(eq = strchr(l, '='))) continue;
+        *eq = 0;
+        if (strcmp(trim(l), key)) continue;
+        snprintf(buf, sizeof buf, "%s", trim(eq + 1));
+        return buf;
+    }
+    return NULL;
+}
+
+static void ini_set(const char *key, const char *value) {
+    char line[2048];
+    int i;
+    snprintf(line, sizeof line, "%s=%s", key, value);
+    for (i = 0; i < ini_count; i++) {
+        char tmp[2048], *l, *eq;
+        snprintf(tmp, sizeof tmp, "%s", ini_lines[i]);
+        l = trim(tmp);
+        if (!*l || *l == '#' || !(eq = strchr(l, '='))) continue;
+        *eq = 0;
+        if (strcmp(trim(l), key)) continue;
+        free(ini_lines[i]);
+        ini_lines[i] = strdup(line);
+        return;
+    }
+    if (ini_count == 0) ini_lines[ini_count++] = strdup("# Capcom vs. SNK 2 game settings");
+    if (ini_count < MAX_LINES) ini_lines[ini_count++] = strdup(line);
+}
+
+static void ini_write(void) {
+    char path[1100], tmp[1110];
+    FILE *f;
+    int i, ok;
+    mkdirs(ini_dir);
+    ini_path(path, sizeof path);
+    snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    if (!(f = fopen(tmp, "w"))) { fprintf(stderr, "[host] cannot write %s: %s\n", tmp, strerror(errno)); return; }
+    for (i = 0; i < ini_count; i++) fprintf(f, "%s\n", ini_lines[i]);
+    ok = !ferror(f);
+    ok = !fclose(f) && ok;
+    if (!ok || rename(tmp, path)) { remove(tmp); fprintf(stderr, "[host] cannot save %s\n", path); }
+}
+
+/* ---- errors -------------------------------------------------------------------------------------------- */
+
+static int dialogs(void) {
+    const char *h = getenv("PORT_HEADLESS"), *d = getenv("PORT_NO_DIALOG");
+    return player && !(h && *h && *h != '0') && !(d && *d && *d != '0');
+}
+
+static void player_error(const char *fmt, ...) {
+    char msg[2048];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(msg, sizeof msg, fmt, ap);
+    va_end(ap);
+    fprintf(stderr, "[host] %s\n", msg);
+    if (dialogs()) nh_error_dialog(msg);
+    exit(2);
+}
+
+static void usage(void) {
+    puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [P70 capture]\n"
+         "  --play        run as the game (on by default when no PORT_* variable is set)\n"
+         "  --disc PATH   your SLUS-20246 disc image (.iso) or its extracted folder (holding PS2/); saved in game.ini\n"
+         "  --save DIR    where the saves go; saved in game.ini (which stays in the per-user folder)\n"
+         "Settings: game.ini in the per-user folder (or ./save with ./save or ./portable.txt, or PORT_SAVE_DIR).");
+}
+
+/* ---- start-up ------------------------------------------------------------------------------------------ */
+
+static int any_port_var(void) {
+    char **v;
+    for (v = environ; *v; v++)
+        if (!strncmp(*v, "PORT_", 5)) return 1;
+    return 0;
+}
+
+static void absolute(const char *in, char *out, size_t n) {
+    char cwd[1024];
+    if (in[0] == '/' || !getcwd(cwd, sizeof cwd)) snprintf(out, n, "%s", in);
+    else snprintf(out, n, "%s/%s", cwd, in);
+}
+
+static void set_disc(const char *disc, const char *from) {
+    char ps2[1100];
+    if (is_file(disc)) { setenv("PORT_DISC_IMAGE", disc, 1); return; }
+    if (is_dir(disc)) {
+        snprintf(ps2, sizeof ps2, "%s/PS2", disc);
+        if (!is_dir(ps2)) player_error("Missing disc data in %s (expected a PS2 folder) (%s)", disc, from);
+        setenv("PORT_DISC_DIR", ps2, 1);
+        return;
+    }
+    player_error("No disc found at %s (%s): pass --disc with your SLUS-20246 disc image (.iso) or its extracted folder",
+                 disc, from);
+}
+
+void nh_player_init(int *argc, char **argv) {
+    const char *cli_disc = NULL, *cli_save = NULL, *v;
+    char abs_disc[1024], abs_save[1024];
+    int i, out = 1, play = 0;
+    for (i = 1; i < *argc; i++) {
+        if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); exit(0); }
+        if (!strcmp(argv[i], "--play")) { play = 1; continue; }
+        if (!strcmp(argv[i], "--disc") || !strcmp(argv[i], "--save")) {
+            if (i + 1 >= *argc) { fprintf(stderr, "[host] %s needs a value\n", argv[i]); exit(2); }
+            if (argv[i][2] == 'd') cli_disc = argv[++i]; else cli_save = argv[++i];
+            continue;
+        }
+        if (!strncmp(argv[i], "--", 2)) { fprintf(stderr, "[host] unknown option %s (--help)\n", argv[i]); exit(2); }
+        argv[out++] = argv[i];
+    }
+    argv[out] = NULL;
+    *argc = out;
+    player = play || cli_disc || cli_save || !any_port_var();
+    if (!player) return;
+
+    find_ini_dir();
+    ini_load();
+    if (cli_disc) absolute(cli_disc, abs_disc, sizeof abs_disc);
+    if (cli_save) absolute(cli_save, abs_save, sizeof abs_save);
+
+    if (!(v = getenv("PORT_SAVE_DIR")) || !*v) {
+        const char *s = cli_save ? abs_save : ini_get("save");
+        setenv("PORT_SAVE_DIR", s && *s ? s : ini_dir, 1);
+    }
+    if (!getenv("PORT_DISC_IMAGE") && !getenv("PORT_DISC_DIR")) {
+        const char *d = cli_disc ? abs_disc : ini_get("disc");
+        if (d && *d) set_disc(d, cli_disc ? "--disc" : "game.ini disc=");
+        else if (is_dir("disc") || is_file("disc")) set_disc("disc", "the default ./disc");
+        else player_error("No disc set: pass --disc with your SLUS-20246 disc image (.iso) or its extracted folder");
+    }
+    /* saved only once the disc checked out, so a mistyped --disc does not stick */
+    if (cli_disc) ini_set("disc", abs_disc);
+    if (cli_save) ini_set("save", abs_save);
+    if (cli_disc || cli_save) ini_write();
+    setenv("PORT_BOOT_PAST_TITLE", "1", 0);
+    setenv("PORT_BOOT_FRAMES", "4294967295", 0);
+    setenv("PORT_GPU", "1", 0);
+    fprintf(stderr, "[host] player: settings %s/game.ini, saves %s, disc %s\n", ini_dir, getenv("PORT_SAVE_DIR"),
+            getenv("PORT_DISC_IMAGE") ? getenv("PORT_DISC_IMAGE") : getenv("PORT_DISC_DIR"));
+}
+
+/* ---- reports ------------------------------------------------------------------------------------------- */
+
+static pthread_mutex_t report_lock = PTHREAD_MUTEX_INITIALIZER;
+static int reported;
+
+static void copy_file(const char *from, const char *to) {
+    char buf[8192];
+    size_t n;
+    FILE *in = fopen(from, "rb"), *out;
+    if (!in) return;
+    if ((out = fopen(to, "wb"))) {
+        while ((n = fread(buf, 1, sizeof buf, in))) fwrite(buf, 1, n, out);
+        fclose(out);
+    }
+    fclose(in);
+}
+
+/* Writes the report once; returns its folder (empty when off or failed). */
+const char *nh_report(const char *kind, const char *message) {
+    static char dir[1300];
+    const char *e = getenv("PORT_NO_REPORTS"), *save = getenv("PORT_SAVE_DIR");
+    char stamp[32], path[1400], ini[1100];
+    time_t now = time(NULL);
+    struct tm tm;
+    FILE *f;
+    char **v;
+    pthread_mutex_lock(&report_lock);
+    if (reported || (e && *e && *e != '0')) { pthread_mutex_unlock(&report_lock); return reported ? dir : ""; }
+    reported = 1;
+    localtime_r(&now, &tm);
+    strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", &tm);
+    snprintf(dir, sizeof dir, "%s/reports/%s-%s", save && *save ? save : "save", stamp, kind);
+    mkdirs(dir);
+    snprintf(path, sizeof path, "%s/report.txt", dir);
+    if (!(f = fopen(path, "w"))) {
+        fprintf(stderr, "[host] cannot write report %s: %s\n", path, strerror(errno));
+        dir[0] = 0;
+        pthread_mutex_unlock(&report_lock);
+        return dir;
+    }
+    fprintf(f, "Capcom vs. SNK 2 native report\n");
+    fprintf(f, "kind: %s\nmessage: %s\n", kind, message);
+    if (frames_seen) fprintf(f, "frame: %u\n", cur_frame);
+    else fprintf(f, "frame: none (before the first frame)\n");
+    fprintf(f, "build: %s\ntranslator: %s\n", NH_BUILD, NH_TRANSLATOR);
+    strftime(stamp, sizeof stamp, "%Y-%m-%d %H:%M:%S", &tm);
+    fprintf(f, "time: %s\nplayer: %s\n", stamp, player ? "yes" : "no (harness run)");
+    fprintf(f, "settings:\n");
+    for (v = environ; *v; v++)
+        if (!strncmp(*v, "PORT_", 5)) fprintf(f, "  %s\n", *v);
+    fclose(f);
+    if (ini_dir[0]) {
+        snprintf(ini, sizeof ini, "%s/game.ini", ini_dir);
+        snprintf(path, sizeof path, "%s/game.ini", dir);
+        copy_file(ini, path);
+    }
+    fprintf(stderr, "[host] %s report written to %s\n", kind, dir);
+    pthread_mutex_unlock(&report_lock);
+    return dir;
+}
+
+/* a failure on the main thread: report, dialog, exit */
+void nh_fail(const char *kind, const char *message, int code) {
+    const char *dir = nh_report(kind, message);
+    if (dialogs()) {
+        char msg[2048];
+        if (*dir) snprintf(msg, sizeof msg, "The game stopped (%s: %s) at frame %u.\nA report was written to\n%s",
+                           kind, message, cur_frame, dir);
+        else snprintf(msg, sizeof msg, "The game stopped (%s: %s) at frame %u.", kind, message, cur_frame);
+        nh_error_dialog(msg);
+    }
+    exit(code);
+}
+
+static void on_signal(int sig) {
+    char msg[64];
+    signal(sig, SIG_DFL);
+    snprintf(msg, sizeof msg, "host signal %d (%s)", sig, strsignal(sig));
+    fprintf(stderr, "[host] %s at frame %u\n", msg, cur_frame);
+    nh_report("crash", msg);
+    _exit(134);
+}
+
+static void *watchdog(void *arg) {
+    unsigned stall = (unsigned)(uintptr_t)arg, idle = 0;
+    uint32_t last = cur_frame;
+    for (;;) {
+        sleep(1);
+        if (cur_frame != last) { last = cur_frame; idle = 0; continue; }
+        if (++idle >= stall) {
+            char msg[96];
+            snprintf(msg, sizeof msg, "no frame for %u s", stall);
+            fprintf(stderr, "[host] freeze: %s at frame %u\n", msg, cur_frame);
+            nh_report("freeze", msg);
+            _exit(3);
+        }
+    }
+    return NULL;
+}
+
+void nh_install_crash_handlers(void) {
+    signal(SIGABRT, on_signal);
+    signal(SIGILL, on_signal);
+    signal(SIGFPE, on_signal);
+    signal(SIGTRAP, on_signal);
+}
+
+/* import port_host_frame: the guest's frame counter after each frame */
+void nh_frame(uint32_t frame) {
+    cur_frame = frame;
+    if (!frames_seen) {
+        const char *e = getenv("PORT_STALL_SECONDS");
+        unsigned stall = e && *e ? (unsigned)strtoul(e, NULL, 10) : 10;
+        pthread_t t;
+        frames_seen = 1;
+        if (stall && !pthread_create(&t, NULL, watchdog, (void *)(uintptr_t)stall)) pthread_detach(t);
+    }
+}

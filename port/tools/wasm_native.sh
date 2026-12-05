@@ -13,9 +13,14 @@ CC=${NATIVE_CC:-clang}
 # behaviour is explicit in the module (P156).
 CF=(${NATIVE_OPT:--O2} -g -ffp-contract=off -fno-strict-aliasing -w -I"$here")
 mkdir -p "$OUT"
+# P160: the build named in crash and freeze reports (-dirty when port/ differs from HEAD)
+build=$(git -C "$here" rev-parse --short HEAD 2>/dev/null || echo unknown)
+git -C "$here" diff --quiet HEAD -- .. 2>/dev/null || build=$build-dirty
+CF+=(-DNH_BUILD="\"$build\"" -DNH_TRANSLATOR="\"$TOOL\"" -pthread)
 # P165: the module's renderer HAL imports (wasm_host_hal.c), served by the SDL3 GPU backend when SDL3 is installed
 # (pkg-config sdl3; NATIVE_HAL=0 leaves it out: create then fails and the module draws on its CPU path).
 HAL=("$here/wasm_host_hal.c" "$here/wasm_host_audio.c" "$here/../shims/host_hal_batch.c"   # P155: audio import
+     "$here/wasm_host_player.c"                                                              # P160: settings, reports
      "$here/wasm_host_pad.c" "$here/../shims/host_pad_sdl.c")                                # P190: pad import
 HALF=(-I"$here/../include" -I"$here/../shims")
 HALL=()

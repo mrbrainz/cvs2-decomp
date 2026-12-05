@@ -3,7 +3,8 @@
    that glue (NODERAWFS: guest paths are host paths), so the same module leaves the same memory behind.
 
    Host environment:
-     PORT_*             passed to the guest, as port/tools/wasm_env.js does
+     PORT_*             passed to the guest, as port/tools/wasm_env.js does (the player settings, P160, set some:
+                        wasm_host_player.c)
      PORT_BOOT_MEMDUMP  write the whole linear memory here at exit
    POSIX only (a Windows host needs the file calls rewritten; docs/native-port.md). */
 #include "wasm_host.h"
@@ -57,8 +58,10 @@ static uint32_t wasi_errno(int e) {
 
 static uint8_t *guest(uint32_t addr, uint64_t len) {
     if ((uint64_t)addr + len > nh_mem_size()) {
-        fprintf(stderr, "[host] guest range 0x%x+0x%llx outside memory\n", addr, (unsigned long long)len);
-        exit(134);
+        char msg[96];
+        snprintf(msg, sizeof msg, "guest range 0x%x+0x%llx outside memory", addr, (unsigned long long)len);
+        fprintf(stderr, "[host] %s\n", msg);
+        nh_fail("trap", msg, 134);
     }
     return nh_mem() + addr;
 }
@@ -92,11 +95,13 @@ void nh_exit(uint32_t code) {
 }
 void nh_abort(void) {
     fputs("[host] guest called abort()\n", stderr);
-    exit(134);
+    nh_fail("abort", "guest called abort()", 134);
 }
 void nh_stack_overflow(uint32_t sp) {
-    fprintf(stderr, "[host] guest stack overflow (stack pointer 0x%x)\n", sp);
-    exit(134);
+    char msg[64];
+    snprintf(msg, sizeof msg, "guest stack overflow (stack pointer 0x%x)", sp);
+    fprintf(stderr, "[host] %s\n", msg);
+    nh_fail("stack-overflow", msg, 134);
 }
 
 /* Emscripten's geometric growth, so that the memory size matches the node run */
@@ -432,6 +437,8 @@ static void start(void) {
 }
 
 int main(int argc, char **argv) {
+    nh_player_init(&argc, argv);   /* P160: --play/--disc/--save and game.ini; the rest goes to the guest */
+    nh_install_crash_handlers();
     host_argc = argc;
     host_argv = argv;
     nh_run_guarded(start);

@@ -101,7 +101,8 @@ The first launch writes `game.ini` and `game.log` under `port_save_dir()` (the
 per-user save directory, or `PORT_SAVE_DIR`/portable `save/`). Settings are
 `disc`, `window=960x720`, `audio=on|off`, and `input=both|keyboard|gamepad`.
 Command-line overrides `--disc DIR --window WxH --audio on|off --input ...`
-are saved for later launches. The disc directory must contain `SLUS_202.46`
+are saved for later launches. A `save=` line belongs to the native game (P160, docs/native-port.md) and is kept
+as it is. The disc directory must contain `SLUS_202.46`
 and `PS2/`; the original SLUS-20246 ELF SHA-256 is checked before boot. Missing
 data or a different ELF displays an SDL error dialog and is logged.
 
