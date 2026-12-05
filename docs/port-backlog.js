@@ -364,7 +364,7 @@
     "status": "Backlog",
     "depends": [
      "P141",
-     "P154"
+     "P198"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -375,7 +375,7 @@
     "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
     "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
     "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the native game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
-    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin at the HAL (P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198, now a dependency in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
@@ -674,10 +674,32 @@
      "docs/archive/port-backlog-done.js P144 note"
     ],
     "title": "Native picture acceptance: title, menus and a fight against recomp frames",
-    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared. Also bring the plugin formats to the HAL: HD texture packs (P113/P114/P144 format) and render plugins (cvs2-4k-upscale: render_scale) load in the native program from <save dir>/plugins, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use).",
-    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole; the native program draws with the installed HD pack and at 4x with the 4K render plugin, with no frame late by more than one period from pack decodes in the st00 fight.",
-    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650.",
+    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared.",
+    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
+    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650. 2026-12-05: render plugins and texture packs split out to P198 (user asked for their own ticket).",
     "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P198",
+    "order": 78.65,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P165"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/plugins.md",
+     "docs/native-port.md section 3 (Native frames on the host renderer; macOS app and launcher)",
+     "port/tools/wasm_host_hal.c",
+     "port/recomp/plugins.cpp",
+     "port/recomp/texpack.cpp"
+    ],
+    "title": "Native game applies render plugins and HD texture packs",
+    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); render plugins (cvs2-4k-upscale) and texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/plugins.cpp, game_config.cpp, texpack.cpp), so the launcher marks them 'not applied by the native game yet'. Bring both to the native program: read enabled render and texture-pack plugins from <save dir>/plugins.json with the same rules (one active of each, first by id); render_scale (1-5, fit; game.ini render_scale above 1 wins, as in the recomp) and texture_filter (sprite/poly modes) reach the HAL target (nh_hal_create already takes a scale) and its texture sampling; HD pack textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for kinds the native game applies. Split from P154 on 2026-12-05.",
+    "done_when": "With the launcher, enabling cvs2-4k-upscale draws the native game at 4x (fit) with its filters and disabling it returns to 1x; enabling the HD texture pack draws its textures in menus and the st00 fight with no frame late by more than one period from pack decodes; a refused or second plugin of a kind is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
+    "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
    {
     "id": "P183",
