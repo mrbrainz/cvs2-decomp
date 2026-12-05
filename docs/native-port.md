@@ -787,8 +787,8 @@ The launcher window has three parts:
   escape the folder are refused.
   - Each mod can be turned on or off (writes `plugins.json`, sorted) or removed (folder deleted after a dialog).
   - The list shows refusals and conflicts both ways. When two gameplay mods are on, it notes that only the first
-    by id applies. Render and texture-pack mods install but are marked "not applied by the native game yet"
-    (P154/P114).
+    by id applies. Render and texture-pack mods install but are marked "not applied by the native game yet":
+    the native player reads only gameplay plugins; render plugins and texture packs are P198.
 - **Play.** Runs `cvs2-game --play` with the `PORT_*` environment cleared (except `PORT_SAVE_DIR`) and
   `PORT_NO_DIALOG=1`, in the game.ini folder, logging to `<save>/last-run.log`. The launcher hides while the game
   runs. When the game exits, the launcher comes back with any new report (crash or freeze kind, a Show report
@@ -798,7 +798,7 @@ Folders follow the player: game.ini in `PORT_SAVE_DIR` or the per-user folder; p
 save dir (game.ini `save=`, else the same folder). Tests: `make -C port launchertest` covers game.ini editing, disc
 checks, import from a folder and zips, refusals, unsafe zips, enable, disable, replace, remove and conflicts on
 generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too. Not covered
-yet: 4K render plugins at the HAL (P154).
+yet: render plugins and texture packs in the native game (P198).
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
