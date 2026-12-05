@@ -616,25 +616,6 @@
     "note": "2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md."
    },
    {
-    "id": "P160",
-    "order": 78.51,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P153"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 3",
-     "port/recomp/README.md Player executable (P96)"
-    ],
-    "title": "Native player config and crash reports",
-    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, audio with P155, input with P190 and P100.",
-    "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
-    "origin": "Split from P153 (2026-11-27)"
-   },
-   {
     "id": "P162",
     "order": 78.53,
     "phase": "Q11",
@@ -1213,6 +1194,7 @@
    "P156",
    "P157",
    "P158",
+   "P160",
    "P161",
    "P164",
    "P165",
