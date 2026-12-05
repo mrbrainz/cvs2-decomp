@@ -2355,6 +2355,26 @@
   "note": "2026-11-27: b1f3ee6d, 34234c31. The matched main and CS_System_Init drive the loop (port/game/guest_main.c); port_host_sleep import replaces the busy-wait (1.1 s CPU in an 11.9 s run). boottest-native passes both card states and w2c2, dumps unchanged, 17 -> 13 holes. Frame work wall time is higher when sleeping (docs/native-port.md section 3). Config and crash reports are P160."
  },
  {
+  "id": "P160",
+  "order": 78.51,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P153"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 3",
+   "port/recomp/README.md Player executable (P96)"
+  ],
+  "title": "Native player config and crash reports",
+  "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, audio with P155, input with P190 and P100.",
+  "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
+  "note": "2026-12-05: done (e5a02342). port/tools/wasm_host_player.c: player mode on --play/--disc/--save or with no PORT_* variable (harness runs unchanged); game.ini in the recomp's folder (per-user, ./save, PORT_SAVE_DIR) with disc= and save=, other keys kept, the recomp keeps save=; env > command line > game.ini > defaults; a missing disc exits 2 and is not saved. Reports in <save>/reports/<time>-<kind>/ (report.txt: kind, message, frame, build, translator, PORT_* settings; game.ini copy) on trap, abort, stack overflow, host signals and freezes (PORT_STALL_SECONDS, default 10); frame via the new import port_host_frame; PORT_FORCE_FAIL=trap@N|freeze@N. make -C port playertest covers both, plus test, savetest, paritytest (701 flips equal), test_wasm_native.py. Not carried over from the recomp's P102: pad session, cards and last frame in reports, replay tool. Recomp build not rerun (game_config.cpp syntax-checked only). docs/native-port.md section 3 'Native player config and reports'.",
+  "origin": "Split from P153 (2026-11-27)"
+ },
+ {
   "id": "P161",
   "order": 78.52,
   "phase": "Q11",
