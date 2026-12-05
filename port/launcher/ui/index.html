@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capcom vs. SNK 2</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f5f5f7; --card: #fff; --fg: #1d1d1f; --dim: #6e6e73; --line: #d2d2d7;
+          --accent: #c8202a; --ok: #1a7f37; --warn: #b35900; --bad: #c8202a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1c1e; --card: #2c2c2e; --fg: #f5f5f7; --dim: #a1a1a6; --line: #3a3a3c; --accent: #ff5a4d;
+            --ok: #3fb950; --warn: #f0a030; --bad: #ff6a5d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg);
+         color: var(--fg); -webkit-user-select: none; user-select: none; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 24px 28px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; margin: 0; flex: 1; }
+  .play { font-size: 17px; font-weight: 600; padding: 10px 30px; border-radius: 10px; border: 0; cursor: pointer;
+          background: var(--accent); color: #fff; }
+  .play:disabled { opacity: .45; cursor: default; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 10px; display: flex; align-items: center; }
+  section h2 span { flex: 1; }
+  .path { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; -webkit-user-select: text; user-select: text; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button.s { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 7px; border: 1px solid var(--line);
+             background: transparent; color: var(--fg); cursor: pointer; }
+  button.s:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .msg { margin-top: 8px; font-size: 13px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .dim { color: var(--dim); }
+  .plugin { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .plugin:first-child { border-top: 0; }
+  .plugin .info { flex: 1; min-width: 0; }
+  .plugin .name { font-weight: 600; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin-left: 6px; }
+  .switch { position: relative; width: 38px; height: 22px; flex: none; margin-top: 2px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: .15s; cursor: pointer; }
+  .switch i::after { content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%; background: #fff; transition: .15s; }
+  .switch input:checked + i { background: var(--ok); }
+  .switch input:checked + i::after { left: 18px; }
+  .switch input:disabled + i { opacity: .4; cursor: default; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; text-align: center; color: var(--dim); margin-top: 10px; font-size: 13px; }
+  body.dragging #drop { border-color: var(--accent); color: var(--fg); }
+  .confirm { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: var(--accent); }
+  footer { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  #banner:empty { display: none; }
+  #banner { border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; background: color-mix(in srgb, var(--bad) 12%, var(--card)); border: 1px solid var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Capcom vs. SNK 2</h1>
+    <button class="play" id="play" disabled>Play</button>
+  </header>
+  <div id="banner"></div>
+
+  <section>
+    <h2><span>Disc</span></h2>
+    <div class="path" id="disc">…</div>
+    <div class="msg" id="discmsg"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="s" id="pickiso">Choose disc image…</button>
+      <button class="s" id="pickdir">Choose disc folder…</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Mods</span><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></h2>
+    <div id="staged"></div>
+    <div id="plugins"></div>
+    <div id="drop">Drop a .cvs2plugin, .zip or plugin folder here to import it</div>
+  </section>
+
+  <section>
+    <h2><span>Saves and settings</span><button class="s" id="savedir">Show in Finder</button></h2>
+    <div class="path" id="save">…</div>
+  </section>
+
+  <footer>Built on this computer from your own disc. It contains code derived from the disc: keep it to yourself, don't share or upload it.</footer>
+</main>
+<script>
+const T = window.__TAURI__;
+const call = (cmd, args) => T.core.invoke(cmd, args);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
+let st = null, staged = null;
+
+function banner(text, report) {
+  $("banner").innerHTML = text ? esc(text) + (report ? ' <button class="s" id="rep">Show report</button>' : "") : "";
+  if (report) $("rep").onclick = () => call("reveal", {which: "report"}).catch(fail);
+}
+function fail(e) { banner(String(e)); }
+
+async function refresh() {
+  st = await call("state");
+  $("disc").textContent = st.disc || "None";
+  $("discmsg").innerHTML = st.disc_error ? `<span class="${st.disc ? "bad" : "warn"}">${esc(st.disc_error)}</span>`
+                                         : '<span class="ok">✓ Capcom vs. SNK 2 (SLUS-20246)</span>';
+  $("save").textContent = st.save_dir;
+  $("play").disabled = !!st.disc_error || !st.game || st.running;
+  $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
+  if (!st.game) banner("The game is missing from this app: rebuild it with make -C port app.");
+  const list = $("plugins");
+  if (st.plugins_error) { list.innerHTML = `<div class="bad">${esc(st.plugins_error)}</div>`; return; }
+  if (!st.plugins.length) { list.innerHTML = '<div class="dim">No mods installed.</div>'; return; }
+  list.innerHTML = st.plugins.map((p, i) => `
+    <div class="plugin">
+      <label class="switch"><input type="checkbox" data-i="${i}" ${p.enabled ? "checked" : ""} ${p.refused && !p.enabled ? "disabled" : ""}><i></i></label>
+      <div class="info">
+        <div><span class="name">${esc(p.name)}</span> <span class="dim">${esc(p.version)}</span><span class="tag">${esc(p.kind || "?")}</span></div>
+        ${p.description ? `<div class="dim">${esc(p.description)}</div>` : ""}
+        ${p.author ? `<div class="dim">by ${esc(p.author)}</div>` : ""}
+        ${p.refused ? `<div class="bad">Refused by the game: ${esc(p.refused)}</div>` : ""}
+        ${p.note ? `<div class="warn">${esc(p.note)}</div>` : ""}
+      </div>
+      <button class="s" data-rm="${i}">Remove</button>
+    </div>`).join("");
+  list.querySelectorAll("input[data-i]").forEach(el => el.onchange = () =>
+    call("set_enabled", {id: st.plugins[el.dataset.i].folder, on: el.checked}).then(refresh, e => { fail(e); refresh(); }));
+  list.querySelectorAll("button[data-rm]").forEach(el => el.onclick = () => {
+    const p = st.plugins[el.dataset.rm];
+    call("remove_plugin", {id: p.folder, name: p.name}).then(refresh, fail);
+  });
+}
+
+function showStaged(s) {
+  if (staged) call("discard_plugin", {staging: staged.staging});
+  staged = s;
+  if (!s) { $("staged").innerHTML = ""; return; }
+  $("staged").innerHTML = `<section class="confirm">
+      <div><b>${esc(s.name)}</b> ${esc(s.version)} <span class="tag">${esc(s.kind)}</span></div>
+      <div class="dim">${s.replaces != null ? `Replaces the installed version ${esc(s.replaces)}.` : "New mod."}</div>
+      <div class="row" style="margin-top:8px"><button class="s" id="inst">Install and turn on</button>
+      <button class="s" id="inst0">Install</button><button class="s" id="cancel">Cancel</button></div></section>`;
+  const go = enable => call("install_plugin", {staging: s.staging, enable}).then(() => { staged = null; showStaged(null); banner(""); refresh(); }, fail);
+  $("inst").onclick = () => go(true);
+  $("inst0").onclick = () => go(false);
+  $("cancel").onclick = () => showStaged(null);
+}
+const stageResult = p => p.then(s => { if (s) { banner(""); showStaged(s); } }, fail);
+
+$("pickiso").onclick = () => call("pick_disc", {folder: false}).then(() => { banner(""); refresh(); }, fail);
+$("pickdir").onclick = () => call("pick_disc", {folder: true}).then(() => { banner(""); refresh(); }, fail);
+$("addzip").onclick = () => stageResult(call("pick_plugin", {folder: false}));
+$("adddir").onclick = () => stageResult(call("pick_plugin", {folder: true}));
+$("savedir").onclick = () => call("reveal", {which: "save"}).catch(fail);
+$("play").onclick = () => { banner(""); call("play").then(refresh, fail); };
+
+T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) stageResult(call("stage_plugin", {path: e.payload[0]})); });
+T.event.listen("tauri://drag-enter", () => document.body.classList.add("dragging"));
+T.event.listen("tauri://drag-leave", () => document.body.classList.remove("dragging"));
+T.event.listen("game-exit", e => { banner(e.payload.message, e.payload.report); refresh(); });
+window.addEventListener("focus", () => refresh().catch(fail));
+refresh().catch(fail);
+</script>
+</body>
+</html>

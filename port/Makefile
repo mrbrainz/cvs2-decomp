@@ -217,7 +217,7 @@ clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs savetest playertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs savetest playertest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -404,6 +404,14 @@ savetest:
 # P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless
 playertest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/player_test.sh
+
+# P105: build/app/CvS2.app, the launcher (port/launcher: disc, mods, play) with the native game from
+# bootslice-native inside it (run that first; it is not rebuilt here). Contains code derived from your disc: never
+# publish or commit it. launchertest: the launcher's file operations (cargo test, generated fixtures).
+app:
+	tools/make_app.sh
+launchertest:
+	cd launcher && cargo test --offline -q
 
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;
 # WASM_TRANSLATOR=wasm2c from wabt, or w2c2). Passes when the dumped state equals the node run's.
