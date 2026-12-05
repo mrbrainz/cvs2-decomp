@@ -51,12 +51,12 @@ for m in ${*:-$ALL}; do
   grep -a "stopped\|hole\|native rc\|Abort\|out of" nat_$m/run.log | grep -v flLockTexture | tail -4
   [ $REC = 1 ] && grep -a "recomp rc\|Unimplemented\|STALL" rec_$m/probe.log | tail -2
   if [ "${NATIVE_ONLY:-0}" != 1 ]; then
-    CHECK="--allow $ALLOW --entry modes/$m"; [ "${PARITY_STRICT:-0}" = 1 ] && CHECK="$CHECK --strict"
-    python3 "$R/port/tools/parity.py" trace nat_$m/trace.csv "$REF/trace.csv" $CHECK > nat_$m/parity.txt 2>&1 || FAIL=1
+    CHECK=(--allow "$ALLOW" --entry modes/$m); [ "${PARITY_STRICT:-0}" = 1 ] && CHECK+=(--strict)
+    python3 "$R/port/tools/parity.py" trace nat_$m/trace.csv "$REF/trace.csv" "${CHECK[@]}" > nat_$m/parity.txt 2>&1 || FAIL=1
     tail -9 nat_$m/parity.txt
     SLOG="$REF/sound.log"; [ -s "$SLOG" ] || SLOG="$REF/probe.log"
-    PCM=; [ -s "$REF/sound.pcm" ] && [ -s nat_$m/sound.pcm ] && PCM="--pcm nat_$m/sound.pcm $REF/sound.pcm"
-    python3 "$R/port/tools/parity.py" sound nat_$m/run.log "$SLOG" $PCM $CHECK > nat_$m/sound.txt 2>&1 || FAIL=1
+    PCM=(); [ -s "$REF/sound.pcm" ] && [ -s nat_$m/sound.pcm ] && PCM=(--pcm nat_$m/sound.pcm "$REF/sound.pcm")
+    python3 "$R/port/tools/parity.py" sound nat_$m/run.log "$SLOG" "${PCM[@]}" "${CHECK[@]}" > nat_$m/sound.txt 2>&1 || FAIL=1
     tail -7 nat_$m/sound.txt
   fi
 done

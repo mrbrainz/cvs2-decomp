@@ -167,6 +167,12 @@ def record_recomp(args):
                 print("%s: probe rc=%d" % (entry, rc), flush=True)
                 results.append((entry, rc, command))
     manifest = load(base)
+    inputs = base / "inputs"                                # the start cards (port/recomp/mc0,1: local, untracked)
+    if not inputs.exists():
+        for card in ("mc0", "mc1"):
+            shutil.copytree(CARDS / card, inputs / card)
+        manifest["entries"]["inputs"] = entry_record(inputs, "recomp", None, "copy of port/recomp/mc0, mc1",
+                                                     "start cards of p68 and the modes", "memory cards the runs start from")
     for entry, rc, command in results:
         old = manifest["entries"].get(entry)
         rec = entry_record(base / entry, "recomp", build, command, "recomp reference (P200)", what(entry))

@@ -12,27 +12,27 @@ ENTRY=$1 RUN=$2 WASM=$3 MAP=$4
 [ -n "$WASM" ] || { sed -n 2,9p "$0"; exit 2; }
 REF=${PARITY_REF:-${PARITY_BASE:-$R/try/parity_baseline}/$ENTRY}
 [ -s "$REF/trace.csv" ] || { echo "parity_check: no baseline $REF (port/tools/parity_baseline.py record-recomp $ENTRY)"; exit 2; }
-P="python3 $R/port/tools/parity.py"
-CHECK="--allow $R/port/tools/parity_allow.txt --entry $ENTRY"; [ "${PARITY_STRICT:-0}" = 1 ] && CHECK="$CHECK --strict"
+P() { python3 "$R/port/tools/parity.py" "$@"; }
+CHECK=(--allow "$R/port/tools/parity_allow.txt" --entry "$ENTRY"); [ "${PARITY_STRICT:-0}" = 1 ] && CHECK+=(--strict)
 FAIL=0
 echo "== $ENTRY: $RUN against $REF"
-$P trace "$RUN/trace.csv" "$REF/trace.csv" $CHECK || FAIL=1
+P trace "$RUN/trace.csv" "$REF/trace.csv" "${CHECK[@]}" || FAIL=1
 for ref in "$REF"/ram_*.ram; do
   [ -e "$ref" ] || continue
   f=${ref##*/ram_}; f=${f%.ram}
   [ -s "$RUN/ram_$f.ram" ] || { echo "ram_$f.ram: no native dump (PORT_BOOT_RAMDUMP_FRAMES)"; FAIL=1; continue; }
-  $P ram "$RUN/ram_$f.ram" "$ref" --wasm "$WASM" --shadows "$RUN/ram_shadows.txt" ${MAP:+--map "$MAP"} $CHECK || FAIL=1
+  P ram "$RUN/ram_$f.ram" "$ref" --wasm "$WASM" --shadows "$RUN/ram_shadows.txt" ${MAP:+--map "$MAP"} "${CHECK[@]}" || FAIL=1
 done
 for ref in "$REF"/frame_*.png "$REF"/frame_*.ppm; do
   [ -e "$ref" ] || continue
   f=${ref##*/frame_}; f=${f%.*}
   shot=$(printf "%s/shot_%04d.ppm" "$RUN" "$f")
   [ -s "$shot" ] || { echo "frame $f: no native shot (PORT_BOOT_SHOTS)"; FAIL=1; continue; }
-  $P frame "$shot" "$ref" --name "$f" $CHECK || FAIL=1
+  P frame "$shot" "$ref" --name "$f" "${CHECK[@]}" || FAIL=1
 done
 SLOG="$REF/sound.log"; [ -s "$SLOG" ] || SLOG="$REF/probe.log"
 if [ -s "$SLOG" ] && [ -s "$RUN/run.log" ]; then
-  PCM=; [ -s "$REF/sound.pcm" ] && [ -s "$RUN/sound.pcm" ] && PCM="--pcm $RUN/sound.pcm $REF/sound.pcm"
-  $P sound "$RUN/run.log" "$SLOG" $PCM $CHECK || FAIL=1
+  PCM=(); [ -s "$REF/sound.pcm" ] && [ -s "$RUN/sound.pcm" ] && PCM=(--pcm "$RUN/sound.pcm" "$REF/sound.pcm")
+  P sound "$RUN/run.log" "$SLOG" "${PCM[@]}" "${CHECK[@]}" || FAIL=1
 fi
 exit $FAIL

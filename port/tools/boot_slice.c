@@ -191,8 +191,10 @@ static void report_timing(unsigned n) {
 
 /* The run ends at the title entry or the frame limit, from inside the guest's loop. */
 int port_mem_handles_peak(void);
+static FILE *state_trace;                         /* PORT_BOOT_STATE_HASH (below) */
 static void finish(void) {
     int i;
+    if (state_trace) fflush(state_trace);         /* P200: the wasm runtime's exit does not flush; rows were lost */
 #ifdef __EMSCRIPTEN__
     if (low_page_dirty()) exit(3);                /* the title-entry frame does not reach the flip */
 #endif

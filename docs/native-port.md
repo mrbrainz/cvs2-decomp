@@ -406,17 +406,42 @@ The slice records what the probe records, so one pad script run on both can be c
   symbol, counts as equal; two pointers outside the block (allocators differ) are not compared; data of library TUs
   and unowned splat data is shim-owned state and only counted. `adapters --objs` disassembles the build's objects
   to see whether a caller uses a result an adapter fills with 0 (following callers that return it).
-- `make -C port paritytest PARITY_RECOMP=<dir>` runs the title comparison. The recomp side, from the repository
-  root (empty cards, as P70):
+- `make -C port paritytest` runs the title comparison against the frozen baseline (below); `PARITY_RECOMP=<dir>`
+  compares with a live recomp run directory instead, while the recomp still exists (P202 removes it).
 
-```
-mkdir -p try/scratch/p158/recomp_title && cd try/scratch/p158/recomp_title && \
-  CVS2_PROBE_SECONDS=110 CVS2_PROBE_PAD=150:4000:4,700:0008:6 CVS2_PROBE_TITLE_ENTRY=entry.txt \
-  CVS2_PROBE_STATE_HASH=trace.csv CVS2_PROBE_PNG=title.png CVS2_PROBE_PNG_FLIP=60,156,300,457,458,600,700,701 \
-  CVS2_PROBE_RAMDUMP=ram PORT_HEADLESS=1 ../../../../port/build/recomp-O1/probe ../../../../disc/SLUS_202.46 ../../../../disc
-```
+**Frozen baselines (P200, 2026-12-05).** The recomp is being removed (user 2026-12-05), so what the native tests
+compared against was recorded once from the recomp build and is read from `try/parity_baseline/` (gitignored: RAM,
+frames and sound come from the disc; never commit them). The baselines are a regression aid, not a target: the native
+port may differ on purpose where it does better, and such a difference is accepted by an allow-list line with a
+reason or by re-recording the entry from the native build, never by forcing native code back.
 
-Its `entry.txt` starts with the P70 capture's bytes (the newer capture adds the PLW tail).
+| Entry | Run | Files | Read by |
+|---|---|---|---|
+| `title` | cold boot, pad `150:4000:4,700:0008:6`, empty cards, to the title entry (701 flips) | `trace.csv`, `ram_<flip>.ram` and `frame_<flip>.png` at 60, 156, 300, 457, 458, 600, 700, 701, `sound.log`, `sound.pcm`, `entry.txt` | `make -C port paritytest` |
+| `p68` | `port/recomp/p68_fight.pad`, recomp cards, 2,600 flips | as title, at 600, 793, 794, 1554, 1800, 2200, 2598 | `make -C port parityfight` (P155 sound, P154/P195 frames) |
+| `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `last.png`, `cards_after/` | `port/tools/mode_sweep.sh` (P157, P193) |
+| `inputs` | the start cards `port/recomp/mc0`, `mc1` (local, untracked) | `mc0/`, `mc1/` | re-recording after P202 |
+
+`manifest.json` gives each entry what it holds, its source (`recomp` or `native`), the build's SHA-256, the ELF's, the
+git commit, date, exact command (environment and probe arguments) and the reason; a re-recorded entry keeps the earlier
+ones in `history`. `sound.log` is the run's `[snd]` lines: `req` (every `sdRequestN`, `CVS2_SOUND_LOG=1`) and the
+recomp's `bgm start` notes; `sound.pcm` is the headless capture (48 kHz stereo s16le, one block a flip).
+
+- **Record from the recomp** (only while it builds; at most 3 probe runs at once):
+  `python3 port/tools/parity_baseline.py record-recomp [title p68 modes/<mode> ...]` (default: all).
+- **Re-record from the native build** for an intended change, from a native run directory (paritytest's
+  `try/scratch/p130/wasm`, parityfight's `try/scratch/p200/p68`, the sweep's `try/scratch/modes/nat_<mode>`):
+  `python3 port/tools/parity_baseline.py record-native modes/vs --from try/scratch/modes/nat_vs --reason "..."
+  --bin try/scratch/p151/wasm2c/boot_slice`. The entry before is kept as `<entry>.previous`; `show [ENTRY]` prints
+  the manifest and `check` that every file is there.
+- **Allow list** `port/tools/parity_allow.txt` (tracked: reasons only, no disc data): `ENTRY CHECK SELECTOR REASON`,
+  e.g. `modes/arcade trace *@17134- load latency (P183)`. `parity.py trace|ram|sound|frame --allow FILE --entry
+  ENTRY` reports allowed differences apart; `--strict` (`PARITY_STRICT=1` on the make targets and the sweep) exits 1
+  on any other. Without `PARITY_STRICT` the checks report as before.
+- **Checks** (`port/tools/parity_check.sh ENTRY RUN_DIR WASM [MAP]`): `trace`, `ram` per dump, `frame` (a native
+  `shot_NNNN.ppm` against the baseline PNG or PPM: pixels off by more than 8 in a channel), `sound` (the `req`
+  sequence in code, id, pan, priority and flip; BGM starts once the native log has them, P193; RMS per 200-flip
+  window and silence against the capture when both PCM files exist).
 
 **Title path (cold boot to `demo_wait00`, 701 flips).** Found and fixed on the way:
 
@@ -474,7 +499,9 @@ in the dumps at 790-795, besides the title-path ones:
 
 `port/tools/mode_sweep.sh` plays each mode pad (`port/recomp/modes/<mode>.pad`) on the native slice with strict holes
 (`PORT_BOOT_STRICT=1`: the first hole aborts the run) and on the recomp probe with the same pad, cards and HP test aid
-(`PORT_BOOT_ONE_HP`/`FULL_HP`, `CVS2_TEST_ONE_HP`/`FULL_HP`), then compares the state-hash traces. `hole_report`
+(`PORT_BOOT_ONE_HP`/`FULL_HP`, `CVS2_TEST_ONE_HP`/`FULL_HP`), then compares the state-hash traces. Since P200 the
+recomp side is the frozen `try/parity_baseline/modes/<mode>` (`LIVE_RECOMP=1` still runs the probe until P202), and
+the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). `hole_report`
 lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the shims or newlib supply). What it took:
 
 - **Inline-asm game code**: `CS_PauseMove072`/`082` are MWCC `static asm` bodies that the wasm build drops; host bodies
