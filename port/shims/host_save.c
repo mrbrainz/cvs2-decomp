@@ -7,6 +7,8 @@
  *     There is one save location; the second PS2 slot always reads as absent.
  *   - boot: auto_load loads system.sav (or writes a fresh one) in a single frame, with no window or message.
  *   - autosave: AutoSave writes at once with no window; it is always on. Unlock notices still show.
+ *   - edits: leaving the colour or groove editor with changes saves them, with no prompt; the EDIT description in
+ *     mode select no longer mentions a Memory Card.
  * Each function here wins over the matched one (port/tools/wasm_link.py "shim wins"), which stays linked as
  * <name>__matched. The PS2 flow comes back with PORT_SAVE_FLOW=card, and by default when PORT_BOOT_PAD replays a
  * pad script: those scripts were recorded against the recomp's card screens and must keep their timing. */
@@ -267,6 +269,11 @@ int bupLoadEditGrooveBuff(int port, int type) {
     return port ? SV_NOCARD : load_kind(0x19, 0);
 }
 
+/* Mode select: EDIT's description (menu_mes_tbl[14], src/cs_151DB0.c dc00_mes_disp) warned that a System File must
+ * exist on a Memory Card; the desktop game always has one. */
+extern char **menu_mes_tbl[];
+static char *edit_mes[3] = { "Your edits are saved automatically", "when you leave the editor.", "" };
+
 /* ---- boot: auto_load (src/auto.c) in one frame. Loaded: as auto_load04/05 (CS_ConfigSet). No file: a fresh one
  * is written, as answering yes in auto_load07/0a. Then auto_load10, with the auto save left on. ---- */
 void auto_load(void) {
@@ -279,6 +286,7 @@ void auto_load(void) {
     make_savedata(0);                                          /* the boot defaults, for RESET SAVE DATA */
     memcpy(default_image, RAM_FREE_WORK_START, sizeof default_image);
     have_default = 1;
+    menu_mes_tbl[14] = edit_mes;
     if (load_kind(0, 0) == SV_OK) {
         SYS8(ST_LOADED) = 1;
         CS_ConfigSet();
@@ -494,5 +502,58 @@ void op_model_006(void *wk) {
     if (CARD || w[0x22] != 4) return;
     w[2] = 0;                                              /* disp_on: no MEMORY CARD model */
     if (w[4] != 0x63) tr_c("RESET SAVE DATA", 262, SYS8(5) == 4 ? 0x10 : 0x14);
+}
+
+/* ---- edits save on leaving (desktop): no "exit without saving?" prompt. ---- */
+
+/* Colour edit (src/ce.c, cedit_main_jmp__84 by Sys->unk_000[5]: 4 save, 6 change character, 7 exit). With unsaved
+ * changes (color_edit_work.bytes[9]) exit and change-character run the game's own save step (ce_save, whose card
+ * screen is answered at once by memory_card_move here) and then go on from the menu as if nothing were unsaved. */
+extern union { signed char bytes[0x20]; } color_edit_work;
+void ce_menu__matched(void);
+void ce_ccng__matched(void);
+void ce_exit__matched(void);
+static signed char ce_after;                               /* 6 or 7: leave this way once the save is done */
+static int ce_leave(int item) {
+    if (CARD || !color_edit_work.bytes[9]) return 0;
+    ce_after = (signed char)item;
+    SYS8(5) = 4;
+    SYS8(6) = 0;
+    return 1;
+}
+void ce_ccng(void) { if (!ce_leave(6)) ce_ccng__matched(); }
+void ce_exit(void) { if (!ce_leave(7)) ce_exit__matched(); }
+void ce_menu(void) {
+    if (ce_after) {
+        signed char a = ce_after;
+        ce_after = 0;
+        if (!color_edit_work.bytes[9]) { SYS8(5) = a; return; }   /* a failed save keeps the game's prompt */
+    }
+    ce_menu__matched();
+}
+
+/* Groove edit (src/ge.c): groove_edit03 asks before leaving with changes (state 1); here both edit grooves are
+ * stored as the game's save does (restore_gr_sub into CS_Groove_Work, gr_diff_w updated), the system file is written,
+ * and the editor leaves as on YES (state 2). */
+typedef struct { short money; signed char unk2, gauge, sys0[6], sys1[10]; } GrooveWork;
+extern GrooveWork CS_Groove_Work[2], gr_diff_w[2];
+extern signed char ge_gauge[2], ge_sys0_buff[][7], ge_sys1_buff[][10], ge_buyable;
+extern short ge_money[2];
+void groove_edit03__matched(void);
+void groove_edit03(void) {
+    int i, k;
+    if (CARD || SYS8(4) != 1) { groove_edit03__matched(); return; }
+    ge_buyable = 1;
+    for (i = 0; i < 2; i++) {
+        GrooveWork *g = &CS_Groove_Work[i];
+        g->gauge = ge_gauge[i];
+        g->money = ge_money[i];
+        for (k = 0; k < 6; k++) g->sys0[k] = ge_sys0_buff[i][k] ^ 1;
+        for (k = 0; k < 10; k++) g->sys1[k] = ge_sys1_buff[i][k] ^ 1;
+        g->unk2 = CS_Option_Work[0x4F] != 0;
+        gr_diff_w[i] = *g;
+    }
+    save_kind(0);
+    SYS8(4) = 2;
 }
 #endif

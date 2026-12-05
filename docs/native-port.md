@@ -730,6 +730,16 @@ A fighter walked to the left wall broke up in the native fight. flTransSS adds t
 - **After** (wasm2c, windowed, fight frames): st00 67 copies a frame (st01 53); end_frame 19-21 -> about 1 ms; period median 33.3 -> 16.67 ms; per-300-frame max 19-22 ms, one st00 window 31 ms (st01: no more 34-43 ms spikes). Period p95 is 17.4-18.9 ms. Pacing sleeps to absolute 59.94 Hz ticks (`port_wait_vsync`), so the period is tick-to-flip and varies with each frame's work. The guest slept before every st00 fight tick (minimum 0.13 ms, median 7.7 ms), so no frame missed one. The pre-fight menus at baseline had the same p95 spread (17.4-19.5 ms). Host work in the st00 fight is about 9 ms a frame (16.68 minus the median sleep) against about 6 ms in P196; the added cost is the level stamping (profile: `lv_prim`).
 - **Equal to the CPU raster.** Headless readback (`PORT_HEADLESS=1`, `PORT_BOOT_SHOTS`): st00 and st01 fight frames 2600-4399 (10 each) and title frames 100-700 (11, including the 3D ranking) are byte-identical to `PORT_GPU=0`. `make -C port test`, `gputest`, `gpumixedtest` and `paritytest` pass.
 
+### Saves like a desktop app (P191, 2026-12-05)
+
+Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
+- **Storage.** The game still builds and checks its own images (`make_savedata`, `anal_vms_image`, src/vms.c). The bup/Vms calls are answered from plain files in `port_save_dir()` (per-user folder; `PORT_SAVE_DIR` overrides): system.sav (0x13A0: options, records, unlocks, colour and groove edits), replay0-9.sav, network.sav, written as `.tmp` then renamed. One save location; the second PS2 slot reads as absent.
+- **Boot and autosave.** `auto_load` loads system.sav, or writes a fresh one, in one frame with no window. `AutoSave` writes at once and is always on. Unlock notices still show.
+- **Options.** Entry 4 draws RESET SAVE DATA in the game font (grey, white under the cursor) instead of the MEMORY CARD art. It opens a yes/no screen (NO first); YES deletes the files and reloads the image `make_savedata` built before the first load (the boot defaults).
+- **Edits.** `memory_card_move` saves or loads system data and edits at once. Leaving the colour editor (EXIT, CHARACTER CHANGE) with unsaved changes runs the game's own save step (`ce_save`) and then leaves, with no prompt. Leaving the groove editor with changes stores both edit grooves as `mode_save` does and writes system.sav, with no prompt. The mode select EDIT description (`menu_mes_tbl[14]`) says edits are saved on leaving, not that a System File must be on a Memory Card.
+- **Replays.** The card picker goes; the ten slot headers are read and the replay mode's own slot screen follows.
+- **Checks.** `make -C port savetest` (port/tools/save_roundtrip.sh: autosave on leaving Options, reload, RESET YES, reload). Headless frames (`PORT_BOOT_SHOTS`) of boot, Options, reset, colour edit exit and VS replay save/load show no card wording. `paritytest` is unchanged (card flow).
+
 ## 4. PS2Recomp services and their native replacements
 
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55
@@ -760,7 +770,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | IOP, SIF, RPC, IRX loading (`sif_load_module`, P109) | none | none |
 | Sound driver HLE (`sd*N`, `adxf_open_ck`; `sound_hle.cpp` over `host_snd.c`) | call `host_snd.c` directly | P155 |
 | Pad (`scePad*` runtime handlers, `host_pad`) | `host_pad` / `host_padglue` | P155 |
-| Memory card (`sceMc*`) | `host_mcglue` / `stubs_mc` | P155 |
+| Memory card (`sceMc*`) | desktop save files, `host_save.c` (section 3 "Saves like a desktop app"); `host_mcglue` / `stubs_mc` for the card flow | P191 |
 | CD and disc image (`sceCd*`, P97) | `host_file`, `host_iso` | P155 |
 | Native matched bodies (P85) | all bodies are native | none |
 | Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the native host; parity harness against the recomp | P160, P158 |
