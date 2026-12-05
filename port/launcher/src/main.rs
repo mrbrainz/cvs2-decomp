@@ -1,0 +1,233 @@
+//! P105/P146: the launcher window of CvS2.app. It picks the disc, installs, removes, enables and disables plugins
+//! (file operations in lib.rs), and starts the native game (`cvs2-game` next to this executable, or
+//! `CVS2_GAME_BIN`) as the player: `--play`, the PORT_* environment cleared (PORT_SAVE_DIR kept for tests),
+//! working directory the game.ini folder, dialogs off (the launcher shows the outcome). The game's output goes to
+//! `<save dir>/last-run.log`. The launcher hides while the game runs and comes back when it exits.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use cvs2_launcher as core;
+use serde::Serialize;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+
+static RUNNING: AtomicBool = AtomicBool::new(false);
+
+#[derive(Serialize)]
+struct State {
+    ini_dir: String,
+    save_dir: String,
+    disc: Option<String>,
+    disc_error: String,
+    plugins: Vec<core::Plugin>,
+    plugins_error: String,
+    game: Option<String>,
+    running: bool,
+}
+
+fn game_bin() -> Option<PathBuf> {
+    if let Ok(b) = std::env::var("CVS2_GAME_BIN") {
+        return Some(PathBuf::from(b)).filter(|p| p.is_file());
+    }
+    let exe = std::env::current_exe().ok()?;
+    Some(exe.parent()?.join("cvs2-game")).filter(|p| p.is_file())
+}
+
+fn dirs() -> (PathBuf, PathBuf) {
+    let ini = core::ini_dir();
+    let save = core::save_dir(&ini);
+    (ini, save)
+}
+
+#[tauri::command]
+fn state() -> State {
+    let (ini, save) = dirs();
+    let disc = core::get_disc(&ini);
+    let disc_error = match &disc {
+        None => "No disc chosen yet.".into(),
+        Some(d) => core::check_disc(Path::new(d)).err().unwrap_or_default(),
+    };
+    let (plugins, plugins_error) = match core::list(&save) {
+        Ok(p) => (p, String::new()),
+        Err(e) => (vec![], e),
+    };
+    State {
+        ini_dir: ini.to_string_lossy().into(),
+        save_dir: save.to_string_lossy().into(),
+        disc,
+        disc_error,
+        plugins,
+        plugins_error,
+        game: game_bin().map(|p| p.to_string_lossy().into()),
+        running: RUNNING.load(Ordering::SeqCst),
+    }
+}
+
+/// Opens a file picker for the disc image (`folder`: a picker for an extracted disc folder) and saves it.
+#[tauri::command]
+async fn pick_disc(app: AppHandle, folder: bool) -> Result<bool, String> {
+    let d = app.dialog().file().set_title("Choose your Capcom vs. SNK 2 disc (SLUS-20246)");
+    let picked = if folder { d.blocking_pick_folder() } else { d.add_filter("Disc image", &["iso", "ISO"]).blocking_pick_file() };
+    let Some(p) = picked else { return Ok(false) };
+    let p = p.into_path().map_err(|e| e.to_string())?;
+    core::set_disc(&core::ini_dir(), &p)?;
+    Ok(true)
+}
+
+/// A picker for a plugin (.cvs2plugin / .zip, or a folder), then the staged result for the confirm step.
+#[tauri::command]
+async fn pick_plugin(app: AppHandle, folder: bool) -> Result<Option<core::Staged>, String> {
+    let d = app.dialog().file().set_title("Choose a plugin");
+    let picked = if folder { d.blocking_pick_folder() } else { d.add_filter("Plugin", &["cvs2plugin", "zip"]).blocking_pick_file() };
+    let Some(p) = picked else { return Ok(None) };
+    let p = p.into_path().map_err(|e| e.to_string())?;
+    core::stage(&dirs().1, &p).map(Some)
+}
+
+#[tauri::command]
+fn stage_plugin(path: String) -> Result<core::Staged, String> {
+    core::stage(&dirs().1, Path::new(&path))
+}
+
+#[tauri::command]
+fn install_plugin(staging: String, enable: bool) -> Result<String, String> {
+    let save = dirs().1;
+    let id = core::commit_install(&save, Path::new(&staging))?;
+    if enable {
+        core::set_enabled(&save, &id, true)?;
+    }
+    Ok(id)
+}
+
+#[tauri::command]
+fn discard_plugin(staging: String) {
+    core::discard(&dirs().1, Path::new(&staging));
+}
+
+#[tauri::command]
+fn set_enabled(id: String, on: bool) -> Result<(), String> {
+    core::set_enabled(&dirs().1, &id, on)
+}
+
+#[tauri::command]
+async fn remove_plugin(app: AppHandle, id: String, name: String) -> Result<bool, String> {
+    let yes = app
+        .dialog()
+        .message(format!("Remove {name}? Its folder is deleted; import it again to get it back."))
+        .title("Remove plugin")
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom("Remove".into(), "Cancel".into()))
+        .blocking_show();
+    if !yes {
+        return Ok(false);
+    }
+    core::remove(&dirs().1, &id)?;
+    Ok(true)
+}
+
+/// Shows a folder in Finder (Explorer, the file manager): "save" or "report" (the newest report).
+#[tauri::command]
+fn reveal(which: String) -> Result<(), String> {
+    let save = dirs().1;
+    let path = match which.as_str() {
+        "report" => core::latest_report(&save).ok_or("no reports")?,
+        "plugins" => core::plugins_dir(&save),
+        _ => save,
+    };
+    std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+    let opener = if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "explorer" } else { "xdg-open" };
+    Command::new(opener).arg(&path).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[derive(Serialize, Clone)]
+struct Exit {
+    code: Option<i32>,
+    message: String,
+    report: Option<String>,
+}
+
+/// The last `[host]` lines of the run's log: the player's own error messages.
+fn host_message(log: &Path) -> String {
+    let text = std::fs::read_to_string(log).unwrap_or_default();
+    let lines: Vec<&str> = text.lines().filter(|l| l.starts_with("[host]") && !l.starts_with("[host] player:")).collect();
+    lines.iter().rev().take(3).rev().map(|l| l.trim_start_matches("[host] ")).collect::<Vec<_>>().join("\n")
+}
+
+#[tauri::command]
+fn play(app: AppHandle) -> Result<(), String> {
+    let bin = game_bin().ok_or("The game is missing from this app: rebuild it with make -C port app")?;
+    let (ini, save) = dirs();
+    let disc = core::get_disc(&ini).ok_or("Choose your disc first.")?;
+    core::check_disc(Path::new(&disc))?;
+    if RUNNING.swap(true, Ordering::SeqCst) {
+        return Err("The game is already running.".into());
+    }
+    std::fs::create_dir_all(&save).map_err(|e| e.to_string())?;
+    let log = save.join("last-run.log");
+    let out = std::fs::File::create(&log).map_err(|e| format!("cannot write {}: {e}", log.display()))?;
+    let mut cmd = Command::new(&bin);
+    cmd.arg("--play").current_dir(&ini).stdin(Stdio::null()).stdout(out.try_clone().map_err(|e| e.to_string())?).stderr(out);
+    for (k, _) in std::env::vars() {
+        if k.starts_with("PORT_") && k != "PORT_SAVE_DIR" {
+            cmd.env_remove(k);
+        }
+    }
+    cmd.env("PORT_NO_DIALOG", "1");
+    let before = core::latest_report(&save);
+    let mut child = cmd.spawn().map_err(|e| {
+        RUNNING.store(false, Ordering::SeqCst);
+        format!("cannot start the game: {e}")
+    })?;
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+    std::thread::spawn(move || {
+        let status = child.wait();
+        RUNNING.store(false, Ordering::SeqCst);
+        let code = status.as_ref().ok().and_then(|s| s.code());
+        let report = core::latest_report(&save).filter(|r| Some(r) != before.as_ref());
+        let message = match (code, &report) {
+            (Some(0), None) => String::new(),
+            (_, Some(r)) => {
+                let kind = r.file_name().and_then(|n| n.to_str()).and_then(|n| n.rsplit('-').next()).unwrap_or("error").to_string();
+                format!("The game stopped ({kind}). A report was written to {}.", r.display())
+            }
+            (Some(2), None) => host_message(&log),
+            _ => format!("The game stopped unexpectedly (exit {}). Its output is in {}.", code.map_or("signal".into(), |c| c.to_string()), log.display()),
+        };
+        let _ = app.emit("game-exit", Exit { code, message, report: report.map(|r| r.to_string_lossy().into()) });
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.show();
+            let _ = w.set_focus();
+        }
+    });
+    Ok(())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .on_window_event(|w, e| {
+            if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = e {
+                let paths: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into()).collect();
+                let _ = w.emit("dropped", paths);
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            state,
+            pick_disc,
+            pick_plugin,
+            stage_plugin,
+            install_plugin,
+            discard_plugin,
+            set_enabled,
+            remove_plugin,
+            reveal,
+            play
+        ])
+        .run(tauri::generate_context!())
+        .expect("launcher failed to start");
+}

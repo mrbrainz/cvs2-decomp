@@ -1,0 +1,3 @@
+# Build output stays out of tracked folders: <repo>/build/launcher (gitignored).
+[build]
+target-dir = "../../build/launcher"

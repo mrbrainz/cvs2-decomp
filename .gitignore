@@ -60,3 +60,7 @@ port/recomp/*.png
 CvS2PRO/
 # quarantined debris
 trash/
+
+# P105 launcher: generated icons and schemas (build output goes to build/launcher)
+port/launcher/icons/
+port/launcher/gen/
