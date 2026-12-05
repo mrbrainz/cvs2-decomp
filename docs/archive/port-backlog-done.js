@@ -2688,6 +2688,25 @@
   "origin": "P196 measurements (2026-12-04); user asked for it next on the board."
  },
  {
+  "id": "P196",
+  "order": 78.723,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Audio",
+  "read": [
+   "docs/native-port.md Native sound (P155)",
+   "port/shims/host_snd.c",
+   "port/tools/wasm_host_audio.c"
+  ],
+  "title": "Native sound glitches badly in a fight on the Shanghai stage (rotating background)",
+  "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): in a fight on the stage with the rotating background the sound glitched badly. The stage is Shanghai (user, 2026-12-04; still glitching after P195); its stage id is UNVERIFIED. Candidates, all UNVERIFIED: frames over budget on that stage starving the per-flip push (port_snd_pump, about 50 ms queued), or a stage-specific stream/voice path. Measure frame times and the host queue (PORT_SND_STATS-style log) on that stage, compare the request log and a PCM capture with the recomp, and fix it in the port.",
+  "done_when": "A windowed native fight on that stage plays without audible glitches (user confirms), the host queue never runs dry in a logged run there, and the headless P68 sound requests and PCM stay as in P155.",
+  "note": "2026-12-04: cause found and fixed (a0fd5ee0): the pump pushed one flip's share (about 800 frames) per flip, so any slow flip ran the device dry; it now refills the host queue to an adaptive target (2,400 frames, raised 1,600 at a time to 4,800 when the queue falls below half, decaying 1 a push), in pushes of up to 2,048 frames. Windowed sweep fights, dry pushes in the fight: st00 festival about 570 -> 4, st01 Shanghai (rotating background, the user's stage) 4 -> 0. Headless P68 trace, PCM and 74 requests identical; make -C port test passes (test_host_snd simulates 30 flips a second). Left: the user listens to a windowed Shanghai fight (could not yet), then close. Frame-rate cause filed as P197. 2026-12-05: the user listened to a windowed Shanghai fight: sound is fine. Done.",
+  "origin": "User playtest of P190 (2026-12-04)."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
