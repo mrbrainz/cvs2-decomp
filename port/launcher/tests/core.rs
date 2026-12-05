@@ -88,6 +88,7 @@ fn disc_checks() {
     assert!(check_disc(&d.join("junk.iso")).unwrap_err().contains("not a disc image"));
     assert!(check_disc(&d.join("empty")).unwrap_err().contains("no PS2 folder"));
     assert!(check_disc(&d.join("missing.iso")).is_err());
+    assert!(check_disc(Path::new("disc")).unwrap_err().contains("relative"));
     let ini = d.join("ini");
     assert!(set_disc(&ini, &d.join("other.iso")).is_err());
     assert_eq!(get_disc(&ini), None);
