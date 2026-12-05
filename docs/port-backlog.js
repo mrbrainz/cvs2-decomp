@@ -151,7 +151,7 @@
     "order": 53.5,
     "phase": "Q9",
     "size": "S",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P155",
      "P160",
@@ -167,7 +167,7 @@
     "title": "macOS app bundle for the locally built native game",
     "description": "Wrap the locally built native program (wasm32 module translated to C, built from the user's own disc) in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by one build command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
     "done_when": "Double-clicking the bundle starts the native game from the configured ISO with sound, controllers and saves working, and the bundle is gitignored and outside tracked paths.",
-    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100)."
+    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100). 2026-12-05: started before P191 was Done (user). The user chose a launcher over a one-time ISO picker, so the bundle is the P146 Tauri launcher with the game inside: `make -C port app` (port/tools/make_app.sh) writes build/app/CvS2.app: the launcher (port/launcher: disc picker with the SLUS-20246 check, mods import/enable/disable/remove, Play) with cvs2-game, SDL3 bundled and relinked, Info.plist controller keys and an ad-hoc signature. launchertest, playertest on the bundled game and make -C port test pass (2235ec30); docs/native-port.md section 3 \"macOS app and launcher\". Left: the user double-clicks the bundle: picks the disc, plays with sound and a controller, saves persist."
    },
    {
     "id": "P103",
@@ -375,7 +375,7 @@
     "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
     "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
     "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the native game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
-    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin at the HAL (P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {

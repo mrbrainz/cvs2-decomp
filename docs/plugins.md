@@ -5,8 +5,8 @@ pack (P114) and gameplay packs such as a PRO pack. The vanilla port (no plugins)
 plugins do not have to keep the P68 hashes (user, 2026-11-27).
 
 A plugin is **data, not code**: a folder with a `plugin.json` manifest and its files. The player (`cvs2`) never loads
-a library from a plugin. Plugins are installed, removed, enabled and disabled by the launcher (cross-platform Tauri
-app, port backlog); the player only reads what the launcher wrote. Nothing in a plugin is committed if it is derived
+a library from a plugin. Plugins are installed, removed, enabled and disabled by the launcher (port/launcher, Tauri,
+the front of CvS2.app: docs/native-port.md section 3 "macOS app and launcher"); the player only reads what the launcher wrote. Nothing in a plugin is committed if it is derived
 from the disc (texture packs live outside the repo, see docs/hd-pipeline.md).
 
 `plugin.json` is the only plugin manifest format. The P26 `plugin.toml` loader and native plugin libraries were retired

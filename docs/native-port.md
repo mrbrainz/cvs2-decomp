@@ -761,6 +761,45 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
   report at frame 120; `freeze@120` with `PORT_STALL_SECONDS=2` gives exit 3 and a freeze report at frame 120.
   paritytest is equal (701 flips), `make -C port test`, savetest and test_wasm_native.py pass.
 
+### macOS app and launcher (P105 with P146, 2026-12-05)
+
+`make -C port app` (port/tools/make_app.sh) writes `build/app/CvS2.app` (gitignored). It takes the native game that
+`make -C port bootslice-native` built (it does not rebuild it) and prints that the bundle contains code derived from
+the user's disc, so it is never published, uploaded or committed. The bundle has these parts:
+- `Contents/MacOS/cvs2-launcher` is the launcher, a Tauri app in port/launcher. Its build output goes to
+  build/launcher. `icons/` is generated from icon.svg, our own art.
+- `Contents/MacOS/cvs2-game` is the native game. It is relinked to `Contents/Frameworks/libSDL3.0.dylib`, a copy
+  of Homebrew's library. The build checks that SDL3 needs only system libraries.
+- `Contents/Resources/NOT-FOR-DISTRIBUTION.txt` is a notice saying the bundle must not be shared.
+- Info.plist gets the controller keys from port/launcher/Info.plist (`GCSupportsControllerUserInteraction`,
+  `GCSupportedGameControllers`).
+- The whole bundle is signed ad hoc.
+
+The launcher window has three parts:
+- **Disc.** Pick an .iso or an extracted disc folder. An image must be ISO 9660 and name `SLUS_202.46` in its first
+  MiB; a folder must hold `PS2/`. The choice is saved as game.ini `disc=`, keeping every other line, as the
+  player's `ini_set` does. Play stays off until the disc checks out. A Finder launch therefore never reaches the
+  player's "No disc set" error.
+- **Mods.** Import a `.cvs2plugin` or `.zip` (plugin.json at its top or inside one top folder) or a folder, with a
+  picker or by drag-drop. The import is checked against the same rules as `host_gameplay.c` `apply_manifest`
+  (format 1, game, id, name, version, `min_engine` <= 2, the kind's object). It is staged in
+  `plugins/.staging-N` and installed after a confirm, which names any version it replaces. Zip entries that
+  escape the folder are refused.
+  - Each mod can be turned on or off (writes `plugins.json`, sorted) or removed (folder deleted after a dialog).
+  - The list shows refusals and conflicts both ways. When two gameplay mods are on, it notes that only the first
+    by id applies. Render and texture-pack mods install but are marked "not applied by the native game yet"
+    (P154/P114).
+- **Play.** Runs `cvs2-game --play` with the `PORT_*` environment cleared (except `PORT_SAVE_DIR`) and
+  `PORT_NO_DIALOG=1`, in the game.ini folder, logging to `<save>/last-run.log`. The launcher hides while the game
+  runs. When the game exits, the launcher comes back with any new report (crash or freeze kind, a Show report
+  button) or the player's `[host]` message (exit 2).
+
+Folders follow the player: game.ini in `PORT_SAVE_DIR` or the per-user folder; plugins and plugins.json in the
+save dir (game.ini `save=`, else the same folder). Tests: `make -C port launchertest` covers game.ini editing, disc
+checks, import from a folder and zips, refusals, unsafe zips, enable, disable, replace, remove and conflicts on
+generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too. Not covered
+yet: 4K render plugins at the HAL (P154).
+
 ### Saves like a desktop app (P191, 2026-12-05)
 
 Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
