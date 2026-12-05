@@ -364,7 +364,8 @@
     "status": "Backlog",
     "depends": [
      "P141",
-     "P198"
+     "P198",
+     "P199"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -373,9 +374,9 @@
      "docs/matching-dashboard.md (Tauri build)"
     ],
     "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
-    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
-    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the native game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
-    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198, now a dependency in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
+    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active texture pack or gameplay plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
+    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs the HD texture pack from a zip, enables it, launches the native game with it, disables it (vanilla textures), removes it, sets 4x in its Video section (P199), and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
@@ -690,16 +691,39 @@
     ],
     "row": "Port / Render/draw",
     "read": [
-     "docs/plugins.md",
+     "docs/plugins.md (texture packs)",
      "docs/native-port.md section 3 (Native frames on the host renderer; macOS app and launcher)",
      "port/tools/wasm_host_hal.c",
-     "port/recomp/plugins.cpp",
      "port/recomp/texpack.cpp"
     ],
-    "title": "Native game applies render plugins and HD texture packs",
-    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); render plugins (cvs2-4k-upscale) and texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/plugins.cpp, game_config.cpp, texpack.cpp), so the launcher marks them 'not applied by the native game yet'. Bring both to the native program: read enabled render and texture-pack plugins from <save dir>/plugins.json with the same rules (one active of each, first by id); render_scale (1-5, fit; game.ini render_scale above 1 wins, as in the recomp) and texture_filter (sprite/poly modes) reach the HAL target (nh_hal_create already takes a scale) and its texture sampling; HD pack textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for kinds the native game applies. Split from P154 on 2026-12-05.",
-    "done_when": "With the launcher, enabling cvs2-4k-upscale draws the native game at 4x (fit) with its filters and disabling it returns to 1x; enabling the HD texture pack draws its textures in menus and the st00 fight with no frame late by more than one period from pack decodes; a refused or second plugin of a kind is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
+    "title": "Native game applies HD texture packs",
+    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings).",
+    "done_when": "With the launcher, enabling the HD texture pack draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
+   },
+   {
+    "id": "P199",
+    "order": 78.66,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P105"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/plugins.md (render, texture_filter modes)",
+     "docs/native-port.md section 3 (macOS app and launcher; Native player config and reports)",
+     "port/launcher/src/lib.rs",
+     "port/tools/wasm_host_player.c",
+     "port/tools/wasm_host_hal.c",
+     "port/recomp/game_config.cpp",
+     "port/recomp/plugins.cpp"
+    ],
+    "title": "Render scale and texture filters become game settings; the render plugin kind is retired",
+    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). A render plugin carries nothing of its own: cvs2-4k-upscale is a plugin.json that sets render_scale fit and texture_filter sprite=nearest,poly=bilinear, switching engine features that are always in the game (GS/HAL scale P143, filters incl. Scale2x/4x). Make them settings. (1) game.ini keys, the game the only reader: render_scale (exists: auto|1-5|fit; auto = 1) and a new texture_filter (sprite=MODE,poly=MODE; modes native|nearest|bilinear|scale2x|scale4x, the CVS2_GS_TEXFILTER syntax; default native). Defaults stay 1x/native, the vanilla P68 parity reference. (2) The native player reads both and applies them: render_scale at the HAL target (nh_hal_create already takes a scale; fit = smallest whole multiple of 448 lines covering the display, as in the recomp), texture_filter in the HAL texture sampling; --render-scale on the command line for one run; CVS2_GS_TEXFILTER stays a dev override. (3) Launcher: a Video section (render scale, sprite filter, 3D filter, and a '4K, crisp sprites' preset equal to the old plugin: fit, nearest, bilinear) that writes game.ini keeping every other line. (4) Retire the render kind: launcher and native player refuse render manifests with 'render plugins are retired: use the Video settings'; when a render plugin is installed the launcher offers once to copy its values into game.ini and remove it; the recomp player refuses them with the same message and keeps its game.ini render_scale, gaining no texture_filter key (new features native only; CVS2_GS_TEXFILTER still works there). (5) docs/plugins.md: the render section becomes the game.ini keys; the plugin kinds are gameplay and texture-pack.",
+    "done_when": "The launcher's Video section sets 4x (and the preset) and the native game draws at that scale with those filters (boot log names the scale and filters and their source), 1x/native when reset; a render plugin is refused by the launcher, the native player and the recomp player with the retirement message, and the launcher's one-time migration moves an enabled cvs2-4k-upscale's values into game.ini; tests: launchertest (game.ini keys, refusal, migration), tools/test_recomp_plugins.py (refusal), a headless native run reading render_scale and texture_filter from game.ini; make -C port test and paritytest (defaults) pass.",
+    "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting, plan it as a ticket first."
    },
    {
     "id": "P183",
