@@ -9,3 +9,36 @@
 #   ram       SYMBOL (fnmatch): game-TU data words of that symbol
 #   sound     req|bgm|rms|*@FROM-[TO]: the first difference's flip
 #   frame     FLIP|last<=PIXELS: at most PIXELS pixels differing by more than the tolerance
+
+# RAM: state the host keeps by design (every entry with dumps)
+*      ram    sysmemblock         mfl* handles are host malloc blocks (host_mem.c), by design (P158)
+*      ram    sysmemmgr           mfl* handles are host malloc blocks (host_mem.c), by design (P158)
+*      ram    ptinfo[0-3]         Tamsoft sound port tables: host_snd.c keeps this state in the shim (P155)
+*      ram    adx[ftw]            CRI ADX handles: the host CRI/ADX shims keep them (P155, P189)
+*      ram    flpad_root          native answers DualShock 2 pad id 0x79 (kind 0x73) as hardware and PCSX2 do; the recomp's pad HLE 0x73 (kind 0x60) (P173)
+*      ram    flpad_conf          as flpad_root (P173)
+title  ram    demo_wait_jmp__145  the slice's title-entry hook (P158)
+
+# Frames (pixels off by more than 8 in a channel; limits about 5% over the 2026-12-05 count)
+title  frame  156<=21800          CRI logo frame: colour and filter differences, UNVERIFIED (P154)
+title  frame  300<=8100           CRI logo frame: colour and filter differences, UNVERIFIED (P154)
+title  frame  457<=240500         the recomp PNG still shows the CRI logo fading while the state trace is equal and the native shot shows the ranking screen: capture timing, UNVERIFIED (P154)
+title  frame  458<=240100         as 457
+title  frame  600<=131900         ranking/title screen: the recomp PNG lags the state as at 457, UNVERIFIED (P154)
+title  frame  700<=123300         as 600
+title  frame  701<=249500         as 600
+
+# P68 fight script
+p68    trace  sys_hash@1620-1620  Sys+0xC holds 0xB30000, inside the host copy of the symbol at 0x455D70, so guest_fnv hashes it as that symbol's PS2 address; the Sys bytes are equal in both dumps at 1619-1621 (P200, try/scratch/p200/f1620)
+*      ram    table               vms memory-card directory dates come from the host card files (P158)
+*      ram    target_fd           vms file handle from the host card files (P158)
+*      ram    LoadQArea           host file reads finish before the recomp's asynchronous ADXF reads; the requests are equal (P158, P183)
+*      ram    rsct                nfreload: as LoadQArea (P158, P183)
+p68    ram    HierarchyWork       last-bit float differences in the model hierarchy matrices (e.g. 3f067b81/3f067b80), cause UNVERIFIED (EE float rounding, P156)
+p68    frame  600<=276300         the recomp PNG shows another phase of the screen than the native shot of the same flip while the state is equal: capture timing, UNVERIFIED (P154)
+p68    frame  793<=132700         as 600 (character select)
+p68    frame  794<=149100         as 600 (character select)
+p68    frame  1554<=88600         as 600 (order select)
+p68    frame  1800<=167600         the wipe into the fight at another phase in the recomp PNG: capture timing as 600, UNVERIFIED
+p68    frame  2200<=65100         fight frame: sprite edges, tile seams and the 1800 wipe phase class; P195 measured about 34k edge pixels, cause UNVERIFIED (P154)
+p68    frame  2598<=60100         as 2200

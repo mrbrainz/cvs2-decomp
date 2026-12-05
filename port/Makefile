@@ -386,9 +386,9 @@ boottest-wasm: bootslice-wasm
 # PARITY_STRICT=1 fails on a difference the allow list (tools/parity_allow.txt) does not accept.
 PARITY_FLIPS ?= 60,156,300,457,458,600,700,701
 comma := ,
-PARITY_BASE ?= $(abspath ../try/parity_baseline)
+PARITY_BASE ?= $(CURDIR)/../try/parity_baseline
 PARITY_RECOMP ?=
-parity_env = PARITY_BASE=$(PARITY_BASE) $(if $(PARITY_RECOMP),PARITY_REF=$(PARITY_RECOMP))
+parity_env = PARITY_BASE="$(PARITY_BASE)" $(if $(PARITY_RECOMP),PARITY_REF="$(PARITY_RECOMP)")
 paritytest: bootslice-wasm
 	$(PY) tools/test_parity.py
 	$(PY) tools/test_parity_baseline.py
@@ -405,7 +405,8 @@ parityfight: BOOT_CARDS = recomp
 parityfight: BOOT_PAD = $(shell cat recomp/p68_fight.pad)
 parityfight: bootslice-native
 	mkdir -p $(P68_OUT)
-	$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(P68_FLIPS) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm $(abspath $(NATIVE_BOOT))/boot_slice)
+	-$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(P68_FLIPS) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm "$(CURDIR)/$(NATIVE_BOOT)/boot_slice")
+	grep -q 'stopped at frame 2600 (frame limit); 0 holes' $(P68_OUT)/run.log   # the run's exit is 0 only at the title entry
 	$(parity_env) tools/parity_check.sh p68 $(P68_OUT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
 
 # P191: desktop saves on the native slice: autosave on leaving Options, reload, RESET SAVE DATA, reload
