@@ -687,7 +687,8 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P165"
+     "P165",
+     "P199"
     ],
     "row": "Port / Render/draw",
     "read": [
@@ -697,8 +698,8 @@
      "port/recomp/texpack.cpp"
     ],
     "title": "Native game applies HD texture packs",
-    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings).",
-    "done_when": "With the launcher, enabling the HD texture pack draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
+    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader move from port/recomp (texpack.cpp, png_read.cpp) into the native host as C, the only copy once the recomp is removed (P202). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings).",
+    "done_when": "With the launcher, enabling the HD texture pack at 4X in Options > VIDEO (P199) draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
    {
@@ -718,12 +719,91 @@
      "port/tools/wasm_host_hal.c",
      "docs/plugins.md (render: render_scale, texture_filter modes)",
      "port/launcher/src/lib.rs",
-     "port/recomp/plugins.cpp"
+     "port/recomp/game_config.cpp (render_scale fit rule, to move native)"
     ],
     "title": "Render scale and texture filters in the game's Options (VIDEO); the render plugin kind is retired",
-    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player, the launcher and the recomp player refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls; the recomp keeps its game.ini render_scale and gains nothing. (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
-    "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player, launcher and recomp player with the retirement message; tests: launchertest (refusal), tools/test_recomp_plugins.py (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
+    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. The recomp is not changed (it is being removed, P202). (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
+    "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player and the launcher with the retirement message; tests: launchertest (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
+   },
+   {
+    "id": "P200",
+    "order": 78.7,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/Makefile (paritytest, PARITY_RECOMP)",
+     "tools/test_parity.py",
+     "tools/parity.py",
+     "docs/native-port.md section 2 (Parity with the recomp; Every mode)"
+    ],
+    "title": "Freeze the recomp's reference data as local baselines",
+    "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), record once, while it still runs, what the native tests compare against: the P68 state-hash trace and RAM dumps paritytest reads (PARITY_RECOMP), the P157 mode sweep traces, the P193 sound request and BGM logs, and the frames P154 compares. They go in one gitignored baseline folder with a small manifest (what, recomp build, date); frames and RAM are disc-derived, so nothing is committed. The tests read the baselines instead of a recomp run. User 2026-12-05: the baselines are a regression aid, not a target. Matching the PS2 mattered for the byte-matched decomp; the native port may differ on purpose where it does better, and such a difference is accepted by updating the baseline or an allow list with a reason, never by forcing the native code back.",
+    "done_when": "With no recomp build present, make -C port paritytest and the mode sweep, sound log and frame comparisons run against the baselines and give the same results as against the live recomp; a documented command re-records a baseline from the native build for intended changes.",
+    "origin": "User 2026-12-05: remove the recomp; parity compares against frozen baselines."
+   },
+   {
+    "id": "P201",
+    "order": 78.71,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md",
+     "docs/plugins.md",
+     "docs/native-port.md section 4 (PS2Recomp services and their native replacements)",
+     "CONTEXT.md Status (Port runtime, Port native)"
+    ],
+    "title": "Audit what the recomp does that the native port does not",
+    "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), list everything players or developers get only from it: player features (modes at full speed, video options such as fullscreen, aspect, scale and vsync, render scale, HD packs, plugin listing, card saves), developer tools (probes, PNG and RAM dumps, pad capture and replay, PCSX2-aligned traces, build_game.py --iso) and anything tests use besides the P200 baselines. For each: native has it, a ticket exists (P198, P199, ...), a new ticket is needed, or it is dropped; the user decides drops and which gaps must close before P202.",
+    "done_when": "The list is in this ticket's note with a decision per item; every gap the user keeps has a ticket; the gaps that must close before removal are dependencies of P202.",
+    "origin": "User 2026-12-05: remove the recomp."
+   },
+   {
+    "id": "P202",
+    "order": 78.72,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P200",
+     "P201"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "CONTEXT.md (Status, Open decisions, Hard rules, Ownership)",
+     "docs/ownership.md",
+     "port/recomp/README.md",
+     "tools/build_game.py",
+     "port/Makefile"
+    ],
+    "title": "Remove the recomp",
+    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. Delete port/recomp/, tools/recomp_*.py and their tests, the recomp path of tools/build_game.py (and its --iso use), Makefile targets and scripts that build or run it, and recomp-only docs; move what the native port still uses out of port/recomp first (texture pack loader and PNG reader go with P198). Update CONTEXT (Status runtime bullet, the interim-runtime open decision, the never-edit-PS2Recomp hard rule, the Static recomp ownership row), docs/ownership.md, docs/README.md, docs/plugins.md and native-port.md section 4, and the agent memory notes about PS2Recomp. The local PS2Recomp checkout (tools/compilers/ps2recomp, gitignored) is deleted only with the user's approval. Needs the P200 baselines and the P201 gaps the user marked blocking.",
+    "done_when": "git grep finds no recomp code, build path or live doc reference (history and archives excepted); make -C port test, paritytest (baselines) and the launcher/app build pass; ninja and tools/check.py still pass; CONTEXT and ownership describe a decomp with a native port only.",
+    "origin": "User 2026-12-05: the recomp needs to go."
+   },
+   {
+    "id": "P203",
+    "order": 78.73,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P201"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/port-backlog.js, docs/research-backlog.js D50, docs/tech-debt.js TD-113 (tickets naming the recomp)"
+    ],
+    "title": "Rescope or close the tickets that depend on the recomp",
+    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. On 2026-12-05 these open tickets named the recomp: P04, P15, P22, P63, P88, P100, P103, P105, P106, P107, P108, P124, P129, P131, P145, P146, P154, P183, P191, P192, P193, P198, P199, D50, TD-113. Rescope each to the native port and the P200 baselines, or close it Won't fix when it only served the recomp (for example P183, aligning native load latency to the recomp); the user confirms closures.",
+    "done_when": "No open ticket depends on the recomp running; each changed ticket has a dated note; backlog check passes.",
+    "origin": "User 2026-12-05: remove the recomp."
    },
    {
     "id": "P183",
