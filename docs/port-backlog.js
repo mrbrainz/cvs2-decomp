@@ -1114,8 +1114,8 @@
     "id": "P191",
     "order": 78.73,
     "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
+    "size": "L",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -1123,9 +1123,10 @@
      "port/shims/stubs_mc.c",
      "docs/native-port.md section 4"
     ],
-    "title": "Native memory card: save and load across boots",
-    "description": "host_mcglue is linked into the module and writes under PORT_SAVE_DIR, but a save written by one native boot and loaded by the next is untested, as is sharing a card with the recomp player. Check both, fix what differs (card latency already differs from the recomp, P183). Split from P155 on 2026-12-04.",
-    "done_when": "Options saved in one native boot are loaded by the next; a card saved by the recomp loads natively and one saved natively loads in the recomp; a headless round-trip test covers the first.",
+    "title": "Native saves like a desktop app: silent autosave, reset in Options, no memory cards",
+    "description": "The user decided (2026-12-05) that native saves must not mimic the PS2 memory card. Saves live in a per-user desktop folder (macOS ~/Library/Application Support, Windows %APPDATA%, Linux XDG data; PORT_SAVE_DIR still overrides for tests) as plain files, not a card image. The game loads silently at boot and autosaves silently whenever it would have saved (no auto-save window, no auto-save toggle). Options: the MEMORY CARD entry becomes RESET SAVE DATA with a yes/no confirm in the game font. Colour and groove edits save silently on leaving the editor and load at boot; replays keep the game save-replay choice and its 10 slots without the card picker or card messages. No memory-card wording anywhere in the native game. Recomp card sharing is dropped (the recomp keeps its own mc0/mc1). Done in port/ by overriding game functions from shims (shim wins), never src/. Split from P155 on 2026-12-04.",
+    "done_when": "Options and unlocks saved in one native boot load silently in the next with no card screen or message; RESET SAVE DATA in Options clears them after a confirm; colour/groove edits and replays persist across boots; no frame of a native boot, options, edit or replay flow shows memory-card text (checked on PORT_BOOT_SHOTS frames); a headless round-trip test covers save, reload and reset; make -C port test and paritytest pass.",
+    "note": "2026-12-05: re-scoped with the user (desktop save flow, see description); started.",
     "category": "Testing",
     "origin": "P155 split (2026-12-04)"
    },
