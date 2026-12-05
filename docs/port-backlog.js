@@ -1191,7 +1191,7 @@
     "order": 78.7225,
     "phase": "Q11",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Render/draw",
     "read": [
@@ -1202,6 +1202,7 @@
     "title": "Windowed GPU at 1x: shader-blend copies drop the festival fight to 30 fps",
     "description": "P196 measured windowed native fights (PORT_GPU=1, scale 1, sweep pads port/recomp/sweep/st00_C.pad and st01_A.pad): the game work is about 6 ms a frame, but end_frame takes 13-21 ms and the frame period snaps to 33.3 ms on st00 (festival); st01 (Shanghai) holds 16.7 ms with spikes to 34-43 ms. PORT_HAL_XBLEND_STATS=1: about 269 shader-blended runs a frame on st00, 212 on st01. Each run (host_gpu_sdl3.c, d->xblend == 1) ends the render pass, copies the whole render target to rtc and starts a new pass. render_scale 2+ takes no copies (needs_xblend returns 0 off 1x), which is why 4x holds 59.94. First fix to try: copy only the run's bounding rectangle (the union of its draws, already known from the overlap split) instead of the whole target; then measure; if still short, map the GS blends that fixed-function blending reproduces exactly to it (check each against the CPU raster). Fix in port/ only.",
     "done_when": "Windowed st00 and st01 sweep fights at 1x hold a 16.7 ms frame period (PORT_HAL_STATS p95 under 17.5 ms in the fight); GPU readback frames still equal the CPU raster where they did before (GS GPU backend checks), paritytest and make -C port test pass; the user confirms the festival fight runs at full speed.",
+    "note": "2026-12-05: code done (0e4273a8), not closed. Cause: about 330 target copies/render-pass breaks a frame on st00 (stage-model triangles with the GS alpha blend overlapping their own earlier triangles); on the tile GPU each break stores and reloads colour and depth. A copy rectangle alone did not help (end_frame stayed about 19 ms); fixed function where exact (As 0/0x80) removed only 329 -> 309. Fix: shader blends drawn by level (a blended primitive one above the highest level among its pixels, others at it; one copy per level), host_gpu_sdl3.c. Windowed fights: copies st00 67, st01 53 a frame; end_frame about 1 ms; period median 16.67 ms on both (st00 was 33.3), max 19-22 ms. Period p95 17.4-18.9 ms, above the 17.5 target: pacing is tick-to-flip and the guest slept before every st00 fight tick (min 0.13 ms), so no tick was missed; pre-fight menus had the same spread before the change. CPU = GPU readback byte for byte on st00/st01 fight frames 2600-4399 (10 each) and title 100-700 (11); make -C port test, gputest, gpumixedtest, paritytest pass. Left: the user plays the festival fight windowed and confirms full speed, and decides whether the p95 target stands. docs/native-port.md \"Windowed GPU at 1x: shader blends by level (P197)\".",
     "origin": "P196 measurements (2026-12-04); user asked for it next on the board."
    }
   ],
