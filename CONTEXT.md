@@ -33,14 +33,14 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 
 ## Open decisions (user's; ask before changing)
 - Game vs library split: `config/library_tus.txt` is the only list (tests reject copies). Libraries stay asm: lobby/network, send/request/lf, sprint (GCC newlib), SDK queue TUs (matching.SDK_TUS), CRI ADX. Game code inside library TUs is reclassified as game and matched (D37).
-- Port: recomp hybrid is the interim runtime (P65: matched C casts pointers to s32; arm64 can't map below 4 GB). **Target: native source port** of the decompiled C, no PS2Recomp, built ILP32/wasm32 first (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165). FPU rounding needs a patch.
+- Port: **the recomp is being removed** (user 2026-12-05; P200 baselines, P201 gap audit, P202 removal, P203 ticket sweep): no new recomp work. Native need not match the PS2 where it can do better; parity baselines are a regression aid. Until P202 the recomp hybrid still runs (P65: matched C casts pointers to s32; arm64 can't map below 4 GB). **Target: native source port** of the decompiled C, no PS2Recomp, built ILP32/wasm32 first (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165). FPU rounding needs a patch.
 
 ## Ownership (one writer per row)
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus-5.5/P200 2026-12-05 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus-5.5/P200 2026-12-05 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, config/library_tus.txt | – | free |
