@@ -1,5 +1,5 @@
 /* GS draw record (port_gscap.h) -> renderer HAL state and vertices (P23 replay rules), shared by
- * port/tools/hal_replay.c and the recomp GS GPU backend (port/recomp/gs_gpu.cpp, P104). */
+ * port/tools/hal_replay.c and the recomp GS GPU backend (P104, removed in P202). */
 #ifndef PORT_GSCAP_HAL_H
 #define PORT_GSCAP_HAL_H
 

@@ -1,19 +1,16 @@
 """P98/P204: tools/build_game.py (vendor messages, ISO extraction and reuse, ELF hash check, native staleness) on a
-synthetic ISO9660 image written by bsdtar, plus recomp_regen.hide_relocations (goes with the recomp, P202).
-No disc data needed."""
+synthetic ISO9660 image written by bsdtar. No disc data needed."""
 from pathlib import Path
 import hashlib
 import io
 import os
 import shutil
-import struct
 import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr
 
 import build_game
-import recomp_regen
 
 ROOT = Path(__file__).resolve().parents[1]
 HAVE_BSDTAR = shutil.which('bsdtar') is not None
@@ -171,34 +168,6 @@ class Staleness(unittest.TestCase):
             os.utime(src, None)
             os.utime(game, (1000, 1000))
             self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # newer source
-
-
-def elf_with_sections(types):
-    """32-bit LE ELF header + section headers of the given sh_type values (no contents)."""
-    shoff = 0x34
-    data = bytearray(b'\x7fELF\x01\x01\x01' + bytes(0x34 - 7))
-    struct.pack_into('<I', data, 0x20, shoff)
-    struct.pack_into('<HH', data, 0x2E, 40, len(types))
-    for t in types:
-        sh = bytearray(40)
-        struct.pack_into('<I', sh, 4, t)
-        data += sh
-    return data
-
-
-class HideRelocations(unittest.TestCase):
-    def test_rel_and_rela_are_retyped_others_kept(self):
-        data = elf_with_sections([0, 1, 9, 2, 4, 3])
-        self.assertEqual(recomp_regen.hide_relocations(data), 2)
-        types = [struct.unpack_from('<I', data, 0x34 + i * 40 + 4)[0] for i in range(6)]
-        self.assertEqual(types, [0, 1, recomp_regen.SHT_HIDDEN, 2, recomp_regen.SHT_HIDDEN, 3])
-        self.assertEqual(recomp_regen.hide_relocations(data), 0)  # idempotent
-
-    def test_disc_elf_has_one_relocation_section(self):
-        elf = ROOT / 'disc' / build_game.ELF_NAME
-        if not elf.is_file():
-            self.skipTest('no local disc ELF')
-        self.assertEqual(recomp_regen.hide_relocations(bytearray(elf.read_bytes())), 1)  # .relmain
 
 
 if __name__ == '__main__':

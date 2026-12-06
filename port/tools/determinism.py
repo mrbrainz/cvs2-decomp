@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""P27: record and compare per-flip guest state across host probe builds.
+"""P27: compare per-flip guest state recorded on several hosts.
 
-Examples:
-  python3 port/tools/determinism.py record --probe port/build/recomp-O1/probe \
-      --elf disc/SLUS_202.46 --disc disc --out try/scratch/p27/mac
   python3 port/tools/determinism.py compare try/scratch/p27/mac try/scratch/p27/linux try/scratch/p27/windows
+
+Each directory holds trace.csv (the state-hash columns) and manifest.json (schema cvs2-p27-v1: host, elf, pad and
+card hashes, stop flip, fight flip, trace hash). The recording side ran the recomp probe and went with it (P202);
+P210 brings it back for the native game (elf_digest, card_digest and read_trace below are its helpers).
 """
 import argparse
 import csv
 import hashlib
 import json
-import os
 from pathlib import Path
-import platform
-import shutil
 import subprocess
 import sys
 
@@ -76,45 +74,6 @@ def read_trace(path, stop_flip=None):
     return rows
 
 
-def record(args):
-    probe, elf, disc, pad = (Path(p).resolve() for p in (args.probe, args.elf, args.disc, args.pad))
-    for path in (probe, elf, disc, pad):
-        if not path.exists():
-            raise FileNotFoundError(path)
-    out = Path(args.out).resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    cards = [ROOT / "port/recomp/mc0", ROOT / "port/recomp/mc1"]
-    initial_cards = card_digest(cards)
-    for card in cards:
-        if (out / card.name).exists():
-            raise FileExistsError(f"{out / card.name}: use a fresh output directory")
-        shutil.copytree(card, out / card.name)
-    trace, log = out / "trace.csv", out / "probe.log"
-    env = os.environ.copy()
-    env.update(PORT_HEADLESS="1", CVS2_PROBE_PAD="@" + str(pad),
-               CVS2_PROBE_STATE_HASH=str(trace), CVS2_PROBE_STOP_FLIP=str(args.stop_flip),
-               CVS2_PROBE_SECONDS=str(args.seconds), CVS2_PROBE_PNG=str(out / "first_frame.png"))
-    with log.open("w") as f:
-        try:
-            run = subprocess.run([str(probe), str(elf), str(disc)], cwd=out, env=env,
-                                 stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
-                                 timeout=args.seconds + 30)
-        except subprocess.TimeoutExpired as exc:
-            raise RuntimeError(f"probe timeout; see {log}") from exc
-    if run.returncode:
-        raise RuntimeError(f"probe exit {run.returncode}; see {log}")
-    rows = read_trace(trace, args.stop_flip)
-    fight = next((int(r["flip"]) for r in rows if int(r["fight_nodes"]) >= args.min_fight_nodes), None)
-    if fight is None:
-        raise RuntimeError(f"fight scene not reached by flip {args.stop_flip}; see {log}")
-    manifest = dict(schema="cvs2-p27-v1", host=platform.system() + "/" + platform.machine(),
-                    elf_sha256=elf_digest(elf), pad_sha256=digest(pad), cards_sha256=initial_cards,
-                    stop_flip=args.stop_flip,
-                    fight_flip=fight, trace_sha256=digest(trace), frames=len(rows))
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"{manifest['host']}: {len(rows)} flips, fight at {fight}; {out}")
-
-
 def compare(args):
     records = []
     for directory in args.dirs:
@@ -143,27 +102,14 @@ def compare(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("record")
-    r.add_argument("--probe", default=ROOT / "port/build/recomp-O1/probe", type=Path)
-    r.add_argument("--elf", default=ROOT / "disc/SLUS_202.46", type=Path)
-    r.add_argument("--disc", default=ROOT / "disc", type=Path)
-    r.add_argument("--pad", default=PAD, type=Path)
-    r.add_argument("--out", required=True, type=Path)
-    r.add_argument("--stop-flip", default=2100, type=int)
-    r.add_argument("--min-fight-nodes", default=50, type=int,
-                   help="stage-layer nodes that mark the fight (st05 has 50+, other stages fewer; P87)")
-    r.add_argument("--seconds", default=180, type=int)
     c = sub.add_parser("compare")
     c.add_argument("dirs", nargs="+", type=Path)
     c.add_argument("--frames", action="store_true", help="also require equal reference-renderer frame hashes")
     args = ap.parse_args(argv)
     if args.cmd == "compare" and len(args.dirs) < 2:
         ap.error("compare requires at least two recordings")
-    if args.cmd == "record":
-        if args.stop_flip < 1 or args.seconds < 1:
-            ap.error("stop-flip and seconds must be positive")
     try:
-        (record if args.cmd == "record" else compare)(args)
+        compare(args)
     except (ValueError, OSError, RuntimeError) as exc:
         print(f"determinism: {exc}", file=sys.stderr)
         return 1

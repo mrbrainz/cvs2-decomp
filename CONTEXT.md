@@ -16,10 +16,10 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc: gam
 Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date + last ticket). Edit figures **in place**; no logs, narration or done lists (those go to the HISTORY handoff / ticket `note`; detail to the area doc).
 - Match: byte-identical build (TUs after set_136DB0 compile seeded, tools/mwcc_seeded.py). Game code **11,424/11,424 matched (100%, 0 INCLUDE_ASM)**; library/SDK asm tracked apart (`python3 tools/match_progress.py`: 586/2,481). Hand matches docs/hand-matches.json; swarm docs/matching-swarm.md.
 - RE: mechanics in docs/mechanics.md. Frame data `tools/framedata.py export --json` (2,816 moves incl. box geometry; docs/chardata.md); every move measured on the native harness by `make -C port fdmeasure` (D64).
-- Port runtime: recomp hybrid (PS2Recomp + our HLE) runs from the user's ISO (`cvs2 --disc`): all modes, stages, grooves, 59.94 Hz, audio, saves. P68 scripted fight is the parity reference. port/recomp/README.md.
-- Port render: CPU GS raster default; GS GPU backend (`CVS2_GS_GPU`) matches it at 1x; `render_scale` 2-5 draws on GPU (59.94 fps at 4x). Plugins and HD texture packs launcher-managed (docs/plugins.md). Native stays 448 progressive (user).
-- Port native: 36 matched leaf bodies + 9 VU1 microprograms run native, 0 diffs (port/FLIB.md). Source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, 6/10 equal to recomp (rest differ by load/card latency); sound out via the host (P155, requests equal to recomp); reads every game file from the ISO alone (P189); live keyboard and gamepads (P190); sprites clip at the screen edge (P195); sound keeps real time when flips are slow (P196); windowed 1x GPU fights at 16.7 ms (P197, shader blends by level). Runs as a player with `--disc`/`--save`/game.ini and writes trap/freeze reports (P160). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. macOS CvS2.app (`make -C port app`, P105): Tauri launcher (disc, mods, Play) with the native game inside. Port 3D insertion UNVERIFIED. `tools/build_game.py --iso` builds it and CvS2.app from the ISO in one command (P204).
-- Updated 2026-12-06 (P204; P105 and P191 awaiting the user's play).
+- Port runtime: the native source port (below) is the only runtime; the recomp hybrid (PS2Recomp + our HLE) was removed 2026-12-06 (P202; last tree d4da66e3). P68 fight and the mode sweep compare against frozen baselines (try/parity_baseline, P200; docs/native-port.md "Parity baselines").
+- Port render: native draws through `port_hal` (CPU raster or SDL3 GPU). Open: render scale and filters as Options settings (P199), texture packs (P198), window options (P205). Plugins launcher-managed (docs/plugins.md). Native stays 448 progressive (user).
+- Port native: source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, equal to the baselines apart from allow-listed load/card latency; sound out via the host (P155, requests equal to the baselines); reads every game file from the ISO alone (P189); live keyboard and gamepads (P190); sprites clip at the screen edge (P195); sound keeps real time when flips are slow (P196); windowed 1x GPU fights at 16.7 ms (P197, shader blends by level). Runs as a player with `--disc`/`--save`/game.ini and writes trap/freeze reports (P160). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. macOS CvS2.app (`make -C port app`, P105): Tauri launcher (disc, mods, Play) with the native game inside. Port 3D insertion UNVERIFIED. `tools/build_game.py --iso` builds it and CvS2.app from the ISO in one command (P204).
+- Updated 2026-12-06 (P202; P105 and P191 awaiting the user's play).
 
 ## Next (to-dos live in backlogs, not here)
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
@@ -33,7 +33,7 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 
 ## Open decisions (user's; ask before changing)
 - Game vs library split: `config/library_tus.txt` is the only list (tests reject copies). Libraries stay asm: lobby/network, send/request/lf, sprint (GCC newlib), SDK queue TUs (matching.SDK_TUS), CRI ADX. Game code inside library TUs is reclassified as game and matched (D37).
-- Port: **the recomp is being removed** (user 2026-12-05; P200 baselines, P201 gap audit, P202 removal, P203 ticket sweep): no new recomp work. Native need not match the PS2 where it can do better; parity baselines are a regression aid. Until P202 the recomp hybrid still runs (P65: matched C casts pointers to s32; arm64 can't map below 4 GB). **Target: native source port** of the decompiled C, no PS2Recomp, built ILP32/wasm32 first (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165). FPU rounding needs a patch.
+- Port: **the recomp was removed** (user 2026-12-05; P200 baselines, P201 gap audit, P202 removal done; P203 ticket sweep open): no recomp work. Native need not match the PS2 where it can do better; parity baselines are a regression aid. **Target: native source port** of the decompiled C, built ILP32/wasm32 (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165).
 
 ## Ownership (one writer per row)
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
@@ -43,7 +43,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus-5.5/P202 2026-12-06 | claimed |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
-| Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, config/library_tus.txt | – | free |
+| Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | – | free |
@@ -51,7 +51,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | opus-5.5/P202 2026-12-06 | claimed |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus-5.5/P202 2026-12-06 | claimed |
-| Port | Static recomp | port/recomp/, tools/recomp_*.py, docs/plugins.md, host_iso/host_file, find_files | opus-5.5/P202 2026-12-06 | claimed |
+| Port | Disc, files and plugins | docs/plugins.md, host_iso/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | opus-5.5/P202 2026-12-06 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | opus-5.5/P202 2026-12-06 | claimed |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
@@ -73,7 +73,7 @@ Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit
 - **Never commit** ISO/ELF, extracted assets, splat asm/bin, `.s`, Ghidra DBs, or anything byte-derived from the disc. Hook: `git config core.hooksPath .githooks`. Add files by name; never `git add -A`/`.`.
 - **Verify, don't guess.** Unconfirmed → `maybe_`/`_UNK`/`UNVERIFIED`. Struct fields need evidence (address + xref).
 - Ask first: large installs, Docker pulls, system settings, deleting, history rewrites, pushing.
-- **Never edit PS2Recomp** (`tools/compilers/ps2recomp`, incl. ps2xRuntime): no edits, new patches or probes; work through its public API in port/ or tools/; if a fix needs the library, ask the user. Existing patches change only on request.
+- **No PS2Recomp**: the recomp was removed (P202); don't rebuild it, link it or add code against it. Old behaviour is in git (d4da66e3) for reference only.
 - Blockers (compiler, VU microcode, overlays): present options, don't silently work around. Small commits per milestone.
 
 ## Verify

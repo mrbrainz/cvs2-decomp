@@ -1,6 +1,6 @@
 #!/bin/zsh
 # P191: desktop saves round trip on the native slice (headless, PORT_SAVE_FLOW=desktop, PORT_SAVE_LOG=1).
-#  1 fresh: no save file, so boot writes one with the defaults; port/recomp/modes/option.pad changes options, opens
+#  1 fresh: no save file, so boot writes one with the defaults; port/tests/pads/modes/option.pad changes options, opens
 #    RESET SAVE DATA and answers NO, then leaves Options: the autosave writes the changed options.
 #  2 reload: a plain boot from that folder loads the changed options.
 #  3 reset: option.pad up to RESET SAVE DATA, then YES: the options return to the defaults of run 1 and are saved.
@@ -11,7 +11,7 @@
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 BIN=${BIN:-$R/try/scratch/p151/wasm2c/boot_slice}; OUT=${OUT:-$R/try/scratch/p191/roundtrip}
 ISO=${DISC_IMAGE:-$R/Capcom vs SNK 2 PS2.iso}
-PAD=$(cat "$R/port/recomp/modes/option.pad")
+PAD=$(cat "$R/port/tests/pads/modes/option.pad")
 # option.pad enters RESET SAVE DATA with the press at flip 2404; from there: LEFT (YES), then OK
 RESET_PAD="${PAD%%,2504:*},2470:80:2:0,2530:4000:2:0"
 fail() { echo "save_roundtrip: FAIL: $*"; exit 1; }

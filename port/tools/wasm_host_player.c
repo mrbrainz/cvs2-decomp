@@ -6,11 +6,11 @@
    at the title entry). In player mode, unless the environment already sets them: PORT_BOOT_PAST_TITLE=1,
    PORT_BOOT_FRAMES=4294967295 (no limit), PORT_GPU=1, and the disc and save folders below.
 
-   game.ini lives where the recomp player keeps it (port_save_dir in port/shims/host_file.c): PORT_SAVE_DIR, else
+   game.ini lives in port_save_dir (port/shims/host_file.c): PORT_SAVE_DIR, else
    ./save when ./save or ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2,
    else $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2). Keys read here: disc= (an .iso or a folder holding PS2/) and
-   save= (where the saves go; game.ini stays put). Other keys are the recomp's and are kept as they are. --disc and
-   --save are written back to game.ini, as the recomp does with its options. Precedence: environment, command
+   save= (where the saves go; game.ini stays put). Other keys (the old recomp player's) are kept as they are. --disc and
+   --save are written back to game.ini. Precedence: environment, command
    line, game.ini, default (disc: ./disc; save: the game.ini folder).
 
    Reports: a wasm trap, a guest abort or stack overflow, a host crash signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; best

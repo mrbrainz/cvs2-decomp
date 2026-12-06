@@ -226,7 +226,7 @@ class ModeSweep(unittest.TestCase):
         tools = pathlib.Path(__file__).resolve().parent
         script = tools / 'mode_sweep.sh'
         modes = subprocess.run([script, '--list'], capture_output=True, text=True, check=True).stdout.split()
-        pads = sorted(p.stem for p in (tools.parent / 'recomp' / 'modes').glob('*.pad'))
+        pads = sorted(p.stem for p in (tools.parent / 'tests' / 'pads' / 'modes').glob('*.pad'))
         self.assertEqual(sorted(modes), pads)
         with tempfile.TemporaryDirectory() as out:
             bad = subprocess.run([script, 'no_such_mode'], capture_output=True, text=True, env={**os.environ, 'OUT': out})

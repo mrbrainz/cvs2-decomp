@@ -85,7 +85,7 @@ Live definitions, F0 = press frame (the move's animation is set in F0, so its fi
 ### Native harness (D63, 2026-12-03)
 The same measurement on the native source port (wasm32 slice translated by wasm2c), no emulator: `make -C port fdtest`
 builds the slice and runs `port/tools/fd_harness.py check` (logs and per-flip JSON in try/scratch/d63/check, not
-committed). `port/tools/fd_harness.c` is linked into boot_slice: it plays the P68 menu prefix (port/recomp/p68_fight.pad
+committed). `port/tools/fd_harness.c` is linked into boot_slice: it plays the P68 menu prefix (port/tests/pads/p68_fight.pad
 flips < 1800: training, Ryu P1 vs Kyo P2 (D68: not Ryo), waits for flip 1950 (P1 first walks at flip ~1923) and 10 neutral flips,
 walks P1 to a set gap (P2 pos_x − P1 pos_x), presses the move and writes one JSON line per flip for both players
 (routine bytes, anim_kind/no and record, atk_idx, frm_time, pos_x, vital, +0x14D, +0x153, +0x187, +0x18E, +0x1A4).
@@ -96,7 +96,7 @@ Definitions are D12's (F0 = the frame the move's anim is set; startup, active, t
   per check; 8..12 always guard but also guard cancel (8 GC attack, 9 random GC attack, 10/11 GC roll, 12 random roll).
   D59's mode 8 blocked far HP and then counter-hit P1 with a GC here, so the harness uses 3 and reports a case
   that was not guarded. Holding back on pad port 1 did not make the dummy guard.
-- **Buttons** under port/recomp/mc0's config (each alone sets far normal 3/1..3/11): Square LP, Triangle MP, R1 HP,
+- **Buttons** under port/tests/cards/mc0's config (each alone sets far normal 3/1..3/11): Square LP, Triangle MP, R1 HP,
   Cross LK, Circle MK, R2 HK (L1 = HP, L2 = HK too).
 - **Hitstop does not freeze the attacker 1:1.** Far HP on hit sets +0x14D = 14 on both, but P1's record keeps stepping
   for 6 of those frames and holds for 8; the whole move is 8 frames longer than on whiff. The harness counts a frozen

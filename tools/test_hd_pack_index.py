@@ -8,7 +8,7 @@ import hd_pack_index as hpi
 
 class PackIndexTest(unittest.TestCase):
     def test_fnv_matches_the_player(self):
-        # port/recomp/test_texpack.cpp checks TexturePack::tile_hash against the same value
+        # the recomp's test_texpack.cpp checked TexturePack::tile_hash against the same value (P198 brings it native)
         self.assertEqual(hpi.fnv(3, 2, bytes([0, 1, 2, 3, 4, 5])), 0xF73221D75088EEAF)
 
     def test_blank_tiles_are_left_out(self):

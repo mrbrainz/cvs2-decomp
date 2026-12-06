@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""P200: frozen parity baselines for the native port (the recomp's reference data, kept after the recomp goes).
+"""P200: frozen parity baselines for the native port: the recomp's reference data, recorded 2026-12-06 before the
+recomp was removed (P202), then re-recorded from native runs where a change is intended.
 
 The native tests (make -C port paritytest, port/tools/mode_sweep.sh, the sound and frame comparisons) compare
-against one gitignored folder, BASE (default try/parity_baseline), never against a live recomp run:
+against one gitignored folder, BASE (default try/parity_baseline):
 
   BASE/manifest.json        per entry: what it holds, source (recomp or native), build hash, date, command, reason
   BASE/title/               cold boot to the title entry (pad 150:4000:4,700:0008:6, empty cards, 701 flips):
                             trace.csv, ram_<flip>.ram, frame_<flip>.png|ppm, sound.log, sound.pcm
-  BASE/p68/                 port/recomp/p68_fight.pad from the recomp cards, 2,600 flips: same files
+  BASE/p68/                 port/tests/pads/p68_fight.pad from port/tests/cards, 2,600 flips: same files
   BASE/modes/<mode>/        each port/tools/mode_sweep.sh mode: trace.csv, sound.log, sound.pcm, last.png|ppm
 
 Frames, RAM and sound are derived from the disc: the folder is never committed. Differences accepted on purpose (the
 native port may do better than the PS2) go to the tracked allow list port/tools/parity_allow.txt with a reason, or
 the entry is re-recorded from the native build with `record-native ... --reason`.
 
-  record-recomp [ENTRY ...]     run the recomp probe (port/build/recomp-O1/probe) for title, p68, modes/<mode>
   record-native ENTRY --from DIR --reason TEXT
                                 copy a native run's outputs (paritytest's WASM_BOOT, mode_sweep's nat_<mode>, ...)
                                 over the entry; the manifest keeps the previous source in its history
@@ -23,14 +23,12 @@ the entry is re-recorded from the native build with `record-native ... --reason`
   check [ENTRY ...]             every file the manifest names is present
 """
 import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path(os.environ.get("PARITY_BASE", ROOT / "try/parity_baseline"))
-PROBE = ROOT / "port/build/recomp-O1/probe"
 ELF, DISC = ROOT / "disc/SLUS_202.46", ROOT / "disc"
-CARDS = ROOT / "port/recomp"
+CARDS = ROOT / "port/tests/cards"
 TITLE_FLIPS = "60,156,300,457,458,600,700,701"       # port/Makefile PARITY_FLIPS
 P68_FLIPS = "600,793,794,1554,1800,2200,2598"
 P68_STOP = 2600
@@ -76,60 +74,8 @@ def mode_row(mode):
 
 
 def sound_lines(log):
-    """The [snd] lines of a run log: sdRequestN (req) and the recomp's bgm/init notes."""
+    """The [snd] lines of a run log: sdRequestN (req) and the bgm/init notes."""
     return [l for l in Path(log).read_text(errors="replace").splitlines() if l.startswith("[snd] ")]
-
-
-def recomp_job(entry, base):
-    """(directory, env, cards source, files list) for one entry."""
-    d = Path(base) / entry
-    env = dict(PORT_HEADLESS="1", CVS2_PACE="0", CVS2_PROBE_STATE_HASH="trace.csv", CVS2_SOUND_LOG="1",
-               CVS2_SND_CAPTURE="sound.pcm", PORT_SAVE_DIR=".")
-    if entry == "title":
-        env.update(CVS2_PROBE_SECONDS="110", CVS2_PROBE_PAD="150:4000:4,700:0008:6", CVS2_PROBE_TITLE_ENTRY="entry.txt",
-                   CVS2_PROBE_PNG="frame.png", CVS2_PROBE_PNG_FLIP=TITLE_FLIPS, CVS2_PROBE_RAMDUMP="ram")
-        return d, env, None, TITLE_FLIPS
-    if entry == "p68":
-        env.update(CVS2_PROBE_PAD="@" + str(CARDS / "p68_fight.pad"), CVS2_PROBE_STOP_FLIP=str(P68_STOP),
-                   CVS2_PROBE_SECONDS=str(P68_STOP // 20 + 120), CVS2_PROBE_PNG="frame.png",
-                   CVS2_PROBE_PNG_FLIP=P68_FLIPS, CVS2_PROBE_RAMDUMP="ram")
-        return d, env, CARDS, P68_FLIPS
-    if entry.startswith("modes/"):
-        mode = entry.split("/", 1)[1]
-        stop, one, full, cards = mode_row(mode)
-        env.update(CVS2_PROBE_PAD="@" + str(CARDS / "modes" / (mode + ".pad")), CVS2_PROBE_STOP_FLIP=str(stop),
-                   CVS2_PROBE_SECONDS=str(stop // 20 + 120), CVS2_PROBE_PNG="last.png",
-                   CVS2_TEST_ONE_HP=one, CVS2_TEST_FULL_HP=full)
-        return d, env, (Path(base) / "modes" / cards / "cards_after") if cards else CARDS, None
-    sys.exit("parity_baseline: unknown entry %s (title, p68, modes/<mode>)" % entry)
-
-
-def record_recomp_one(entry, base, probe):
-    d, env, cards, flips = recomp_job(entry, base)
-    if d.exists():
-        shutil.rmtree(d)
-    d.mkdir(parents=True)
-    for card in ("mc0", "mc1"):
-        if cards:
-            shutil.copytree(cards / card, d / card)
-        else:
-            (d / card).mkdir()
-    full = dict(os.environ, **env)
-    cmd = [str(probe), str(ELF), str(DISC)]
-    with open(d / "probe.log", "w") as f:
-        rc = subprocess.run(cmd, cwd=d, env=full, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT).returncode
-    (d / "sound.log").write_text("\n".join(sound_lines(d / "probe.log")) + "\n")
-    if (d / "frame.png").exists():                          # the flip list is written as frame_<flip>.png
-        (d / "frame.png").unlink()
-    if entry.startswith("modes/"):                          # cards after the run, for a mode that starts from them
-        (d / "cards_after").mkdir()
-        for card in ("mc0", "mc1"):
-            shutil.move(str(d / card), str(d / "cards_after" / card))
-    else:
-        for card in ("mc0", "mc1"):
-            shutil.rmtree(d / card, ignore_errors=True)
-    command = " ".join("%s=%s" % kv for kv in sorted(env.items())) + " " + " ".join(cmd)
-    return entry, rc, command
 
 
 def files_of(d):
@@ -143,44 +89,11 @@ def entry_record(d, source, build, command, reason, what):
 
 
 WHAT = {"title": "cold boot to the title entry (701 flips): state trace, RAM block dumps, frames, sound",
-        "p68": "P68 fight script from the recomp cards (2,600 flips): state trace, RAM dumps, frames, sound"}
+        "p68": "P68 fight script from the test cards (2,600 flips): state trace, RAM dumps, frames, sound"}
 
 
 def what(entry):
     return WHAT.get(entry) or "mode sweep %s: state trace, sound requests and capture, last frame" % entry[6:]
-
-
-def record_recomp(args):
-    probe = Path(args.probe)
-    if not probe.exists():
-        sys.exit("parity_baseline: no recomp probe at %s (build it, or the recomp is gone: re-record from native)" % probe)
-    entries = args.entries or ["title", "p68"] + ["modes/" + m for m in modes()]
-    base = Path(args.base)
-    build = sha256(probe)
-    # replay starts from vs_replay_save's cards: run dependants after the rest
-    first = [e for e in entries if not (e.startswith("modes/") and mode_row(e[6:])[3])]
-    later = [e for e in entries if e not in first]
-    results = []
-    for batch in (first, later):
-        with ThreadPoolExecutor(max_workers=min(args.jobs, 3)) as ex:
-            for entry, rc, command in ex.map(lambda e: record_recomp_one(e, base, probe), batch):
-                print("%s: probe rc=%d" % (entry, rc), flush=True)
-                results.append((entry, rc, command))
-    manifest = load(base)
-    inputs = base / "inputs"                                # the start cards (port/recomp/mc0,1: local, untracked)
-    if not inputs.exists():
-        for card in ("mc0", "mc1"):
-            shutil.copytree(CARDS / card, inputs / card)
-        manifest["entries"]["inputs"] = entry_record(inputs, "recomp", None, "copy of port/recomp/mc0, mc1",
-                                                     "start cards of p68 and the modes", "memory cards the runs start from")
-    for entry, rc, command in results:
-        old = manifest["entries"].get(entry)
-        rec = entry_record(base / entry, "recomp", build, command, "recomp reference (P200)", what(entry))
-        rec["probe_rc"] = rc
-        rec["history"] = (old.get("history", []) + [{k: old[k] for k in ("source", "date", "reason", "git")}]) if old else []
-        manifest["entries"][entry] = rec
-    save(manifest, base)
-    return 0 if all(rc == 0 for _, rc, _ in results) else 1
 
 
 # Native outputs under their baseline names: paritytest/boot_run (trace.csv, ram_<f>.ram, shot_<f>.ppm,
@@ -252,11 +165,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default=str(BASE))
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("record-recomp")
-    r.add_argument("entries", nargs="*")
-    r.add_argument("--probe", default=str(PROBE))
-    r.add_argument("--jobs", type=int, default=3, help="probe runs at once (at most 3)")
-    r.set_defaults(fn=record_recomp)
     n = sub.add_parser("record-native")
     n.add_argument("entry")
     n.add_argument("--from", required=True, help="the native run's directory")

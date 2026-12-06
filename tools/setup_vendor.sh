@@ -23,4 +23,3 @@ else
   echo "m2c: m2c-call-clobbers.patch neither applies nor is applied; check tools/m2c" >&2; exit 1
 fi
 fetch decomp-permuter "$PERM_URL" "$PERM_SHA"
-# PS2Recomp (port runtime under compilers/ps2recomp) is used unmodified: never patch it (CONTEXT Hard rules).

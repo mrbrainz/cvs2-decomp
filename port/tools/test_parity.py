@@ -32,15 +32,15 @@ class Trace(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rec = self.write(d, "r.csv", [row(i + 1, m) for i, m in enumerate(modes)])
             nat = self.write(d, "n.csv", [row(i + 2, m) for i, m in enumerate(modes)])
-            text = run(parity.trace, SimpleNamespace(native=nat, recomp=rec, window=3, runs=8))
-        self.assertIn("offset native = recomp +1", text)
+            text = run(parity.trace, SimpleNamespace(native=nat, ref=rec, window=3, runs=8))
+        self.assertIn("offset native = baseline +1", text)
         self.assertIn("sys_mode    equal on every flip", text)
 
     def test_reports_runs_of_differences(self):
         with tempfile.TemporaryDirectory() as d:
             rec = self.write(d, "r.csv", [row(i, 0) for i in range(1, 11)])
             nat = self.write(d, "n.csv", [row(i, 1 if i in (3, 4, 8) else 0) for i in range(1, 11)])
-            text = run(parity.trace, SimpleNamespace(native=nat, recomp=rec, window=0, runs=8))
+            text = run(parity.trace, SimpleNamespace(native=nat, ref=rec, window=0, runs=8))
         self.assertIn("sys_mode    differs on 3 flips, first 3", text)
         self.assertIn("runs: 3-4, 8", text)
 
@@ -82,7 +82,7 @@ class Ram(unittest.TestCase):
             orig = parity.table_map
             parity.table_map = lambda *a: {7: 0x123450}
             try:
-                text = run(parity.ram, SimpleNamespace(native=str(d / "n.ram"), recomp=str(d / "r.ram"),
+                text = run(parity.ram, SimpleNamespace(native=str(d / "n.ram"), ref=str(d / "r.ram"),
                                                        symbols=str(d / "sym.txt"), fixups=None, init=None,
                                                        wasm="x.wasm", wasm_objdump="-", shadows=str(d / "sh.txt"),
                                                        map=None, show=3, all=False))

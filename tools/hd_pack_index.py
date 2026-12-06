@@ -11,7 +11,7 @@ A tile is a block of the original whose palette indices the game uploads as one 
   the sprite cache stores chars as cells, each in its own aligned place in a T4 page.
 hash = FNV-1a 64 over the tile's indices, one byte per texel, row-major, after the bytes (w & 255, w >> 8, h & 255,
 h >> 8). Only palette formats (psmt4, psmt8) are indexed; tiles whose texels all have one index are left out (they
-match any blank region). port/recomp/texpack.cpp computes the same hash from VRAM (gs_gpu.cpp). The index is
+match any blank region). The recomp's texpack.cpp computed the same hash from VRAM (removed in P202; P198 brings the loader native). The index is
 disc-derived and lives in the pack, never in the repo. --check reports pack keys missing from index.json."""
 import argparse, json, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

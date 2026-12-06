@@ -1,7 +1,9 @@
 # Native source port plan (P130)
 
 Target (user, 2026-11-24/26): the decompiled game C compiled for the host with our own shims and **no
-PS2Recomp**, once the decompilation is complete. The recomp hybrid (port/recomp/) stays the runtime until then.
+PS2Recomp**. The recomp hybrid (port/recomp/) was the runtime until the native port replaced it; the user removed it
+on 2026-12-05/06 (P200 baselines, P201 audit, P202 removal: its last tree is commit d4da66e3). Recomp mentions below
+are the history of how the native port was checked.
 Open work is in docs/port-backlog.js (phase Q11).
 
 ## 1. Pointer width: decision
@@ -40,7 +42,7 @@ P70 capture. Since P161 the build links every game TU (below), not the TUs of `b
   dump identical state.
 - Against the P70 capture, `Psw` matches. `Sys` differs in one byte, `Sys`+0x54 (0 for 2: `nwInit_WorkReset` is a
   hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced). Until
-  P158, `Sys`+0x18 (VBlank counter) was one more too; per-flip comparison: below, "Parity with the recomp".
+  P158, `Sys`+0x18 (VBlank counter) was one more too; per-flip comparison: below, "Parity baselines".
 - No byte below 0x1000 changes (checked every frame), and a `-sSAFE_HEAP=1` build (`WASM_SAN`) traps nothing at
   address 0. SAFE_HEAP sees only address 0, and the page check does not see reads.
 - 10 holes are on the path (13 before P161, 17 before P153): `AR_texture_work_start`, `camera_init`,
@@ -53,7 +55,7 @@ P70 capture. Since P161 the build links every game TU (below), not the TUs of `b
 `tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/candidates.py` `LIB` does not class
 as library, plus `flcreatetexturefrommemory`. All of them compile and link; all 570 `src/` TUs also compile for the
 64-bit slice (`make nativeall`; 558 before). The title entry is still frame 702 and `dump.txt` is byte-identical to
-the 37-TU build, with empty cards and with `BOOT_CARDS=recomp`, under node, wasm2c and w2c2 (w2c2: empty cards).
+the 37-TU build, with empty cards and with `BOOT_CARDS=tests/cards`, under node, wasm2c and w2c2 (w2c2: empty cards).
 
 Fixes on build copies that the other 279 TUs needed (source fixes are P150):
 
@@ -72,7 +74,7 @@ all clashes are found before the first link; one more round settles what only `w
 warnings, one clash per symbol and link, had not converged after 64 rounds. 854 adapters, none unresolved: 155 stand
 in front of a hole, 39 in front of a definition fill at least one argument with 0, and in 585 the only certain
 difference counted is a result the definition does not return (0 is returned). The rest convert or drop arguments.
-Counted from `adapters.txt`; the ones the title path calls are reviewed in "Parity with the recomp" (P158).
+Counted from `adapters.txt`; the ones the title path calls are reviewed in "Parity baselines" (P158).
 
 **Shim wins.** Where a game TU and a shim define one name, outside callers reach the shim; calls inside the TU still
 reach the matched body (`d`: soft-float compares; `esel`: `flCreateTextureFrom*_2`; `mflinit`: pad functions;
@@ -149,7 +151,7 @@ unresolved list is empty (50 global and 19 static data names); a new case appear
 and the boot log. Static C data cannot be named from the fix-ups, so a pointer to one would be listed, not fixed.
 
 The old data copies broke the memory-card auto load: with a save on the card the slice did not find it. It now
-loads it as the recomp does (`BOOT_CARDS=recomp`: `Sys` equals today's recomp run except the two bytes below,
+loads it as the recomp does (`BOOT_CARDS=tests/cards`: `Sys` equals today's recomp run except the two bytes below,
 including +0x4c = 1). The P70 capture was taken with empty cards, which the test now uses.
 
 Costs: the wasm build needs the matching build (`build/`) and `mipsel-linux-gnu-ld`; the module grew from 0.27 MB
@@ -268,7 +270,7 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   `gpumixedtest` checks it (half-alpha sprite over a gradient: 0 of 12,288 values off, 4,678 with fixed function).
   Frames 0-150 headless: median 24.6 ms a frame with and without it. Result: CPU = `PORT_GPU=1` byte for byte at
   all 12 sampled frames 1-701; `dump.txt` unchanged. The GLSL (Vulkan) copy is kept in step but not compiled here.
-- **Past the title (2026-11-28).** `port/recomp/p68_fight.pad` with the `port/recomp/mc0`/`mc1` cards
+- **Past the title (2026-11-28).** `port/tests/pads/p68_fight.pad` with the `port/tests/cards/mc0`/`mc1` cards
   (`BOOT_CARDS`) and `PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_TRACE=1` drives the native slice
   (wasm2c, 44 s) through the same Sys mode changes as the recomp's P68 `trace.csv`, one frame earlier each
   (native frame N = recomp flip N+1), to character select (Sys 02 01 01 01, frame 793). Pad words arrive there
@@ -382,14 +384,14 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   p99 6.9-7.1; `PORT_HAL_TRI_XBLEND=0` 4.2-5.0 ms, p99 5.9-6.7; wall time 16.66-17.10 ms a frame in both (paced to the
   59.94 Hz tick). The blend keeps about 11 ms of headroom, so it stays on by default.
 - **Run.** From `port/`, after `make bootslice-native`: a directory with `save/mc0`, `save/mc1` copied from
-  `recomp/mc0`, `recomp/mc1`, then `PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR=<disc/PS2>
-  PORT_BOOT_PAD="$(cat recomp/p68_fight.pad)" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv
+  `tests/cards/mc0`, `tests/cards/mc1`, then `PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR=<disc/PS2>
+  PORT_BOOT_PAD="$(cat tests/pads/p68_fight.pad)" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv
   <wasm2c>/boot_slice` (add `PORT_GPU=1`, `PORT_BOOT_SHOTS=...`, `PORT_BOOT_TIMING=1 PORT_BOOT_TIMING_FROM=1772`), and
   `tools/parity.py trace` against the recomp P68 `trace.csv`. `PORT_DISC_IMAGE=<iso>` in place of `PORT_DISC_DIR`
   runs from the disc image alone (P189). `WASM_SRC=<dir>` builds from a copy of `src/` when another
   session is editing it.
 
-### Parity with the recomp (P158, 2026-11-28)
+### Parity baselines (P158, 2026-11-28; the recomp until P202)
 
 The slice records what the probe records, so one pad script run on both can be compared flip by flip.
 
@@ -406,10 +408,9 @@ The slice records what the probe records, so one pad script run on both can be c
   symbol, counts as equal; two pointers outside the block (allocators differ) are not compared; data of library TUs
   and unowned splat data is shim-owned state and only counted. `adapters --objs` disassembles the build's objects
   to see whether a caller uses a result an adapter fills with 0 (following callers that return it).
-- `make -C port paritytest` runs the title comparison against the frozen baseline (below); `PARITY_RECOMP=<dir>`
-  compares with a live recomp run directory instead, while the recomp still exists (P202 removes it).
+- `make -C port paritytest` runs the title comparison against the frozen baseline (below).
 
-**Frozen baselines (P200, 2026-12-05).** The recomp is being removed (user 2026-12-05), so what the native tests
+**Frozen baselines (P200, 2026-12-05).** The recomp was removed (user 2026-12-05; P202), so what the native tests
 compared against was recorded once from the recomp build and is read from `try/parity_baseline/` (gitignored: RAM,
 frames and sound come from the disc; never commit them). The baselines are a regression aid, not a target: the native
 port may differ on purpose where it does better, and such a difference is accepted by an allow-list line with a
@@ -418,17 +419,15 @@ reason or by re-recording the entry from the native build, never by forcing nati
 | Entry | Run | Files | Read by |
 |---|---|---|---|
 | `title` | cold boot, pad `150:4000:4,700:0008:6`, empty cards, to the title entry (701 flips) | `trace.csv`, `ram_<flip>.ram` and `frame_<flip>.png` at 60, 156, 300, 457, 458, 600, 700, 701, `sound.log`, `sound.pcm`, `entry.txt` | `make -C port paritytest` |
-| `p68` | `port/recomp/p68_fight.pad`, recomp cards, 2,600 flips | as title, at 600, 793, 794, 1554, 1800, 2200, 2598 | `make -C port parityfight` (P155 sound, P154/P195 frames) |
+| `p68` | `port/tests/pads/p68_fight.pad`, cards `port/tests/cards`, 2,600 flips | as title, at 600, 793, 794, 1554, 1800, 2200, 2598 | `make -C port parityfight` (P155 sound, P154/P195 frames) |
 | `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `last.png`, `cards_after/` | `port/tools/mode_sweep.sh` (P157, P193) |
-| `inputs` | the start cards `port/recomp/mc0`, `mc1` (local, untracked) | `mc0/`, `mc1/` | re-recording after P202 |
+| `inputs` | the start cards `port/tests/cards/mc0`, `mc1` (local, untracked; restore them from here) | `mc0/`, `mc1/` | re-recording |
 
 `manifest.json` gives each entry what it holds, its source (`recomp` or `native`), the build's SHA-256, the ELF's, the
 git commit, date, exact command (environment and probe arguments) and the reason; a re-recorded entry keeps the earlier
 ones in `history`. `sound.log` is the run's `[snd]` lines: `req` (every `sdRequestN`, `CVS2_SOUND_LOG=1`) and the
 recomp's `bgm start` notes; `sound.pcm` is the headless capture (48 kHz stereo s16le, one block a flip).
 
-- **Record from the recomp** (only while it builds; at most 3 probe runs at once):
-  `python3 port/tools/parity_baseline.py record-recomp [title p68 modes/<mode> ...]` (default: all).
 - **Re-record from the native build** for an intended change, from a native run directory (paritytest's
   `try/scratch/p130/wasm`, parityfight's `try/scratch/p200/p68`, the sweep's `try/scratch/modes/nat_<mode>`):
   `python3 port/tools/parity_baseline.py record-native modes/vs --from try/scratch/modes/nat_vs --reason "..."
@@ -493,8 +492,8 @@ above (its adapter is gone). The 3 widened results (`plAMOGetModelNum`, `plAHIGe
 sign-extended as on the EE, the 1 reordered call (`flmatrMakeProjection`) matches per register file, and the 17
 that drop arguments or results are what MIPS did. Off the title path: P150.
 
-**P68 fight script (`port/recomp/p68_fight.pad`, cards from `port/recomp/mc0,1`, 2,600 flips;** recomp side
-`port/tools/determinism.py record --pad port/recomp/p68_fight.pad --stop-flip 2600` with `CVS2_PROBE_PNG_FLIP` and
+**P68 fight script (`port/tests/pads/p68_fight.pad`, cards from `port/tests/cards/mc0,1`, 2,600 flips;** recomp side
+`port/tools/determinism.py record --pad port/tests/pads/p68_fight.pad --stop-flip 2600` with `CVS2_PROBE_PNG_FLIP` and
 `CVS2_PROBE_RAMDUMP` for dumps; native `PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600`). Sys mode, fight nodes and
 both PLW hashes are equal through flip 793; Sys bytes are equal from 790 to 1334 (the game resets `Sys`+0x54 by
 then). The first difference is at 794, the first frame of the `esel_work_mov13_01` / `esel_work_mov0e` holes after
@@ -515,10 +514,10 @@ in the dumps at 790-795, besides the title-path ones:
 
 ### Every mode (P157, 2026-12-02)
 
-`port/tools/mode_sweep.sh` plays each mode pad (`port/recomp/modes/<mode>.pad`) on the native slice with strict holes
-(`PORT_BOOT_STRICT=1`: the first hole aborts the run) and on the recomp probe with the same pad, cards and HP test aid
-(`PORT_BOOT_ONE_HP`/`FULL_HP`, `CVS2_TEST_ONE_HP`/`FULL_HP`), then compares the state-hash traces. Since P200 the
-recomp side is the frozen `try/parity_baseline/modes/<mode>` (`LIVE_RECOMP=1` still runs the probe until P202), and
+`port/tools/mode_sweep.sh` plays each mode pad (`port/tests/pads/modes/<mode>.pad`) on the native slice with strict holes
+(`PORT_BOOT_STRICT=1`: the first hole aborts the run) with the same pad, cards and HP test aid
+(`PORT_BOOT_ONE_HP`/`FULL_HP`) as the recomp probe had, then compares the state-hash traces. Since P200 the
+reference is the frozen `try/parity_baseline/modes/<mode>` (until P202 the sweep could also run the probe), and
 the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). `hole_report`
 lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the shims or newlib supply). What it took:
 
@@ -627,7 +626,7 @@ inline). A float operation it does not model (vectors, fused ops, 64-bit integer
 Rewritten: the matched TUs, `game/live_arg.c`, `shims/host_math.c` (flib math) and the libm below. Unchanged:
 double work, compares, negation, the other shims, host libc.
 
-| Operation | Behaviour (the recomp's, `port/recomp/README.md` FPU) |
+| Operation | Behaviour (the recomp's ee_fpu.h, frozen in `port/tests/ee_float_ref.txt`) |
 |---|---|
 | add, sub | smaller operand masked to one guard bit, result chopped |
 | mul, sqrt, int to float | chopped (`flSqrt` and `sqrt.s`) |
@@ -643,13 +642,14 @@ with `_XOPEN_MODE` (the retail `__fdlib_version` 0x3C0EB8 is 1) and linked in fr
 
 **Evidence.**
 
-- `make -C port fputest` (part of `boottest-native`): the 13 checks of `port/recomp/fpu_cases.txt` pass under node
+- `make -C port fputest` (part of `boottest-native`): the 13 checks of `port/tests/fpu_cases.txt` pass under node
   and natively with equal output. `fog_enable_set` 0x13FB10 is still asm, so the harness (`tools/fpu_test.c`)
   carries its arithmetic; the other cases call the `fl*` functions.
 - 170,000 random `flTan`, `flSin`, `flCos`, `flArcTan`, `flPow` and `flSqrt` inputs (`flSqrt` non-negative finite
   only) gave the same output lines from the recomp (`CVS2_FPU_TEST`), node and wasm2c. One-off run, 2026-11-27.
 - `tools/test_ee_float.py`: `ee_float.h` equals `ee_fpu.h` plus the PS2Recomp helpers bit for bit over 24 million
-  add/sub/mul/div/sqrt/conversion comparisons on edge and random patterns (needs the local PS2Recomp headers).
+  add/sub/mul/div/sqrt/conversion comparisons on edge and random patterns. Since P202 the reference is frozen in
+  `port/tests/ee_float_ref.txt` (every edge pair, and a hash per operation over the 3,000,000 random rounds).
 - The title-entry slice dumps the same `Sys` and `Psw` as before the change, with both card states.
 
 **Not covered / UNVERIFIED.** The slice reaches little float code, and guest float data has not been compared
@@ -775,7 +775,7 @@ A fighter walked to the left wall broke up in the native fight. flTransSS adds t
 
 ### Native sound keeps real time (P196, 2026-12-04)
 
-- **Cause.** `port_snd_pump` (port/shims/host_snd.c) pushed one flip's share (about 800 frames) per flip, with a +-40 frame correction. A windowed fight that misses vsync runs at 30 flips a second, so the device drained between pushes. Windowed sweep fights (`PORT_GPU=1`, port/recomp/sweep/st00_C.pad and st01_A.pad, recomp cards, `PORT_BOOT_PAST_TITLE=1`): st00 (festival) ran at a 33.3 ms period in the fight and the queue was empty at about 570 pushes; st01 (Shanghai, the rotating-background stage the user heard) holds 16.7 ms with spikes to 34-43 ms and ran dry 4 times.
+- **Cause.** `port_snd_pump` (port/shims/host_snd.c) pushed one flip's share (about 800 frames) per flip, with a +-40 frame correction. A windowed fight that misses vsync runs at 30 flips a second, so the device drained between pushes. Windowed sweep fights (`PORT_GPU=1`, port/tests/pads/sweep/st00_C.pad and st01_A.pad, recomp cards, `PORT_BOOT_PAST_TITLE=1`): st00 (festival) ran at a 33.3 ms period in the fight and the queue was empty at about 570 pushes; st01 (Shanghai, the rotating-background stage the user heard) holds 16.7 ms with spikes to 34-43 ms and ran dry 4 times.
 - **Fix.** `port_snd_pump_frames(nominal, queued, &target)`: below half the target the pump refills to it and raises the target by 1,600 frames (up to 4,800, 100 ms); above three quarters of a raised target it falls back one frame a push. A pump renders at most 4,096 frames in pushes of up to 2,048 (the static buffer stays 2,048 frames: a larger one moves the module layout and changed one P68 `sys_hash` row through a host pointer). The output keeps real time like the SPU2. After: st00 dry 4 times in the fight, st01 none. Headless runs (`queued` -1) are unchanged: P68 trace, PCM and the 74 requests are identical.
 - **Logs.** Native host, stderr: `PORT_SND_STATS=1` (wasm_host_audio.c) every 5 s prints pushes, frames, the fewest frames queued at a push, the pushes that found it empty and the longest gap; `PORT_HAL_STATS=1` (wasm_host_hal.c) every 300 frames prints the frame period (median, p95, max), time in `end_frame` and texture creates/updates.
 - **Frame rate (P197).** The game work is about 6 ms a frame; `end_frame` takes 13-21 ms on st00. At 1x every shader-blended run (`PORT_HAL_XBLEND_STATS=1`: about 269 a frame on st00, 212 on st01) ends the render pass and copies the whole render target (host_gpu_sdl3.c); scales 2 and up take none.
@@ -796,11 +796,11 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
   entry). The player sets, unless the environment does: `PORT_BOOT_PAST_TITLE=1`, `PORT_BOOT_FRAMES=4294967295`,
   `PORT_GPU=1`, `PORT_SAVE_DIR`, and `PORT_DISC_IMAGE` (a file) or `PORT_DISC_DIR` (`<folder>/PS2`). Options the host
   does not know are refused; the rest of argv (the P70 capture) goes to the guest.
-- **game.ini** is where the recomp keeps it (`port_save_dir`): `PORT_SAVE_DIR`, else ./save when ./save or
+- **game.ini** is in `port_save_dir` (where the recomp player kept it): `PORT_SAVE_DIR`, else ./save when ./save or
   ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2, else
   $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2; what `SDL_GetPrefPath("", "cvs2")` gives). Keys: `disc=` (an .iso or
-  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). Other lines (the recomp's video,
-  audio and input keys) are kept as they are; the recomp now keeps `save=` too. `--disc` and `--save` are saved as
+  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). Other lines (the old recomp player's video,
+  audio and input keys; P205 and P100 bring them back natively) are kept as they are. `--disc` and `--save` are saved as
   absolute paths once the disc checks out. Precedence: environment, command line, game.ini, default (./disc; the
   game.ini folder). A missing disc exits 2 with a message (and a dialog in a windowed player).
 - **Reports.** A wasm trap, a guest abort or stack overflow, a host signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; not
@@ -869,8 +869,12 @@ Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, 
 
 ## 4. PS2Recomp services and their native replacements
 
+The recomp was removed in P202 (2026-12-06; its files are in commit d4da66e3). This table is the record of what
+replaced each of its services; P201's note lists what players and developers got only from it and the tickets that
+carry those gaps (P205-P210, P198, P199).
+
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55
-asm game, 530 library bodies, 41 overrides ran), `port/recomp/overrides.txt`, `init_thunks.cpp`, `sound_hle.cpp`,
+asm game, 530 library bodies, 41 overrides ran), the recomp's `overrides.txt`, `init_thunks.cpp`, `sound_hle.cpp`,
 and a scan of `jal` targets in the retail ELF. The P89 mode sweep has no coverage logs, so mode-only paths are
 under-counted. The scan sees direct calls only.
 
@@ -921,7 +925,7 @@ already; it is compiled only where a group says so.
 | Tamsoft sound | `ps2tamsndmoduleinit ps2tamsndinit ps2tamsndcontroll tmsndoutputmode tmsndportstop makebuff` | `host_snd` behind `sd*N`. `tmsndportstop` also holds `Adx_init`, `adxLoadPT`, `adxf_open_ck` | P155 |
 | Game code inside library-classed TUs | `flcreatetexturefrommemory` (`main`, `CS_System_Init`, `Palette_Init`, `Texture_Init`, render begin/end), `svm` (`SurvivalDemoMain`, `dc13_*`), `here` (`HereDemoMain`), `sceusbkbsetreadmode` (`sd*N`), `ad_3591B0 ad_35B320 ad_35E570 ad_35F780 ad_363460 ad_3654C0 ad_3675B0` (`AdDemoMain`) | matched C compiled; reclassify as game code and match it (user decision 2026-11-27, D37); host bodies only until then. `flcreatetexturefrommemory` is done (P153) | P162, P163 |
 | USB keyboard | `sceusbkbinit setresult usbkbdm` | hidden: no keyboard connected | P159 |
-| Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (port/recomp/README.md, P89) | P159 |
+| Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (P89) | P159 |
 | Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; that no offline path calls it is UNVERIFIED | P159 |
 
 ## 6. Order of work

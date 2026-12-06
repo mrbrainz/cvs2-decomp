@@ -1,5 +1,7 @@
 # Renderer HAL and desktop backend spike (P23)
 
+> The recomp (port/recomp/, tools/recomp_*.py, PS2Recomp) was removed in P202 (2026-12-06). Paths to it below are history; its files are in commit d4da66e3 (`git show d4da66e3:port/recomp/README.md`).
+
 ## Decision
 **SDL3 GPU** (`port/shims/host_gpu_sdl3.c`) is the desktop backend: Metal on macOS, Vulkan on Linux, D3D12 on
 Windows (Windows UNVERIFIED, not run). SDL3 also stays for window, input and audio. bgfx and OpenGL 4.1 were

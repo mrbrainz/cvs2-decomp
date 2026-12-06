@@ -36,7 +36,7 @@ Not covered by this licence:
 - The game itself, its disc image, executable, code, graphics, sound and other
   data. None of these are included in this repository; you need your own copy.
 - Third-party files and code, which keep their own licences:
-  - port/recomp/stb_image_write.h (public domain or MIT, see its header);
+  - port/third_party/stb_image_write.h (public domain or MIT, see its header);
   - tools/pcsx2-debugserver/*.patch (changes to PCSX2, under PCSX2's licence);
   - tools/m2c-call-clobbers.patch (changes to m2c, under m2c's licence);
   - git submodules (tools/mwccgap, port/third_party/newlib) and tools fetched

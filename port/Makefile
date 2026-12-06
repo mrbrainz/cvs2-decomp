@@ -179,7 +179,7 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 # Renderer HAL replay (P23): `make halreplay` builds build/hal_replay with every GPU backend found:
 # SDL3 GPU (pkg-config sdl3), OpenGL 4.1 (SDL3 context) and bgfx (BGFX_DIR, default ../tools/bin/bgfx, built with
 # its own GENie makefile; shaders need its shaderc). Replay a capture: build/hal_replay cap.bin --backend sdl3 --png out.png
-# (capture: CVS2_GS_CAPTURE=cap.bin CVS2_GS_CAPTURE_FLIP=n on the recomp probe). Linux: tools/hal_linux.sh.
+# (captures were recorded by the recomp GS backend before P202 removed it; none are made now). Linux: tools/hal_linux.sh.
 BGFX_DIR ?= ../tools/bin/bgfx
 HAL_SRCS    := tools/hal_replay.c shims/host_hal_batch.c shims/host_gpu_sdl3.c shims/host_gpu_gl.c
 HAL_DEFS    := -DPORT_HAVE_SDL3_GPU -DPORT_HAVE_GL
@@ -208,11 +208,10 @@ $(BUILD)/hal/shims/host_gpu_bgfx.o: shims/host_gpu_bgfx.cpp include/port_hal.h $
 $(BUILD)/hal_replay: $(HAL_OBJS)
 	$(CXX) $^ -o $@ $(SDL3_LIBS) $(HAL_FW)
 
-# Removes the port's own outputs only. The recomp tree (recomp*, recomp-gen: ~30 min to rebuild, P62) is kept;
+# Removes the port's own outputs except tools/build_game.py's game ($(BUILD)/game, P204);
 # `make clean-all` removes everything under $(BUILD).
-RECOMP_DIRS := $(wildcard $(BUILD)/recomp $(BUILD)/recomp-O* $(BUILD)/recomp-gen)
 clean:
-	find $(BUILD) -mindepth 1 -maxdepth 1 $(foreach d,$(RECOMP_DIRS),-not -path '$(d)') -exec rm -rf {} +
+	find $(BUILD) -mindepth 1 -maxdepth 1 -not -path '$(BUILD)/game' -exec rm -rf {} +
 clean-all:
 	rm -rf $(BUILD)
 
@@ -360,8 +359,8 @@ WASM_BOOT ?= ../try/scratch/p130/wasm
 bootslice-wasm:
 	tools/wasm_boot.sh "$(BOOT_ELF)" "$(WASM_BOOT)"
 
-# The pad script and the empty memory cards are the ones of the recomp P70 title-entry capture;
-# PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=recomp starts from the saves in recomp/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.
+# The pad script and the empty memory cards are the ones of the P70 title-entry capture;
+# PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=tests/cards starts from the saves in tests/cards/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.
 BOOT_PAD ?= 150:4000:4,700:0008:6
 BOOT_CARDS ?=
 # $(call boot_run,DIR,COMMAND): the slice in DIR with fresh memory cards (empty, or copies of $(BOOT_CARDS)/mc0,1)
@@ -381,14 +380,13 @@ boottest-wasm: bootslice-wasm
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
 
 # P158/P200: the slice against the frozen title baseline (tools/parity_baseline.py; try/parity_baseline/title: the
-# recomp's trace.csv, ram_<flip>.ram, frame_<flip>.png and sound.log of the same pad script; docs/native-port.md
-# "Parity with the recomp"). PARITY_RECOMP=<dir> compares with a live recomp run directory instead (until P202).
+# recomp's trace.csv, ram_<flip>.ram, frame_<flip>.png and sound.log of the same pad script, recorded before P202;
+# docs/native-port.md "Parity baselines").
 # PARITY_STRICT=1 fails on a difference the allow list (tools/parity_allow.txt) does not accept.
 PARITY_FLIPS ?= 60,156,300,457,458,600,700,701
 comma := ,
 PARITY_BASE ?= $(CURDIR)/../try/parity_baseline
-PARITY_RECOMP ?=
-parity_env = PARITY_BASE="$(PARITY_BASE)" $(if $(PARITY_RECOMP),PARITY_REF="$(PARITY_RECOMP)")
+parity_env = PARITY_BASE="$(PARITY_BASE)"
 paritytest: bootslice-wasm
 	$(PY) tools/test_parity.py
 	$(PY) tools/test_parity_baseline.py
@@ -397,12 +395,12 @@ paritytest: bootslice-wasm
 	  --objdump "$$(em-config LLVM_ROOT)/llvm-objdump"
 	$(parity_env) tools/parity_check.sh title $(WASM_BOOT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
 
-# P200: the P68 fight script (recomp/p68_fight.pad from the cards in recomp/mc0,1, 2,600 flips) on the native
+# P200: the P68 fight script (tests/pads/p68_fight.pad from the cards in tests/cards/mc0,1, 2,600 flips) on the native
 # executable against try/parity_baseline/p68: trace, RAM dumps, frames, sound requests and capture.
 P68_FLIPS ?= 600,793,794,1554,1800,2200,2598
 P68_OUT ?= ../try/scratch/p200/p68
-parityfight: BOOT_CARDS = recomp
-parityfight: BOOT_PAD = $(shell cat recomp/p68_fight.pad)
+parityfight: BOOT_CARDS = tests/cards
+parityfight: BOOT_PAD = $(shell cat tests/pads/p68_fight.pad)
 parityfight: bootslice-native
 	mkdir -p $(P68_OUT)
 	-$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(P68_FLIPS) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm "$(CURDIR)/$(NATIVE_BOOT)/boot_slice")
@@ -433,8 +431,8 @@ NATIVE_BOOT ?= ../try/scratch/p151/$(WASM_TRANSLATOR)
 bootslice-native: bootslice-wasm
 	tools/wasm_native.sh "$(WASM_BOOT)/boot_slice.wasm" "$(NATIVE_BOOT)" $(WASM_TRANSLATOR)
 
-# P156: recomp/fpu_cases.txt (PCSX2 values) against the wasm32 build's float code, under node and natively.
-FPU_CASES ?= recomp/fpu_cases.txt
+# P156: tests/fpu_cases.txt (PCSX2 values) against the wasm32 build's float code, under node and natively.
+FPU_CASES ?= tests/fpu_cases.txt
 FPU_OUT ?= ../try/scratch/p156/fpu
 fputest:
 	tools/wasm_fpu_test.sh $(FPU_OUT) $(FPU_CASES) $(WASM_TRANSLATOR)

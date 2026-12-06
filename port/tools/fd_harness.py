@@ -6,7 +6,7 @@
   python3 port/tools/fd_harness.py check --bin BIN --out DIR      # the D63 set against the D12 live check
   python3 port/tools/fd_harness.py summary FILE.jsonl --kind K --no N
 
-Boots with the P68 script's menu prefix (port/recomp/p68_fight.pad, flips < 1800: training, Ryu P1 vs Kyo P2), then
+Boots with the P68 script's menu prefix (port/tests/pads/p68_fight.pad, flips < 1800: training, Ryu P1 vs Kyo P2), then
 the harness walks P1 to --dist (P2 pos_x - P1 pos_x), presses the input and records one JSON line per flip.
 Definitions are the D12 live check's (docs/chardata.md): F0 = the frame the move's animation is set (first flip whose
 P1 anim_kind/anim_no is the move's); a row f >= 1 is the state after frame F0 + f - 1, so a flip k flips after F0's
@@ -30,7 +30,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PAD_PREFIX_END = 1800                     # P68 fight presses start here; everything before is menus (training select)
 UP, RIGHT, DOWN, LEFT = 0x10, 0x20, 0x40, 0x80
-# P1 button masks (raw PS2 pad bits, host_pad.c) under port/recomp/mc0's config, measured 2026-12-03 by the far normal
+# P1 button masks (raw PS2 pad bits, host_pad.c) under port/tests/cards/mc0's config, measured 2026-12-03 by the far normal
 # each one alone sets (anim 3/1, 3/3, 3/5, 3/7, 3/9, 3/11): Square LP, Triangle MP, R1 HP, Cross LK, Circle MK, R2 HK
 # (L1 = HP and L2 = HK as well)
 BUTTONS = {'LP': 0x8000, 'MP': 0x1000, 'HP': 0x800, 'LK': 0x4000, 'MK': 0x2000, 'HK': 0x200}
@@ -145,7 +145,7 @@ def select_shift(p1):
 def prefix_pad(p1=''):
     """The P68 menu prefix, plus p1 = extra 'flip:mask:frames' presses on pad 0 only (character select, select_pad);
     presses from the select confirm on move back by select_shift(p1)."""
-    toks = (ROOT / 'port/recomp/p68_fight.pad').read_text().strip().split(',')
+    toks = (ROOT / 'port/tests/pads/p68_fight.pad').read_text().strip().split(',')
     toks = [t for t in toks if int(t.split(':')[0]) < PAD_PREFIX_END]
     sh = select_shift(p1)
     toks = [t if int(t.split(':')[0]) < SELECT_CONFIRM else '%d:%s' % (int(t.split(':')[0]) + sh, t.split(':', 1)[1])
@@ -166,7 +166,7 @@ def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin=''):
         shutil.rmtree(out)
     (out / 'save').mkdir(parents=True)
     for mc in ('mc0', 'mc1'):
-        shutil.copytree(ROOT / 'port/recomp' / mc, out / 'save' / mc)
+        shutil.copytree(ROOT / 'port/tests/cards' / mc, out / 'save' / mc)
     sel = select_pad(p1)
     spec = ';'.join('%d/%s' % (-1 if d is None else DISTS.get(d, d), encode(i)) for i, d in moves)
     env = dict(os.environ, PORT_HEADLESS='1', PORT_SAVE_DIR='save', PORT_DISC_DIR=str(ROOT / 'disc/PS2'),

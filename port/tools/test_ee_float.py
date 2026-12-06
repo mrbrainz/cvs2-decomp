@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""P156 tests: the IR rewrite (ee_float_ir.py) on synthetic input; include/ee_float.h against the recomp's
-operations (tests/test_ee_float.cpp, skipped without the local PS2Recomp headers); and a synthetic unit compiled
-with EE float behaviour and run under node. No disc data."""
+"""P156 tests: the IR rewrite (ee_float_ir.py) on synthetic input; include/ee_float.h against the frozen EE FPU
+reference (tests/test_ee_float.cpp over tests/ee_float_ref.txt, P202); and a synthetic unit compiled with EE float
+behaviour and run under node. No disc data."""
 import os
 import pathlib
-import platform
 import shutil
 import subprocess
 import sys
@@ -16,8 +15,6 @@ port = here.parent
 sys.path.insert(0, str(here))
 import ee_float_ir  # noqa: E402
 
-RECOMP = port.parent / 'tools' / 'compilers' / 'ps2recomp'
-SSE2NEON = RECOMP / 'out' / '_deps' / 'sse2neon-src'
 
 
 def one(line, **kw):
@@ -74,22 +71,14 @@ class Rewrite(unittest.TestCase):
                     one(line)
 
 
-@unittest.skipUnless((SSE2NEON / 'sse2neon.h').exists() or platform.machine() == 'x86_64',
-                     'needs the local PS2Recomp headers')
-@unittest.skipUnless((RECOMP / 'ps2xRuntime' / 'include').is_dir(), 'needs the local PS2Recomp headers')
-class AgainstRecomp(unittest.TestCase):
+class AgainstReference(unittest.TestCase):
     def test_same_bits(self):
         with tempfile.TemporaryDirectory() as tmp:
             exe = os.path.join(tmp, 't')
-            cmd = ['c++', '-std=c++20', '-O2', '-frounding-math', '-ffp-contract=off', '-w',
-                   '-I', RECOMP / 'ps2xRuntime' / 'include', '-I', RECOMP / 'ps2xIOP' / 'include', '-I', port / 'recomp', '-I', port / 'include',
+            cmd = ['c++', '-std=c++20', '-O2', '-ffp-contract=off', '-w', '-I', port / 'include',
                    port / 'tests' / 'test_ee_float.cpp', '-o', exe]
-            if platform.machine() != 'x86_64':
-                cmd[1:1] = ['-DUSE_SSE2NEON', '-I', SSE2NEON]
-            else:
-                cmd[1:1] = ['-msse4.1']
             subprocess.run(list(map(str, cmd)), check=True, stdin=subprocess.DEVNULL)
-            r = subprocess.run([exe], capture_output=True, text=True)
+            r = subprocess.run([exe, str(port / 'tests' / 'ee_float_ref.txt')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
             print(r.stdout.strip(), file=sys.stderr)
 
@@ -114,7 +103,7 @@ int main(void) {
 }
 '''
 # chopped add and int->float, division and double->float to nearest; an overflowing product stops at the largest
-# host float, as the recomp's does under round-toward-zero
+# host float, as the EE does (the reference's round-toward-zero)
 EE = ['div 3eaaaaab', 'add 3f800000', 'mul 7f7fffff', 'sqrt 400f1bbc', 'int 4b800001', 'demote 3dcccccd',
       'cvt 2147483647 -2147483648']
 

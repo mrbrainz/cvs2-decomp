@@ -114,7 +114,7 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
 /// that it is an ISO 9660 image of SLUS-20246 (the boot file name in its root directory).
 pub fn check_disc(path: &Path) -> Result<(), String> {
     if path.is_relative() {
-        // the recomp player writes disc= relative to the folder it runs in; the app has no such folder
+        // the old recomp player wrote disc= relative to the folder it ran in; the app has no such folder
         return Err(format!("game.ini names the disc as '{}', relative to another player's folder: choose your disc image", path.display()));
     }
     if path.is_dir() {

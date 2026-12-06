@@ -4,7 +4,7 @@ Plugins are add-ons that change how the port looks or plays: the 4K upscale (P14
 pack (P114) and gameplay packs such as a PRO pack. The vanilla port (no plugins) is the P68 parity reference;
 plugins do not have to keep the P68 hashes (user, 2026-11-27).
 
-A plugin is **data, not code**: a folder with a `plugin.json` manifest and its files. The player (`cvs2`) never loads
+A plugin is **data, not code**: a folder with a `plugin.json` manifest and its files. The game never loads
 a library from a plugin. Plugins are installed, removed, enabled and disabled by the launcher (port/launcher, Tauri,
 the front of CvS2.app: docs/native-port.md section 3 "macOS app and launcher"); the player only reads what the launcher wrote. Nothing in a plugin is committed if it is derived
 from the disc (texture packs live outside the repo, see docs/hd-pipeline.md).
@@ -39,7 +39,12 @@ The folder name must equal the manifest `id`. An enabled id that is not installe
 
 At most one render plugin is active: when several are enabled the first by id applies and the others are logged as
 not used. `texture-pack` manifests load as in P114 below. `gameplay` plugins run in the native source port only
-(user, 2026-12-03); the recomp player validates and lists them but does not apply them.
+(user, 2026-12-03).
+
+**Status (P202, 2026-12-06).** The recomp player that applied render plugins and texture packs was removed. The
+native game applies gameplay plugins (P188); texture packs come to it in P198, and render scale and filters become
+settings in the game's Options in P199, which retires the render kind. The render and texture-pack text below is the
+recomp's behaviour, kept as the spec those tickets follow (the recomp's sources: commit d4da66e3).
 
 ### render
 
@@ -134,7 +139,7 @@ edited by hand. Pack pixels are disc-derived: a pack is never committed.
 reads `post_sha256` (sha256 of the PNG file) and ignores the other fields. Keys are relative paths of
 `[A-Za-z0-9_.-/]` with no `..`.
 
-The loader (port/recomp/texpack.cpp) refuses the whole pack, with a message in game.log, when `plugin.json` is
+The recomp's loader (texpack.cpp) refused the whole pack, with a message in game.log, when `plugin.json` is
 missing or invalid, the game is not SLUS-20246, the kind is not texture-pack, the manifest is missing, not JSON, of
 a newer schema, without `entries`, or has a bad key or `post_sha256`. Otherwise it answers per key, reading and
 hashing each PNG on its first lookup: `hd` (path and size), or a fallback to the original: `not in pack`, `file
@@ -172,5 +177,5 @@ render plugin's, else 1. game.ini writes `auto` for 1. `--plugins off` runs once
 prints installed plugins with their state and refusal reasons, then exits. `CVS2_GS_TEXFILTER` (for example
 `sprite=scale4x,poly=bilinear`) set in the environment wins over the plugin's filters.
 
-Tests: `python3 tools/test_recomp_plugins.py`
-(generated fixtures).
+Tests: the launcher's `make -C port launchertest` and the native `test_host_plugin`, `test_host_wasm` (generated
+fixtures); the recomp's own plugin and texture-pack tests went with it (P202).

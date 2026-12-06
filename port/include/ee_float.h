@@ -3,14 +3,15 @@
    into calls to these, so the result does not depend on a host rounding mode (wasm has none). Everything
    here assumes the default round-to-nearest mode.
 
-   The reference is the recomp (port/recomp/ee_fpu.h over PS2Recomp's ps2_runtime_macros.h, run with the host
-   rounding toward zero); tests/test_ee_float.c compares the two:
+   The reference was the recomp's ee_fpu.h over PS2Recomp's ps2_runtime_macros.h, run with the host rounding
+   toward zero, frozen as tests/ee_float_ref.txt before the recomp was removed (P202); tests/test_ee_float.cpp
+   compares against it:
      add, sub   smaller operand masked to one guard bit (as PCSX2), result chopped
      mul, sqrt  result chopped
      div        rounded to nearest
      int->float chopped
      PS2 values no infinities, NaNs or denormals: exponent 255 is an ordinary exponent, results saturate to
-                +-0x7FFFFFFF and flush to +-0 (not looked for on add/sub/mul operands, as in the recomp)
+                +-0x7FFFFFFF and flush to +-0 (not looked for on add/sub/mul operands, as in the reference)
    Two float->int conversions exist: cvt.w.s (GCC-built library code, saturating) and the MWCC helpers
    fptosi/fptoui (game code; from their asm: NaN gives 0, fptoui gives 0 for negatives, else saturating).
    Doubles are soft-float on the PS2 and round to nearest, so they stay host operations. */
@@ -58,7 +59,7 @@ EE_OP float eef_from_double(double d, int chop) {
 }
 
 /* add.s/sub.s alignment: with exponent difference d >= 25 only the sign of the smaller operand is left,
-   1..24 clear its low d-1 mantissa bits (port/recomp/ee_fpu.h) */
+   1..24 clear its low d-1 mantissa bits (as the reference did) */
 #define EEF_ALIGN(a, b)                                                                   \
     do {                                                                                      \
         unsigned x = eef_bits(a), y = eef_bits(b);                                    \

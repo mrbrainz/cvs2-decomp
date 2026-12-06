@@ -17,7 +17,7 @@
 # PCSX2 Kenya stage: fog_w 0x201 0x7F 0xE6E6BE 12100.0 -> start 0x4243294A (same under chop and nearest; recomp also
 # 0x4243294A). Discriminating case below: fog_w[1] = 0x31 written in PCSX2 and fog_enable_set run from a redirected
 # live call gives start 0x44B1F0F1 = round-to-nearest quotient (chop 0x44B1F0F0), so PCSX2's div.s rounds to nearest,
-# as port/recomp/ee_fpu.h models. Checked at fog_enable_set's own spill (sp 0x1FFF000-0x20, start at sp+0x18), since
+# as the recomp's ee_fpu.h modelled (port/tests/ee_float_ref.txt). Checked at fog_enable_set's own spill (sp 0x1FFF000-0x20, start at sp+0x18), since
 # flSetRenderState does not store the globals before game init. One fog_enable_set call per run: a second call in
 # the same bare-harness run returns without recomputing (not investigated; the game never runs this harness).
 w 0049d150 00000201
