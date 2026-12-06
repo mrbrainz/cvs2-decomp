@@ -30,7 +30,10 @@ def hs_steps(summ, hs, i, guard):
     return steps
 
 
-def frame_numbers(summ, stun, code=None, hs_rec=None):
+END_FRAMES = 2  # frames from entering the 0x40 hold record to the first actionable frame
+
+
+def frame_numbers(summ, stun, code=None, hs_rec=None, exit_frames=END_FRAMES):
     """startup/active/recovery from the frame list, and advantage if the first active
     frame connects (docs/mechanics.md "Hitstun / blockstun / pushback", timing).
     recovery/total add END_FRAMES: the 0x40 hold record is entered at t, the player acts
@@ -43,6 +46,8 @@ def frame_numbers(summ, stun, code=None, hs_rec=None):
     def+0x19D != ATKBOX+0x0E; damage_set stores 0x0E & 0x7F, hit_type_clr clears it on a
     frame without a box). adv_*_last = the last hit, for a combo where every hit connects.
     code: CODE_DRIVEN override for timing the frame list alone does not give.
+    exit_frames: frames from entering the hold record to the first actionable frame (END_FRAMES; 1 for a move whose
+    handler steps before it tests frm_flags, SAME_FRAME_EXIT, D73): the attacker's remaining frames shrink with it.
     hs_rec: per summ record (frame_attr[1] & 1, ATKBOX+0x10 hitstop level), from fd_export; the attacker frames hs_char_move
     plays during hitstop (hs_steps) come off the remaining frames, separately for hit and block. Not applied to a
     code-driven timeline (its records are not the stored list)."""
@@ -77,11 +82,12 @@ def frame_numbers(summ, stun, code=None, hs_rec=None):
         return hs_steps(summ, hs_rec, i, False), hs_steps(summ, hs_rec, i, True)
     hs_hit, hs_blk = played(act[0][6])
     hs, gs = stun[st]
-    rem = t - s0 - ADV_EXTRA
+    early = END_FRAMES - exit_frames  # D73: the attacker acts this many frames sooner
+    rem = t - s0 - ADV_EXTRA - early
     if jump:  # deepest jump-in: the box connects on the last airborne frame L - 1
         rem = -1  # pl_land_set (wait_timer 0): pl_mv032 acts on L + 1 = suki exit at L
     # startup_community: frames before the first active frame (SuperCombo convention; D58)
-    n = {"startup": s0 + 1, "startup_community": s0, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
+    n = {"startup": s0 + 1, "startup_community": s0, "active": e0 - s0, "recovery": t - e0 + exit_frames, "total": t + exit_frames,
          "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem + hs_hit, "adv_block": gs - rem + hs_blk, "adv_counter": None}
     air = code.get("air_btn") if code else None
 
@@ -102,7 +108,7 @@ def frame_numbers(summ, stun, code=None, hs_rec=None):
             continue  # same box continues
         new = prev is None or prev[1] != b0 or grp & 0x80 or (prev[5] & 0x7F) != grp
         if bst < 63:
-            r = -1 if jump else t - b0 - ADV_EXTRA
+            r = -1 if jump else t - b0 - ADV_EXTRA - early
             ph, pb = played(i)
             boxes.append({"frame": b0 + 1, "atk": ai, "str": bst, "new_hit": bool(new),
                           "adv_hit": stun[hit_str(bst, bkd)][0] - r + ph, "adv_block": stun[bst][1] - r + pb})
@@ -121,10 +127,52 @@ def frame_numbers(summ, stun, code=None, hs_rec=None):
     return n
 
 
-END_FRAMES = 2  # frames from entering the 0x40 hold record to the first actionable frame
-
 
 ADV_EXTRA = 1   # defender: list + terminator frame + exit frames, net of the attacker's END_FRAMES
+
+
+# D73: handlers that call pl_char_move before testing frm_flags < 0 (e.g. pl2c_nml_p05 0x2560B0) exit on the frame
+# pl_char_move (0x1A3110) enters the 0x40 hold record and sets frm_flags = -1, one frame before the generic handlers
+# (pl_atck_move 0x298EA0, pl_suki_move 0x29A010 test first, then step: END_FRAMES). The move is 1 frame shorter and the
+# attacker acts 1 frame sooner (advantage +1). Handler = the plNN_atck / plNN_spN step table entry for the step on the
+# move's exit frame, from the native harness logs (try/fd_measure, D64); on those logs every move-first handler ends
+# without a visible hold frame (47 moves) and every test-first one with it (651). Moves not measured keep END_FRAMES
+# (UNVERIFIED where their handler is move-first).
+SAME_FRAME_EXIT_BY_HANDLER = {
+    ((2, 2, 34),): 'pl02_sp36',
+    ((6, 2, 36),): 'pl06_sp48',
+    ((8, 2, 38),): 'pl08_sp93',
+    ((15, 3, 2),): 'pl0f_nml_p03',
+    ((36, 2, 5), (36, 2, 6), (36, 2, 7)): 'pl24_sp01',
+    ((36, 3, 11),): 'pl24_nml_k02',
+    ((37, 2, 39),): 'pl25_sp73',
+    ((38, 3, 2),): 'pl26_nml_p02',
+    ((38, 3, 30),): 'pl26_nml_k02',
+    ((39, 2, 12), (39, 2, 13), (39, 2, 14)): 'pl27_sp11',
+    ((39, 3, 2), (39, 3, 3)): 'pl27_nml_p02',
+    ((39, 3, 8), (39, 3, 9)): 'pl27_nml_k02',
+    ((39, 3, 30),): 'pl27_sit_p02',
+    ((40, 3, 5),): 'pl28_nml_p02',
+    ((40, 3, 11), (40, 3, 30)): 'pl28_nml_k02',
+    ((40, 3, 14),): 'pl28_sit_p02',
+    ((42, 2, 10), (42, 2, 11), (42, 2, 12)): 'pl2a_sp01',
+    ((42, 2, 17), (42, 2, 18), (42, 2, 19)): 'pl2a_sp17',
+    ((42, 2, 39),): 'pl2a_sp75',
+    ((42, 2, 57),): 'pl2a_sp63',
+    ((42, 3, 4),): 'pl2a_nml_p02',
+    ((42, 3, 9),): 'pl2a_nml_k02',
+    ((43, 2, 30),): 'pl2b_sp54',
+    ((43, 3, 9),): 'pl2b_nml_k03',
+    ((43, 3, 11),): 'pl2b_nml_k02',
+    ((44, 2, 15), (44, 2, 16), (44, 2, 17)): 'pl2c_sp01',
+    ((44, 2, 22),): 'pl2c_sp53',
+    ((44, 3, 0), (44, 3, 1)): 'pl2c_nml_p05',
+    ((44, 3, 2), (44, 3, 3)): 'pl2c_nml_p02',
+    ((44, 3, 11),): 'pl2c_nml_k03',
+    ((44, 3, 17),): 'pl2c_sit_k02',
+    ((44, 3, 30),): 'pl2c_nml_k02',
+}
+SAME_FRAME_EXIT = {k: h for ks, h in SAME_FRAME_EXIT_BY_HANDLER.items() for k in ks}
 
 
 def land_frame(vy, ay, start=2):
@@ -862,8 +910,8 @@ def _code_driven():
 CODE_DRIVEN = {}
 
 
-def frame_summary(summ, stun, code=None, hs_rec=None):
-    n = frame_numbers(summ, stun, code, hs_rec)
+def frame_summary(summ, stun, code=None, hs_rec=None, exit_frames=END_FRAMES):
+    n = frame_numbers(summ, stun, code, hs_rec, exit_frames)
     if not n:
         return None
     r = (f"startup {n['startup']} (community {n['startup_community']}) active {n['active']} recovery {n['recovery']} total {n['total']}"

@@ -7,7 +7,7 @@ import contextlib, json, os, re, struct
 from afs import entry
 from fd_disc import ATCK_LEVEL_TBL, NAMES, PL_HIT_TBL, PL_PIYO_TBL, PL_TBL_TBL, atk_extras, box, elf_u16, stun_tables, u32
 from fd_labels import NML, SYS_ANIM, all_labels, move_input, move_name
-from fd_timing import CODE_DRIVEN, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
+from fd_timing import CODE_DRIVEN, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
 def export_json(out):
@@ -242,11 +242,12 @@ def dump(ch, only, rec=None):
                         # (s8)frm_flags < 0, true on entering a 0x80 record as for 0x40
                         summ[-1] = (tm, fl | 0x40, *summ[-1][2:])
                     break
-            fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec)
+            ef = 1 if (ch, k, no) in SAME_FRAME_EXIT else END_FRAMES  # D73
+            fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec, ef)
             if fd:
                 print("  = " + fd)
                 if rec is not None:
-                    n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec)
+                    n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec, ef)
                     freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
                     if freeze:
                         _freeze_numbers(n, freeze, ch)

@@ -4,6 +4,7 @@
   make -C port fdmeasure                      # builds the native slice, then runs this over all 48 characters
   python3 tools/framedata_measure.py --bin BIN [--export try/framedata_export.json] [--out try/framedata_measured.json]
       [--chars 0,18] [--jobs 3] [--work try/fd_measure]
+  python3 tools/framedata_measure.py --rescore --export EXPORT.json   # no boots: re-derive from the logs in --work
 
 For each character (P1, selected with fd_harness.select_pad; P2 is the Kyo training dummy) every move with a decoded
 input is played on hit and on block (training guard mode 2, always guard), many moves per boot. Per move the result holds startup,
@@ -96,12 +97,24 @@ def plan(m):
     return tok, gaps, jump
 
 
-def measured(s, kind, no):
-    """fd_harness.summary -> the D64 numbers (net of hitstop freeze), or None if the move never started."""
+def span_freeze(rows, s):
+    """Frozen attacker frames (fd_harness.frozen's rule) inside the active span, first to last frame with a box. The
+    hitstop after a move's last box (the box clears when its record steps) is not part of the active span (D73)."""
+    f0, end = s['f0_flip'], (s['f0_flip'] + s['total'] - 1) if s.get('total') else None
+    move = [r for r in rows if r['flip'] >= f0 and (end is None or r['flip'] < end)]
+    atk = [r['flip'] for r in move if r['p1']['atk']]
+    return sum(1 for a, b in zip(move, move[1:]) if atk and atk[0] < b['flip'] <= atk[-1] and a['p1']['hs'] > 0
+               and (a['p1']['off'], a['p1']['tm']) == (b['p1']['off'], b['p1']['tm']))
+
+
+def measured(s, kind, no, rows=None):
+    """fd_harness.summary -> the D64 numbers (total net of hitstop freeze, active net of the freeze inside its span),
+    or None if the move never started. Without rows, active is net of the whole freeze (D64's first definition)."""
     if 'error' in s or s.get('startup') is None:
         return None
     fz = s.get('freeze') or 0
-    act = s['active'] - fz if s.get('active') is not None else None
+    afz = span_freeze(rows, s) if rows and s.get('active') is not None else fz
+    act = s['active'] - afz if s.get('active') is not None else None
     tot = s['total'] - fz if s.get('total') is not None else None
     rec = tot - s['startup'] - act + 1 if tot is not None and act is not None else None
     c = s.get('contact')
@@ -152,7 +165,7 @@ def run_side(binary, work, cid, moves, guard, log):
         for i, t in enumerate(todo):
             key, kind, no = t[:3]
             rows = by.get(i)
-            r = measured(fd.summary(rows, kind, no), kind, no) if rows else None
+            r = measured(fd.summary(rows, kind, no), kind, no, rows) if rows else None
             want = None if t[4] is None else 'guarded' if guard else 'hit'
             got = r and (r['contact'] and (r['guarded'] == bool(guard)))
             if r and (want is None or got):
@@ -256,6 +269,53 @@ def measure_char(binary, work, ch, log, prev=None):
     return {'id': ch['id'], 'name': ch['name'], 'moves': out}
 
 
+def log_groups(work):
+    """{(char id, side, f0 flip, (kind, no)): rows} from every fd.jsonl under work (redo runs included)."""
+    out = {}
+    for p in sorted(pathlib.Path(work).glob('*/fd.jsonl')) + sorted(pathlib.Path(work).glob('redo/*/fd.jsonl')):
+        cid, side = p.parent.name.split('_')[:2]
+        by = {}
+        for line in open(p):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                break
+            by.setdefault(r.get('m', 0), []).append(r)
+        for rows in by.values():
+            for i, r in enumerate(rows):
+                k = (r['p1']['kind'], r['p1']['no'])
+                if i == 0 or (rows[i - 1]['p1']['kind'], rows[i - 1]['p1']['no']) != k:
+                    out.setdefault((int(cid), side, r['flip'], k), rows)
+    return out
+
+
+def rescore(prev, chars, work):
+    """Re-derive each stored measurement from its boot log (matched by f0 flip and anim) with the current definitions
+    and re-check it against chars (an export). Sides whose log is gone keep their numbers; returns (result, missing)."""
+    groups, by_id, missing = log_groups(work), {c['id']: c for c in chars}, 0
+    for cid, r in prev.items():
+        ex = {(m['kind'], m['no']): m for m in by_id[cid]['moves']} if cid in by_id else {}
+        for row in r['moves']:
+            m = ex.get((row['kind'], row['no']))
+            if m is None:
+                continue
+            row['export'] = {k: m.get(k) for k in ('startup', 'active', 'recovery', 'total', 'adv_hit', 'adv_block')}
+            jump = (row.get('input') or '').split(' / ')[0].startswith(('j.', 'nj.'))
+            for side in ('hit', 'block'):
+                s = row.get(side)
+                if not isinstance(s, dict) or 'f0_flip' not in s:
+                    continue
+                rows = groups.get((cid, side, s['f0_flip'], (row['kind'], row['no'])))
+                if rows is None:
+                    missing += 1
+                else:
+                    new = measured(fd.summary(rows, row['kind'], row['no']), row['kind'], row['no'], rows)
+                    s = dict(new, reason=s['reason']) if 'reason' in s else new
+                c = check(m, s, side, jump)
+                row[side] = dict({k: v for k, v in s.items() if k != 'check'}, **({'check': c} if c else {}))
+    return prev, missing
+
+
 def char_line(r):
     """One summary line per character: measured / equal counts per side."""
     parts = []
@@ -271,7 +331,9 @@ def char_line(r):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--bin', required=True, help='native slice with the harness (make -C port bootslice-native)')
+    ap.add_argument('--bin', help='native slice with the harness (make -C port bootslice-native)')
+    ap.add_argument('--rescore', action='store_true',
+                    help='no boots: re-derive --out from the logs in --work and re-check it against --export')
     ap.add_argument('--export', default='try/framedata_export.json', help='framedata.py export --json (made if missing)')
     ap.add_argument('--out', default='try/framedata_measured.json')
     ap.add_argument('--work', default='try/fd_measure')
@@ -287,8 +349,18 @@ def main(argv=None):
     if a.chars:
         want = {int(x) for x in a.chars.split(',')}
         chars = [c for c in chars if c['id'] in want]
-    pathlib.Path(a.work).mkdir(parents=True, exist_ok=True)
     prev = {c['id']: c for c in json.load(open(a.out))['characters']} if os.path.exists(a.out) else {}
+    if a.rescore:
+        prev, missing = rescore(prev, chars, a.work)
+        json.dump({'source': 'tools/framedata_measure.py (D64)', 'characters': [prev[k] for k in sorted(prev)]},
+                  open(a.out, 'w'), indent=None, separators=(',', ':'))
+        for k in sorted(prev):
+            print(char_line(prev[k]))
+        print('rescored from %s; %d measurements had no log and kept their numbers' % (a.work, missing))
+        return 0
+    if not a.bin:
+        ap.error('--bin is required unless --rescore')
+    pathlib.Path(a.work).mkdir(parents=True, exist_ok=True)
     with open(pathlib.Path(a.work) / 'runner.log', 'a') as log, \
             concurrent.futures.ThreadPoolExecutor(min(a.jobs, 3)) as pool:
         if a.redo:
