@@ -1311,23 +1311,22 @@
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
-    "id": "P211",
-    "order": 79,
+    "id": "P212",
+    "order": 79.1,
     "phase": "Q11",
-    "size": "M",
+    "size": "S",
     "status": "Backlog",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/chardata.md (Coverage gaps closed (D72))",
-     "port/tools/fd_harness.c",
-     "src/pl15.c (pl15_sp12)"
+     "docs/native-port.md (`live_args.py` and K&R bodies)",
+     "port/tools/wasm_link.py"
     ],
-    "title": "Native slice: Kim (21) never returns to neutral",
-    "description": "On the native slice (try/scratch/p151/wasm2c/boot_slice, framedata_measure D72) Kim mostly never reaches neutral: in 7 of 8 boots the harness skips his first move 900 flips after the fight starts (try/fd_measure/21_hit_*/run.log, `[fd] skip move 1 ... state 0`), and after hangetu 214K he stays in pl15_sp12 (routine 7, step 2) with x frozen, frame flags 0xFF and timer 3 until the round resets. The native pl_jump_sub -> pl_rate_add -> land_pos_ck path reads correctly. Log P1 pos_y, velocity and ground_y per flip in the harness to find where landing fails, fix it in the native port, and compare with the PS2 (PCSX2) where unclear.",
-    "done_when": "A Kim boot of framedata_measure plays every move without a skip, 214K and 21416K have a total; the cause is written in docs/native-port.md or docs/chardata.md with an address.",
+    "title": "wasm build drops sprintf arguments past the third",
+    "description": "The P211 IR scan (calls passing more arguments than their wasm_link adapter takes) found sprintf called with 4-6 arguments in Replay_record (replay.c, 3 sites) and Dc13_result_set (svm.c) through sprintf__as_i32i32i32_* adapters that forward three: the format's later values read garbage. Give variadic host functions a real variadic path (host_varargs in live_args.py, or a va_list adapter) and check the replay and result texts.",
+    "done_when": "No adapter drops an argument a variadic callee reads (the P211 scan shows none for sprintf); Replay_record and Dc13_result_set text equals the PS2's for one replay save.",
     "category": "Bug",
-    "origin": "D72 (2026-12-06): 12 hit / 13 block Kim sides not started, 214K / 21416K have no total."
+    "origin": "P211 (2026-12-06)."
    }
   ],
   "completed_ids": [
@@ -1405,6 +1404,7 @@
    "P201",
    "P202",
    "P204",
+   "P211",
    "P23",
    "P24",
    "P25",

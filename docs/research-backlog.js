@@ -267,6 +267,7 @@
     "title": "Frame data: measure follow-ups and guard cancels the runner cannot start from neutral",
     "description": "D72 gives each never-set side a reason; 61 hit / 61 block sides (framedata_measure NEVER_SET) need a second input or a state: guard cancels 6PK need P1 in blockstun (P2 must attack: dummy record/playback), follow-up presses (Bison devil reverse dive, Akuma hyakki, Geese/Rock Deadly Rave parts, Nakoruru Mamahaha ride, Maki sp_kick, Rolento delta air), counters (Geese atemi needs an attack), and hit_flag parts with an UNVERIFIED cause (Vega pl08_sp93, Athena, Todoh, Yun). Add a follow-up token to the input syntax (press N flips after the start) and a P2-attacks mode where the harness allows it, then --redo those characters.",
     "done_when": "Each NEVER_SET entry is measured or its reason is confirmed (no UNVERIFIED left in the table); no measured side gets worse.",
+    "note": "2026-12-06 (P211): also Kim tenbu 2363214K (2/53-57): the harness input plays hangetu 2/10, the super checker misses it (UNVERIFIED why).",
     "origin": "D72 (2026-12-06)."
    }
   ],

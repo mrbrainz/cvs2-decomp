@@ -194,6 +194,17 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   declared at file scope) as a block prototype of type `return` and blanked it: 149 statements in 68 TUs of the
   wasm and 64-bit builds. `AR_load_texture_from_memory` lost `case 0`'s `return flCreateTextureFromMemory(...)` and
   fell through to the TIM2 case, so `nfInit_Texture`'s ten 256x256 CT16 textures were parsed as TIM2 from 0xFF.
+- **`live_args.py` and K&R bodies (P211, 2026-12-06).** `bodies()` saw only prototype definitions, so a
+  zero-argument call inside a K&R definition kept no argument. In `pl15.c` `sp8_rate_sub(arg0) PLW *arg0;` calls
+  `pl_jump_sub()`; that bare call made the TU import `pl_jump_sub` as `() -> i32`, and `wasm_link.py` routed all 11
+  `pl15` calls through `pl_jump_sub__as__i32(void) { return pl_jump_sub(0); }`. Kim's jump physics ran on address 0:
+  hangetu 214K (`pl15_sp12`, routine 7 step 2) and houou 21416K kept vel_y 0x30000 and pos_y 0 and never landed, and
+  the harness skipped every move after them (try/scratch/p211 RAM dumps at PLW 0x481780). `bodies()` now yields K&R
+  definitions too (a float first parameter, in `$f12`, is skipped). New sites in the whole tree: 4, each checked in
+  the PS2 object (`$a0` is the first parameter at the call): `pl15` `sp8_rate_sub` -> `pl_jump_sub`, `pl_266FC0`
+  `dm_kuzure` -> `dm_chr_dir_set`, `exbs` `exbs_set_move07` -> `comn_dead_ck`, `Push_work`. The same IR scan
+  (calls passing more arguments than their adapter takes) leaves only callees that take fewer, plus `sprintf` in
+  `Replay_record` / `Dc13_result_set` (variadic: arguments past the third are dropped; not fixed here).
 - **Check against the recomp.** `PORT_TEX_DUMP=<prefix>` writes each entry created by the two calls above. Recomp
   probe RAM at flip 100 (`CVS2_PROBE_PNG_FLIP=100,600`, `CVS2_PROBE_RAMDUMP`): SysFont `0x3F25A8` = `0x10001`, a
   256x256 8-bit TIM2 (128-byte aligned) loaded by `CS_InitLoad` to `RAM_KEEP_WORK_START`, with a 256-colour CT32 CLUT.

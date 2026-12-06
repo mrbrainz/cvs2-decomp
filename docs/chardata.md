@@ -449,7 +449,7 @@ construction, not a model confirmed (the rescore's `check.harness` marks them).
 
 | class | hit | block | what is needed |
 |---|---|---|---|
-| ~~A ran past the 200-flip record: no measured total~~ (D72: 600-flip record; only Kim's 214K / 21416K left, his port hang) | ~~72~~ 2 | ~~33~~ 1 | the Kim port fix |
+| ~~A ran past the 200-flip record: no measured total~~ (D72: 600-flip record; P211 fixed Kim's 214K / 21416K) | ~~72~~ 0 | ~~33~~ 0 | – |
 | A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 32 | – | none (definition; +1 Dhalsim nj.LP, D72) |
 | ~~A Ken abise L/M block: its log was lost to a redo~~ (D72: Ken re-run from scratch) | – | ~~2~~ 0 | – |
 
@@ -496,10 +496,11 @@ Per side, what is not measured and why (hit / block):
   whose bit in the available mask `((s32 *)Sys)[0x59 + id / 32]` is clear; src/sel_1BE5D0.c tests Sys+0x168 bits
   0x2000 (45) and 0x4000 (46). The harness save cards most likely leave both locked (UNVERIFIED: needs a RAM read of
   0x49D4D8 at character select). Needs a harness unlock (port/tools).
-- **Kim** 12 / 13 not started + 2 / 1 without a total: in the native slice Kim often never returns to neutral, from
-  the round start in most boots and after hangetu 214K (`pl15_sp12`, routine 7 step 2: x frozen, frame flags 0xFF,
-  until the round resets). The native `pl_jump_sub` → `pl_rate_add` → `land_pos_ck` path reads correctly; cause
-  UNVERIFIED (port bug; needs y / velocity logging in the harness). 35 hit / 22 block sides are measured.
+- **Kim** (fixed by P211, 2026-12-06): hangetu 214K and houou 21416K never landed in the native slice, and every
+  move after them was skipped (the "round start" hang was those moves played first). Cause: a dropped argument in
+  the wasm build (docs/native-port.md, "`live_args.py` and K&R bodies"). Re-measured from scratch: 43 hit / 27 block
+  sides, all with a total, none worse; hangetu L/M/H total 57/60/64, houou 121. Tenbu (2363214K, 2/53-57) is never
+  set: the harness input plays hangetu 2/10 (its trailing 214K wins), UNVERIFIED why the super checker misses it.
 - **played inside another move** 23 / 44: measured as part of that move's chain.
 - **another branch of the same input** 151 / 153: the input starts the measured sibling (strength, distance, timer or
   hit-check branches; Yamazaki drill levels, Kyo 236P chain, Iori yaotome parts, Bison U-drill parts).

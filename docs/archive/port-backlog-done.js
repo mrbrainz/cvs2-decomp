@@ -2949,5 +2949,25 @@
   "done_when": "The PS2 value is recorded with its address and source, the host shim answers it by default, and the title-path parity dumps show no flpad kind difference (or the reason it must differ is written down).",
   "origin": "P158 parity harness (2026-11-28)",
   "note": "2026-12-01 (Gemini 4 Hydrogen): closed Done. Traced in PCSX2 (2026-12-01, pcsx2dbg.py): ps2slot[0] (0x0045F260) has state=0x01, phase=0x5A, id=0x79, ext=0x01; tarpad_root[0] (0x0045F6E0) has state=0x01, kind=0x73, type=0x0001; flpad_root[0] (0x0054ABD0) has state=0x01, kind=0x73, type=0x0001. Host shim (port/shims/host_pad.c:146, host_paddec.c:45) already answers id=0x79 / kind=0x73 by default, matching real PS2/PCSX2; parity dumps differ only because PS2Recomp's pad HLE returns id=0x73 (analog, no pressure -> kind=0x60). Recorded in docs/native-port.md."
+ },
+ {
+  "id": "P211",
+  "order": 79,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/chardata.md (Coverage gaps closed (D72))",
+   "port/tools/fd_harness.c",
+   "src/pl15.c (pl15_sp12)"
+  ],
+  "title": "Native slice: Kim (21) never returns to neutral",
+  "description": "On the native slice (try/scratch/p151/wasm2c/boot_slice, framedata_measure D72) Kim mostly never reaches neutral: in 7 of 8 boots the harness skips his first move 900 flips after the fight starts (try/fd_measure/21_hit_*/run.log, `[fd] skip move 1 ... state 0`), and after hangetu 214K he stays in pl15_sp12 (routine 7, step 2) with x frozen, frame flags 0xFF and timer 3 until the round resets. The native pl_jump_sub -> pl_rate_add -> land_pos_ck path reads correctly. Log P1 pos_y, velocity and ground_y per flip in the harness to find where landing fails, fix it in the native port, and compare with the PS2 (PCSX2) where unclear.",
+  "done_when": "A Kim boot of framedata_measure plays every move without a skip, 214K and 21416K have a total; the cause is written in docs/native-port.md or docs/chardata.md with an address.",
+  "category": "Bug",
+  "origin": "D72 (2026-12-06): 12 hit / 13 block Kim sides not started, 214K / 21416K have no total.",
+  "note": "2026-12-06 Done: the hang was a dropped argument, not landing. live_args.py missed K&R bodies, so pl15 sp8_rate_sub kept a bare pl_jump_sub() and wasm_link routed all 11 pl15 calls through pl_jump_sub__as__i32(void) -> pl_jump_sub(0); Kim's physics ran on address 0 (RAM dumps: vel_y 0x30000, pos_y 0 frozen). bodies() now reads K&R definitions: 4 new sites, each checked in the PS2 object. Kim re-measured: 43 hit / 27 block, all with a total, none worse; P68 parity fight passes. The \"round start\" hang was 214K played first. docs/native-port.md, docs/chardata.md."
  }
 ];

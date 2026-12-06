@@ -416,7 +416,6 @@ def rescore(prev, chars, work):
 _GC = 'guard cancel: 6PK only works in blockstun, the harness starts every move from neutral'
 _HITF = 'a later part its handler sets after hit_flag; not reached on the harness hit (UNVERIFIED why)'
 _RAVE = 'a Deadly Rave part: set per timed button press after the first hit (%s); the harness presses no follow-up'
-_KIM = 'native slice: Kim often never returns to neutral (round start and pl15_sp12 hangetu), port bug UNVERIFIED'
 NEVER_SET = {
     **{k: _GC for k in [(5, 2, 46), (10, 2, 57), (10, 2, 58), (11, 2, 0), (14, 2, 49), (19, 2, 94), (26, 2, 79),
                         (27, 2, 59), (29, 2, 79), (29, 2, 80), (35, 2, 41), (39, 2, 37), (47, 2, 44)]},
@@ -426,7 +425,8 @@ NEVER_SET = {
        'ground_y + 0x40); the harness presses no follow-up' for n in (24, 25, 26)},
     **{(13, 2, n): 'hyakki follow-up: pl0d_sp0e_p_check sets it on a press during the jump; no follow-up press'
        for n in (63, 64, 65)},
-    **{(21, 2, n): _KIM for n in (53, 55, 56)},
+    **{(21, 2, n): 'tenbu: the harness 2363214K plays hangetu 2/10 (its trailing 214K wins; the super checker does '
+       'not take this input, UNVERIFIED why)' for n in (53, 55, 56, 57)},
     (22, 2, 8): 'atemi (counter, pl16_sp13): only set when P2 attacks into it; the dummy does not attack',
     **{(22, 2, n): _RAVE % 'pl16_sp75, dead_sw_t / dead_chr_t' for n in range(32, 40)},
     **{(41, 2, n): _RAVE % 'pl29_sp85, rave_sw_tbl / rave_char_tbl' for n in range(69, 77)},
@@ -469,11 +469,6 @@ def chain_reasons(r):
                     o[0], o[1], side if (side, (m['kind'], m['no'])) in owner else other)}
             else:
                 m[side] = {'reason': never_set(r, m, side)}
-    for m in r['moves']:                                  # D72: Kim's moves the hang keeps from starting
-        for side in ('hit', 'block'):
-            x = m.get(side)
-            if r['id'] == 21 and isinstance(x, dict) and x.get('reason', '').startswith('not started'):
-                m[side] = {'reason': _KIM}
     return r
 
 
