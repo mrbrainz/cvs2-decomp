@@ -127,7 +127,11 @@
     "depends": [
      "D56",
      "D57",
-     "D58"
+     "D58",
+     "D75",
+     "D76",
+     "D77",
+     "D78"
     ],
     "row": "Data / Frame data",
     "read": [
@@ -135,7 +139,7 @@
      "docs/chardata.md"
     ],
     "title": "Versioned frame-data release for the fighting-game community",
-    "description": "tools/framedata.py export --json covers 2,804 moves. Define a stable, documented schema (field meanings, units, which values are verified against PCSX2 and which are UNVERIFIED), version it, and describe how it was derived. The data is derived from the disc: ask the user whether it may be published and in what form before any release. 2026-12-02: waits for the command, name and startup-convention fields (D56-D58) so the first published schema includes them; D55, D59 and D60 can add fields in later versions.",
+    "description": "tools/framedata.py export --json covers 2,804 moves. Define a stable, documented schema (field meanings, units, which values are verified against PCSX2 and which are UNVERIFIED), version it, and describe how it was derived. The data is derived from the disc: ask the user whether it may be published and in what form before any release. 2026-12-02: waits for the command, name and startup-convention fields (D56-D58) so the first published schema includes them; D55, D59 and D60 can add fields in later versions. 2026-12-06 (user): also waits for D75-D78 (the D73 follow-ups that change timing and advantage values), so version 1 carries them.",
     "done_when": "Schema documented in docs/chardata.md, export carries a version, the user's publishing decision recorded; a release made only if they approved.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
