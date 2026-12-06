@@ -1252,5 +1252,26 @@
   "done_when": "Each reaction kind has a model with code evidence or a recorded reason it stays unmodelled; the 37 sides equal the export after --rescore or are explained in docs/chardata.md; tests pass.",
   "origin": "D73 split, user 2026-12-06.",
   "note": "2026-12-06 (8634bdf9): pl_dm_init0_jmp__2264 by def+0x187: 13 dm_down0 (first anim dm_down0_tbl[launch] while launch <= 0xF), 21 dm_dfire, 26 dm_guru run the pl_dm40..45 chain (KNOCKDOWN_187 entries); 12 dm_set_tobi goes to dm_set_down when ATKBOX+0x13 != 0 (all measured cases), else dm_tobi (0x186 = 3, pl_dm30/31: lands on its feet, 4 boxes); 30 dm_sleep (pl_dm70/71 then pl_dm44/45; no quick rise or +15); down_timer wraps as s8 (ground time 126). 16/17 hbokki/bbokki are hitstun and need no model (reason in docs/chardata.md). Original MIPS: 5,376/5,376 (kind, launch, ground time) x 48 defenders plus tobi 2,928/2,928 (try/scratch/d77/react_check.py). 29 hit sides now equal, none worse: hit advantage 888 -> 917 of 1,106; 432 moves change advantage/knockdown fields only. Left: 2 sides where a later box connected (check offers only the first knockdown box against Kyo) and 11 multi-hit knockdowns whose later hits land on an airborne defender (Ken, Sagat, Rugal, Ryo, Mai Kagerou H, Athena f+MK, Orochi Iori super, Terry Crack Shoot H): added to D78."
+ },
+ {
+  "id": "D78",
+  "order": 231,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D73"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Harness vs export triage (D73))",
+   "tools/framedata_measure.py",
+   "port/tools/fd_harness.py"
+  ],
+  "title": "Decide the remaining per-move harness vs export differences",
+  "description": "After D73 these differences have no class that says which side is wrong: code-driven specials in their own animation (39 hit / 37 block: Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu, Zangief rally, Benimaru sp_koma, King sp_trap), super-freeze moves in their own animation (11/11: Sakura and Dan supers +20 to +30 total; check how the runner's freeze count meets super freeze), multi-hit moves where not every hit connected as the export assumes (10/4) and single-hit leftovers (5/3: Chang far MK, Yun and Rolento f+MK, Raiden close/far HK, Ryo Tenchi). From D77: 11 hit sides of multi-hit knockdowns whose later hits land on an airborne defender (Ken Shoryuken M/H, Sagat Tiger Uppercut H, Rugal Genocide Cutter M/H, Ryo Zanretsuken L, Mai Kagerou H, Athena f+MK, Orochi Iori reppa L; Terry Crack Shoot H, hitstun): model the airborne defender's reaction per move. Trace each against its handler, fix the export or the runner, or record it as an artefact. Spot-check with the pcsx2 MCP where the native harness is in doubt (at most 3 probe runs at once).",
+  "done_when": "Each listed move is fixed (export or runner) or recorded with its cause in docs/chardata.md; anything unconfirmed is UNVERIFIED; tests pass.",
+  "origin": "D73 split, user 2026-12-06.",
+  "note": "2026-12-06 (b44e9ce4): user's harness-timing decision (D75) applied. Own-animation timing differences (code-driven specials and super-freeze specials) take the harness numbers: 50 moves, 50 hit / 46 block sides; super freeze is a step-handler hold (pl0b_sp65 0x1E8250 holds record 23 for 21 frames), not a runner artefact. Every harness move lists its step-table handlers (harness.steps, 225/225). Advantage-only differences keep the export values and add adv_<side>_harness (27 hit / 7 block: later hits juggling, a later frame connecting at the harness gap; causes UNVERIFIED beyond the logs). Hit timing 1,628 -> 1,678, block 1,116 -> 1,162, adv hit 1,024 -> 1,048, block 1,119 -> 1,155; none worse. Left: 200-flip record 72/33 and a Ken re-run (2 block sides) in D72; jump normals on hit 31 are the definition."
  }
 ];
