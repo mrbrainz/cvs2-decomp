@@ -695,7 +695,8 @@
      "docs/plugins.md (texture packs)",
      "docs/native-port.md section 3 (Native frames on the host renderer; macOS app and launcher)",
      "port/tools/wasm_host_hal.c",
-     "port/recomp/texpack.cpp"
+     "port/recomp/texpack.cpp",
+     "the recomp's pack loader and PNG reader, removed in P202: git show d4da66e3:port/recomp/texpack.cpp (also texpack.h, png_read.cpp, png_read.h, test_texpack.cpp, gs_gpu.cpp scale2x and tile hash)"
     ],
     "title": "Native game applies HD texture packs",
     "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader move from port/recomp (texpack.cpp, png_read.cpp) into the native host as C, the only copy once the recomp is removed (P202). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings). P201 (2026-12-06): tools/hd_pack_index.py and hd_test_pack.py name the recomp's tile hash and scale2x (texpack.cpp, gs_gpu.cpp): point them at the native copy; test_plugins.cpp and test_texpack.cpp move with the loader.",
@@ -725,30 +726,6 @@
     "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. The recomp is not changed (it is being removed, P202). (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
     "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player and the launcher with the retirement message; tests: launchertest (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
-   },
-   {
-    "id": "P202",
-    "order": 78.72,
-    "phase": "Q11",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P200",
-     "P201",
-     "P204"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "CONTEXT.md (Status, Open decisions, Hard rules, Ownership)",
-     "docs/ownership.md",
-     "port/recomp/README.md",
-     "tools/build_game.py",
-     "port/Makefile"
-    ],
-    "title": "Remove the recomp",
-    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. Delete port/recomp/, tools/recomp_*.py and their tests, the recomp path of tools/build_game.py (and its --iso use), Makefile targets and scripts that build or run it, and recomp-only docs; move what the native port still uses out of port/recomp first (texture pack loader and PNG reader go with P198). Update CONTEXT (Status runtime bullet, the interim-runtime open decision, the never-edit-PS2Recomp hard rule, the Static recomp ownership row), docs/ownership.md, docs/README.md, docs/plugins.md and native-port.md section 4, and the agent memory notes about PS2Recomp. The local PS2Recomp checkout (tools/compilers/ps2recomp, gitignored) is deleted only with the user's approval. Needs the P200 baselines and the P201 gaps the user marked blocking. P201 (2026-12-06), moved before deleting: modes/*.pad, p68_fight.pad and sweep/*.pad (mode_sweep.sh, parityfight, save_roundtrip.sh, fd_harness.py) to a port/tests folder; the local mc0/mc1 start cards (also in try/parity_baseline/inputs); fpu_cases.txt; stb_image_write.h (hal_replay.c; its LICENSE line); test_ee_float.py / test_ee_float.cpp compare against ee_fpu.h and the ps2recomp headers: freeze their expected results as a fixture first. Dropped (user 2026-12-06): GS capture, VU1 trace/replay, GS GPU dumps, title_compare.py, recomp_boot_coverage and the other recomp_* tools; hal_replay keeps the captures already recorded.",
-    "done_when": "git grep finds no recomp code, build path or live doc reference (history and archives excepted); make -C port test, paritytest (baselines) and the launcher/app build pass; ninja and tools/check.py still pass; CONTEXT and ownership describe a decomp with a native port only.",
-    "origin": "User 2026-12-05: the recomp needs to go."
    },
    {
     "id": "P203",
@@ -1426,6 +1403,7 @@
    "P197",
    "P200",
    "P201",
+   "P202",
    "P204",
    "P23",
    "P24",

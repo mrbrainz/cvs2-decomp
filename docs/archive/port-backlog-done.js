@@ -2732,6 +2732,31 @@
   "origin": "P155 split (2026-12-04)"
  },
  {
+  "id": "P202",
+  "order": 78.72,
+  "phase": "Q11",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P200",
+   "P201",
+   "P204"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "CONTEXT.md (Status, Open decisions, Hard rules, Ownership)",
+   "docs/ownership.md",
+   "port/recomp/README.md",
+   "tools/build_game.py",
+   "port/Makefile"
+  ],
+  "title": "Remove the recomp",
+  "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. Delete port/recomp/, tools/recomp_*.py and their tests, the recomp path of tools/build_game.py (and its --iso use), Makefile targets and scripts that build or run it, and recomp-only docs; move what the native port still uses out of port/recomp first (texture pack loader and PNG reader go with P198). Update CONTEXT (Status runtime bullet, the interim-runtime open decision, the never-edit-PS2Recomp hard rule, the Static recomp ownership row), docs/ownership.md, docs/README.md, docs/plugins.md and native-port.md section 4, and the agent memory notes about PS2Recomp. The local PS2Recomp checkout (tools/compilers/ps2recomp, gitignored) is deleted only with the user's approval. Needs the P200 baselines and the P201 gaps the user marked blocking. P201 (2026-12-06), moved before deleting: modes/*.pad, p68_fight.pad and sweep/*.pad (mode_sweep.sh, parityfight, save_roundtrip.sh, fd_harness.py) to a port/tests folder; the local mc0/mc1 start cards (also in try/parity_baseline/inputs); fpu_cases.txt; stb_image_write.h (hal_replay.c; its LICENSE line); test_ee_float.py / test_ee_float.cpp compare against ee_fpu.h and the ps2recomp headers: freeze their expected results as a fixture first. Dropped (user 2026-12-06): GS capture, VU1 trace/replay, GS GPU dumps, title_compare.py, recomp_boot_coverage and the other recomp_* tools; hal_replay keeps the captures already recorded.",
+  "done_when": "git grep finds no recomp code, build path or live doc reference (history and archives excepted); make -C port test, paritytest (baselines) and the launcher/app build pass; ninja and tools/check.py still pass; CONTEXT and ownership describe a decomp with a native port only.",
+  "note": "2026-12-06: commit 2cd8886c removed port/recomp (63 files), tools/recomp_*.py and test_recomp_*.py, port/tools/boot_coverage.h and override_log.h (129 files, -21,807 lines); the last tree with the recomp is d4da66e3. Moved first: pads to port/tests/pads/{modes,sweep,p68_fight.pad}, fpu_cases.txt to port/tests, stb_image_write.h to port/third_party (LICENSE), the local start cards to gitignored port/tests/cards; the ee_float reference frozen from ee_fpu.h + PS2Recomp macros (one-off try/scratch/p202/gen_ee_ref.cpp) as port/tests/ee_float_ref.txt: 7,688 edge results and an FNV hash per operation over 3,000,000 random rounds; test_ee_float.cpp reads it (24,007,718 comparisons, 0 bad; a corrupted value is caught). Dropped: parity_baseline.py record-recomp, mode_sweep LIVE_RECOMP, Makefile PARITY_RECOMP and the recomp-dir exception in make clean (keeps port/build/game), determinism.py record (compare kept; native record is P210), the recomp_regen test in test_build_game.py; parity.py args renamed recomp -> ref. Docs: CONTEXT (Status runtime/render/native, the open decision, hard rule now 'No PS2Recomp', row Static recomp renamed 'Disc, files and plugins', find_files to Matching tools), docs/ownership.md, native-port.md (intro, 'Parity baselines', section 4 note), plugins.md (status: texture packs P198, render P199), port/README, READINESS/FLIB/port_hal_spike (removal note), comments naming deleted files; agent memory updated. Verified: ninja + check.py OK (byte-identical), coverage --check, make -C port test, strict paritytest and parityfight, bootslice-native, fputest, savetest, playertest, strict mode sweep training + option (all fields equal; option's 2 known P193 request differences allowed), launchertest, make -C port app; test_build_game, test_parity, test_parity_baseline, test_determinism, test_ee_float, test_wasm_boot, test_fd_harness, test_wasm_native, test_hd_pack_index. Left as history: recomp mentions in old doc sections and the frozen baselines' manifest/allow-list reasons; tools/state_diff.py and pcsx2_frames.py wording goes with P04 (P203); tools/test_match_supervisor.py uses 'port/recomp/probe.cpp' as a fake path. Not deleted (local, needs the user): tools/compilers/ps2recomp, port/build/recomp*, port/build/game/{gen,O1}, the untracked leftovers in port/recomp/ (card copies, title_recomp.png).",
+  "origin": "User 2026-12-05: the recomp needs to go."
+ },
+ {
   "id": "P195",
   "order": 78.722,
   "phase": "Q11",
