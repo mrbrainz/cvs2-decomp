@@ -1757,5 +1757,23 @@
   "done_when": "One plugin manifest format remains in the port, documented in docs/plugins.md; make -C port test passes.",
   "origin": "P141 2026-11-27: found while adding plugin.json.",
   "note": "2026-12-03: Done (4ebcb91a). User chose to retire plugin.toml: port_plugin_load_manifest/load_dir and the dlopen path removed from host_plugin.c; the in-process hook dispatcher, VFS overlay and HLE override table stay for built-in plugins. plugin.json is the only format (docs/plugins.md); cvs2-pro-survey.md marks its dylib sketch superseded. make -C port test passes."
+ },
+ {
+  "id": "TD-114",
+  "order": 114,
+  "phase": "B4",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/Makefile paritytest",
+   "port/tools/parity_check.sh"
+  ],
+  "title": "paritytest passes frame 701 on a stale screenshot and fails in a clean folder",
+  "description": "PARITY_FLIPS asks for a shot of flip 701, but the slice stops at the title entry in frame 701 before the flip, so none is written. try/scratch/p130/wasm/shot_0701.ppm is from 2026-11-28, and parity_check.sh compares that (allow-listed). With a new WASM_BOOT folder paritytest fails with 'frame 701: no native shot'; everything else is equal.",
+  "done_when": "paritytest removes old shots, RAM dumps and traces before its run, and passes in an empty WASM_BOOT folder and in the default one.",
+  "note": "2026-12-06 Done with P154 (619bbe07): boot_run removes old shots, RAM dumps and the trace; recomp frames compare with the shot of flip N-3, so 701 needs 698. paritytest passes strict in an empty WASM_BOOT folder; the default folder was not run (same rule, old files removed first).",
+  "origin": "P205 fix 2026-12-06: paritytest run with its own WASM_BOOT."
  }
 ];

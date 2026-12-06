@@ -647,32 +647,6 @@
     "origin": "Split from P153 (2026-11-27)"
    },
    {
-    "id": "P154",
-    "order": 78.6,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P149",
-     "P164",
-     "P165",
-     "P166",
-     "P167"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md sections 2 (Native picture, Native fight) and \"Parity baselines\"",
-     "try/parity_baseline (manifest.json; frozen frames: title 8, p68 7, one per mode)",
-     "port/FLIB.md",
-     "port/README.md"
-    ],
-    "title": "Native picture acceptance: title, menus and a fight against the frozen baseline frames",
-    "description": "Compare native title, menu and fight frames with the frozen frames in try/parity_baseline (P200: 8 title, 7 P68 fight, one per mode, recorded from the recomp before P202), and close any remaining fl*/pl* stub or hole the game calls. Known differences (P195: about 34k pixels at sprite edges in the fight, thin tile-seam lines, a paler Ryu) are fixed or recorded as intended; native need not match where it does better.",
-    "done_when": "Every baseline frame is compared with the native frame of the same flip (script, report under try/scratch); each difference is fixed, ticketed or recorded as intended in docs/native-port.md; no game-called fl*/pl* function is a stub or a hole.",
-    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650. 2026-12-05: render plugins and texture packs split out to P198 (user asked for their own ticket). 2026-12-06 (P203): rescoped from live recomp frames to the P200 frozen baseline frames.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P198",
     "order": 78.65,
     "phase": "Q11",
@@ -1010,6 +984,7 @@
    "P151",
    "P152",
    "P153",
+   "P154",
    "P155",
    "P156",
    "P157",
