@@ -683,6 +683,63 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 Viewer: the viewer artifact shows this (checked 2026-11-23, D09) (knockdown details with Safe Fall / Tactical Recovery).
 
 
+## Frame data schema v1 (D51, 2026-12-06)
+`python3 tools/framedata.py export --json OUT --harness try/framedata_measured.json` writes the published file
+(user 2026-12-06: the full JSON may be published). Without `--harness` the same schema comes from the disc alone.
+`meta.schema.version` is semver: major = a field removed or its meaning changed, minor = fields added, patch = values
+fixed. Frames are 1/59.94 s game updates (turbo off). The file is derived from the user's own disc; it is never committed.
+
+**Provenance.** Every value is read or computed from the game's own data and code (ELF tables, character files
+on the disc, the matched C in src/). Three levels of checking, per field below:
+- *live*: compared with the running game in PCSX2 (D12 Ryu sample timing; D59 stun, meter, damage column).
+- *harness*: every move with a decoded input played on the native source port, which runs the matched C (D63/D64;
+  P2 = Kyo, training dummy): 1,750 hit and 1,197 block sides; after D73-D78, 1,678 / 1,162 equal the export in
+  timing and 1,048 / 1,155 in advantage (209 / 206 of them because the export takes the harness value there).
+- *derived*: from the code and tables only; UNVERIFIED where a field says so.
+
+**Top level.** `meta`: `schema` {name `cvs2-framedata`, version, doc}, `game` {title, platform, serial}, `source`,
+`notes` (definitions, one string each), `harness` {file, moves, source, sha256} and `build` {git} when built with
+`--harness`. `characters[]`: `id` (0..47, the game's character number), `code`, `name`, `stun_threshold`
+(pl_piyo_tbl 0x3D0480; live), `moves[]`.
+
+**Per move** (one entry per animation; `kind` 2 special/super, 3 normal, 0/1 shared and system, `proj`/`eff` projectile
+and effect animations):
+
+| field | meaning | checked |
+|---|---|---|
+| `kind`, `no` | animation list and number in the character file | derived |
+| `label` | code-derived handler label (`special N name [plNN_spN0] L`); null if no code starts it (D67) | derived |
+| `alias_of` | `kind/no` of the labelled animation whose records this entry shares | derived |
+| `name`, `name_source` | readable name; source `game` (command list), `community` (SuperCombo names, normals), `code` | derived |
+| `input`, `input_checked` | numpad input from the checker's helper; `input_checked` = the steps its table really requires (D56) | harness (every measured move started from it) |
+| `startup` | first active frame, 1-based from the frame the animation is set | live (Ryu), harness |
+| `startup_community` | frames before it (`startup` − 1, SuperCombo convention, D58) | as `startup` |
+| `active`, `recovery`, `total` | box frames first to last; frames after them to the end; whole move incl. the exit frames | live (Ryu), harness |
+| `str`, `hitstun`, `blockstun` | hit_back list strength and its lengths | derived |
+| `adv_hit`, `adv_block`, `adv_counter` | frame advantage if the first active frame connects, standing (counter: +0x15F counter hit); knockdowns: the minimum over the 48 defenders | harness (vs Kyo); knockdown chains also against the original MIPS (D76/D77) |
+| `hits`, `adv_hit_last`, `adv_block_last` | number of separate hits; advantage after the last one when every hit connects | derived; UNVERIFIED where later hits juggle (see `adv_*_harness`) |
+| `boxes[]` | per attack-box change: `frame`, `atk` (ATKBOX index), `str`, `new_hit`, `adv_hit`, `adv_block`, `hitstop_played` | derived |
+| `hitstop_played` | attacker frames that still step during hitstop {hit, block} (hs_char_move) | harness |
+| `knockdown` | reaction (dm_down, dm_down0, dm_ashi, dm_dfire, dm_dpsy, dm_guru, dm_sleep, dm_tobi), `def_0x187`, `launch`, `ground_time`, `adv_hit_last` {min, max, by_defender}, `safe_fall`, `tactical_recovery`, `assumes`, `box_frame` | original MIPS per defender (D76/D77), harness vs Kyo |
+| `adv_hit_last_safe_fall`, `adv_hit_last_tactical_recovery` | the same options on the last hit of the super-freeze moves | derived (session 52 interpreter) |
+| `freeze` | Yuri / Orochi Iori super-freeze record (set/release ticks, opponent hold and resume) | derived (session 45) |
+| `code` | why timing comes from a handler sim instead of the records (DP arcs, hops) | harness where measured |
+| `input_paths` | Kyo 2/0xF follow-up timings by accepted input frame | derived |
+| `timing_source` | `harness` when the timing and advantages below came from the harness (D75/D78) | harness |
+| `disc` | the disc numbers those replaced (startup, startup_community, active, recovery, total, adv_hit, adv_block) | as above |
+| `harness` | `sides` taken, `why` per side (`chain` / `own animation`), `hit`/`block` as measured (with `chain` and `gap`), `handlers` (functions that set each chained animation, with addresses), `steps` (step-table functions run), `source` | harness; handler names from the original asm |
+| `adv_hit_harness`, `adv_block_harness` | harness advantage where the timing equals but the definition-based values do not (later hits juggling, later frame at the harness gap) | harness; causes UNVERIFIED |
+| `atk_kind` | ATKBOX+0x13 of the first box (0/1/2: scaling and K-groove class) | derived |
+| `damage` | `level` (atck_level_tbl row), `col16` (human damage ×100), `min`/`max` (CPU difficulty columns) | live (column 16) |
+| `stun`, `stun_counter` | stun points on hit, and on a counter hit (×120%) | live (D59) |
+| `guard_damage` | guard-bar loss on a standing guard, no groove modifier; null = none | live (D59) |
+| `meter`, `meter_start` | gauge units {hit_first [L, M, H], hit_combo, guard}; gain on starting the special | live (D59) |
+| `geometry` | the animation's records as stored: `records[]` (frame, t, flags, spr, hurt boxes, atk box), `end` (hold, loop, cut), `loop_to` | derived (D60) |
+
+**Not covered (v1).** Moves the harness could not start keep the disc numbers (no decoded input, CPU-only, Kim,
+Shin Akuma, God Rugal; D72). Moves that outlast the harness's 200-frame record have no measured total (D72).
+Advantages from the harness are against Kyo only, at the harness gap. Jump normals give the deepest hit (definition).
+
 ## Command inputs (D56, 2026-12-02)
 `framedata.py` exports `input` and `input_checked` per move and prints `input …` on the dump's header lines. Source: the asm split of the ELF (not src/), so source refactors do not change it.
 

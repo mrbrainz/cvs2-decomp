@@ -10,6 +10,9 @@ from fd_labels import NML, SYS_ANIM, all_labels, move_input, move_name
 from fd_timing import CODE_DRIVEN, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
+SCHEMA_VERSION = "1.0.0"  # D51: major = a field removed or its meaning changed, minor = fields added, patch = values fixed
+
+
 def export_json(out):
     """All characters -> one JSON file (disc-derived: keep it under try/ or assets/)."""
     _write(out, export_doc())
@@ -76,7 +79,10 @@ def export_doc():
                                         "two_extensions": kyo_path(27, 41)}
         chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1],
                       "stun_threshold": elf_u16(PL_PIYO_TBL + ch) & 0xFF, "moves": rec})
-    meta = {"source": "tools/framedata.py export --json",
+    meta = {"schema": {"name": "cvs2-framedata", "version": SCHEMA_VERSION,
+                       "doc": "docs/chardata.md, \"Frame data schema v1 (D51)\""},
+            "game": {"title": "Capcom vs. SNK 2", "platform": "PlayStation 2", "serial": "SLUS-20246"},
+            "source": "tools/framedata.py export --json",
             "notes": ["startup = first active frame (1-based); startup_community = frames before it (= startup - 1, the SuperCombo convention); boxes[].frame uses the startup convention; advantage assumes the first active frame connects, standing",
                       "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
                       "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
