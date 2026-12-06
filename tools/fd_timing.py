@@ -62,13 +62,18 @@ def frame_numbers(summ, stun, code=None, hs_rec=None, exit_frames=END_FRAMES):
     t = 0
     act = []
     for i, (tm, fl, ai, st, kd, _, grp) in enumerate(summ):
-        if fl & 0xC0 and total is None:
+        # a jump normal's handler does not end on (s8)frm_flags < 0, so its 0x80 record plays out (pl_char_move
+        # 0x1A3110 jumps only when that record's timer runs out) with its box live (D73, native harness: 14 jump
+        # normals 4-7 frames longer active, all 516 measured equal); ground handlers end on entering it
+        if fl & 0xC0 and total is None and not (jump and fl & 0xC0 == 0x80):
             break
         if ai:
             act.append((t, t + tm, st, kd, ai, grp, i))
-        if fl & 0xC0:
+        if fl & 0xC0 and not (jump and fl & 0xC0 == 0x80):
             break
         t += tm
+        if fl & 0xC0:
+            break
     if total is not None:
         t = total - END_FRAMES
     if not act or t <= 0 or act[0][2] >= 63:
