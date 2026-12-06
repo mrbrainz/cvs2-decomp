@@ -48,7 +48,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | opus/D82 2026-12-06 | claimed |
-| Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
+| Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | opus-5.5/P205 2026-12-06 | claimed |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus/D82 2026-12-06 | claimed |
