@@ -77,12 +77,28 @@ int psp_read_file_range(const struct psp_read_args *a) {
     return (int)got;
 }
 
-void psp_mem_report(const char *when) {
+extern char _ftext[], _etext[], _fdata[], _edata[], _fbss[], _end[];
+
+void psp_prx_image_report(void) {
     char b[192];
+    unsigned text_kb = (unsigned)(_etext - _ftext) >> 10;
+    unsigned ro_kb = (unsigned)(_fdata - _etext) >> 10;
+    unsigned data_kb = (unsigned)(_fbss - _fdata) >> 10;
+    unsigned bss_kb = (unsigned)(_end - _fbss) >> 10;
+    unsigned tot_kb = (unsigned)(_end - _ftext) >> 10;
+    sniprintf(b, sizeof b,
+              "[mem] prx image: total %u KB (.text %u KB, .rodata %u KB, .data %u KB, .bss %u KB)\n",
+              tot_kb, text_kb, ro_kb, data_kb, bss_kb);
+    psp_log(b);
+}
+
+void psp_mem_report(const char *when) {
+    char b[224];
     struct mallinfo mi = mallinfo();
-    sniprintf(b, sizeof b, "[mem] %s: kernel free %u KB (largest %u KB), malloc arena %u KB, in use %u KB\n",
+    sniprintf(b, sizeof b,
+              "[mem] %s: kernel free %u KB (largest %u KB), malloc arena %u KB, in use %u KB, free %u KB\n",
               when, sceKernelTotalFreeMemSize() / 1024, sceKernelMaxFreeMemSize() / 1024,
-              (unsigned)mi.arena / 1024, (unsigned)mi.uordblks / 1024);
+              (unsigned)mi.arena / 1024, (unsigned)mi.uordblks / 1024, (unsigned)mi.fordblks / 1024);
     psp_log(b);
 }
 
@@ -137,6 +153,7 @@ int main(int argc, char **argv) {
     }
 
     psp_log("[host] start\n");
+    psp_prx_image_report();
     rc = cvs2_psp_run();
     main_done = 1;
     {

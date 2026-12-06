@@ -30,7 +30,7 @@ import data_init  # noqa: E402
 import guest_image  # noqa: E402
 import live_args  # noqa: E402
 
-# Desktop-only shims excluded from the PSP headless build.
+# Desktop-only / host-replaced shims excluded from the PSP headless build.
 EXCLUDE_SHIMS = {
     'host_gpu_bgfx',
     'host_gpu_gl',
@@ -45,6 +45,13 @@ EXCLUDE_SHIMS = {
     'host_save',
     'host_disc_check',
     'host_staff',
+    'host_hal',
+    'host_hal_batch',
+    'host_fit',
+    'host_asset',
+    'host_padscript',
+    'host_mem',
+    'host_clay',
 }
 
 GAME_HELPERS = [
@@ -434,7 +441,10 @@ def build_all(args):
         if s.stem in EXCLUDE_SHIMS:
             continue
         units[f'shim/{s.stem}'] = [s, out / 'shims' / f'{s.stem}.ll', out / 'shims' / f'{s.stem}.o', shim_flags, [], False]
-    for h in ('psp_main.c', 'libc_o32.c', 'psp_stubs.c'):
+    psp_host_srcs = ['psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c', 'psp_memprofile.c', 'psp_mem.c']
+    if getattr(args, 'heapmap', False):
+        psp_host_srcs.append('psp_heapmap.c')
+    for h in psp_host_srcs:
         stem = pathlib.Path(h).stem
         fl = [*game_flags, '-I', str(PSP_DIR / 'host')] if h == 'psp_main.c' else shim_flags
         units[f'host/{stem}'] = [PSP_DIR / 'host' / h, out / 'shims' / f'{stem}.ll', out / 'shims' / f'{stem}.o', fl, [], False]
@@ -550,6 +560,8 @@ def build_all(args):
         'port_data_unresolved', '__dso_handle', '_gp',
         '__real_fseeko', '__real_lseek', '__real_fputs', '__real_fputc',
         '__real_puts', '__real_putchar',
+        '__real_malloc', '__real_calloc', '__real_realloc', '__real_memalign', '__real_free',
+        '__real_port_draw_triangle', '__real_port_draw_triangle_x',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
@@ -634,6 +646,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--clang', required=True)
     ap.add_argument('--pspdev', required=True)
+    ap.add_argument('--heapmap', action='store_true')
     args = ap.parse_args()
     build_all(args)
 

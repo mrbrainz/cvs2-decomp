@@ -8,6 +8,7 @@
 void psp_log(const char *s);
 const char *psp_game_dir(void);
 void psp_mem_report(const char *when);
+void psp_prx_image_report(void);
 int psp_mkdir_shim(const char *path);
 
 struct psp_fseeko_args { FILE *f; off_t off; int whence; };
