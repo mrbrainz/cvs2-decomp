@@ -50,3 +50,6 @@ int flMISCGetDate(unsigned char *d) {
     d[2] = tm.tm_mon + 1; d[3] = tm.tm_mday; d[4] = tm.tm_hour; d[5] = tm.tm_min; d[6] = tm.tm_sec;
     return 1;
 }
+
+/* flMISCGetSerialID (src/vib.c, 0x34C8D0): "P2" and a NUL; the replay header stores it at +0x1D7 (src/replay.c). */
+int flMISCGetSerialID(char *id) { id[0] = 'P'; id[1] = '2'; id[2] = 0; return 0; }

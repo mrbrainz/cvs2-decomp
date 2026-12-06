@@ -150,6 +150,21 @@ class Frame(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("300: 1 of 12 pixels differ by more than 8", text)
 
+    def test_woven_field(self):
+        w, h = 4, 4                                          # PNG rows 1, 3 hold native lines 0, 2; rows 0, 2 are stale
+        nat = [(i * 7) & 255 for i in range(w * h * 3)]
+        row = lambda y: nat[y * w * 3:(y + 1) * w * 3]
+        ref = [200] * (w * 3) + row(0) + [200] * (w * 3) + row(2)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "frame_300.png").write_bytes(png(w, h, ref))
+            (d / "shot_0297.ppm").write_bytes(ppm(w, h, nat))
+            args = SimpleNamespace(native=str(d / "shot_0297.ppm"), ref=str(d / "frame_300.png"), tol=8, woven=True,
+                                   name="300", allow=None, entry=None, strict=True)
+            rc, text = run(parity.frame, args)
+        self.assertEqual(rc, 0)
+        self.assertIn("300: 0 of 8 field pixels differ by more than 8 (baseline rows 1, native lines 0)", text)
+
     def test_png_filters(self):
         w, h = 3, 2
         px = list(range(18))

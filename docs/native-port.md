@@ -843,7 +843,7 @@ recordings through both (`make -C port test`).
 
 ### Native sprites at the screen edge (P195, 2026-12-04)
 
-A fighter walked to the left wall broke up in the native fight. flTransSS adds the GS drawing offset (flPs2State+0x384 and +0x388) to every tile corner, and `draw_tile` in port/shims/host_ss.c culls a tile whose sum leaves 0..0xFFFF. Retail `flInitialize` sets the offset to 0x800 - width/2 and 0x800 - height/2 (0x1350D8/0x1350E4); the port's `flInitialize` (port/shims/host_render.c) left it 0, so every tile crossing the left or top edge vanished. It now sets both, and port/tests/test_host_ss.c draws a sprite across the left edge (fails without the fix). The P68 trace and paritytest are unchanged; the user confirmed the wall in a windowed run. Native and recomp fight frames still differ along sprite edges everywhere (about 34k pixels, present before the wall; tracked on P154).
+A fighter walked to the left wall broke up in the native fight. flTransSS adds the GS drawing offset (flPs2State+0x384 and +0x388) to every tile corner, and `draw_tile` in port/shims/host_ss.c culls a tile whose sum leaves 0..0xFFFF. Retail `flInitialize` sets the offset to 0x800 - width/2 and 0x800 - height/2 (0x1350D8/0x1350E4); the port's `flInitialize` (port/shims/host_render.c) left it 0, so every tile crossing the left or top edge vanished. It now sets both, and port/tests/test_host_ss.c draws a sprite across the left edge (fails without the fix). The P68 trace and paritytest are unchanged; the user confirmed the wall in a windowed run. The other fight-frame differences seen then (sprite edges, tile seams, a paler Ryu) were the inverted texture filter (P154, "Native picture acceptance").
 
 ### Native sound keeps real time (P196, 2026-12-04)
 
@@ -1001,6 +1001,47 @@ Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, 
 - **Edits.** `memory_card_move` saves or loads system data and edits at once. Leaving the colour editor (EXIT, CHARACTER CHANGE) with unsaved changes runs the game's own save step (`ce_save`) and then leaves, with no prompt. Leaving the groove editor with changes stores both edit grooves as `mode_save` does and writes system.sav, with no prompt. The mode select EDIT description (`menu_mes_tbl[14]`) says edits are saved on leaving, not that a System File must be on a Memory Card.
 - **Replays.** The card picker goes; the ten slot headers are read and the replay mode's own slot screen follows.
 - **Checks.** `make -C port savetest` (port/tools/save_roundtrip.sh: autosave on leaving Options, reload, RESET YES, reload). Headless frames (`PORT_BOOT_SHOTS`) of boot, Options, reset, colour edit exit and VS replay save/load show no card wording. `paritytest` is unchanged (card flow).
+
+### Native picture acceptance (P154, 2026-12-06)
+
+Every frame of `try/parity_baseline` compared with the native picture (one-off scripts, diff images and sheets in
+`try/scratch/p154`: `fieldcmp.py`, `simcmp.py`, `fnew/`).
+
+**How a baseline PNG relates to a native frame.** The PNG of flip N shows what native draws in flip N-3: the PS2 side
+kicks its display list at `flFlip`, swaps buffers at the next vblank and the probe latches the shown buffer. This holds
+on every frame with motion. The PNG is two 224-line fields woven by the probe (recomp `weave_fields`): the newer field
+is exact, the other is stale or interpolated. The recomp drew both fields at the same half-line offset (identical HUD
+rows), so its PNG sits up to one line off. `parity_check.sh` therefore compares the native shot of N-3 with one field
+(`parity.py frame --woven`).
+
+**Fixed in native:**
+
+- **Texture filter inverted.** `flPS2SendRenderState_TEX1` (0x127C70) sends NEAREST when operation bit 0x10000 is set and
+  LINEAR when it is clear; the host did the opposite. Fighters were blurred, with seam lines at tile edges and paler
+  colours, while the stages, HUD and menus were point-sampled. This was all three P195 differences.
+- **No clear at the buffer swap.** `flInitialize` passes clear = 1 to `sceGsSetDefDBuffDc` (0x1352DC), so every PS2 frame
+  starts black with Z 0. The host kept the last picture: the memory-card box stayed four flips after its screen ended and
+  showed under the CRI logo's fade.
+- **Clear colour one frame late.** `flFlip` (0x1358F0) sends the clear packet before it kicks the list the frame built, so
+  `bg_set` in `Main_Loop` applies to that same frame. `port_frame_clear` (host_render.c) clears before a frame's first
+  draw. If a frame draws before it sets the colour, the new colour still shows one frame late.
+- **`flMISCGetSerialID`** (0x34C8D0, the replay header's "P2") was the last game-called `fl*` stub.
+
+**Result** (field pixels off by more than 8, of 143,360): title 60, 156, 457, 458 and p68 600, 793, 794: 0. CRI logo 377.
+Ranking (title 600, 700, 701) 21,715-25,789, order select 8,413, fight 10,041-11,493 (were 33,841-38,580, 15,041 and
+18,329-24,724).
+
+**Intended:** what is left is native's 448 progressive lines against 224-line fields. With native drawn as a 224-line
+field (temporary y / 2 in the CPU raster) the ranking falls to 1,352-1,861, order select to 595 and the fight to
+1,727-2,036: single lines at edges and tile borders (rounding), no missing draw.
+
+**Not covered by the baselines:** `last.png` of all ten modes is the same boot frame (flip 150, the memory-card message):
+the probe saved the first non-black frame, not the last. Menus and fights outside the P68 script were looked at in a
+replay of real play (5,131 flips, 39 frames), not compared with a reference.
+
+**Stubs and holes.** Of the `fl*`/`pl*`/`ml*` names linked game code takes from the shims (109), none is a hole and none a
+no-op stub. The game-called holes left are lobby, modem, keyboard and dictionary code (library, not linked); the only
+game-called no-op stubs are `modem_module_initialize`, `sceSifCallRpc` and `FlushCache`.
 
 ### Port credit in the staff roll (P207, 2026-12-06)
 

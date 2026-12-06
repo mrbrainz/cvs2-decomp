@@ -2,5 +2,4 @@
 #include "port_log.h"
 
 int flPS2IopModuleLoad() { PORT_STUB("flPS2IopModuleLoad"); return 0; }
-int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
 void flPS2SendRenderState_SCISSOR() { PORT_STUB("flPS2SendRenderState_SCISSOR");  }

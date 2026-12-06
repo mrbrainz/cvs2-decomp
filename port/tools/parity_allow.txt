@@ -19,14 +19,15 @@
 *      ram    flpad_conf          as flpad_root (P173)
 title  ram    demo_wait_jmp__145  the slice's title-entry hook (P158)
 
-# Frames (pixels off by more than 8 in a channel; limits about 5% over the 2026-12-05 count)
-title  frame  156<=21800          CRI logo frame: colour and filter differences, UNVERIFIED (P154)
-title  frame  300<=8100           CRI logo frame: colour and filter differences, UNVERIFIED (P154)
-title  frame  457<=240500         the recomp PNG still shows the CRI logo fading while the state trace is equal and the native shot shows the ranking screen: capture timing, UNVERIFIED (P154)
-title  frame  458<=240100         as 457
-title  frame  600<=131900         ranking/title screen: the recomp PNG lags the state as at 457, UNVERIFIED (P154)
-title  frame  700<=123300         as 600
-title  frame  701<=249500         as 600
+# Frames (P154): a recomp PNG of flip N is compared with the native shot of flip N-3, one 224-line field against the
+# native lines it samples (parity_check.sh, parity.py frame --woven). Pixels off by more than 8 in a channel; limits about
+# 5% over the 2026-12-06 count. Frames not listed (title 60, 156, 457, 458; p68 600, 793, 794) are equal.
+# Cause checked by drawing native as a 224-line field: 600/700/701 fell to 1,352/1,861/1,858 and the p68 frames to
+# 595-2,036, single-line rounding (docs/native-port.md "Native picture acceptance").
+title  frame  300<=400            CRI logo: the recomp draws 224-line fields, so edges fall on other lines than in native's 448 progressive ones (intended)
+title  frame  600<=22800          ranking: the recomp draws 224-line fields, so edges fall on other lines than in native's 448 progressive ones (intended)
+title  frame  700<=26700          as 600
+title  frame  701<=27100          as 600
 
 # P68 fight script
 *      ram    table               vms memory-card directory dates come from the host card files (P158)
@@ -34,13 +35,10 @@ title  frame  701<=249500         as 600
 *      ram    LoadQArea           host file reads finish before the recomp's asynchronous ADXF reads; the requests are equal (P158, P183)
 *      ram    rsct                nfreload: as LoadQArea (P158, P183)
 p68    ram    HierarchyWork       last-bit float differences in the model hierarchy matrices (e.g. 3f067b81/3f067b80), cause UNVERIFIED (EE float rounding, P156)
-p68    frame  600<=276300         the recomp PNG shows another phase of the screen than the native shot of the same flip while the state is equal: capture timing, UNVERIFIED (P154)
-p68    frame  793<=132700         as 600 (character select)
-p68    frame  794<=149100         as 600 (character select)
-p68    frame  1554<=88600         as 600 (order select)
-p68    frame  1800<=167600         the wipe into the fight at another phase in the recomp PNG: capture timing as 600, UNVERIFIED
-p68    frame  2200<=65100         fight frame: sprite edges, tile seams and the 1800 wipe phase class; P195 measured about 34k edge pixels, cause UNVERIFIED (P154)
-p68    frame  2598<=60100         as 2200
+p68    frame  1554<=8900         order select: the recomp draws 224-line fields, so edges fall on other lines than in native's 448 progressive ones (intended)
+p68    frame  1800<=10600        fight: the recomp draws 224-line fields, so edges fall on other lines than in native's 448 progressive ones (intended)
+p68    frame  2200<=11900        as 1800
+p68    frame  2598<=12100        as 1800
 
 # Mode sweep: host I/O latency (native reads and card writes finish at once; the recomp's ADXF/card HLE does not),
 # same requests in the same order; traces part there and the frame-timed pad then plays other fights (P157, P177, P183)

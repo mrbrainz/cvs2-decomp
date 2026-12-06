@@ -89,6 +89,7 @@ uintptr_t flGetRenderState(int state);
 void flPS2SetClearColor(unsigned argb);
 unsigned flPS2GetClearColor(void);
 int flBeginRender(void);
+void port_frame_clear(void);   /* host_render.c: the buffer swap's clear, before a frame's first draw */
 int flEndRender(void);
 int flClear(int mode, unsigned argb);
 int flFlip(int mode);
