@@ -1219,26 +1219,6 @@
     "origin": "P155 split (2026-12-04)"
    },
    {
-    "id": "P204",
-    "order": 78.715,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "tools/build_game.py",
-     "tools/test_build_game.py",
-     "port/Makefile (bootslice-native, app)",
-     "port/tools/make_app.sh",
-     "NOTES.md (build, splat)"
-    ],
-    "title": "Build the native game from the user's ISO in one command",
-    "description": "tools/build_game.py --iso builds only the recomp player (PS2Recomp regen + recomp_build.py); the native game needs disc/ extracted, splat, ninja, make -C port bootslice-native and make -C port app run by hand. Make build_game.py build the native game instead: vendor check (no PS2Recomp), extract the ISO with bsdtar as today, check the ELF hashes (move the expected SHA-256 out of port/recomp/disc_image.cpp into build_game.py or config/, since P202 deletes it), split, ninja, bootslice-native and the macOS app, printing the runnable path. Must close before P202 (user 2026-12-06): removing the recomp would otherwise leave players no one-command build.",
-    "done_when": "From a checkout with no disc/, asm/ or build/ and no PS2Recomp, python3 tools/build_game.py --iso PATH ends with a runnable native game (and CvS2.app on macOS) and a second run skips done steps; test_build_game.py covers the native steps; nothing reads port/recomp.",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P205",
     "order": 78.75,
     "phase": "Q11",
@@ -1446,6 +1426,7 @@
    "P197",
    "P200",
    "P201",
+   "P204",
    "P23",
    "P24",
    "P25",
