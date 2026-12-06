@@ -228,6 +228,24 @@
     "done_when": "A failed compile is retried before a stored draft is replaced; regression test with a flaky compile stub.",
     "category": "Correctness",
     "origin": "2026-11-25 D16"
+   },
+   {
+    "id": "TD-115",
+    "order": 115,
+    "phase": "B4",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/mode_sweep.sh",
+     "port/tools/parity_allow.txt",
+     "docs/native-port.md \"Native picture acceptance\""
+    ],
+    "title": "mode_sweep passes a crashed run and the mode baselines hold no mode picture",
+    "description": "With PARITY_STRICT=1 the sweep exits 0 when the native run traps: the load-latency allow rules (trace *@N-) also accept the rows the run lacks, and the native exit status is only printed (survival, P213). Also last.png of all ten modes/* baselines is one and the same boot frame (flip 150): the probe saved the first non-black frame, so no mode screen has a reference and the sweep compares none.",
+    "done_when": "A sweep run that does not reach its stop flip with 0 holes fails. The modes have reference pictures recorded from the native build (parity_baseline.py record-native) and the sweep compares them, or last.png is dropped from the entries and the docs.",
+    "origin": "P154 (2026-12-06)."
    }
   ],
   "completed_ids": [
