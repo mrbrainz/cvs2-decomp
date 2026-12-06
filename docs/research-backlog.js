@@ -218,27 +218,6 @@
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    },
    {
-    "id": "D72",
-    "order": 226,
-    "phase": "T3",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "D64"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Every exported move on the harness (D64))",
-     "tools/framedata_measure.py",
-     "port/tools/fd_harness.c"
-    ],
-    "title": "Frame-data runner coverage gaps: Kim, Shin Akuma / God Rugal select, moves never set, long moves",
-    "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo. From D78 (2026-12-06): re-run Ken (1): 19 of his sides lost their log to a later redo, so --rescore keeps their old numbers and has no chain/steps for them (Ken abise L/M block differ for that reason).",
-    "done_when": "Kim, Shin Akuma and God Rugal are measured; each of the 90 no-sibling never-set moves and the 67 long specials is measured or has a specific recorded reason; the 135 sibling animations are measured or explained per input in docs/chardata.md.",
-    "origin": "D64 close-out, 2026-12-04.",
-    "note": "2026-12-06 (D72 run, 4ac782cf): 600-flip record, hung moves last, Ken re-run, Cammy/Dan jump normals measured (all equal), every never-set side has a specific reason (docs/chardata.md Coverage gaps closed (D72)); long specials all have a total except Kim's 214K/21416K. Not met: Kim (native slice hang, P211) and Shin Akuma / God Rugal (select unlock, D79). 2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
-   },
-   {
     "id": "D74",
     "order": 219.5,
     "phase": "T3",
@@ -354,6 +333,7 @@
    "D69",
    "D70",
    "D71",
+   "D72",
    "D73",
    "D75",
    "D76",
