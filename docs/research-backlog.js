@@ -284,26 +284,6 @@
     "origin": "D73 split, user 2026-12-06."
    },
    {
-    "id": "D76",
-    "order": 229,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D73"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Harness vs export triage (D73))",
-     "src/dm.c dm_set_ashi and the pl_dm1x routines",
-     "tools/fd_timing.py knockdown_exit, knockdown_numbers"
-    ],
-    "title": "Trip knockdown advantage (ATKBOX+0x0D 14, dm_set_ashi)",
-    "description": "Sweeps set ATKBOX+0x0D = 14: dm_set_ashi copies it to the defender's dm_kind and the defender runs routine 1/1/1/x (pl_dm1x; harness anims 23, 20, 21, 22, 25 on Kyo), not the pl_dm40..45 knockdown that knockdown_exit models, so the export gives a hitstun advantage (Ryu crouch HK -15, measured +42 against Kyo). 56 hit sides differ. Write a trip exit model per defender like knockdown_exit (check it against the original code as session 51 did), apply it in knockdown_boxes for 0x0D 14, and include the safe-fall / tactical-recovery variants if the trip routine reads them.",
-    "done_when": "All 56 trip sides equal the export against Kyo after --rescore; the model covers all 48 defenders with its code evidence in docs/chardata.md; tests pass.",
-    "origin": "D73 split, user 2026-12-06."
-   },
-   {
     "id": "D77",
     "order": 230,
     "phase": "T3",
@@ -318,7 +298,7 @@
      "src/dm.c dm_set_tobi, dm_set_down, dm_set_hbokki, dm_set_fdown, dm_set_guru, dm_set_sleep"
     ],
     "title": "Advantage after the other launch and knockdown reactions (ATKBOX+0x0D 12/13/16/21/26/30)",
-    "description": "37 hit sides differ because the export has no model for these reactions and gives a hitstun advantage: 0x0D 12 dm_set_tobi, 13 dm_set_down (Honda f+HK, Vega f+HK, Kyo f+HP and other command normals), 16 dm_set_hbokki, 21 dm_set_fdown (Mai Ryuuenbu, Kagerou), 26 dm_set_guru, 30 dm_set_sleep (Yamazaki). Trace each reaction's defender routine and add exit models, reusing D76's approach. Multi-hit Shoryuken-type moves whose later hit knocks down (Akuma, Evil Ryu, Ken, Sagat, Rugal) may resolve here too; re-check them after.",
+    "description": "37 hit sides differ because the export has no model for these reactions and gives a hitstun advantage: 0x0D 12 dm_set_tobi, 13 dm_set_down (Honda f+HK, Vega f+HK, Kyo f+HP and other command normals), 16 dm_set_hbokki, 21 dm_set_fdown (Mai Ryuuenbu, Kagerou), 26 dm_set_guru, 30 dm_set_sleep (Yamazaki). Trace each reaction's defender routine and add exit models, reusing D76's approach (D76: check pl_dm_init0_jmp__2264[kind] first; dm_ashi turned out to be dm_down, so the existing knockdown_exit applied; dm_down0 also sets 0x186 = 4, dm_tobi sets 3 before dm_down_init). Multi-hit Shoryuken-type moves whose later hit knocks down (Akuma, Evil Ryu, Ken, Sagat, Rugal) may resolve here too; re-check them after.",
     "done_when": "Each reaction kind has a model with code evidence or a recorded reason it stays unmodelled; the 37 sides equal the export after --rescore or are explained in docs/chardata.md; tests pass.",
     "origin": "D73 split, user 2026-12-06."
    },
@@ -422,7 +402,8 @@
    "D69",
    "D70",
    "D71",
-   "D73"
+   "D73",
+   "D76"
   ]
  },
  "archive": "archive/research-backlog-done.js"
