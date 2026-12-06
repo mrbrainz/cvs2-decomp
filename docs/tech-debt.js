@@ -64,6 +64,23 @@
     "origin": "Library single source 2026-12-01."
    },
    {
+    "id": "TD-114",
+    "order": 114,
+    "phase": "B4",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/Makefile paritytest",
+     "port/tools/parity_check.sh"
+    ],
+    "title": "paritytest passes frame 701 on a stale screenshot and fails in a clean folder",
+    "description": "PARITY_FLIPS asks for a shot of flip 701, but the slice stops at the title entry in frame 701 before the flip, so none is written. try/scratch/p130/wasm/shot_0701.ppm is from 2026-11-28, and parity_check.sh compares that (allow-listed). With a new WASM_BOOT folder paritytest fails with 'frame 701: no native shot'; everything else is equal.",
+    "done_when": "paritytest removes old shots, RAM dumps and traces before its run, and passes in an empty WASM_BOOT folder and in the default one.",
+    "origin": "P205 fix 2026-12-06: paritytest run with its own WASM_BOOT."
+   },
+   {
     "id": "TD-101",
     "order": 101,
     "phase": "B3",
