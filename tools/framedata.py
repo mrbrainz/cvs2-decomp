@@ -90,7 +90,11 @@ def main(argv=None):
         import fd_harness_timing, framedata_measure
         doc = fd_export.export_doc()
         n = fd_harness_timing.apply(doc, json.load(open(args.harness)), framedata_measure.adv_candidates)
-        doc["meta"]["harness"] = {"file": args.harness, "moves": n, "source": fd_harness_timing.SOURCE}
+        import hashlib, subprocess
+        git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or None
+        doc["meta"]["harness"] = {"file": args.harness, "moves": n, "source": fd_harness_timing.SOURCE,
+                                  "sha256": hashlib.sha256(open(args.harness, "rb").read()).hexdigest()}
+        doc["meta"]["build"] = {"git": git}
         doc["meta"]["notes"].append(
             "timing_source harness (D75/D78): the game plays more than the move's own records (harness.why per side: "
             "chain = other animations, harness.handlers the functions that pl_char_set each one; own animation = step "

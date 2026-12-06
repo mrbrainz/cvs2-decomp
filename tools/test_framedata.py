@@ -1,6 +1,7 @@
 """TD-055: frame-data export snapshot. Needs the local disc ELF (skipped without it). The snapshot
 (try/framedata_snapshot.json, gitignored: derived from disc data) is written on the first run;
 later runs must reproduce its totals. Delete it to accept an intended change."""
+import re
 import contextlib
 import io
 import json
@@ -179,6 +180,17 @@ class StunMeterGuard(unittest.TestCase):
         self.assertEqual(k["tactical_recovery"]["min"], k["adv_hit_last"]["min"])
         k = self.move(25, 3, 10)["knockdown"]  # 0x0D 12, ATKBOX+0x13 0: dm_tobi lands on its feet (pl_dm30/31)
         self.assertEqual((k["reaction"], k["adv_hit_last"]["by_defender"]["KYO"]), ("dm_tobi", 5))
+
+    def test_schema_v1_documented(self):  # D51: version in meta, every move field in the schema table
+        self.assertEqual(self.doc["meta"]["schema"]["name"], "cvs2-framedata")
+        self.assertRegex(self.doc["meta"]["schema"]["version"], r"^1\.\d+\.\d+$")
+        text = (ROOT / "docs/chardata.md").read_text()
+        sec = text[text.index("## Frame data schema v1"):text.index("## Command inputs")]
+        rows = re.findall(r"^\| ((?:`[\w\[\]]+`(?:, )?)+) \|", sec, re.M)
+        documented = {n.rstrip("[]") for r in rows for n in re.findall(r"`([\w\[\]]+)`", r)}
+        fields = {k for c in self.doc["characters"] for m in c["moves"] for k in m}
+        fields |= {"timing_source", "disc", "harness", "adv_hit_harness", "adv_block_harness"}  # --harness only
+        self.assertEqual(fields - documented, set())
 
     def test_special_start_meter(self):  # pl00_sp00: super_add(wk, 4); hadoken traced live
         self.assertEqual(self.move(0, 2, 0)["meter_start"], 4)
