@@ -1,0 +1,154 @@
+/* PSP sceGu 2D backend (clang o32, P18).
+ *
+ * Uses psp_gu_shim (EABI32 bridge) + psp_gu_2d_eabi (additional sceGu* wrappers)
+ * + psp_tex_ge (2 MB EDRAM partition, swizzle, CSM1 CLUT, epoch cache).
+ * Writes to an uncached GU_DIRECT display list.
+ */
+#ifndef PSP_GU_2D_H
+#define PSP_GU_2D_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define PSP_GU_2D_VIRT_W 640
+#define PSP_GU_2D_VIRT_H 448
+#define PSP_GU_2D_SCR_W  480
+#define PSP_GU_2D_SCR_H  272
+
+#define PSP_GU_2D_SCREEN_STRETCH 0  /* 480x272 (x*0.75, y*(272/448)) - default */
+#define PSP_GU_2D_SCREEN_FIT     1  /* 4:3 362x272 pillarboxed at x_off=59 */
+
+typedef struct {
+    int   mode;    /* PSP_GU_2D_SCREEN_STRETCH or PSP_GU_2D_SCREEN_FIT */
+    int   x_off;   /* 0 (stretch) or 59 (fit) */
+    int   y_off;   /* 0 */
+    int   out_w;   /* 480 (stretch) or 362 (fit) */
+    int   out_h;   /* 272 */
+    float sx;
+    float sy;
+} PspGu2dMapping;
+
+typedef struct {
+    int      enable;
+    int      op;
+    int      src;
+    int      dst;
+    unsigned srcfix;
+    unsigned dstfix;
+} PspGu2dBlend;
+
+typedef struct {
+    int alpha_enable;
+    int alpha_func;
+    int alpha_ref;
+    int depth_enable;
+    int depth_func;
+    int depth_write;
+} PspGu2dTest;
+
+/* Textured sprite in virtual 640x448 coords; z in GS 16-bit [0..65535] (0=far, 65535=near). */
+typedef struct {
+    float    x0, y0, x1, y1;
+    float    z;
+    float    u0, v0, u1, v1; /* texel coords [0..tex_w, 0..tex_h] */
+    uint32_t argb;           /* 0xAARRGGBB */
+} PspGu2dSprT;
+
+/* Flat (untextured) sprite in virtual 640x448 coords. */
+typedef struct {
+    float    x0, y0, x1, y1;
+    float    z;
+    uint32_t argb;           /* 0xAARRGGBB */
+} PspGu2dSprF;
+
+/* Textured triangle in virtual 640x448 coords. */
+typedef struct {
+    float    x[3], y[3], z[3];
+    float    u[3], v[3];     /* texel coords */
+    uint32_t argb[3];        /* 0xAARRGGBB per vertex */
+} PspGu2dTriT;
+
+/* flTransSS sub-tile on a 128x128 T4 page (P167 REGION_CLAMP). */
+typedef struct {
+    int             tex_slot;     /* psp_tex_ge texture slot (or < 0 for raw_pix) */
+    int             pal_slot;     /* psp_tex_ge palette slot (or < 0 for raw_clut) */
+    const void     *src_pix;      /* 128x128 T4 pixels (linear or swizzled) */
+    const uint32_t *src_clut;     /* 16-entry RGBA8888 CLUT */
+    int             tex_w, tex_h; /* page dimensions (typically 128x128) */
+    int             u0, v0;       /* sub-tile origin in texels */
+    int             tile_w, tile_h; /* sub-tile size (16, 32, or 64) */
+    float           x0, y0, x1, y1; /* virtual 640x448 destination quad */
+    float           z;            /* GS 16-bit Z [0..65535] */
+    uint32_t        argb;         /* 0xAARRGGBB */
+    int             flip_h;       /* non-zero for H-flip */
+    int             flip_v;       /* non-zero for V-flip */
+    int             linear;       /* 1 = GU_LINEAR with 0.5-texel REGION_CLAMP inset, 0 = GU_NEAREST */
+    int             dirty;        /* non-zero if src_pix/src_clut updated */
+} PspGu2dSsTile;
+
+typedef struct {
+    uint32_t frames;
+    uint32_t draws;
+    uint32_t vertices;
+    uint32_t flushes;
+    uint32_t clears_z;
+    uint32_t clears_cz;
+    uint32_t list_restarts;
+    uint32_t ss_tiles;
+} PspGu2dStats;
+
+/* Lifecycle */
+int  psp_gu_2d_init(int color16);
+void psp_gu_2d_shutdown(void);
+
+/* Presentation & scaling */
+void psp_gu_2d_set_screen_mode(int mode);
+int  psp_gu_2d_get_screen_mode(void);
+void psp_gu_2d_get_mapping(PspGu2dMapping *out);
+void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy);
+
+/* Frame boundaries */
+void psp_gu_2d_begin_frame(void);
+void psp_gu_2d_end_frame(void);
+
+/* flClear P165 semantics: mode 0 = Z only, mode 1 = color + Z */
+void psp_gu_2d_clear(int mode, uint32_t argb);
+
+/* Render state & texture binding */
+void psp_gu_2d_decode_gs_alpha(uint64_t gs_alpha, int abe, PspGu2dBlend *out);
+void psp_gu_2d_decode_gs_test(uint32_t gs_test, PspGu2dTest *out);
+void psp_gu_2d_set_gs_alpha(uint64_t gs_alpha, int abe);
+void psp_gu_2d_set_gs_test(uint32_t gs_test, int depth_write);
+void psp_gu_2d_set_scissor(int vx, int vy, int vw, int vh);
+void psp_gu_2d_set_filter(int linear);
+void psp_gu_2d_set_wrap(int clamp_u, int clamp_v);
+void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm, int dirty,
+                        int pal_slot, const uint32_t *src_clut, int ncolors, int pal_dirty);
+void psp_gu_2d_unbind_tex(void);
+
+/* REGION_CLAMP UV helper (P167): computes 0-bleed UVs for a sub-tile */
+void psp_gu_2d_region_clamp_uv(int u0, int v0, int tile_w, int tile_h, int linear,
+                               float *out_u0, float *out_v0, float *out_u1, float *out_v1);
+
+/* 2D draw primitives */
+void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr);
+void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr);
+void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri);
+void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile);
+
+/* Flush any batched vertices immediately */
+void psp_gu_2d_flush(void);
+
+/* Telemetry */
+void psp_gu_2d_stats(PspGu2dStats *out);
+void psp_gu_2d_reset_stats(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* PSP_GU_2D_H */
