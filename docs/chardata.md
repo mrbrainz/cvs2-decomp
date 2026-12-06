@@ -371,6 +371,15 @@ try/framedata_measured.json from those logs with the current definitions and re-
   export stopped before it. 14 jump normals gain 4-7 active frames (Morrigan and Kyo nj./j.LP 18 → 22) and all 516
   measured jump normals now equal the export; 12 Cammy/Dan jump normals whose only box is in that record were not
   exported at all and are now (2,804 → 2,816 moves; not yet on the harness).
+- **E: trip knockdown** (export, D76). Sweeps set ATKBOX+0x0D = 14: `dm_set_ashi` copies it to def+0x187 and
+  `pl_dm_init0_jmp__2264[14]` = `dm_ashi` 0x26D0C0 calls `dm_down` 0x26D0D0 (0x186 = 4, `dm_down_init`), the same
+  `pl_dm40..45` chain as dm_kind 18; only the first animation differs (`damage_tbl[14]`; Kyo 1/23, then 1/20, 1/21,
+  1/22, 1/25 as for any knockdown). `KNOCKDOWN_187` now includes 0x0E, so sweeps get the knockdown advantage per
+  defender instead of a hitstun one (Ryu crouch HK −15 → +38 minimum, +42 against Kyo = harness). All 56 measured
+  trip sides now equal, none worse (hit advantage 832 → 888 of 1,106); 121 exported moves change (advantage and
+  `knockdown` fields only). `knockdown_exit` with kind 14 agrees with the original MIPS of `pl_dm40..45` (session 51's
+  interpreter, try/scratch/d76/trip_check.py) for every launch value trip boxes use (1, 5, 7, 23, 70) × 48 defenders:
+  240/240.
 
 **Open** (after the fixes; sides)
 
@@ -380,8 +389,7 @@ try/framedata_measured.json from those logs with the current definitions and re-
 | A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record for those moves |
 | E? own animation, code-driven specials (Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu) | 39 | 37 | per-handler trace; UNVERIFIED which side is wrong |
 | E? super-freeze moves in their own animation (Sakura and Dan supers +20 to +30 total) | 11 | 11 | how the runner's freeze count meets super freeze; UNVERIFIED |
-| E trip knockdown: ATKBOX+0x0D = 14 (`dm_set_ashi`, sweeps) puts the defender in routine 1/1/1/x (`pl_dm1x`, anims 23, 20, 21, 22, 25), not the `pl_dm40..45` knockdown the export models; export gives hitstun advantage (Ryu crouch HK −15, measured +42) | 56 | – | a trip exit model like `knockdown_exit` |
-| E other launch/knockdown reactions not modelled: 0x0D 12 `dm_set_tobi`, 13 `dm_set_down`, 16 `dm_set_hbokki`, 21 `dm_set_fdown`, 26 `dm_set_guru`, 30 `dm_set_sleep` (Honda/Kyo command normals, Mai Ryuuenbu, Eagle, Yamazaki) | 37 | – | same |
+| E other launch/knockdown reactions not modelled (D77, after D76): 0x0D 12 `dm_set_tobi`, 13 `dm_set_down`, 16 `dm_set_hbokki`, 21 `dm_set_fdown`, 26 `dm_set_guru`, 30 `dm_set_sleep` (Honda/Kyo command normals, Mai Ryuuenbu, Eagle, Yamazaki) | 37 | – | same |
 | A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 31 | – | none (definition) |
 | E? multi-hit moves where not every hit connected as the export assumes (Akuma/Evil Ryu Shoryuken) | 10 | 4 | per move |
 | E? single hit, unexplained (Chang far MK, Yun / Rolento f+MK, Raiden close/far HK, Ryo Tenchi) | 5 | 3 | per move |
