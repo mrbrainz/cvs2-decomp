@@ -1190,5 +1190,26 @@
   "done_when": "Every hit/block timing and advantage difference is classified in docs/chardata.md; export errors are fixed (framedata.py export re-run, tests pass) and a --redo run shows the remaining differences are all explained artefacts.",
   "origin": "D64 close-out, 2026-12-04.",
   "note": "2026-12-06 part 1 (391ad04f, 0f4568e0, 98696861): every difference classified in docs/chardata.md (Harness vs export triage (D73)). Fixed: runner active span net of only the freeze inside it (framedata_measure.span_freeze; --rescore re-derives from the kept logs), same-frame exit for 47 moves whose handler steps before testing frm_flags (fd_timing.SAME_FRAME_EXIT: total -1, adv +1), jump normals play their 0x80 record (14 changed, 12 Cammy/Dan jump normals newly exported, 2,804 -> 2,816). Rescored: hit timing 1,341 -> 1,469, adv 807 -> 832 of 1,106; block timing 841 -> 956, adv 919 -> 962 of 1,164. Open export errors (sides hit/block): chained animations 159/160, trip knockdown ATKBOX+0x0D 14 (pl_dm1x) 56 hit, other launch/knockdown reactions (0x0D 12/13/16/21/26/30) 37 hit, code-driven own-animation specials 39/37 and super-freeze ones 11/11 (UNVERIFIED which side), multi-hit 10/4, single-hit 5/3. Artefacts left: 200-flip record 72/33 (needs a longer record and a run), jump normals on hit at the harness arc point 31. The 12 new jump normals are not measured yet. 2026-12-06: closed by splitting the open classes (user): D75 chained animations, D76 trip knockdown, D77 other launch/knockdown reactions, D78 per-move residue; the 200-flip record and the 12 new jump normals go to D72; jump normals on hit at the harness arc point are a definition, no ticket."
+ },
+ {
+  "id": "D76",
+  "order": 229,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D73"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Harness vs export triage (D73))",
+   "src/dm.c dm_set_ashi and the pl_dm1x routines",
+   "tools/fd_timing.py knockdown_exit, knockdown_numbers"
+  ],
+  "title": "Trip knockdown advantage (ATKBOX+0x0D 14, dm_set_ashi)",
+  "description": "Sweeps set ATKBOX+0x0D = 14: dm_set_ashi copies it to the defender's dm_kind and the defender runs routine 1/1/1/x (pl_dm1x; harness anims 23, 20, 21, 22, 25 on Kyo), not the pl_dm40..45 knockdown that knockdown_exit models, so the export gives a hitstun advantage (Ryu crouch HK -15, measured +42 against Kyo). 56 hit sides differ. Write a trip exit model per defender like knockdown_exit (check it against the original code as session 51 did), apply it in knockdown_boxes for 0x0D 14, and include the safe-fall / tactical-recovery variants if the trip routine reads them.",
+  "done_when": "All 56 trip sides equal the export against Kyo after --rescore; the model covers all 48 defenders with its code evidence in docs/chardata.md; tests pass.",
+  "origin": "D73 split, user 2026-12-06.",
+  "note": "2026-12-06 (6a8e216f, 14c4bf98): the trip is not a separate routine: dm_ashi 0x26D0C0 calls dm_down 0x26D0D0, the pl_dm40..45 chain knockdown_exit already models (the pl_dm1x reading came from routine bytes 1/1/1 = pl_move1_move, not damage1); only the first anim (damage_tbl[14]) differs. KNOCKDOWN_187 gains 0x0E: all 56 trip sides equal (hit adv 832 -> 888 of 1,106, none worse), 121 moves change; original MIPS agrees for 5 launch values x 48 defenders (240/240, try/scratch/d76/trip_check.py)."
  }
 ];
