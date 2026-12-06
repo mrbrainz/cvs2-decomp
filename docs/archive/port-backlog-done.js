@@ -2912,6 +2912,25 @@
   "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
  },
  {
+  "id": "P209",
+  "order": 78.79,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/boot_slice.c (PORT_BOOT_PAD syntax)",
+   "port/tools/wasm_host_pad.c",
+   "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD (git show d4da66e3)"
+  ],
+  "title": "Record live pad input as a PORT_BOOT_PAD script",
+  "description": "The recomp recorded live keyboard and gamepad input as a pad script (CVS2_PROBE_PAD_RECORD, flip:buttons:frames:port); the native game can replay PORT_BOOT_PAD scripts but cannot record one. Add PORT_PAD_RECORD=file to the native player: every run since frame 0, both ports, written on exit and readable by PORT_BOOT_PAD. Needed by P106 playtest sessions and P208 reports.",
+  "done_when": "A windowed session recorded with PORT_PAD_RECORD replays headless to the same state-hash trace (PORT_BOOT_STATE_HASH) as the recorded run; a unit test round-trips the syntax.",
+  "note": "2026-12-06: Done (f8b02f82). PORT_PAD_RECORD=file in the native host (port/tools/wasm_host_pad.c): while recording, the devices are read once a frame and that word goes to every pad read of the frame (a replayed script is applied once a frame), sticks read centred (scripts carry no stick bytes), buttons read in host frame C are written at flip C, run-length, both ports, written on exit (.tmp + rename; window close, Escape, frame limit, player errors; not after crash signals or freezes); ignored with a log line under PORT_BOOT_PAD. The syntax lives in port/shims/host_padscript.c (port_padscript.h): the parser boot_slice.c scripted_pad now uses and the writer; tests/test_pad_script.c round-trips 20 random 3,000-flip recordings (make -C port test). make -C port padrecordtest (tools/pad_record_test.sh): the P68 script through the live path (PORT_PAD_RECORD_TEST test aid) records 58 entries and the recording replays to a state-hash trace byte-equal to the recorded run and to the plain scripted run (2,601 lines); WINDOWED=1 (GPU window, replay headless) equal too. paritytest, parityfight, playertest and make -C port test pass. Replay a player recording with PORT_SAVE_FLOW=desktop PORT_STAFF_CREDIT=1. Not yet tried with a person at the controls (same port_pad_sdl_read the live game uses). docs/native-port.md \"Recording live input as a pad script (P209)\".",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
