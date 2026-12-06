@@ -121,7 +121,7 @@
      "port/recomp/README.md Live input (P06)"
     ],
     "title": "Controller and keyboard input: gamepads, six-button layout, remapping, hot-plug",
-    "description": "Native program (user 2026-12-04: new features native only). After P190's basic keyboard and gamepad input: SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the native settings file (P160), and analog stick as d-pad.",
+    "description": "Native program (user 2026-12-04: new features native only). After P190's basic keyboard and gamepad input: SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the native settings file (P160), and analog stick as d-pad. P201 (2026-12-06): also the input=both|keyboard|gamepad choice the recomp kept in game.ini (natively only the PORT_INPUT variable today); the recomp's audio=on|off key is dropped.",
     "done_when": "In the native program, two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays (paritytest, fdtest) are unchanged.",
     "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96)."
    },
@@ -698,7 +698,7 @@
      "port/recomp/texpack.cpp"
     ],
     "title": "Native game applies HD texture packs",
-    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader move from port/recomp (texpack.cpp, png_read.cpp) into the native host as C, the only copy once the recomp is removed (P202). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings).",
+    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader move from port/recomp (texpack.cpp, png_read.cpp) into the native host as C, the only copy once the recomp is removed (P202). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings). P201 (2026-12-06): tools/hd_pack_index.py and hd_test_pack.py name the recomp's tile hash and scale2x (texpack.cpp, gs_gpu.cpp): point them at the native copy; test_plugins.cpp and test_texpack.cpp move with the loader.",
     "done_when": "With the launcher, enabling the HD texture pack at 4X in Options > VIDEO (P199) draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
@@ -727,25 +727,6 @@
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
    },
    {
-    "id": "P201",
-    "order": 78.71,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/recomp/README.md",
-     "docs/plugins.md",
-     "docs/native-port.md section 4 (PS2Recomp services and their native replacements)",
-     "CONTEXT.md Status (Port runtime, Port native)"
-    ],
-    "title": "Audit what the recomp does that the native port does not",
-    "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), list everything players or developers get only from it: player features (modes at full speed, video options such as fullscreen, aspect, scale and vsync, render scale, HD packs, plugin listing, card saves), developer tools (probes, PNG and RAM dumps, pad capture and replay, PCSX2-aligned traces, build_game.py --iso) and anything tests use besides the P200 baselines. For each: native has it, a ticket exists (P198, P199, ...), a new ticket is needed, or it is dropped; the user decides drops and which gaps must close before P202.",
-    "done_when": "The list is in this ticket's note with a decision per item; every gap the user keeps has a ticket; the gaps that must close before removal are dependencies of P202.",
-    "origin": "User 2026-12-05: remove the recomp."
-   },
-   {
     "id": "P202",
     "order": 78.72,
     "phase": "Q11",
@@ -753,7 +734,8 @@
     "status": "Backlog",
     "depends": [
      "P200",
-     "P201"
+     "P201",
+     "P204"
     ],
     "row": "Port / Static recomp",
     "read": [
@@ -764,7 +746,7 @@
      "port/Makefile"
     ],
     "title": "Remove the recomp",
-    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. Delete port/recomp/, tools/recomp_*.py and their tests, the recomp path of tools/build_game.py (and its --iso use), Makefile targets and scripts that build or run it, and recomp-only docs; move what the native port still uses out of port/recomp first (texture pack loader and PNG reader go with P198). Update CONTEXT (Status runtime bullet, the interim-runtime open decision, the never-edit-PS2Recomp hard rule, the Static recomp ownership row), docs/ownership.md, docs/README.md, docs/plugins.md and native-port.md section 4, and the agent memory notes about PS2Recomp. The local PS2Recomp checkout (tools/compilers/ps2recomp, gitignored) is deleted only with the user's approval. Needs the P200 baselines and the P201 gaps the user marked blocking.",
+    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. Delete port/recomp/, tools/recomp_*.py and their tests, the recomp path of tools/build_game.py (and its --iso use), Makefile targets and scripts that build or run it, and recomp-only docs; move what the native port still uses out of port/recomp first (texture pack loader and PNG reader go with P198). Update CONTEXT (Status runtime bullet, the interim-runtime open decision, the never-edit-PS2Recomp hard rule, the Static recomp ownership row), docs/ownership.md, docs/README.md, docs/plugins.md and native-port.md section 4, and the agent memory notes about PS2Recomp. The local PS2Recomp checkout (tools/compilers/ps2recomp, gitignored) is deleted only with the user's approval. Needs the P200 baselines and the P201 gaps the user marked blocking. P201 (2026-12-06), moved before deleting: modes/*.pad, p68_fight.pad and sweep/*.pad (mode_sweep.sh, parityfight, save_roundtrip.sh, fd_harness.py) to a port/tests folder; the local mc0/mc1 start cards (also in try/parity_baseline/inputs); fpu_cases.txt; stb_image_write.h (hal_replay.c; its LICENSE line); test_ee_float.py / test_ee_float.cpp compare against ee_fpu.h and the ps2recomp headers: freeze their expected results as a fixture first. Dropped (user 2026-12-06): GS capture, VU1 trace/replay, GS GPU dumps, title_compare.py, recomp_boot_coverage and the other recomp_* tools; hal_replay keeps the captures already recorded.",
     "done_when": "git grep finds no recomp code, build path or live doc reference (history and archives excepted); make -C port test, paritytest (baselines) and the launcher/app build pass; ninja and tools/check.py still pass; CONTEXT and ownership describe a decomp with a native port only.",
     "origin": "User 2026-12-05: the recomp needs to go."
    },
@@ -1235,6 +1217,141 @@
     "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
     "category": "Testing",
     "origin": "P155 split (2026-12-04)"
+   },
+   {
+    "id": "P204",
+    "order": 78.715,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "tools/build_game.py",
+     "tools/test_build_game.py",
+     "port/Makefile (bootslice-native, app)",
+     "port/tools/make_app.sh",
+     "NOTES.md (build, splat)"
+    ],
+    "title": "Build the native game from the user's ISO in one command",
+    "description": "tools/build_game.py --iso builds only the recomp player (PS2Recomp regen + recomp_build.py); the native game needs disc/ extracted, splat, ninja, make -C port bootslice-native and make -C port app run by hand. Make build_game.py build the native game instead: vendor check (no PS2Recomp), extract the ISO with bsdtar as today, check the ELF hashes (move the expected SHA-256 out of port/recomp/disc_image.cpp into build_game.py or config/, since P202 deletes it), split, ninja, bootslice-native and the macOS app, printing the runnable path. Must close before P202 (user 2026-12-06): removing the recomp would otherwise leave players no one-command build.",
+    "done_when": "From a checkout with no disc/, asm/ or build/ and no PS2Recomp, python3 tools/build_game.py --iso PATH ends with a runnable native game (and CvS2.app on macOS) and a second run skips done steps; test_build_game.py covers the native steps; nothing reads port/recomp.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P205",
+    "order": 78.75,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md \"Video options (P99)\" (git show 4c8de3b9:port/recomp/README.md after P202)",
+     "port/shims/host_render.c (port_gfx_fit_rect, PORT_* keys)",
+     "port/shims/host_gpu_sdl3.c (window creation)",
+     "port/tools/wasm_host_player.c (game.ini)"
+    ],
+    "title": "Native window options: size, fullscreen, aspect, integer scale, filter, vsync, HiDPI",
+    "description": "The recomp player has P99 video options in game.ini with command-line overrides: window=WxH (size on exit saved), fullscreen on|off with F11 / Cmd+Ctrl+F live, aspect 4:3|stretch, scale fit|integer, filter linear|nearest, vsync on|off, hidpi on|off. The native window has a fixed size and no flags (host_gpu_sdl3.c SDL_CreateWindow flags 0) and the native player reads only disc= and save=. Bring these keys to the native player and HAL present (reuse port_gfx_fit_rect). Deinterlace is dropped (native stays 448 progressive). Render scale and texture filters are P199, which touches the same host files: do not work on both at once.",
+    "done_when": "A windowed native run honours each key from game.ini and its command-line override, F11 / Cmd+Ctrl+F toggles fullscreen live, size and fullscreen state on exit are saved, other game.ini lines are kept; headless frames and paritytest unchanged (presentation only); make -C port test and playertest pass; the user checks fullscreen and integer scale on a windowed run.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P206",
+    "order": 78.76,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/disc_image.cpp check_disc_image (git show 4c8de3b9 after P202)",
+     "port/tools/wasm_host_player.c",
+     "port/shims/host_iso.c",
+     "port/launcher/src/lib.rs (disc check)"
+    ],
+    "title": "Native disc check: retail ELF hash and Redump image recognition",
+    "description": "The recomp refuses a disc whose SLUS_202.46 SHA-256 is not the retail SLUS-20246 one, or with no PS2/AFS00..03.AFS, and hashes the whole image to log \"SLUS-20246 retail image (Redump)\" or \"unrecognised\". The native player only checks that the disc exists; the launcher only looks for the name SLUS_202.46 in the image's first MiB. Do the same checks natively (player, with the launcher using the same rule) for images and folders. P131 (Pro image as a known variant) builds on this.",
+    "done_when": "A Redump image and the extracted folder are accepted and the image logged as retail; a zero-filled file, an ISO with another SLUS_202.46 and one without AFS files are refused with a message (exit 2, launcher Play disabled); playertest and launchertest cover the cases with synthetic images.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P207",
+    "order": 78.77,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md \"Port credit in the staff roll (P140)\"",
+     "port/recomp/probe.cpp install_staff_credit (git show 4c8de3b9 after P202)",
+     "src/staff.c",
+     "port/shims/host_save.c (how P191 overrides game functions)"
+    ],
+    "title": "Port credit in the staff roll (native)",
+    "description": "The recomp opens the ending staff roll with DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names), drawn by the game itself (P140, CVS2_STAFF_CREDIT=0 turns it off); the native game has no credit. Add it natively by overriding game functions or data from a shim as P191 does, never src/, with PORT_STAFF_CREDIT=0 to turn it off; the disc data stays untouched.",
+    "done_when": "Headless frames (PORT_BOOT_SHOTS) of the arcade ending show the credit before the game's own roll, in the same layout as the recomp's; with PORT_STAFF_CREDIT=0 the roll is the game's; paritytest unchanged.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P209",
+    "order": 78.79,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/boot_slice.c (PORT_BOOT_PAD syntax)",
+     "port/tools/wasm_host_pad.c",
+     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD (git show 4c8de3b9 after P202)"
+    ],
+    "title": "Record live pad input as a PORT_BOOT_PAD script",
+    "description": "The recomp records live keyboard and gamepad input as a pad script (CVS2_PROBE_PAD_RECORD, flip:buttons:frames:port); the native game can replay PORT_BOOT_PAD scripts but cannot record one. Add PORT_PAD_RECORD=file to the native player: every run since frame 0, both ports, written on exit and readable by PORT_BOOT_PAD. Needed by P106 playtest sessions and P208 reports.",
+    "done_when": "A windowed session recorded with PORT_PAD_RECORD replays headless to the same state-hash trace (PORT_BOOT_STATE_HASH) as the recorded run; a unit test round-trips the syntax.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P208",
+    "order": 78.78,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P209"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md \"Crash and freeze reports (P102)\"",
+     "tools/recomp_report_replay.py (git show 4c8de3b9 after P202)",
+     "docs/native-port.md \"Native player config and reports (P160)\"",
+     "port/tools/wasm_host_player.c"
+    ],
+    "title": "Native crash reports carry pad input, start saves and last frame, with a replay tool",
+    "description": "P160 native reports hold report.txt and game.ini only. The recomp's also hold the session's pad script from boot, the cards as they were at start and the last frame, and tools/recomp_report_replay.py replays a report to the same failure. Add to native reports: the pad script (P209's recording), a copy of the save files at start, the last presented frame as PNG and a game.log tail; and a replay tool that boots the native game headless with them and compares kind and frame.",
+    "done_when": "PORT_FORCE_FAIL=trap@N and freeze@N with live input give reports holding pad.txt, the start saves and last_frame.png; the replay tool reproduces kind and frame twice; playertest covers it.",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+   },
+   {
+    "id": "P210",
+    "order": 78.8,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/determinism.py",
+     "port/tools/test_determinism.py",
+     "docs/native-port.md \"Frozen baselines\""
+    ],
+    "title": "determinism.py records and compares the native build",
+    "description": "port/tools/determinism.py record runs only the recomp probe (port/build/recomp-O1/probe, cards from port/recomp/mc0, mc1). Give it a native record mode (the native game with PORT_BOOT_PAD and PORT_BOOT_STATE_HASH, cards from where P202 moves them) so P27 and P63 (cross-host determinism) can run once the recomp is gone; drop the probe mode in P202.",
+    "done_when": "determinism.py record --native twice on one host compares equal over the P68 script; test_determinism.py covers the native command line; no default path names port/recomp.",
+    "category": "Testing",
+    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    }
   ],
   "completed_ids": [
@@ -1309,6 +1426,7 @@
    "P196",
    "P197",
    "P200",
+   "P201",
    "P23",
    "P24",
    "P25",
