@@ -1,0 +1,265 @@
+/* P15: VFPU kernels for row-major flmat* / flvec* math.
+ * Assembled by psp-gcc; plain pointer/int args in a0-a3 so o32 callers
+ * (clang) and EABI32 (psp-gcc) agree.
+ * Matrices are row-major float[16], row vectors: out = a * b, v' = v * M.
+ * Scalar loads/stores (lv.s / sv.s): no 16-byte alignment requirement.
+ * Clobbers t-registers and VFPU matrices M000/M100. */
+    .set noreorder
+    .set noat
+    .text
+
+.macro LOADM r
+    lv.s    S000, 0(\r)
+    lv.s    S010, 4(\r)
+    lv.s    S020, 8(\r)
+    lv.s    S030, 12(\r)
+    lv.s    S001, 16(\r)
+    lv.s    S011, 20(\r)
+    lv.s    S021, 24(\r)
+    lv.s    S031, 28(\r)
+    lv.s    S002, 32(\r)
+    lv.s    S012, 36(\r)
+    lv.s    S022, 40(\r)
+    lv.s    S032, 44(\r)
+    lv.s    S003, 48(\r)
+    lv.s    S013, 52(\r)
+    lv.s    S023, 56(\r)
+    lv.s    S033, 60(\r)
+.endm
+
+.macro LOADM33 r
+    lv.s    S000, 0(\r)
+    lv.s    S010, 4(\r)
+    lv.s    S020, 8(\r)
+    lv.s    S001, 16(\r)
+    lv.s    S011, 20(\r)
+    lv.s    S021, 24(\r)
+    lv.s    S002, 32(\r)
+    lv.s    S012, 36(\r)
+    lv.s    S022, 40(\r)
+.endm
+
+/* void vfpu_mat_mul(float out[16], const float a[16], const float b[16])
+ * out = a * b (row-major). Aliasing-safe (out == a, out == b, or both). */
+    .globl vfpu_mat_mul
+    .ent vfpu_mat_mul
+vfpu_mat_mul:
+    LOADM   $a2
+    lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    lv.s    S103, 12($a1)
+    vtfm4.q C110, M000, C100
+    sv.s    S110, 0($a0)
+    sv.s    S111, 4($a0)
+    sv.s    S112, 8($a0)
+    sv.s    S113, 12($a0)
+    lv.s    S100, 16($a1)
+    lv.s    S101, 20($a1)
+    lv.s    S102, 24($a1)
+    lv.s    S103, 28($a1)
+    vtfm4.q C110, M000, C100
+    sv.s    S110, 16($a0)
+    sv.s    S111, 20($a0)
+    sv.s    S112, 24($a0)
+    sv.s    S113, 28($a0)
+    lv.s    S100, 32($a1)
+    lv.s    S101, 36($a1)
+    lv.s    S102, 40($a1)
+    lv.s    S103, 44($a1)
+    vtfm4.q C110, M000, C100
+    sv.s    S110, 32($a0)
+    sv.s    S111, 36($a0)
+    sv.s    S112, 40($a0)
+    sv.s    S113, 44($a0)
+    lv.s    S100, 48($a1)
+    lv.s    S101, 52($a1)
+    lv.s    S102, 56($a1)
+    lv.s    S103, 60($a1)
+    vtfm4.q C110, M000, C100
+    sv.s    S110, 48($a0)
+    sv.s    S111, 52($a0)
+    sv.s    S112, 56($a0)
+    sv.s    S113, 60($a0)
+    jr      $ra
+    nop
+    .end vfpu_mat_mul
+
+/* void vfpu_mat_mul33(float out[16], const float a[16], const float b[16])
+ * Upper-left 3x3 only: out[0..2][0..2] = a[0..2][0..2] * b[0..2][0..2].
+ * Leaves w column and row 3 untouched. Aliasing-safe. */
+    .globl vfpu_mat_mul33
+    .ent vfpu_mat_mul33
+vfpu_mat_mul33:
+    LOADM33 $a2
+    lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    vtfm3.t C110, M000, C100
+    sv.s    S110, 0($a0)
+    sv.s    S111, 4($a0)
+    sv.s    S112, 8($a0)
+    lv.s    S100, 16($a1)
+    lv.s    S101, 20($a1)
+    lv.s    S102, 24($a1)
+    vtfm3.t C110, M000, C100
+    sv.s    S110, 16($a0)
+    sv.s    S111, 20($a0)
+    sv.s    S112, 24($a0)
+    lv.s    S100, 32($a1)
+    lv.s    S101, 36($a1)
+    lv.s    S102, 40($a1)
+    vtfm3.t C110, M000, C100
+    sv.s    S110, 32($a0)
+    sv.s    S111, 36($a0)
+    sv.s    S112, 40($a0)
+    jr      $ra
+    nop
+    .end vfpu_mat_mul33
+
+/* void vfpu_mat_transpose(float m[16]) */
+    .globl vfpu_mat_transpose
+    .ent vfpu_mat_transpose
+vfpu_mat_transpose:
+    LOADM   $a0
+    sv.s    S000, 0($a0)
+    sv.s    S001, 4($a0)
+    sv.s    S002, 8($a0)
+    sv.s    S003, 12($a0)
+    sv.s    S010, 16($a0)
+    sv.s    S011, 20($a0)
+    sv.s    S012, 24($a0)
+    sv.s    S013, 28($a0)
+    sv.s    S020, 32($a0)
+    sv.s    S021, 36($a0)
+    sv.s    S022, 40($a0)
+    sv.s    S023, 44($a0)
+    sv.s    S030, 48($a0)
+    sv.s    S031, 52($a0)
+    sv.s    S032, 56($a0)
+    sv.s    S033, 60($a0)
+    jr      $ra
+    nop
+    .end vfpu_mat_transpose
+
+/* void vfpu_vec_dot(float *out, const float a[3], const float b[3]) */
+    .globl vfpu_vec_dot
+    .ent vfpu_vec_dot
+vfpu_vec_dot:
+    lv.s    S000, 0($a1)
+    lv.s    S001, 4($a1)
+    lv.s    S002, 8($a1)
+    lv.s    S010, 0($a2)
+    lv.s    S011, 4($a2)
+    lv.s    S012, 8($a2)
+    vdot.t  S020, C000, C010
+    sv.s    S020, 0($a0)
+    jr      $ra
+    nop
+    .end vfpu_vec_dot
+
+/* void vfpu_vec_cross(float out[3], const float a[3], const float b[3])
+ * out = a x b. Aliasing-safe. */
+    .globl vfpu_vec_cross
+    .ent vfpu_vec_cross
+vfpu_vec_cross:
+    lv.s    S000, 0($a1)
+    lv.s    S001, 4($a1)
+    lv.s    S002, 8($a1)
+    lv.s    S010, 0($a2)
+    lv.s    S011, 4($a2)
+    lv.s    S012, 8($a2)
+    vcrsp.t C020, C000, C010
+    sv.s    S020, 0($a0)
+    sv.s    S021, 4($a0)
+    sv.s    S022, 8($a0)
+    jr      $ra
+    nop
+    .end vfpu_vec_cross
+
+/* void vfpu_vec_normalize(float v[3])
+ * Zero vector stays zero. */
+    .globl vfpu_vec_normalize
+    .ent vfpu_vec_normalize
+vfpu_vec_normalize:
+    lv.s    S000, 0($a0)
+    lv.s    S001, 4($a0)
+    lv.s    S002, 8($a0)
+    vdot.t  S010, C000, C000
+    mfv     $t0, S010
+    sll     $t1, $t0, 1
+    beqz    $t1, 1f
+    nop
+    vrsq.s  S010, S010
+    vscl.t  C000, C000, S010
+    sv.s    S000, 0($a0)
+    sv.s    S001, 4($a0)
+    sv.s    S002, 8($a0)
+1:  jr      $ra
+    nop
+    .end vfpu_vec_normalize
+
+/* void vfpu_vec_apply_mat(float out[4], const float v[4], const float m[16])
+ * out = v * m (4-component). Aliasing-safe. */
+    .globl vfpu_vec_apply_mat
+    .ent vfpu_vec_apply_mat
+vfpu_vec_apply_mat:
+    LOADM   $a2
+    lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    lv.s    S103, 12($a1)
+    vtfm4.q C110, M000, C100
+    sv.s    S110, 0($a0)
+    sv.s    S111, 4($a0)
+    sv.s    S112, 8($a0)
+    sv.s    S113, 12($a0)
+    jr      $ra
+    nop
+    .end vfpu_vec_apply_mat
+
+/* void vfpu_vec_apply_mat33(float out[3], const float v[3], const float m[16])
+ * out = v * m[3x3]. Aliasing-safe. */
+    .globl vfpu_vec_apply_mat33
+    .ent vfpu_vec_apply_mat33
+vfpu_vec_apply_mat33:
+    LOADM33 $a2
+    lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    vtfm3.t C110, M000, C100
+    sv.s    S110, 0($a0)
+    sv.s    S111, 4($a0)
+    sv.s    S112, 8($a0)
+    jr      $ra
+    nop
+    .end vfpu_vec_apply_mat33
+
+/* void vfpu_vec_apply_mat_trans(float out[4], const float v[3], const float m[16])
+ * (v[0..2], 1) * m, then xyz *= 1/w (w kept); w == 0 zeroes out[0..3]. Aliasing-safe. */
+    .globl vfpu_vec_apply_mat_trans
+    .ent vfpu_vec_apply_mat_trans
+vfpu_vec_apply_mat_trans:
+    LOADM   $a2
+    lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    vone.s  S103
+    vtfm4.q C110, M000, C100
+    mfv     $t0, S113
+    sll     $t1, $t0, 1
+    beqz    $t1, 1f
+    nop
+    vrcp.s  S120, S113
+    vscl.t  C110, C110, S120
+    sv.s    S110, 0($a0)
+    sv.s    S111, 4($a0)
+    sv.s    S112, 8($a0)
+    jr      $ra
+    sv.s    S113, 12($a0)
+1:  sw      $zero, 0($a0)
+    sw      $zero, 4($a0)
+    sw      $zero, 8($a0)
+    jr      $ra
+    sw      $zero, 12($a0)
+    .end vfpu_vec_apply_mat_trans
