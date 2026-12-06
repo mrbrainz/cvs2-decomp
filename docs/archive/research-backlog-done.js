@@ -1236,6 +1236,28 @@
   "origin": "D72 (2026-12-06)."
  },
  {
+  "id": "D81",
+  "order": 226.3,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D79"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Shin Akuma and God Rugal unlocked on the harness (D79))",
+   "tools/framedata_measure.py (NEVER_SET)",
+   "src/pl2d.c (pl2d_sp0e*)",
+   "src/pl2e.c (pl2e_sp31, pl2e_sp60)"
+  ],
+  "title": "Frame data: God Rugal animations the export misses and the 22 motion's neutral tap",
+  "description": "D79 found two likely export errors. (1) God Rugal (46): the harness 236P plays 2/0-2/2 and 623K plays 2/14, 2/17, 2/20, none of them export moves, while the export gives 236P to special 6 pl2e_sp60 (2/30-32) and 623K to special 3 pl2e_sp31 (2/77), which those inputs never set; Rugal (25) has the same 236P / pl19_sp60 pattern. Find which checkers and special ids start 2/0-2/2 and 2/14-20, label and export them, and correct the inputs of special 6 / 3 (or record why they are unreachable). (2) Shin Akuma (45) special 14 (Tenma Shurettou D, cmd_utusemi_d_ck): the decoded 22KK plays crouch MK unless a neutral frame separates the downs (2,5,2+KK starts 2/53); the input decoder or framedata_measure plan() should insert the neutral for 22 motions (check every character's 22 inputs), and find why step 1 pl_suki_move ends the move before the drop pl2d_sp0e2 (2/54-55). Then re-measure the affected characters (framedata_measure --redo --chars 25,45,46) and rebuild the export with --harness.",
+  "done_when": "God Rugal 2/0-2/2 and 2/14-20 are export moves with harness timing (or a recorded reason), special 6 / 3 carry the right input or a specific reason with evidence, 22 motions play with a neutral tap, and NEVER_SET loses the entries this resolves; no measured side gets worse.",
+  "note": "2026-12-06: God Rugal 2/14-16 (Destroyer Cutter) lacked the code-driven arc sim Rugal has (rugal_total), so the export dropped them: new fd_timing.god_rugal_total (pl2e_sp3_tbl 0x391BB0; H acc -0x4000 and 2/0x4D at the apex), totals 47/55/80 = harness; 2,828 -> 2,831 moves. 2/77 is the H branch: strength_chain reads the bne fall-through and labels take its strength (also Ken 2/47-53, Sagat 2/28, Ryo 2/68, Rugal/God Rugal 2/53, Yuri 2/74). 2/0-2/2 = Reppuken (projectile thrower, exported as proj 0-2). Air-only checkers (sp_air) now give j. inputs: Rugal/God Rugal Dark Smash j.236P and Kim Heavenly Phoenix Kick j.2363214K (the D80 tenbu note) are measured; the runner plays j. specials. 22KK gets a neutral between the downs and plays the teleport 2/53, but 2/55 (drop landing) needs a step-2 write nothing on that path makes (UNVERIFIED): kept as a specific NEVER_SET reason. Re-measured 1,21,25,28,45,46: hit 1,920 -> 1,938 measured, block 1,278 -> 1,291, 24 checks better, none worse. docs/chardata.md D81.",
+  "origin": "D79 (2026-12-06)."
+ },
+ {
   "id": "D73",
   "order": 227,
   "phase": "T3",

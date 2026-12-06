@@ -449,6 +449,45 @@ def terry_total(ch, kind, no, vy, trace=None):
     return None, None
 
 
+def god_rugal_total(ch, kind, no, vy, acc, strength, trace=None):
+    """D81: God Rugal's Destroyer Cutter, pl2e_sp3_tbl 0x391BB0 = sp30, sp31, sp32, pl_suki_move, sp34. As
+    rugal_total, except that sp30 gives H vy 0x50000 with acc -0x4000 (L/M acc -0x6000), and sp31 at the apex sends H
+    to 2/0x4D (vy 0x48000, acc -0x4000, step 4: pl2e_sp34 rises until vy <= 0, then step 2 without a new animation)."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        if trace is not None:
+            trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+        f += 1
+        if step == 1:
+            if a.b0 == 0:
+                y += vy
+                vy += acc
+                if vy <= 0:
+                    if strength == 2:
+                        step, vy, acc = 4, 0x48000, -0x4000
+                        a.set(0x4D)
+                    else:
+                        step = 2
+                        a.set(0x11 + strength)
+        elif step == 4:
+            y += vy
+            vy += acc
+            if vy <= 0:
+                step = 2
+        elif step == 2:
+            y += vy
+            vy += acc
+            if (y >> 16) + struct.unpack_from("b", a.anim, a.cur + 11)[0] < 0:
+                step = 3
+                a.set(0x14 + strength)
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        a.move()
+    return None, None
+
+
 def rugal_total(ch, kind, no, vy, strength, trace=None):
     """pl19_sp30..32 + pl_suki_move (Genocide Cutter). sp31 tests frm_03
     before moving; apex and landing animations both move in their set frame."""
@@ -925,6 +964,12 @@ def _code_driven():
         result = rugal_total(25, 2, 0xE + strength, vy, strength, trace)
         out[(25, 2, 0xE + strength)] = {**_sim(result), "timeline": _box_timeline(25, trace),
                                        "why": "air arc + apex/landing anims (pl19_sp30..32)"}
+    # D81: God Rugal Destroyer Cutter (pl2e_sp30..34): H takes 2/0x4D at the apex
+    for strength, (vy, acc) in enumerate(((0x50000, -0x6000), (0x70000, -0x6000), (0x50000, -0x4000))):
+        trace = []
+        result = god_rugal_total(46, 2, 0xE + strength, vy, acc, strength, trace)
+        out[(46, 2, 0xE + strength)] = {**_sim(result), "timeline": _box_timeline(46, trace),
+                                       "why": "air arc + apex/landing anims (pl2e_sp30..34; H via 2/0x4D)"}
     # Terry Crack Shoot: sp31 sets 0x157 before the boxes; sp32 clears on land.
     for strength, vy in enumerate((0x60000, 0x70000, 0x80000)):
         trace = []

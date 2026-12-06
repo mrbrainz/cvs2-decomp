@@ -40,7 +40,7 @@ class ExportSnapshot(unittest.TestCase):
         first, second = self.export(), self.export()
         self.assertEqual(first, second)
         s = summary(first)
-        self.assertEqual((s["characters"], s["moves"]), (48, 2828))  # D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals
+        self.assertEqual((s["characters"], s["moves"]), (48, 2831))  # D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals; D81: +3 God Rugal 2/14-16
         # D58: the community (SuperCombo) convention counts the frames before the first active frame
         for m in (m for c in first["characters"] for m in c["moves"]):
             self.assertEqual(m["startup_community"], m["startup"] - 1, (m["kind"], m["no"]))
