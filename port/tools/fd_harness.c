@@ -15,6 +15,10 @@
  *                          once both players have been neutral for 4 flips, from 10 flips on); after the last move the
  *                          run exits 0. A move that cannot start within 900 flips (both players never neutral, walk
  *                          never reaches the gap) is skipped with a "[fd] skip" line.
+ *   PORT_FD_UNLOCK=mask    D79: from Sys[0] = 2 on (character select through the fight), Sys+0x168 0x49D4D8 |= mask
+ *                          (hex): the available-character mask's second word (src/esel.c reads Sys+0x164 + id / 32);
+ *                          the harness cards leave 0x2000 (Shin Akuma, 45) and 0x4000 (God Rugal, 46) clear (0x9FFF at
+ *                          select, 2026-12-06), so the cursor skips their cells
  *   PORT_FD_SELTRACE=1     D64: while Sys[0..3] = 2 1 1 1 (stage/groove/character/ratio select), one "[fd] sel" line
  *                          per flip: both slots' cursor_point 0x46A980 (x, y) and the 32 bytes of SelectWork 0x470230
  *
@@ -43,6 +47,7 @@ static int state = WAIT, on = -1, idle, quiet, walk_dir, walk_gap, walk_stall, m
 static unsigned masks[MAX_TOK], counts[MAX_TOK], start_flip = 1950, frames = 150, flip_n, wait_from;
 static int move_tok[MAX_MOVES + 1];
 static long dist = -1, guard = -1, move_dist[MAX_MOVES];
+static uint32_t unlock;
 static FILE *out;
 
 static uint32_t rd32(uintptr_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
@@ -66,6 +71,7 @@ static void init(void) {
     if ((p = getenv("PORT_FD_START"))) start_flip = (unsigned)atoi(p);
     if ((p = getenv("PORT_FD_FRAMES"))) frames = (unsigned)atoi(p);
     seltrace = getenv("PORT_FD_SELTRACE") != NULL;
+    if ((p = getenv("PORT_FD_UNLOCK"))) unlock = (uint32_t)strtoul(p, NULL, 16);
     p = getenv("PORT_FD_INPUT");
     while (p && *p && nmoves < MAX_MOVES) {
         const char *slash = strchr(p, '/'), *semi = strchr(p, ';');
@@ -85,8 +91,8 @@ static void init(void) {
     }
     move_tok[nmoves] = ntok;
     if (!nmoves) { fputs("PORT_FD_INPUT: no input\n", stderr); exit(2); }
-    printf("[fd] harness on: %d moves, %d input tokens, guard %ld, dist %ld, start %u, frames %u\n", nmoves, ntok, guard,
-           dist, start_flip, frames);
+    printf("[fd] harness on: %d moves, %d input tokens, guard %ld, dist %ld, start %u, frames %u, unlock %x\n", nmoves, ntok,
+           guard, dist, start_flip, frames, (unsigned)unlock);
 }
 
 /* D64 test aid: each move starts against a fresh dummy, so guard damage and stun from earlier moves in the boot do not
@@ -116,6 +122,12 @@ void fd_on_input(void) {
     long d;
     init();
     if (!on) return;
+    if (unlock && SystemWork[0] == 2) {                      /* D79 test aid: unlock characters (PORT_FD_UNLOCK) */
+        uint32_t w;
+        memcpy(&w, SystemWork + 0x168, 4);
+        w |= unlock;
+        memcpy(SystemWork + 0x168, &w, 4);
+    }
     if (seltrace && SystemWork[0] == 2 && SystemWork[1] == 1 && SystemWork[2] == 1 && SystemWork[3] == 1) {
         const unsigned char *sw = (const unsigned char *)&SelectWork;
         int k;

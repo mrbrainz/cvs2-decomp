@@ -235,24 +235,6 @@
     "origin": "P185 close (2026-12-04)"
    },
    {
-    "id": "D79",
-    "order": 226.1,
-    "phase": "T3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Coverage gaps closed (D72))",
-     "src/esel.c",
-     "port/tools/fd_harness.c"
-    ],
-    "title": "Frame data: measure Shin Akuma (45) and God Rugal (46) on the harness",
-    "description": "Character select picks Akuma / Orochi Iori for them (78 hit / 54 block sides). src/esel.c skips a cell whose bit in the available mask ((s32 *)Sys)[0x59 + id / 32] is clear; src/sel_1BE5D0.c tests Sys+0x168 bits 0x2000 (45) and 0x4000 (46). Confirm at runtime that the harness cards leave both bits clear (RAM read of 0x49D4D8 at character select), then add a harness test aid that sets them (port/tools/fd_harness.c, needs the Port / Game slice / build row; or unlocked cards once P202 moves them) and run framedata_measure --redo --chars 45,46.",
-    "done_when": "Shin Akuma and God Rugal sides are measured (or each carries a specific reason) in try/framedata_measured.json and the export is rebuilt with --harness; docs/chardata.md records the unlock with its address.",
-    "origin": "D72 (2026-12-06)."
-   },
-   {
     "id": "D80",
     "order": 226.2,
     "phase": "T3",
@@ -339,7 +321,8 @@
    "D75",
    "D76",
    "D77",
-   "D78"
+   "D78",
+   "D79"
   ]
  },
  "archive": "archive/research-backlog-done.js"

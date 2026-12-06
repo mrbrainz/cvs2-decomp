@@ -492,10 +492,8 @@ one earlier). Advantage left unequal: 32 jump normals on hit (definition) and 29
 
 Per side, what is not measured and why (hit / block):
 - **jump normals on block** 588: whiff only (definition, D64).
-- **Shin Akuma (45), God Rugal (46)** 78 / 54: character select picks Akuma / Orochi Iori. src/esel.c skips a cell
-  whose bit in the available mask `((s32 *)Sys)[0x59 + id / 32]` is clear; src/sel_1BE5D0.c tests Sys+0x168 bits
-  0x2000 (45) and 0x4000 (46). The harness save cards most likely leave both locked (UNVERIFIED: needs a RAM read of
-  0x49D4D8 at character select). Needs a harness unlock (port/tools).
+- **Shin Akuma (45), God Rugal (46)** (fixed by D79, 2026-12-06, below): character select picked Akuma / Orochi
+  Iori because the harness cards leave both characters locked.
 - **Kim** (fixed by P211, 2026-12-06): hangetu 214K and houou 21416K never landed in the native slice, and every
   move after them was skipped (the "round start" hang was those moves played first). Cause: a dropped argument in
   the wasm build (docs/native-port.md, "`live_args.py` and K&R bodies"). Re-measured from scratch: 43 hit / 27 block
@@ -517,6 +515,33 @@ Per side, what is not measured and why (hit / block):
   UNVERIFIED why); Rugal special 6 `pl19_sp60` not reached by its decoded 236P (UNVERIFIED); Dhalsim close MK (5MK
   picks far at every gap, UNVERIFIED); Kim tenbu (the Kim hang).
 - **no contact** 12 / 17, **not guarded** – / 9: as D64.
+
+### Shin Akuma and God Rugal unlocked on the harness (D79, 2026-12-06)
+**Unlock.** The available-character mask is two words at Sys+0x164 / Sys+0x168 (SystemWork 0x49D370, so 0x49D4D4 /
+0x49D4D8): src/esel.c skips a cell whose bit `((s32 *)Sys)[0x59 + id / 32] & 1 << id % 32` is clear, and
+src/sel_1BE5D0.c tests 0x2000 (Shin Akuma, 45) and 0x4000 (God Rugal, 46) in Sys+0x168. A RAM dump at character
+select (flips 1000 and 1030, PORT_BOOT_RAMDUMP) reads Sys+0x164 = 0xFFFFFFFF, Sys+0x168 = 0x00009FFF with the harness
+cards (port/tests/cards): both bits clear. Test aid `PORT_FD_UNLOCK=mask` (port/tools/fd_harness.c) ORs the mask into
+Sys+0x168 every frame from Sys[0] = 2 on (character select through the fight); `fd_harness.run_moves` sets it for
+`p1` 45 / 46 only (`UNLOCK`), so the other characters' boots are unchanged. With it run.log shows `chars 45 16` /
+`chars 46 16`.
+
+**Results** (`framedata_measure --redo --fresh 45,46 --chars 45,46`, then `--rescore`; before → after over all
+characters): hit measured 1,851 → 1,920, timing = export 1,844 → 1,914, adv = export 1,165/1,232 → 1,206/1,284;
+block measured 1,233 → 1,278, timing = export 1,230 → 1,272, adv = export 1,223/1,233 → 1,264/1,278. No side got
+worse (try/scratch/d77/worse.py; the full rescore also lifts 19 Kim checks from his P211 logs). Shin Akuma: 35 hit /
+23 block measured; God Rugal: 34 / 22. The export (`--harness`) changes 11 moves of the two, e.g. God Rugal
+jheaven 2/45-47 total 89 → 155-172 and gouki 2/65 total 93 → 519 (harness timing, as D72's long supers).
+
+Not measured, with reasons (`NEVER_SET` in tools/framedata_measure.py; the 3 / 2 listed moves have no decoded input,
+the 12 + 12 jump normals are whiff only on block, Shin Akuma far MK has no contact at gap 90):
+- Shin Akuma 2/55, Tenma Shurettou landing (`pl2d_sp0e3`, step table `pl2d_sp0e_tbl` 0x391AB0): the decoded 22KK
+  (2,2,2+LK+MK) plays crouch MK 3/16, and 2,2,2+KKK / PPP crouch HK / HP; with a neutral between the downs (2,5,2+KK
+  or KKK) the move starts (2/53, `pl2d_sp0e0`) but step 1 `pl_suki_move` returns to neutral before the drop
+  `pl2d_sp0e2` (condition UNVERIFIED).
+- God Rugal special 6 `pl2e_sp60` (2/30-32): the decoded 236P plays 2/0-2/2, which are not export moves (as Rugal's
+  `pl19_sp60`; UNVERIFIED). Special 3 `pl2e_sp31` (2/77): the decoded 623K plays 2/14, 2/17, 2/20 (not export
+  moves; UNVERIFIED why).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
@@ -800,8 +825,8 @@ and effect animations):
 | `meter`, `meter_start` | gauge units {hit_first [L, M, H], hit_combo, guard}; gain on starting the special | live (D59) |
 | `geometry` | the animation's records as stored: `records[]` (frame, t, flags, spr, hurt boxes, atk box), `end` (hold, loop, cut), `loop_to` | derived (D60) |
 
-**Not covered (v1).** Moves the harness could not start keep the disc numbers (no decoded input, CPU-only, Kim,
-Shin Akuma, God Rugal; D72). Moves that outlast the harness's 200-frame record have no measured total (D72).
+**Not covered (v1).** Moves the harness could not start keep the disc numbers (no decoded input, CPU-only; D72;
+Shin Akuma and God Rugal are measured since D79). Moves that outlast the harness's 200-frame record have no measured total (D72).
 Advantages from the harness are against Kyo only, at the harness gap. Jump normals give the deepest hit (definition).
 
 ## Command inputs (D56, 2026-12-02)
