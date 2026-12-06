@@ -33,7 +33,7 @@ Moved from NOTES.md.
   - `framedata.py all [outdir]` writes `assets/fd/<ch>.txt` for all 48 in one process (~4 s cold, <1 s warm; was ~170 s). Move labels are cached in `build/framedata_labels.pkl`, rebuilt when framedata.py/charset_calls.py/symbol_addrs.txt/the ELF or the asm tree (newest mtime, file count) change.
   - `tools/coverage.py [--check|--update]` prints labelled/total per list (kind 0-3, kind 3 >= 30, proj, eff; @0x0 excluded) over `assets/fd`; `--check` fails if a labelled count drops or a total changes vs `tools/coverage_baseline.json` (counts only). 2026-10-14: kind0 2434/3983, kind1 1824/2431, kind2 2620/3207, kind3 1551/1597 (>=30: 111/157), proj 423/852, eff 794/1394.
 - `framedata.py export --json [out]` (default `try/framedata.json`, disc-derived, gitignored): every animation that has a frame summary (2,816 over 48 characters since D73; 2,804 before, 2,079 when first written) with label, startup (first active frame) and startup_community (frames before it, = startup − 1, the SuperCombo convention; D58, 2026-12-02), active/recovery/total, str, hitstun/blockstun, adv hit/block/counter, ATKBOX kind, and damage = `atck_level_tbl` (0x3C88C0, u8[128][32]) row for `ATKBOX+0x08 & 0x7F`, ×100: `col16` (== level) and min/max over the 32 columns (column = PLW+0x1DD: 16 for human players, verified in D59). Stun, guard damage and meter per move: section "Stun, meter and guard damage" below. Checked: the JSON reproduces all 2,079 `  = ` lines of `framedata.py all`, and `all`'s text output is unchanged.
-- Code layout (D55, 2026-12-02): `tools/framedata.py` is the argparse CLI (`[dump] <char> [kind|proj|eff]`, `all`, `export --json`, `kyo-paths`) over four layers: `fd_disc.py` (ELF/AFS reads, roster, ATKBOX decoding, hit_back/damage/knockdown tables), `fd_labels.py` (code labels, command list, names, inputs, meter; label cache), `fd_timing.py` (`frame_numbers`, the handler sims, `kyo_path`, `super_freeze_path`, `CODE_DRIVEN`) and `fd_export.py` (`dump`, `export_json`). Each layer imports only lower ones (test_framedata `Layers`); `framedata` re-exports every name. Checked on the split: the export JSON and all 48 `all` text files are byte-identical to the pre-split output, and kyo-paths gives the same JSON for 4 argument pairs.
+- Code layout (D55, 2026-12-02): `tools/framedata.py` is the argparse CLI (`[dump] <char> [kind|proj|eff]`, `all`, `export --json`, `kyo-paths`) over four layers: `fd_disc.py` (ELF/AFS reads, roster, ATKBOX decoding, hit_back/damage/knockdown tables), `fd_labels.py` (code labels, command list, names, inputs, meter; label cache), `fd_timing.py` (`frame_numbers`, the `MEASURED` runs (D66), `kyo_path`, `CODE_DRIVEN`) and `fd_export.py` (`dump`, `export_json`). Each layer imports only lower ones (test_framedata `Layers`); `framedata` re-exports every name. Checked on the split: the export JSON and all 48 `all` text files are byte-identical to the pre-split output, and kyo-paths gives the same JSON for 4 argument pairs.
 - **Per-record geometry** (D60, 2026-12-02): every exported move has `geometry` = `{records, end, loop_to}`. `records` are the animation's PL_FRAME records in list order as stored, not the code-driven timeline: `frame` (1-based first frame when played straight through), `t` (record byte 0, s8), `flags` (0x40 hold, 0x80 jump), `spr` (sprite frame in the character's sprite set, AFS02 349 + 3 × chr_id; negative = none), `hurt_set`, `hurt` (the head/body/foot boxes present) and `atk` (`{index, box}` or null). `end` is `hold` (last record 0x40), `loop` (0x80 jump; `loop_to` = record index when the target is inside the list, a self-loop being a hold in the timing model) or `cut` (list ran out). Boxes are `[x, y, w, h]`: centre and half-sizes relative to the character position, y up, x < 0 in front, x mirrored when PLW+0x0A4 `dir` is set (`hit_range_ck` 0x14D510, src/dm.c: hit when |dx| ≤ (u16)(w1 + w2) and |dy| ≤ (u16)(h1 + h2), so a negative half-size makes that axis always pass; 1 labelled list has one, Rolento proj 30). `frame` counts `t` the way `pl_char_move` 0x1A3110 does (s8 timer decremented to 0), so a record with t ≤ 0 lasts 256 + t frames played straight; in game a handler leaves those records (839 such records, mostly in unlabelled lists), and the timing summary sums them as signed, so `boxes[].frame` and `geometry` agree only for moves without `code` and without t ≤ 0 (2,822 boxes checked in test_framedata `Geometry`). Checked: framedata_diff before/after shows only `geometry` (2,804 → 2,804), every other field byte-identical in value and key order, and `framedata.py all` text identical for all 48 characters. Ryu H Shoryuken (2/2): records 0-1 have no hurtboxes, ATK 36 `[-39, 47, 19, 24]` from frame 5.
 
 ## Spot-check vs community frame data (2026-10-24)
@@ -549,7 +549,7 @@ the 12 + 12 jump normals are whiff only on block, Shin Akuma far MK has no conta
   CODE_DRIVEN 25/2/14-16); God Rugal had none, so his frame list alone gave no total and `dump` dropped the moves. His
   handler differs (`pl2e_sp3_tbl` 0x391BB0 = sp30, sp31, sp32, pl_suki_move, sp34): sp30 gives H vy 0x50000 with acc
   -0x4000 (L/M 0x50000 / 0x70000, -0x6000), and `pl2e_sp31` at the apex sends H to 2/0x4D (vy 0x48000, acc -0x4000,
-  step 4 `pl2e_sp34` rises until vy <= 0, then the fall in 2/0x4D and landing 2/0x16). New `fd_timing.god_rugal_total`:
+  step 4 `pl2e_sp34` rises until vy <= 0, then the fall in 2/0x4D and landing 2/0x16). New sim `god_rugal_total` (`MEASURED` runs since D66):
   totals 47 / 55 / 80, equal to the harness on hit and block. 2,828 → 2,831 moves.
 - **2/77 is the H branch.** `strength_chain` now reads `bne $str, $k, L` whose fall-through sets the animation, and
   the label takes that strength (it fed only names before): God Rugal 2/77 H, and Ken 2/47-53 L/M/H, Sagat 2/28 H,
@@ -608,7 +608,7 @@ none worse (try/scratch/d77/worse.py). The `--harness` export takes harness timi
 
 ### Dhalsim's normals complete (D74, 2026-12-06)
 D72 (crouch, jump) and D80 (standing) had already fixed the back-held inputs. This closes the rest:
-- **Slides** 2LK / 2MK / 2HK (3/33-35) are exported: `fd_timing.dhalsim_slide_total` steps `pl05_sk_tbl` 0x38C8E8
+- **Slides** 2LK / 2MK / 2HK (3/33-35) are exported: the handler is `pl05_sk_tbl` 0x38C8E8, its runs in `fd_timing.MEASURED` (D66)
   (`pl05_sit_k00` vel_x 8.0 / 9.5 / 11.0, acc -1.0 a frame while frm_03 is set; `pl05_sit_k02` sets 3/36-38 once
   vel_x < 0). Startup/active/recovery 4/9/10, 7/10/14, 10/12/21 (totals 22, 30, 42), advantage -4 / -4 / knockdown on
   hit, -4 / -4 / -9 on block: equal to the harness on both sides. 2,831 -> 2,834 moves.
@@ -779,6 +779,29 @@ Results: advantage = export on hit 1,286 → 1,309 of 1,366, block 1,336 → 1,3
 (try/scratch/d77/worse.py); 120 exported moves change (tools/framedata_diff.py). **For D66:** 47 of the 50 exported moves
 timed by a handler sim were measured and equal the harness on both sides; Guile 3/33, Akuma 2/0 and Rugal 2/14 were not measured.
 
+### Handler sims retired (D66, 2026-12-06)
+- **The last three moves are measured** (`framedata_measure.FOLLOWUP`): Guile 3/33 with `6+LK` (`pl03_nml_k00`: LK with
+  `lever_act & 0xC`); Akuma 2/0 and Rugal 2/14 with a 60-frame wait before the 623 (as the first move of a boot the
+  motion was missed and a normal came out). All 50 sim-timed moves now equal the harness on hit and block: startup,
+  active, total and the attack box index on every frame.
+- **The harness runs replace the sims.** `fd_timing.MEASURED` holds each of the 50 moves as frames:box index runs without
+  hitstop, the same from the hit and block logs. `_code_driven` builds the timeline from them, so the per-box frames,
+  `adv_hit_last`, the 48-defender knockdowns and `juggle_last` are computed as before, and the plain export (no
+  `--harness`) keeps every move. `framedata_measure.py --timelines` checks the table against the boot logs (0 of 100
+  sides differ). Removed: `syoryu_total`, `guile_hop_total`, `sakura_total`, `dan_total`, `sagat_total`, `joe_total`,
+  `terry_total`, `terry_crack_total`, `rugal_total`, `god_rugal_total`, `dhalsim_slide_total`, `super_freeze_path`,
+  `land_frame` (last tree bf68541a).
+- **Super freeze record** (Yuri 2/50-52, Orochi Iori 2/62-64): the set and release frames are the flips `super_freeze`
+  (+0x1A4) goes 1 and back to 0 in the logs, 6 / 55 and 5 / 54, on both sides of all six.
+- **Kept: `kyo_path`.** `input_paths` and the `kyo-paths` command answer any pair of input frames, which no measured row
+  does. The three exported paths were played on the harness (try/scratch/d66/kyo.py; on hit, hitstop out): totals
+  55 / 57 / 103, 2/86 set on 27, 2/87 on 41, 2/88 on 92, all equal.
+- Not handler sims, unchanged: `knockdown_exit` and `juggle_last` (48 defenders; the harness has Kyo only), the
+  jump-normal entries and D65's four hop entries (`air_btn` only).
+- Result: the plain export has the same moves and values as before; with `--harness` the one change is
+  `adv_hit_harness` 79 on Akuma 2/0 (export 74 vs Kyo; Evil Ryu 2/0, with the same box timeline, has the same pair: D65's
+  "third hit of a juggle" row). Measured 2,005 hit / 1,350 block sides, none worse; unequal advantages 58 / 9.
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
@@ -912,7 +935,7 @@ Fresh baseline: `try/framedata_session45_baseline.json` (2,801 moves, identical 
 
 **Representation (chosen before implementing).** Startup/active/recovery/total for these supers count the **attacker's own invocation-frames** (frame 1 = sp80/sp70 `pl_char_set`). This is a real elapsed tick count: own 0x1A4 lets the attacker dispatch through the whole freeze (`pl_move_2` 0x267BE8–0x267CD4, session 34). Opponent-side timing is not folded into those numbers; it goes in a separate `freeze` object per move: `set_frame` S, `release_frame` R, `opponent_hold` N = 2/4/6 (opponent 0x14D, `super_time_set` 0x298CB0), `own_throw_protect` 4/10/18 (own 0x141; not a pause), `opponent_dispatch_skipped` {48, 50} and `opponent_resume` {attacker_first_at_release: R+N, opponent_first_at_release: R+N+1} (session 40 order analysis). All adv fields (move and per-box) are **null** for these six rows: first own box frames 59 (Yuri) / 58 (Iori) can fall at or before the opponent's resume tick (Yuri M/H, Iori M/H), and hit handling against a frozen/held opponent is not traced. No single post-freeze startup is exported.
 
-**Handler model** (`framedata.py super_freeze_path`). sp81/sp71 test frm_03 before char_move (sets 0x1A4 → S). sp82/sp72 char_move first; frm_03 < 0 loads (vel_x, vel_y) from 0x38FA20 / 0x3900A0 = (8,8),(12,10),(12,10) with acc (−0x8000, −0x6000) and advances; frm_03 == 2 resets vel_x 8.0 and clears frm_03; frm_03 == 0 clears 0x1A4 once (→ R, 0x225EB4 / 0x230578), then `pl_rate_dir_x` 0x299FC0 (vel_x += acc_x), clamping negative vel_x and acc_x to 0. sp83/sp73: vel_x < 0 advances (0x225F1C / 0x23060C), otherwise rate_add_y only on frm_03 == 0, then x rate; char_move on both paths. sp84 switches to 2/(0x35+str) when vel_y < 0 then moves it (0x225FD0–0x225FF8); sp74 keeps its anim. sp85/sp75 land via `land_pos_ck` 0x299D90 into 2/(0x38|0x41 + str) without char_move, otherwise char_move only on frm_03 == 0. Then `pl_suki_move` 0x29A010. Iori sp72/sp73 also call `pls1f_set(wk, 4)` on frm_01 == 2 (free_set/efct_set objects, src/pls1f.c); whether those carry attack boxes is **UNVERIFIED** and not modelled — only Iori's own boxes are summarised.
+**Handler model** (sim `super_freeze_path`, replaced by harness runs in D66). sp81/sp71 test frm_03 before char_move (sets 0x1A4 → S). sp82/sp72 char_move first; frm_03 < 0 loads (vel_x, vel_y) from 0x38FA20 / 0x3900A0 = (8,8),(12,10),(12,10) with acc (−0x8000, −0x6000) and advances; frm_03 == 2 resets vel_x 8.0 and clears frm_03; frm_03 == 0 clears 0x1A4 once (→ R, 0x225EB4 / 0x230578), then `pl_rate_dir_x` 0x299FC0 (vel_x += acc_x), clamping negative vel_x and acc_x to 0. sp83/sp73: vel_x < 0 advances (0x225F1C / 0x23060C), otherwise rate_add_y only on frm_03 == 0, then x rate; char_move on both paths. sp84 switches to 2/(0x35+str) when vel_y < 0 then moves it (0x225FD0–0x225FF8); sp74 keeps its anim. sp85/sp75 land via `land_pos_ck` 0x299D90 into 2/(0x38|0x41 + str) without char_move, otherwise char_move only on frm_03 == 0. Then `pl_suki_move` 0x29A010. Iori sp72/sp73 also call `pls1f_set(wk, 4)` on frm_01 == 2 (free_set/efct_set objects, src/pls1f.c); whether those carry attack boxes is **UNVERIFIED** and not modelled — only Iori's own boxes are summarised.
 
 | Move | S / R | Startup / active / recovery; total | Hits | Resume (atk-first / opp-first) |
 |---|---|---|---:|---|
@@ -1048,8 +1071,8 @@ and effect animations):
 | `knockdown` | reaction (dm_down, dm_down0, dm_ashi, dm_dfire, dm_dpsy, dm_guru, dm_sleep, dm_tobi), `def_0x187`, `launch`, `ground_time`, `adv_hit_last` {min, max, by_defender}, `safe_fall`, `tactical_recovery`, `assumes`, `box_frame`; `last_hit` (1.1.0): the same for the last hit of a juggle, with the `height` it starts from | original MIPS per defender (D76/D77), harness vs Kyo |
 | `adv_hit_last_safe_fall`, `adv_hit_last_tactical_recovery` | the same options on the last hit of the super-freeze moves | derived (session 52 interpreter) |
 | `freeze` | Yuri / Orochi Iori super-freeze record (set/release ticks, opponent hold and resume) | derived (session 45) |
-| `code` | why timing comes from a handler sim instead of the records (DP arcs, hops) | harness where measured |
-| `input_paths` | Kyo 2/0xF follow-up timings by accepted input frame | derived |
+| `code` | why timing is not the records alone (DP arcs, hops, slides, super freezes: `fd_timing.MEASURED`, D66; jump normals and hop normals by rule) | harness; rules derived |
+| `input_paths` | Kyo 2/0xF follow-up timings by accepted input frame | derived (`kyo_path`); the three paths equal the harness (D66) |
 | `timing_source` | `harness` when the timing and advantages below came from the harness (D75/D78) | harness |
 | `disc` | the disc numbers those replaced (startup, startup_community, active, recovery, total, adv_hit, adv_block) | as above |
 | `harness` | `sides` taken, `why` per side (`chain` / `own animation`), `hit`/`block` as measured (with `chain` and `gap`), `handlers` (functions that set each chained animation, with addresses), `steps` (step-table functions run), `source` | harness; handler names from the original asm |

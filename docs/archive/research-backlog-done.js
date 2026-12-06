@@ -1134,6 +1134,26 @@
   "note": "2026-12-06: Done. All 91 unequal advantages and all harness-timed moves (648 sides, frame sums exact) have a traced cause in docs/chardata.md D65. Export fixed: hop normals (Raiden 5HK, Yun and Rolento f+MK), juggle height in adv_hit_last (knockdown.last_hit, schema 1.1.0), hitstop-0 knockdowns +1, j. specials compared with their total (Kim 2/53 block). Runner fixed: slow-motion flips (Haohmaru 3/4, 2/30), advantage after the last guarded hit (8 sides). Unequal 80/11 -> 57/9, all by definition; none worse. Rules spot-checked live in PCSX2 (Ryu v Kyo)."
  },
  {
+  "id": "D66",
+  "order": 221,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "D65"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md"
+  ],
+  "title": "Retire the Python handler sims once the harness agrees",
+  "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
+  "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
+  "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched).",
+  "note": "2026-12-06: Done. All 50 sim-timed moves measured (Guile 3/33, Akuma 2/0, Rugal 2/14 got FOLLOWUP inputs) and equal frame by frame; fd_timing.MEASURED (harness runs, checked by framedata_measure.py --timelines) replaces every sim except kyo_path (any input frames; its three exported paths equal the harness). Plain export unchanged; with --harness only Akuma 2/0 gains adv_hit_harness. docs/chardata.md D66."
+ },
+ {
   "id": "D67",
   "order": 222,
   "phase": "T5",

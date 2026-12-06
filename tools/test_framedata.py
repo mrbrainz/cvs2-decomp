@@ -51,7 +51,7 @@ class ExportSnapshot(unittest.TestCase):
                              ["4" + b, "5" + b, "1" + b, "2" + b])
             self.assertTrue(dhalsim[2 * i + 1]["label"].startswith("stand " + b))
         self.assertEqual([[dhalsim[n][k] for k in ("startup", "active", "recovery", "total")] for n in (33, 34, 35)],
-                         [[4, 9, 10, 22], [7, 10, 14, 30], [10, 12, 21, 42]])  # slides: fd_timing.dhalsim_slide_total
+                         [[4, 9, 10, 22], [7, 10, 14, 30], [10, 12, 21, 42]])  # slides: fd_timing.MEASURED (D66)
         if not SNAPSHOT.exists():
             SNAPSHOT.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
             self.skipTest(f"wrote first snapshot {SNAPSHOT.relative_to(ROOT)}")

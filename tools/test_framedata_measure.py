@@ -174,6 +174,18 @@ class Redo(unittest.TestCase):
         self.assertEqual(hung(text, {0: [1], 1: [], 2: []}, 3), {0})
         self.assertEqual(hung('[fd] skip move 1 at flip 3166: state 1, gap 94\n', {0: [1]}, 2), set())   # walk stall
 
+    def test_timeline(self):  # D66: frozen hitstop frames out, runs of one box index joined
+        from framedata_measure import check_timelines, timeline
+        rows = [{'flip': 10 + i, 'p1': dict(zip(('atk', 'hs', 'off', 'tm'), x))} for i, x in enumerate(
+            [(0, 0, 0, 2), (0, 0, 0, 1), (7, 0, 20, 2), (7, 3, 20, 1), (7, 2, 20, 1), (7, 0, 20, 1), (0, 0, 40, 1),
+             (0, 0, 60, 1)])]
+        self.assertEqual(timeline(rows, {'f0_flip': 10, 'total': 8}), '2:0 2:7 1:0')
+        self.assertEqual(len(check_timelines({}, '/nonexistent', {(0, 2, 0): '1:0'})), 2)   # no log: both sides listed
+
+    def test_d66_inputs(self):
+        self.assertEqual(plan({'kind': 3, 'no': 33}, 3), ('6+LK', 'close', False))
+        self.assertEqual(plan({'kind': 2, 'no': 0}, 13)[0], '5*60,' + tokens('623P', 0))
+
     def test_motion(self):
         from framedata_measure import motion
         self.assertEqual(motion('2*2,1*2,4+LK'), '2*2,1*2,4')
