@@ -83,34 +83,40 @@ Needs clang (Apple clang works) and python3.
 First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 still INCLUDE_ASM;
 2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
 
-## Build the game from your disc (P98)
-The generated C++ comes from the disc ELF, so it can never be shipped: every player builds from their own
-Capcom vs. SNK 2 disc image (SLUS-20246, NTSC-U). One command, from the repository root:
+## Build the game from your disc (P204)
+The game is built from your own Capcom vs. SNK 2 disc image (SLUS-20246, NTSC-U), so it can never be shipped.
+One command, from the repository root:
 ```bash
 python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
 ```
-1. Checks the vendor setup and names what to install if anything is missing: PS2Recomp cloned and built,
-   unmodified, in `tools/compilers/ps2recomp` (port/recomp/README.md "Build"), `cmake`, `ninja`, `make`, `c++`,
-   `pkg-config` with SDL3 (`brew install cmake ninja pkg-config sdl3`), and `bsdtar` (shipped with macOS).
+1. Checks the setup and names what to install if anything is missing: the Python venv with splat
+   (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), the submodules
+   (`git submodule update --init`), the MW PS2 compiler in `tools/compilers/mwcps2-2.4-001213/` and wibo in
+   `tools/bin/` (NOTES.md "Compiler"), `brew install ninja pkg-config sdl3 mipsel-linux-gnu-binutils emscripten
+   wabt`, clang and make (Xcode command line tools), `bsdtar` (shipped with macOS) and, on macOS, tauri-cli for the
+   app. No PS2Recomp.
 2. Extracts the ISO into `disc/` with bsdtar (no mount needed). Before the 200 MB of data it checks the ELF:
-   SHA-256 as the player checks it and SHA-1 from config/cvs2.yaml. Another disc or region stops here.
-3. Runs `tools/recomp_regen.py --elf disc/SLUS_202.46` into `port/build/game/gen/out2` (about 11 s), builds the
-   host shims (`make -C port build/libport_shims.a`), then `tools/recomp_build.py --opt 1` into `port/build/game/O1`.
-   **The first build takes about 25-30 minutes** at -j8 on an M-series Mac (13,898 generated bodies; 29.6 min
-   measured 2026-11-24 with other work running).
-4. Prints the binary: run `port/build/game/O1/cvs2` from the repository root (it reads `disc/`; `--disc DIR` for
-   another folder, or `--disc IMAGE.iso` to play straight from the image, P97: port/recomp/README.md "Disc image"). Settings and saves: port/recomp/README.md "Player executable (P96)".
+   SHA-256 (`ELF_SHA256` in the script) and SHA-1 from config/cvs2.yaml. Another disc or region stops here.
+3. `configure.py` (splat splits the ELF the first time) and `ninja`: the byte-identical matching build in `build/`,
+   ending with tools/check.py OK. The native build reads its objects, relocations and map.
+4. `make -C port bootslice-native` into `port/build/game/wasm` and `port/build/game/native`: every game TU as
+   wasm32, translated to C by wasm2c and built for this host with SDL3.
+5. On macOS `make -C port app`: `build/app/CvS2.app`, the launcher with the game inside (docs/native-port.md
+   "macOS app and launcher"). `--no-app` skips it.
+6. Prints how to play: open the app, or run `port/build/game/native/boot_slice --disc "your disc.iso"` (player
+   mode, docs/native-port.md "Native player config and reports").
 
-Re-running the command (with or without `--iso`) keeps extracted files whose size matches, keeps the generated
-C++ (`--regen` redoes it) and recompiles only changed sources. `--jobs N` sets the compile jobs (default all cores),
-`--disc DIR` and `--out DIR` (inside the repository) move the folders. It refuses to rebuild while that `cvs2` or
-`probe` is running. `port/build/game` is separate from the developer build `port/build/recomp-O1`, which
-`make -C port/recomp OPT=1 all` generates from the ninja-built `build/SLUS_202.46.elf`.
+Re-running the command (with or without `--iso`) keeps extracted files whose size matches, lets ninja skip what is
+built and skips the native game while it is newer than every file in src/, include/, config/, port/{shims,tools,
+game,include} and build/SLUS_202.46.map (`--rebuild` forces it). `--disc DIR` reads another extracted folder (linked
+as `disc/`, which the matching build reads) and `--out DIR` moves the native build. It refuses to rebuild while
+that game binary is running. `port/build/game` is separate from the developer builds in try/scratch.
 
-Verified 2026-11-24 (macOS arm64) from a clean worktree with only `tools/compilers/ps2recomp` linked in: the ISO
-extracted 39 files, the build linked 13,898 guest bodies and 9 forwarders, and a second run finished in 8 s. The P68
-replay with that probe (`port/tools/determinism.py record --probe port/build/game/O1/probe ...`) matched
-`try/scratch/p68/run_a` on all 2,600 state flips and frame hashes, with no Unimplemented.
+Verified 2026-12-06 (macOS arm64) from a fresh clone in a folder with a space in its name, with only the compiler,
+wibo, the venv and the submodules added (no disc/, asm/, build/ or PS2Recomp): the ISO extracted 39 files, splat
+and ninja ended with check OK (about 2.5 min), the native game built in about 3 min and CvS2.app followed; a second
+run finished in 3 s. That binary passed `make -C port playertest` and the strict P68 comparison against
+try/parity_baseline/p68 (13,000 of 13,000 fields, 74 sound requests and 5 BGM starts equal).
 
 ## Build Systems (Makefile & CMake)
 - **Makefile**: Legacy Unix makefile for fast local iterations on macOS/Linux: `make -C port test`.

@@ -1,5 +1,6 @@
-"""P98: tools/build_game.py (vendor messages, ISO extraction and reuse, ELF hash check) on a synthetic ISO9660
-image written by bsdtar, plus recomp_regen.hide_relocations. No disc data needed."""
+"""P98/P204: tools/build_game.py (vendor messages, ISO extraction and reuse, ELF hash check, native staleness) on a
+synthetic ISO9660 image written by bsdtar, plus recomp_regen.hide_relocations (goes with the recomp, P202).
+No disc data needed."""
 from pathlib import Path
 import hashlib
 import io
@@ -52,11 +53,13 @@ class Hashes(unittest.TestCase):
 class Vendor(unittest.TestCase):
     def test_everything_missing_is_listed_with_a_fix(self):
         with tempfile.TemporaryDirectory() as d:
-            problems = build_game.missing_vendor(Path('x.iso'), which=lambda _: None, root=Path(d))
+            problems = build_game.missing_vendor(Path('x.iso'), which=lambda _: None, root=Path(d), home=Path(d))
         text = '\n'.join(problems)
-        for word in ('bsdtar', 'xcode-select', 'brew install cmake', 'brew install ninja', 'pkg-config',
-                     'git clone https://github.com/ran-j/PS2Recomp', build_game.PS2RECOMP_COMMIT):
+        for word in ('bsdtar', 'xcode-select', 'brew install ninja', 'pkg-config', 'mipsel-linux-gnu-binutils',
+                     'brew install emscripten', 'brew install wabt', '.venv/bin/pip install -r requirements.txt',
+                     'git submodule update --init', build_game.MWCC_DIR, 'wibo', 'cargo install tauri-cli'):
             self.assertIn(word, text)
+        self.assertNotIn('PS2Recomp', text)
 
     def test_sdl3_missing(self):
         with tempfile.TemporaryDirectory() as d:
@@ -65,20 +68,26 @@ class Vendor(unittest.TestCase):
         self.assertTrue(any('brew install sdl3' in p for p in problems))
         self.assertFalse(any('bsdtar' in p for p in problems))
 
+    def test_no_app_needs_no_tauri(self):
+        with tempfile.TemporaryDirectory() as d:
+            problems = build_game.missing_vendor(None, which=lambda t: None if t == 'cargo-tauri' else t,
+                                                 root=Path(d), pkg_config_ok=True, app=False)
+        self.assertFalse(any('tauri' in p for p in problems))
+
     def test_complete_setup(self):
         with tempfile.TemporaryDirectory() as d:
-            out = Path(d) / 'tools/compilers/ps2recomp/out'
-            for p in ('ps2xAnalyzer/ps2_analyzer', 'ps2xRecomp/ps2_recomp', 'ps2xRuntime/libps2_runtime.a',
-                      'build.ninja'):
-                (out / p).parent.mkdir(parents=True, exist_ok=True)
-                (out / p).write_text('')
-            self.assertEqual(build_game.missing_vendor(Path('x'), which=lambda t: t, root=Path(d),
+            root = Path(d)
+            for p in ('.venv/bin/splat', 'tools/mwccgap/mwccgap.py', 'port/third_party/newlib/newlib/x',
+                      build_game.MWCC_DIR + '/mwccps2.exe', 'tools/bin/wibo-macos', 'tools/bin/wibo-x86_64'):
+                (root / p).parent.mkdir(parents=True, exist_ok=True)
+                (root / p).write_text('')
+            self.assertEqual(build_game.missing_vendor(Path('x'), which=lambda t: t, root=root,
                                                        pkg_config_ok=True), [])
 
     def test_main_reports_missing_setup_without_traceback(self):
         err = io.StringIO()
         saved = build_game.missing_vendor
-        build_game.missing_vendor = lambda iso: ['ninja: brew install ninja']
+        build_game.missing_vendor = lambda iso, app=True: ['ninja: brew install ninja']
         try:
             with redirect_stderr(err):
                 self.assertEqual(build_game.main([]), 1)
@@ -134,6 +143,34 @@ class Extract(unittest.TestCase):
         bad.write_bytes(b'\0' * 4096)
         with self.assertRaises(build_game.BuildError):
             build_game.extract(bad, self.base / 'disc', hashes_of(b'x'))
+
+
+class Staleness(unittest.TestCase):
+    def test_newer_input_or_other_map_means_rebuild(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for top in build_game.NATIVE_INPUTS:
+                (root / top).mkdir(parents=True)
+            src = root / 'src/a.c'
+            src.write_text('x')
+            mapf = root / 'game.map'
+            mapf.write_text('map 1')
+            game = root / 'out/boot_slice'
+            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # not built
+            game.parent.mkdir()
+            game.write_text('bin')
+            os.utime(src, (1000, 1000))
+            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # no stamp
+            build_game.stamp_of(game).write_text(build_game.file_hash(mapf) + '\n')
+            self.assertTrue(build_game.native_up_to_date(game, mapf, root))
+            os.utime(mapf, None)                                                # relinked, same map
+            self.assertTrue(build_game.native_up_to_date(game, mapf, root))
+            mapf.write_text('map 2')                                            # a changed matching build
+            self.assertFalse(build_game.native_up_to_date(game, mapf, root))
+            build_game.stamp_of(game).write_text(build_game.file_hash(mapf))
+            os.utime(src, None)
+            os.utime(game, (1000, 1000))
+            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # newer source
 
 
 def elf_with_sections(types):

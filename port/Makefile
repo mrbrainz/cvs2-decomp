@@ -358,7 +358,7 @@ boottest: bootslice
 # headless shims. Runs until the title entry (demo_wait00) or PORT_BOOT_FRAMES frames.
 WASM_BOOT ?= ../try/scratch/p130/wasm
 bootslice-wasm:
-	tools/wasm_boot.sh $(BOOT_ELF) $(WASM_BOOT)
+	tools/wasm_boot.sh "$(BOOT_ELF)" "$(WASM_BOOT)"
 
 # The pad script and the empty memory cards are the ones of the recomp P70 title-entry capture;
 # PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=recomp starts from the saves in recomp/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.
@@ -431,7 +431,7 @@ launchertest:
 WASM_TRANSLATOR ?= wasm2c
 NATIVE_BOOT ?= ../try/scratch/p151/$(WASM_TRANSLATOR)
 bootslice-native: bootslice-wasm
-	tools/wasm_native.sh $(WASM_BOOT)/boot_slice.wasm $(NATIVE_BOOT) $(WASM_TRANSLATOR)
+	tools/wasm_native.sh "$(WASM_BOOT)/boot_slice.wasm" "$(NATIVE_BOOT)" $(WASM_TRANSLATOR)
 
 # P156: recomp/fpu_cases.txt (PCSX2 values) against the wasm32 build's float code, under node and natively.
 FPU_CASES ?= recomp/fpu_cases.txt

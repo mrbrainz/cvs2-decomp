@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
-"""P98: build the playable game from your own Capcom vs. SNK 2 disc (SLUS-20246, NTSC-U) in one command.
+"""P204 (was P98): build the native game from your own Capcom vs. SNK 2 disc (SLUS-20246, NTSC-U) in one command.
 
-  python3 tools/build_game.py --iso "PATH/TO/Capcom vs SNK 2.iso"   # first run: extract, check, generate, build
-  python3 tools/build_game.py                                          # later runs: reuse disc/ and the objects
+  python3 tools/build_game.py --iso "PATH/TO/Capcom vs SNK 2.iso"   # first run: extract, check, build everything
+  python3 tools/build_game.py                                          # later runs: reuse disc/ and what is built
 
 Steps (each is skipped when it is already up to date):
-  1. vendor check: PS2Recomp built in tools/compilers/ps2recomp/out, cmake, ninja, make, c++, pkg-config sdl3
-     (and bsdtar with --iso). Anything missing is reported with what to install.
+  1. setup check: Python venv with splat, submodules, the MW PS2 compiler and wibo, mipsel binutils, ninja,
+     Emscripten, wabt (wasm2c), clang, SDL3 (pkg-config sdl3), bsdtar with --iso, and on macOS cargo-tauri for
+     the app. Anything missing is reported with what to do.
   2. extract the ISO into disc/ with bsdtar (libarchive reads ISO9660; no mount). Files whose size already
      matches are kept. The ELF hash is checked before the 200 MB of data is extracted.
-  3. check disc/SLUS_202.46: SHA-256 as the player checks it (port/recomp/disc_image.cpp) and SHA-1 from
-     config/cvs2.yaml. Another disc or region fails here.
-  4. tools/recomp_regen.py --elf disc/SLUS_202.46 -> port/build/game/gen/out2 (about 11 s).
-  5. make -C port build/libport_shims.a (host shims).
-  6. tools/recomp_build.py --opt 1 -> port/build/game/O1/{cvs2,probe}. The first build compiles about 13,900
-     generated bodies: about 25-30 min at -j8 on an M-series Mac. Later builds reuse the objects (seconds).
-Prints the path of the runnable binary. Everything written is disc-derived and stays in ignored paths
-(disc/, port/build/); never commit it. The build directory is separate from the developer builds
-(port/build/recomp-O1, generated from the ninja ELF), so this never overwrites a binary another session runs.
+  3. check disc/SLUS_202.46: SHA-256 (ELF_SHA256 below) and SHA-1 from config/cvs2.yaml. Another disc or region
+     fails here.
+  4. configure.py (splits the ELF with splat the first time) and ninja: the byte-identical matching build in build/
+     (the native build reads its objects, relocations and map). Ends with tools/check.py OK.
+  5. make -C port bootslice-native: every game TU to wasm32, translated to C by wasm2c and built for this host
+     (about 3-4 min) -> OUT/native/boot_slice.
+  6. macOS: make -C port app -> build/app/CvS2.app (the launcher with the game inside). --no-app skips it.
+Prints how to run the game. Everything written is disc-derived and stays in ignored paths (disc/, asm/, build/,
+port/build/); never commit or share it. OUT is separate from the developer builds in try/scratch, so this never
+overwrites a binary another session runs.
 """
 import argparse
 import hashlib
 import os
 import pathlib
+import platform
 import re
 import shutil
 import subprocess
@@ -30,10 +33,12 @@ import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PS2RECOMP = ROOT / 'tools/compilers/ps2recomp'
-PS2RECOMP_COMMIT = 'e5636981a1c9'  # port/recomp/README.md
 ELF_NAME = 'SLUS_202.46'
-FIRST_BUILD = 'about 25-30 min at -j8 on an M-series Mac'
+ELF_SHA256 = '46ab088ecadb7b4542c397bdd63747931260dbc040f08fa2fca8593e3e1dad2d'  # retail SLUS-20246 ELF
+MWCC_DIR = 'tools/compilers/mwcps2-2.4-001213'
+NATIVE_BUILD = 'about 3-4 min on an M-series Mac'
+# What the native build reads besides src/ and config/ (a newer file there means rebuild)
+NATIVE_INPUTS = ('src', 'include', 'config', 'port/shims', 'port/tools', 'port/game', 'port/include')
 
 
 class BuildError(Exception):
@@ -45,25 +50,25 @@ def log(msg):
 
 
 def expected_hashes(root=ROOT):
-    """(sha256, sha1) of the SLUS-20246 ELF: the player's own check and the splat config, so neither is copied."""
-    cfg = (root / 'port/recomp/disc_image.cpp').read_text()
-    yaml = (root / 'config/cvs2.yaml').read_text()
-    m256 = re.search(r'expected_elf_sha256\[\]\s*=\s*"([0-9a-f]{64})"', cfg)
-    m1 = re.search(r'^\s*sha1:\s*([0-9a-f]{40})', yaml, re.M)
-    if not (m256 and m1):
-        raise BuildError('cannot read the expected ELF hashes from port/recomp/disc_image.cpp / config/cvs2.yaml')
-    return m256[1], m1[1]
+    """(sha256, sha1) of the SLUS-20246 ELF: ELF_SHA256 and the splat config's sha1."""
+    m1 = re.search(r'^\s*sha1:\s*([0-9a-f]{40})', (root / 'config/cvs2.yaml').read_text(), re.M)
+    if not m1:
+        raise BuildError('cannot read the expected ELF SHA-1 from config/cvs2.yaml')
+    return ELF_SHA256, m1[1]
 
 
-def missing_vendor(iso, which=shutil.which, root=ROOT, pkg_config_ok=None):
+def missing_vendor(iso, which=shutil.which, root=ROOT, pkg_config_ok=None, app=True, home=None):
     """List of 'what is missing: what to do' lines (empty when the setup is complete)."""
     problems = []
+    xcode = 'Xcode command line tools: xcode-select --install'
     if iso is not None and not which('bsdtar'):
         problems.append('bsdtar (reads the ISO): macOS ships it in /usr/bin; on Linux install libarchive-tools')
-    for tool, hint in (('c++', 'Xcode command line tools: xcode-select --install'),
-                       ('make', 'Xcode command line tools: xcode-select --install'),
-                       ('cmake', 'brew install cmake'), ('ninja', 'brew install ninja'),
-                       ('pkg-config', 'brew install pkg-config')):
+    for tool, hint in (('make', xcode), ('clang', xcode), ('ninja', 'brew install ninja'),
+                       ('pkg-config', 'brew install pkg-config'),
+                       ('mipsel-linux-gnu-as', 'brew install mipsel-linux-gnu-binutils (as, ld, objcopy for the '
+                                               'matching build)'),
+                       ('emcc', 'Emscripten (wasm32 build): brew install emscripten'),
+                       ('wasm2c', 'wabt (wasm to C): brew install wabt')):
         if not which(tool):
             problems.append('%s: %s' % (tool, hint))
     if which('pkg-config'):
@@ -71,19 +76,20 @@ def missing_vendor(iso, which=shutil.which, root=ROOT, pkg_config_ok=None):
             ['pkg-config', '--exists', 'sdl3'], stdin=subprocess.DEVNULL).returncode == 0
         if not ok:
             problems.append('SDL3 (window, sound, gamepad; found through pkg-config sdl3): brew install sdl3')
-    out = root / 'tools/compilers/ps2recomp/out'
-    needed = [out / 'ps2xAnalyzer/ps2_analyzer', out / 'ps2xRecomp/ps2_recomp', out / 'ps2xRuntime/libps2_runtime.a',
-              out / 'build.ninja']
-    lost = [str(p.relative_to(root)) for p in needed if not p.exists()]
+    if not (root / '.venv/bin/splat').exists():
+        problems.append('Python venv with splat: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt')
+    lost = [s for s in ('tools/mwccgap/mwccgap.py', 'port/third_party/newlib/newlib') if not (root / s).exists()]
     if lost:
-        problems.append(
-            'PS2Recomp, built (missing %s). Clone and build it once, unmodified:\n'
-            '      git clone https://github.com/ran-j/PS2Recomp tools/compilers/ps2recomp\n'
-            '      git -C tools/compilers/ps2recomp checkout %s\n'
-            '      cmake -S tools/compilers/ps2recomp -B tools/compilers/ps2recomp/out -G Ninja '
-            '-DCMAKE_BUILD_TYPE=Release -DPS2X_BUILD_RUNTIME=ON -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF\n'
-            '      cmake --build tools/compilers/ps2recomp/out -j8\n'
-            '    (port/recomp/README.md "Build")' % (', '.join(lost), PS2RECOMP_COMMIT))
+        problems.append('submodules (%s): git submodule update --init' % ', '.join(lost))
+    if not (root / MWCC_DIR / 'mwccps2.exe').is_file():
+        problems.append('the MW PS2 compiler 2.4.1.01 (mwcps2-2.4-001213, not distributed here): put it in %s/'
+                        % MWCC_DIR)
+    wibo = 'wibo-macos' if platform.system() == 'Darwin' else 'wibo-x86_64'
+    if not (root / 'tools/bin' / wibo).is_file():
+        problems.append('wibo (runs the compiler): put %s in tools/bin/ (NOTES.md "Running the compiler")' % wibo)
+    if app and not (which('cargo-tauri') or ((home or pathlib.Path.home()) / '.cargo/bin/cargo-tauri').exists()):
+        problems.append('tauri-cli (the app; --no-app skips it): install Rust (rustup.rs), then '
+                        "cargo install tauri-cli --locked --version '^2'")
     return problems
 
 
@@ -151,8 +157,9 @@ def extract(iso, disc, hashes):
     return len(todo)
 
 
-def run(cmd, what):
-    r = subprocess.run([str(c) for c in cmd], cwd=ROOT, stdin=subprocess.DEVNULL)
+def run(cmd, what, env=None):
+    r = subprocess.run([str(c) for c in cmd], cwd=ROOT, stdin=subprocess.DEVNULL,
+                       env=None if env is None else {**os.environ, **env})
     if r.returncode:
         raise BuildError('%s failed (exit %d)' % (what, r.returncode))
 
@@ -164,62 +171,100 @@ def running(paths):
     return [p for p in paths if str(p) in live or os.path.realpath(p) in live]
 
 
+def newest_input(root=ROOT):
+    """Latest mtime among the native build's tracked inputs."""
+    newest = 0.0
+    for top in NATIVE_INPUTS:
+        for dirpath, dirs, files in os.walk(root / top):
+            dirs[:] = [d for d in dirs if d not in ('__pycache__', 'build')]
+            for f in files:
+                newest = max(newest, os.stat(os.path.join(dirpath, f)).st_mtime)
+    return newest
+
+
+def file_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ''
+
+
+def stamp_of(game):
+    return game.parent / '.build_game_map.sha256'
+
+
+def native_up_to_date(game, mapfile, root=ROOT):
+    """The game is newer than every tracked input and was built from a matching build with this map. The map is
+    compared by content: configure.py rewrites the linker script on every run, so ninja relinks with a new mtime."""
+    stamp = stamp_of(game)
+    return (game.is_file() and stamp.is_file() and stamp.read_text().strip() == file_hash(mapfile)
+            and game.stat().st_mtime >= newest_input(root))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--iso', type=pathlib.Path, help='your SLUS-20246 disc image (.iso); omit to reuse --disc')
     ap.add_argument('--disc', type=pathlib.Path, default=ROOT / 'disc', help='extracted disc folder (default disc/)')
     ap.add_argument('--out', type=pathlib.Path, default=ROOT / 'port/build/game',
-                    help='build folder (default port/build/game): gen/ = generated C++, O1/ = objects and binaries')
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 8, help='parallel compiles (default: all cores)')
-    ap.add_argument('--regen', action='store_true', help='regenerate the PS2Recomp output even if it exists')
+                    help='build folder (default port/build/game): wasm/ = wasm32 module, native/ = the game')
+    ap.add_argument('--no-app', action='store_true', help='skip CvS2.app (macOS); the game binary is still built')
+    ap.add_argument('--rebuild', action='store_true', help='rebuild the native game even if it looks up to date')
     a = ap.parse_args(argv)
     disc, out = a.disc.resolve(), a.out.resolve()
+    app = platform.system() == 'Darwin' and not a.no_app
     try:
-        if ROOT not in out.parents:  # recomp_regen.py writes repo-relative paths into its config
-            raise BuildError('--out must be inside the repository: %s' % out)
         t0 = time.monotonic()
-        problems = missing_vendor(a.iso)
+        problems = missing_vendor(a.iso, app=app)
         if problems:
             raise BuildError('missing build setup:\n  - ' + '\n  - '.join(problems))
         hashes = expected_hashes()
-        elf = disc / ELF_NAME
+        iso = None
         if a.iso:
             iso = a.iso.expanduser().resolve()
             if not iso.is_file():
                 raise BuildError('no such ISO: %s' % iso)
             n = extract(iso, disc, hashes)
             log('disc: %s' % ('%d files extracted' % n if n else 'up to date (%s)' % disc))
-        elif not elf.is_file() or not (disc / 'PS2').is_dir():
+        elf = disc / ELF_NAME
+        if not elf.is_file() or not (disc / 'PS2').is_dir():
             raise BuildError('no extracted disc in %s: pass --iso PATH (your own SLUS-20246 image)' % disc)
         check_elf_bytes(elf.read_bytes(), str(elf), hashes)
         log('ELF: SLUS-20246 hash OK')
-        gen = out / 'gen'
-        out2 = gen / 'out2'
-        if out2.is_dir() and any(out2.glob('*.cpp')) and not a.regen:
-            log('generated C++: up to date (%s; --regen to redo)' % out2)
+        if disc != ROOT / 'disc':  # splat, ninja and port/Makefile read disc/SLUS_202.46
+            link = ROOT / 'disc'
+            if not link.exists():
+                link.symlink_to(disc)
+            elif link.resolve() != disc:
+                raise BuildError('disc/ already holds another disc folder; the matching build reads disc/')
+        if not (ROOT / 'build.ninja').is_file() or not (ROOT / 'asm').is_dir():
+            log('configure.py: splitting the ELF with splat (first run, about a minute)')
+        run([ROOT / '.venv/bin/python', 'configure.py'], 'configure.py')
+        log('matching build: ninja (ends with tools/check.py OK)')
+        run(['ninja'], 'ninja')
+        wasm, native = out / 'wasm', out / 'native'
+        game = native / 'boot_slice'
+        mapfile = ROOT / 'build' / (ELF_NAME + '.map')
+        if native_up_to_date(game, mapfile) and not a.rebuild:
+            log('native game: up to date (%s; --rebuild to redo)' % game)
         else:
-            log('generating C++ with PS2Recomp (about 11 s)')
-            run([sys.executable, 'tools/recomp_regen.py', '--elf', elf, '--dir', os.path.relpath(gen, ROOT),
-                 '--force'], 'tools/recomp_regen.py')
-        run(['make', '-s', '-C', 'port', 'build/libport_shims.a'], 'make -C port build/libport_shims.a')
-        log('host shims: built')
-        build = out / 'O1'
-        busy = running([build / 'cvs2', build / 'probe'])
-        if busy:
-            raise BuildError('%s is running: quit it before rebuilding' % ', '.join(map(str, busy)))
-        first = not (build.is_dir() and len(list(build.glob('*_0x*.o'))) > 10000)
-        log('building the game at -O1 with %d jobs: %s' % (
-            a.jobs, 'first build, %s' % FIRST_BUILD if first else 'reusing objects (seconds unless sources changed)'))
-        run([sys.executable, 'tools/recomp_build.py', '--opt', '1', '--generated', out2, '--out', build,
-             '--labels', out / 'switch_resume_labels.json', '--elf', elf, '--jobs', a.jobs], 'tools/recomp_build.py')
-        game = build / 'cvs2'
-        if not game.is_file():
-            raise BuildError('build finished without %s' % game)
-        rel = os.path.relpath(game, ROOT)
-        disc_arg = '' if disc == ROOT / 'disc' else ' --disc "%s"' % disc
-        log('done in %.0f s. Run the game from the repository root:\n    %s%s' % (
-            time.monotonic() - t0, rel if '/' in rel else './' + rel, disc_arg))
-        print(game)
+            busy = running([game])
+            if busy:
+                raise BuildError('%s is running: quit it before rebuilding' % ', '.join(map(str, busy)))
+            log('native game: wasm32 build, wasm2c and host compile, %s' % NATIVE_BUILD)
+            run(['make', '-s', '-C', 'port', 'bootslice-native', 'WASM_BOOT=%s' % wasm, 'NATIVE_BOOT=%s' % native],
+                'make -C port bootslice-native')
+            if not game.is_file():
+                raise BuildError('build finished without %s' % game)
+            stamp_of(game).write_text(file_hash(mapfile) + '\n')
+        bundle = ROOT / 'build/app/CvS2.app'
+        if app:
+            log('macOS app: make -C port app')
+            run(['make', '-s', '-C', 'port', 'app'], 'make -C port app', env={'GAME_BIN': str(game)})
+        disc_arg = str(iso) if iso else str(disc)
+        lines = ['done in %.0f s.' % (time.monotonic() - t0)]
+        if app:
+            lines.append('Open the app (choose your disc in it the first time):\n    open "%s"' % bundle)
+        lines.append('Or run the game directly:\n    "%s" --disc "%s"' % (game, disc_arg))
+        log(' '.join(lines[:1]) + '\n' + '\n'.join(lines[1:]))
+        log('These files come from your disc: never commit, upload or share them.')
+        print(bundle if app else game)
         return 0
     except BuildError as e:
         print('build_game: error: %s' % e, file=sys.stderr)
