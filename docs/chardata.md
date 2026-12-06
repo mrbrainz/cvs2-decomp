@@ -542,6 +542,36 @@ the 12 + 12 jump normals are whiff only on block, Shin Akuma far MK has no conta
 - God Rugal special 6 `pl2e_sp60` (2/30-32): the decoded 236P plays 2/0-2/2, which are not export moves (as Rugal's
   `pl19_sp60`; UNVERIFIED). Special 3 `pl2e_sp31` (2/77): the decoded 623K plays 2/14, 2/17, 2/20 (not export
   moves; UNVERIFIED why).
+  (D81 below: both explained and measured.)
+
+### God Rugal's missing Destroyer Cutter, air specials and 22 motions (D81, 2026-12-06)
+- **God Rugal 2/14-16 were not exported.** Rugal's Genocide Cutter has a code-driven arc sim (`rugal_total`,
+  CODE_DRIVEN 25/2/14-16); God Rugal had none, so his frame list alone gave no total and `dump` dropped the moves. His
+  handler differs (`pl2e_sp3_tbl` 0x391BB0 = sp30, sp31, sp32, pl_suki_move, sp34): sp30 gives H vy 0x50000 with acc
+  -0x4000 (L/M 0x50000 / 0x70000, -0x6000), and `pl2e_sp31` at the apex sends H to 2/0x4D (vy 0x48000, acc -0x4000,
+  step 4 `pl2e_sp34` rises until vy <= 0, then the fall in 2/0x4D and landing 2/0x16). New `fd_timing.god_rugal_total`:
+  totals 47 / 55 / 80, equal to the harness on hit and block. 2,828 → 2,831 moves.
+- **2/77 is the H branch.** `strength_chain` now reads `bne $str, $k, L` whose fall-through sets the animation, and
+  the label takes that strength (it fed only names before): God Rugal 2/77 H, and Ken 2/47-53 L/M/H, Sagat 2/28 H,
+  Ryo 2/68 M, Rugal and God Rugal 2/53 H, Yuri 2/74 H. The runner now presses their button: Ken 2/50 and 2/53 are
+  measured (equal to the export).
+- **Air-only checkers take a jump** (`sp_air`, the +0x157 gate): the export input of an id that only air checkers
+  set gets `j.`: Rugal and God Rugal Dark Smash `j.236P` (2/30-32), Kim Heavenly Phoenix Kick `j.2363214K` (2/53-57,
+  the tenbu "hang" of P211 and the D80 note: on the ground the trailing 214K plays hangetu). The runner plays a `j.`
+  special as an up-forward jump with the motion timed so the button comes JUMP_DELAY frames later, measured on hit
+  and block (jump normals keep whiff-only block).
+- **22 motions** get a neutral between the repeats (`2,5,2+KK`). It is the only such input (Shin Akuma 22KK,
+  `cmd_22k_check` + `cmd_KKK_check`, special 0xE). It plays the teleport 2/53; the drop 2/54 and landing 2/55
+  (`pl2d_sp0e2` / `sp0e3`) need step 2, which nothing on this path writes (`pl_suki_move` only returns to neutral;
+  UNVERIFIED what sets it), so 2/55 stays never set with that reason.
+- God Rugal's 236P plays 2/0-2/2, Reppuken (special 0 `pl2e_sp00`, 2/strength): a projectile thrower with no box of
+  its own, exported as its projectiles (proj 0-2), as every other character's.
+
+Results (`framedata_measure --redo --chars 1,21,25,28,45,46`, then `--rescore`): hit measured 1,920 → 1,938, timing =
+export 1,914 → 1,926, adv = export 1,206/1,284 → 1,217/1,302; block measured 1,278 → 1,291, timing = export 1,272 →
+1,285, adv = export 1,264/1,278 → 1,276/1,291; 24 checks better, none worse. With `--harness`, Dark Smash (25 and 46),
+Kim's Heavenly Phoenix Kick, Yuri 2/74 and God Rugal 2/77 take the harness length (Dark Smash: the dive and landing
+2/33 after the frame list's end).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).

@@ -165,10 +165,13 @@ def char_labels(ch):
         return ("game", " / ".join(dict.fromkeys(str(x) for x in vals))) if vals else None
 
     def ids_input(fn):  # inputs of the checkers that set the ids reaching handler fn
-        vals = [x for i in handler_ids_of(fn) for x in sp_inputs.get(i, [])]
+        ids = handler_ids_of(fn)
+        vals = [x for i in ids for x in sp_inputs.get(i, [])]
         if not vals or None in vals:
             return None
-        return tuple(" / ".join(dict.fromkeys(v[i] for v in vals)) for i in (0, 1))
+        # D81: an air-only checker (sp_air: +0x157 gate) takes its motion in a jump (Rugal / God Rugal jdsmash)
+        pre = "j." if all(sp_air.get(i) for i in ids if i in sp_inputs) else ""
+        return tuple(" / ".join(dict.fromkeys(pre + v[i] for v in vals)) for i in (0, 1))
     chains = {}
     src = {}  # (kind, no) -> handler that labelled it
 
@@ -194,7 +197,8 @@ def char_labels(ch):
                 # no checker sets (D62: King's special 2 pl1d_sp20 shares Trap Shot's 2/15, 2/16),
                 # and one only the CPU sets wins over one nothing sets (D67)
                 if (kd, n) not in out or (kd, n) in src and rank(src[(kd, n)]) < rank(fn):
-                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn, st or chains[fn].get(n, ""))
+                    st = st or chains[fn].get(n, "")   # D81: a constant set on one strength's branch (2/0x4D H)
+                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn, st)
                     meter[(kd, n)] = ids_meter(fn)
                     out[(kd, n)], src[(kd, n)] = f"{what} {st}".rstrip(), fn
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
@@ -611,7 +615,9 @@ def _traced(ch):
 def strength_chain(path):
     """{animation: "L"/"M"/"H"} for a handler that picks the animation by strength with a compare
     chain: lbu $r, 0x142(wk); [addiu $k, $zero, K;] beq $r, $k, L / beqz $r, L with
-    `addiu $a2, $zero, N` in the delay slot (Ken pl01_spb0: L 0x2F, M 0x32, H 0x35). D61."""
+    `addiu $a2, $zero, N` in the delay slot (Ken pl01_spb0: L 0x2F, M 0x32, H 0x35). D61. D81: also
+    `bne $r, $k, L` whose fall-through sets `addiu $a2, $zero, N` before its first jal pl_char_set
+    (God Rugal pl2e_sp31: H 0x4D)."""
     lines = [l.split("*/", 1)[-1].strip() for l in open(path) if "*/" in l]
     out, reg, consts = {}, None, {}
     for k, l in enumerate(lines):
@@ -630,6 +636,17 @@ def strength_chain(path):
             d = re.match(r"addiu\s+\$a2, \$zero, (0x[0-9A-F]+|\d+)$", lines[k + 1])
             if d and st in (0, 1, 2):
                 out.setdefault(int(d.group(1), 0), "LMH"[st])
+        m = re.match(r"bne\s+\$(\w+), \$(\w+), \.L\w+$", l)
+        if m and m.group(1) == reg and consts.get(m.group(2)) in (0, 1, 2):
+            a2 = None
+            for f in lines[k + 2:]:   # the fall-through: strength == K
+                d = re.match(r"addiu\s+\$a2, \$zero, (0x[0-9A-F]+|\d+)$", f)
+                if d:
+                    a2 = int(d.group(1), 0)
+                if re.match(r"(jal|jr|b|beq|bne|beqz|bnez)\s", f):
+                    if a2 is not None and re.match(r"jal\s+pl_char_set$", f):
+                        out.setdefault(a2, "LMH"[consts[m.group(2)]])
+                    break
         if re.match(r"(jal|jr|b)\s", l):
             reg = None if l.startswith(("jal", "jr")) else reg
     return out

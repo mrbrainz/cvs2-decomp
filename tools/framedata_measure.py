@@ -66,6 +66,11 @@ def tokens(inp, st):
     m = re.fullmatch(r'(n?j)\.(\d?)([LMH][PK])', inp)     # j.4LP: the button with back held (D72, Dhalsim)
     if m:
         return ('8' if m.group(1) == 'nj' else '9') + ',5*%d,%s+%s' % (JUMP_DELAY, m.group(2) or '5', m.group(3))
+    m = re.fullmatch(r'j\.(\d{2,}(?:[LMH][PK]|P{1,2}|K{1,2}|PK))', inp)   # D81: an air special (jdsmash j.236P)
+    if m:
+        rest = tokens(m.group(1), st)
+        wait = JUMP_DELAY - 2 * (len(re.match(r'\d*', m.group(1)).group(0)) - 1)   # the button JUMP_DELAY after the jump
+        return rest and '9,' + ('5*%d,' % wait if wait > 0 else '') + rest
     m = re.fullmatch(r'(?:\[(\d)\])?(\d*)((?:[LMH][PK])|P{1,2}|K{1,2}|PK)', inp)
     if not m:
         return None
@@ -73,8 +78,13 @@ def tokens(inp, st):
     b = buttons(btn, st)
     if b is None:
         return None
-    steps = ([charge + '*%d' % CHARGE] if charge else []) + [d + '*2' for d in motion[:-1]]
+    steps = [charge + '*%d' % CHARGE] if charge else []
+    for i, d in enumerate(motion[:-1]):
+        steps += ['5*2'] if i and d == motion[i - 1] else []   # D81: 22KK needs a release between the downs
+        steps.append(d + '*2')
     last = motion[-1] if motion else '5'
+    if len(motion) > 1 and last == motion[-2]:
+        steps.append('5*2')
     return ','.join(steps + ['+'.join([last] + b)])
 
 
@@ -91,7 +101,7 @@ def plan(m):
     tok = tokens(m['input'], strength(m))
     if tok is None:
         return 'input %r not a single motion + buttons' % m['input']
-    jump = m['input'].split(' / ')[0].startswith(('j.', 'nj.'))
+    jump = bool(re.fullmatch(r'n?j\.\d?[LMH][PK]', m['input'].split(' / ')[0]))   # jump normals (D81: not j. specials)
     lab = m.get('label') or ''
     # 4/6 + HP/HK at close range is a throw: those command normals start from the far gap
     gaps = None if jump else 'far' if lab.startswith('far ') else \
@@ -425,13 +435,9 @@ NEVER_SET = {
        'ground_y + 0x40); the harness presses no follow-up' for n in (24, 25, 26)},
     **{(13, 2, n): 'hyakki follow-up: pl0d_sp0e_p_check sets it on a press during the jump; no follow-up press'
        for n in (63, 64, 65)},
-    **{(21, 2, n): 'tenbu: the harness 2363214K plays hangetu 2/10 (its trailing 214K wins; the super checker does '
-       'not take this input, UNVERIFIED why)' for n in (53, 55, 56, 57)},
     (22, 2, 8): 'atemi (counter, pl16_sp13): only set when P2 attacks into it; the dummy does not attack',
     **{(22, 2, n): _RAVE % 'pl16_sp75, dead_sw_t / dead_chr_t' for n in range(32, 40)},
     **{(41, 2, n): _RAVE % 'pl29_sp85, rave_sw_tbl / rave_char_tbl' for n in range(69, 77)},
-    **{(25, 2, n): 'special 6 (pl19_sp60) not reached by its decoded input 236P (input or condition UNVERIFIED)'
-       for n in (30, 31, 32)},
     **{(30, 2, n): 'Mamahaha ride (pl1e_sp63): set by a press during the ride (lever_trg 0x40 / 0x400); no '
        'follow-up press' for n in (28, 29, 31, 32)},
     **{(36, 2, n): 'follow-up: pl24_sp74 / pl24_sp75 set it on a kick press during the super (lever_trg & 0x70)'
@@ -442,14 +448,11 @@ NEVER_SET = {
     **{(44, 2, n): 'pl2c_sp30 sets it only when timer == 0, else animation 0x15 (UNVERIFIED which press clears '
        'the timer)' for n in (18, 19, 20)},
     (44, 2, 35): 'pl2c_sp93: ' + _HITF,
-    # D79 (Shin Akuma, God Rugal: harness unlock PORT_FD_UNLOCK)
-    (45, 2, 55): 'Tenma Shurettou landing (pl2d_sp0e3; table pl2d_sp0e_tbl 0x391AB0): the decoded 22KK (2,2,2+LK+MK) '
-                 'plays crouch MK 3/16; with a neutral between the downs (2,5,2+KK) it starts 2/53 (pl2d_sp0e0) but '
-                 'step 1 pl_suki_move returns to neutral before the drop pl2d_sp0e2 (condition UNVERIFIED)',
-    **{(46, 2, n): 'special 6 (pl2e_sp60) not reached by its decoded 236P: the harness 236P plays 2/0-2/2 (not an '
-       'export move; input or condition UNVERIFIED, as Rugal)' for n in (30, 31, 32)},
-    (46, 2, 77): 'special 3 (pl2e_sp31) not reached by its decoded 623K: the harness 623K plays 2/14, 2/17, 2/20 '
-                 '(not export moves; UNVERIFIED why)',
+    # D79 (Shin Akuma: harness unlock PORT_FD_UNLOCK); D81 found the cause
+    (45, 2, 55): 'Tenma Shurettou drop landing (pl2d_sp0e3; table pl2d_sp0e_tbl 0x391AB0: sp0e0, pl_suki_move, '
+                 'sp0e2, sp0e3, pl_suki_move): 22KK (cmd_22k_check + cmd_KKK_check, special 0xE) plays the teleport '
+                 '2/53; pl_suki_move only returns to neutral, so step 2 (the drop 2/54, then 2/55) needs a write no '
+                 'code on this path makes (UNVERIFIED what sets it)',
     **{(47, 2, n): 'delta air attack (pl2f_sp7_atck_set): needs a press in the air; no follow-up press (UNVERIFIED)'
        for n in (28, 29, 30)},
 }
