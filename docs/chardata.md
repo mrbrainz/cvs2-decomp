@@ -348,11 +348,11 @@ try/framedata_measured.json from those logs with the current definitions and re-
 
 | | timing = export | advantage = export |
 |---|---|---|
-| hit | 1,341 → **1,469** (D75 **1,628**) | 807 → **832** of 1,106 (D76 888, D77 917, D75 **1,024**) |
-| block | 841 → **956** (D75 **1,116**) | 919 → **962** of 1,164 (D75 **1,119**) |
+| hit | 1,341 → **1,469** (D75 1,628, D78 **1,678**) | 807 → **832** of 1,106 (D76 888, D77 917, D75 1,024, D78 **1,048**) |
+| block | 841 → **956** (D75 1,116, D78 **1,162**) | 919 → **962** of 1,164 (D75 1,119, D78 **1,155**) |
 
-D75's gains are the 159 hit / 160 block sides the export now takes from the harness: equal by construction, not a
-model confirmed (the rescore's `check.harness` marks them).
+D75's and D78's gains are the 209 hit / 206 block sides the export now takes from the harness: equal by
+construction, not a model confirmed (the rescore's `check.harness` marks them).
 
 **Fixed**
 - **A: active span net of the whole freeze** (runner). D64 subtracted every frame hitstop froze from the active span,
@@ -423,20 +423,36 @@ model confirmed (the rescore's `check.harness` marks them).
   `--harness try/framedata_measured.json`. None of the 2,947 measured sides got worse; framedata_diff: only the 175
   moves (timing, advantage, `disc`, `harness`, `timing_source`).
 
-**Open** (after the fixes; sides)
+- **E: own-animation timing → harness timings** (export, D78; same decision). Sides that stay in their own animation
+  but whose timing differs from the records (code-driven specials: Balrog dash punches and headbutt, Honda
+  f_zutuki and o_musou, Cammy asn and fgc, Yun zetu, Zangief rallies, Benimaru sp_koma, King sp_trap, Mai
+  spshinobi, Yamazaki sp_kaesi, Vega f+MK, Bison crouch HK, Haohmaru close HP, Yun close HK; super-freeze specials:
+  Sakura, Dan, Balrog ex_turn) take the harness numbers too (`harness.why` "own animation"): 50 moves, 50 hit / 46
+  block sides. The super-freeze class is not a runner artefact: the attacker keeps stepping through the freeze
+  (startup equals, 58 for Sakura sp_midare L) and the extra frames are a step handler holding a record (`pl0b_sp65`
+  0x1E8250 keeps record 23 with its timer stopped for 21 frames before step 6). Evidence for every taken move
+  (D75's too): `harness.steps`, the step-table functions for each (routine, step) the harness saw, from the
+  `plNN_spN` table (or the table holding the handler named in the label; Ryo's are `_jp__`) or the `plNN_atck`
+  table for the input's stance and button (all 225 moves resolve). `framedata_measure` records `steps` and `gap`
+  per side; these timings hold at the harness gap (`harness.<side>.gap`), UNVERIFIED at others for moves that travel.
+- **Advantage only → `adv_<side>_harness`** (export, D78). Where a side's timing equals the export but the harness
+  advantage is none of the values the export's definition gives (`framedata_measure.adv_candidates`), the export
+  keeps its values and adds the harness one: 27 hit / 7 block sides. Causes, UNVERIFIED beyond what the logs show:
+  multi-hit knockdowns whose later hits land on an already airborne defender (the export models every hit on a
+  grounded one: Ken, Akuma, Evil Ryu, Sagat uppercuts, Terry Rising Tackle, Rugal Genocide Cutter, Joe Tiger Kick,
+  Mai Kagerou H, Athena f+MK, Ryo Zanretsuken, Orochi Iori reppa, Terry Crack Shoot H); a later box or frame
+  connecting at the harness gap (Vega f+HK, Yun far MK, Sagat close HK, Guile and Rugal crouch normals, Raiden
+  close/far HK, Chang far MK, Yun and Rolento f+MK, Ryo Tenchi H block).
+
+**Open** (after D78; sides)
 
 | class | hit | block | what is needed |
 |---|---|---|---|
-| A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record for those moves |
-| E? own animation, code-driven specials (Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu) | 39 | 37 | per-handler trace; UNVERIFIED which side is wrong |
-| E? super-freeze moves in their own animation (Sakura and Dan supers +20 to +30 total) | 11 | 11 | how the runner's freeze count meets super freeze; UNVERIFIED |
-| A? a later box connected: the harness value is that box's knockdown value against Kyo, which the check only offers for the first knockdown box (Vega f+HK +58, Yun far MK +79; D77) | 2 | – | none (check definition) |
-| E? multi-hit knockdowns whose later hits land on an airborne defender (Ken Shoryuken M/H, Sagat Tiger Uppercut H, Rugal Genocide Cutter M/H, Ryo Zanretsuken L, Mai Kagerou H, Athena f+MK, Orochi Iori super L; 1 to 14 frames off the last box) and Terry Crack Shoot H (hitstun, 0x0D 16) | 11 | – | the airborne reaction (dm_set for an airborne defender) per move |
+| A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record and a run (D72) |
 | A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 31 | – | none (definition) |
-| E? multi-hit moves where not every hit connected as the export assumes (Akuma/Evil Ryu Shoryuken) | 10 | 4 | per move |
-| E? single hit, unexplained (Chang far MK, Yun / Rolento f+MK, Raiden close/far HK, Ryo Tenchi) | 5 | 3 | per move |
+| A Ken abise L/M block: its log was lost to a redo, so no chain is known and the side keeps its old numbers | – | 2 | a re-run of Ken (D72) |
 
-Advantage differences on moves whose timing also differs follow the timing class (135 hit, 195 block).
+Every other measured side equals the export or carries its harness value (`timing_source` harness, `adv_*_harness`).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).

@@ -87,15 +87,18 @@ def main(argv=None):
         return
     fd_timing.CODE_DRIVEN.update(fd_timing._code_driven())  # not needed for kyo-paths
     if args.cmd == "export" and args.harness:
-        import fd_harness_timing
+        import fd_harness_timing, framedata_measure
         doc = fd_export.export_doc()
-        n = fd_harness_timing.apply(doc, json.load(open(args.harness)))
+        n = fd_harness_timing.apply(doc, json.load(open(args.harness)), framedata_measure.adv_candidates)
         doc["meta"]["harness"] = {"file": args.harness, "moves": n, "source": fd_harness_timing.SOURCE}
         doc["meta"]["notes"].append(
-            "timing_source harness (D75): the move chains into other animations (harness.chain per side, "
-            "harness.handlers = the functions that pl_char_set each one, original asm); startup/active/recovery/total "
-            "and the advantages of the sides in harness.sides come from the native harness against Kyo, the disc "
-            "numbers (first animation only) stay under disc; top-level timing is the first listed side's")
+            "timing_source harness (D75/D78): the game plays more than the move's own records (harness.why per side: "
+            "chain = other animations, harness.handlers the functions that pl_char_set each one; own animation = step "
+            "handlers hold or cut records; harness.steps the step-table functions run, original asm); "
+            "startup/active/recovery/total and the advantages of the sides in harness.sides come from the native "
+            "harness against Kyo at harness.<side>.gap, the disc numbers stay under disc; top-level timing is the "
+            "first listed side's. adv_hit_harness / adv_block_harness: timing equal but the harness advantage is "
+            "none the export's definition gives (later hits juggling, a later frame connecting at the harness gap)")
         fd_export._write(args.out, doc)
         print(f"{args.out}: {sum(len(c['moves']) for c in doc['characters'])} moves, {n} with harness timing")
     elif args.cmd == "export":

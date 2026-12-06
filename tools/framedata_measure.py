@@ -123,6 +123,20 @@ def measured(s, kind, no, rows=None):
            'f0_flip': s['f0_flip']}
     if rows:
         out['chain'] = chain(rows, s, kind, no)
+        out['steps'] = steps(rows, s)
+        out['gap'] = s.get('gap')
+    return out
+
+
+def steps(rows, s):
+    """D78: the P1 routine (routine_2, step) pairs the move runs through before its first neutral frame, in order."""
+    f0 = s['f0_flip']
+    end = f0 + s['total'] - 1 if s.get('total') else None
+    out = []
+    for r in rows:
+        k = list(r['p1'].get('r') or [])[2:4]
+        if len(k) == 2 and r['flip'] >= f0 and (end is None or r['flip'] < end) and k not in out:
+            out.append(k)
     return out
 
 
@@ -220,6 +234,21 @@ def kyo_values(x):
     return []
 
 
+def adv_candidates(m, side):
+    """Every advantage the export gives for a side: first box, last hit, a later box, the knockdown value against the
+    dummy; a side the export took from the harness (D75/D78) its own value, the other side the disc one."""
+    h = m.get('harness')
+    cand = {m.get('adv_' + side), m.get('adv_%s_last' % side)}
+    if h and side not in h['sides']:
+        cand.discard(m.get('adv_' + side))
+        cand.add(m['disc'].get('adv_' + side))
+    cand |= {b.get('adv_' + side) for b in m.get('boxes') or []}
+    if side == 'hit':
+        cand |= set(kyo_values(m.get('knockdown')))
+    cand.discard(None)
+    return cand
+
+
 def check(m, r, side, jump):
     """Measured vs export: timing equal (startup, active, total; jump normals startup/active), advantage equal to any
     value the export gives for that side (first box, last hit, a later box, the knockdown value against the dummy)."""
@@ -233,14 +262,7 @@ def check(m, r, side, jump):
     else:
         out = {'timing': all(r.get(k) == m.get(k) for k in keys)}
     if r.get('advantage') is not None:
-        cand = {m.get('adv_' + side), m.get('adv_%s_last' % side)}
-        if h and side not in h['sides']:
-            cand.discard(m.get('adv_' + side))
-            cand.add(m['disc'].get('adv_' + side))
-        cand |= {b.get('adv_' + side) for b in m.get('boxes') or []}
-        if side == 'hit':
-            cand |= set(kyo_values(m.get('knockdown')))
-        cand.discard(None)
+        cand = adv_candidates(m, side)
         out['advantage'] = r['advantage'] in cand if cand else None
         out['export_advantage'] = sorted(cand)
     return out
