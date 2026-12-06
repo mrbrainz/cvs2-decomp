@@ -256,29 +256,87 @@
     "title": "Frame-data runner coverage gaps: Kim, Shin Akuma / God Rugal select, moves never set, long moves",
     "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo.",
     "done_when": "Kim, Shin Akuma and God Rugal are measured; each of the 90 no-sibling never-set moves and the 67 long specials is measured or has a specific recorded reason; the 135 sibling animations are measured or explained per input in docs/chardata.md.",
-    "origin": "D64 close-out, 2026-12-04."
+    "origin": "D64 close-out, 2026-12-04.",
+    "note": "2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
    },
    {
-    "id": "D73",
-    "order": 227,
+    "id": "D75",
+    "order": 228,
     "phase": "T3",
     "size": "L",
     "status": "Ready",
     "depends": [
-     "D64"
+     "D73"
     ],
     "row": "Data / Frame data",
     "read": [
-     "docs/chardata.md (Every exported move on the harness (D64))",
-     "tools/framedata_measure.py",
-     "tools/fd_timing.py",
+     "docs/chardata.md (Harness vs export triage (D73))",
+     "tools/fd_timing.py (CODE_DRIVEN, _code_driven)",
      "tools/fd_export.py"
     ],
-    "title": "Triage the D64 harness vs export differences and fix the export where the harness is right",
-    "description": "D64 measured 1,619 moves on hit and 1,127 on block; 384 hit timings (296 specials, 88 normals: mostly active span, then total) and 278 hit / 231 block advantages differ from the export (try/framedata_measured.json, check fields). Sort each group into an export error (fix fd_timing/fd_export, with the anim address as evidence) or a measurement artefact (fix the runner's definition: multi-hit active spans, jump normal active, knockdown advantage). Known examples: Ryu Shinkuu Tatsumaki total 26 vs 14 and adv +59 vs +10, Ryu / Evil Ryu 6MK total 38 vs 40, Joe close/far MK totals, Bison press 1/12/102 vs 1/1/3, Vega 6MK startup 25 vs 22.",
-    "done_when": "Every hit/block timing and advantage difference is classified in docs/chardata.md; export errors are fixed (framedata.py export re-run, tests pass) and a --redo run shows the remaining differences are all explained artefacts.",
-    "origin": "D64 close-out, 2026-12-04.",
-    "note": "2026-12-06 part 1 (391ad04f, 0f4568e0, 98696861): every difference classified in docs/chardata.md (Harness vs export triage (D73)). Fixed: runner active span net of only the freeze inside it (framedata_measure.span_freeze; --rescore re-derives from the kept logs), same-frame exit for 47 moves whose handler steps before testing frm_flags (fd_timing.SAME_FRAME_EXIT: total -1, adv +1), jump normals play their 0x80 record (14 changed, 12 Cammy/Dan jump normals newly exported, 2,804 -> 2,816). Rescored: hit timing 1,341 -> 1,469, adv 807 -> 832 of 1,106; block timing 841 -> 956, adv 919 -> 962 of 1,164. Open export errors (sides hit/block): chained animations 159/160, trip knockdown ATKBOX+0x0D 14 (pl_dm1x) 56 hit, other launch/knockdown reactions (0x0D 12/13/16/21/26/30) 37 hit, code-driven own-animation specials 39/37 and super-freeze ones 11/11 (UNVERIFIED which side), multi-hit 10/4, single-hit 5/3. Artefacts left: 200-flip record 72/33 (needs a longer record and a run), jump normals on hit at the harness arc point 31. The 12 new jump normals are not measured yet."
+    "title": "Time moves that continue into other animations",
+    "description": "The export times only a move's first animation; 159 hit / 160 block harness sides run on into others and differ (D73 class 'chained animations'): Ryu Shinkuu Tatsumaki 2/25 -> 2/28, Ken Shippu (2/38-40), Ken/Akuma Tatsumaki and Morrigan specials into landing 0/17, Ryu/Evil Ryu 6MK -> 3/32, Yuri f+MK, Joe close/far MK. Group them by the handler that sets the next animation (pl_char_set from the step handlers) and model each group like the CODE_DRIVEN sims, or take the timing from the harness where a static model is not practical (agree that with D66). Every changed move needs the handler address as evidence; check with framedata_diff and `framedata_measure.py --rescore`.",
+    "done_when": "Each chained-animation difference is fixed in the export (rescore equal) or recorded in docs/chardata.md with the reason it stays; framedata_diff shows only the intended moves; tests pass.",
+    "origin": "D73 split, user 2026-12-06."
+   },
+   {
+    "id": "D76",
+    "order": 229,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D73"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Harness vs export triage (D73))",
+     "src/dm.c dm_set_ashi and the pl_dm1x routines",
+     "tools/fd_timing.py knockdown_exit, knockdown_numbers"
+    ],
+    "title": "Trip knockdown advantage (ATKBOX+0x0D 14, dm_set_ashi)",
+    "description": "Sweeps set ATKBOX+0x0D = 14: dm_set_ashi copies it to the defender's dm_kind and the defender runs routine 1/1/1/x (pl_dm1x; harness anims 23, 20, 21, 22, 25 on Kyo), not the pl_dm40..45 knockdown that knockdown_exit models, so the export gives a hitstun advantage (Ryu crouch HK -15, measured +42 against Kyo). 56 hit sides differ. Write a trip exit model per defender like knockdown_exit (check it against the original code as session 51 did), apply it in knockdown_boxes for 0x0D 14, and include the safe-fall / tactical-recovery variants if the trip routine reads them.",
+    "done_when": "All 56 trip sides equal the export against Kyo after --rescore; the model covers all 48 defenders with its code evidence in docs/chardata.md; tests pass.",
+    "origin": "D73 split, user 2026-12-06."
+   },
+   {
+    "id": "D77",
+    "order": 230,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D76"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Harness vs export triage (D73))",
+     "src/dm.c dm_set_tobi, dm_set_down, dm_set_hbokki, dm_set_fdown, dm_set_guru, dm_set_sleep"
+    ],
+    "title": "Advantage after the other launch and knockdown reactions (ATKBOX+0x0D 12/13/16/21/26/30)",
+    "description": "37 hit sides differ because the export has no model for these reactions and gives a hitstun advantage: 0x0D 12 dm_set_tobi, 13 dm_set_down (Honda f+HK, Vega f+HK, Kyo f+HP and other command normals), 16 dm_set_hbokki, 21 dm_set_fdown (Mai Ryuuenbu, Kagerou), 26 dm_set_guru, 30 dm_set_sleep (Yamazaki). Trace each reaction's defender routine and add exit models, reusing D76's approach. Multi-hit Shoryuken-type moves whose later hit knocks down (Akuma, Evil Ryu, Ken, Sagat, Rugal) may resolve here too; re-check them after.",
+    "done_when": "Each reaction kind has a model with code evidence or a recorded reason it stays unmodelled; the 37 sides equal the export after --rescore or are explained in docs/chardata.md; tests pass.",
+    "origin": "D73 split, user 2026-12-06."
+   },
+   {
+    "id": "D78",
+    "order": 231,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D73"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Harness vs export triage (D73))",
+     "tools/framedata_measure.py",
+     "port/tools/fd_harness.py"
+    ],
+    "title": "Decide the remaining per-move harness vs export differences",
+    "description": "After D73 these differences have no class that says which side is wrong: code-driven specials in their own animation (39 hit / 37 block: Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu, Zangief rally, Benimaru sp_koma, King sp_trap), super-freeze moves in their own animation (11/11: Sakura and Dan supers +20 to +30 total; check how the runner's freeze count meets super freeze), multi-hit moves where not every hit connected as the export assumes (10/4) and single-hit leftovers (5/3: Chang far MK, Yun and Rolento f+MK, Raiden close/far HK, Ryo Tenchi). Trace each against its handler, fix the export or the runner, or record it as an artefact. Spot-check with the pcsx2 MCP where the native harness is in doubt (at most 3 probe runs at once).",
+    "done_when": "Each listed move is fixed (export or runner) or recorded with its cause in docs/chardata.md; anything unconfirmed is UNVERIFIED; tests pass.",
+    "origin": "D73 split, user 2026-12-06."
    },
    {
     "id": "D74",
@@ -359,7 +417,8 @@
    "D68",
    "D69",
    "D70",
-   "D71"
+   "D71",
+   "D73"
   ]
  },
  "archive": "archive/research-backlog-done.js"
