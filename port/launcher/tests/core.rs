@@ -69,31 +69,97 @@ fn ini_keeps_other_lines() {
     assert_eq!(fs::read_to_string(e.join("game.ini")).unwrap(), "# Capcom vs. SNK 2 game settings\ndisc=/a.iso\n");
 }
 
+/// A small ISO 9660 image (as port/tests/test_host_iso.c builds one): root at sector 18 with PS2/ (sector 19) and,
+/// when `slus`, SLUS_202.46 (sector 22, the bytes `elf`); PS2/ holds AFS00.AFS .. AFS0{n-1}.AFS.
+fn iso(slus: bool, elf: &[u8], n_afs: usize) -> Vec<u8> {
+    const SEC: usize = 2048;
+    let mut img = vec![0u8; 32 * SEC];
+    let rec = |img: &mut Vec<u8>, sec: usize, at: usize, name: &[u8], lba: u32, size: u32, dir: bool| -> usize {
+        let len = 33 + name.len() + ((33 + name.len()) & 1);
+        let r = &mut img[sec * SEC + at..sec * SEC + at + len];
+        r[0] = len as u8;
+        r[2..6].copy_from_slice(&lba.to_le_bytes());
+        r[6..10].copy_from_slice(&lba.to_be_bytes());
+        r[10..14].copy_from_slice(&size.to_le_bytes());
+        r[14..18].copy_from_slice(&size.to_be_bytes());
+        r[25] = if dir { 2 } else { 0 };
+        r[32] = name.len() as u8;
+        r[33..33 + name.len()].copy_from_slice(name);
+        len
+    };
+    img[16 * SEC] = 1;
+    img[16 * SEC + 1..16 * SEC + 6].copy_from_slice(b"CD001");
+    rec(&mut img, 16, 156, b"\0", 18, SEC as u32, true);
+    let mut at = rec(&mut img, 18, 0, b"\0", 18, SEC as u32, true);
+    at += rec(&mut img, 18, at, b"\x01", 18, SEC as u32, true);
+    at += rec(&mut img, 18, at, b"PS2", 19, SEC as u32, true);
+    if slus {
+        rec(&mut img, 18, at, b"SLUS_202.46;1", 22, elf.len() as u32, false);
+        img[22 * SEC..22 * SEC + elf.len()].copy_from_slice(elf);
+    }
+    let mut at = rec(&mut img, 19, 0, b"\0", 19, SEC as u32, true);
+    at += rec(&mut img, 19, at, b"\x01", 18, SEC as u32, true);
+    for i in 0..n_afs {
+        at += rec(&mut img, 19, at, format!("AFS0{i}.AFS;1").as_bytes(), 26, 16, false);
+    }
+    img
+}
+
+#[test]
+fn sha256_vectors() {
+    assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    assert_eq!(
+        sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    );
+}
+
 #[test]
 fn disc_checks() {
+    // P206: the player's rule (port/shims/host_disc_check.c). The synthetic SLUS_202.46 is not the retail executable,
+    // so every synthetic disc is refused; PORT_REAL_ISO (make -C port launchertest sets it when the disc is there)
+    // checks acceptance.
     let d = tmp("disc");
-    // a fake ISO 9660 image naming the boot file, and one of another game
-    let mut iso = vec![0u8; 0x9000];
-    iso[0x8001..0x8006].copy_from_slice(b"CD001");
-    let mut good = iso.clone();
-    good[0x8800..0x880b].copy_from_slice(b"SLUS_202.46");
-    fs::write(d.join("good.iso"), &good).unwrap();
-    fs::write(d.join("other.iso"), &iso).unwrap();
+    let elf = b"\x7fELF not the game";
+    fs::write(d.join("zero.iso"), vec![0u8; 0x14000]).unwrap();
+    fs::write(d.join("noslus.iso"), iso(false, elf, 4)).unwrap();
+    fs::write(d.join("noafs.iso"), iso(true, elf, 2)).unwrap();
+    fs::write(d.join("other.iso"), iso(true, elf, 4)).unwrap();
     fs::write(d.join("junk.iso"), b"hello").unwrap();
-    fs::create_dir_all(d.join("folder/PS2")).unwrap();
-    fs::create_dir_all(d.join("empty")).unwrap();
-    assert!(check_disc(&d.join("good.iso")).is_ok());
-    assert!(check_disc(&d.join("folder")).is_ok());
-    assert!(check_disc(&d.join("other.iso")).unwrap_err().contains("not Capcom"));
-    assert!(check_disc(&d.join("junk.iso")).unwrap_err().contains("not a disc image"));
-    assert!(check_disc(&d.join("empty")).unwrap_err().contains("no PS2 folder"));
+    let err = |p: &Path| check_disc(p).unwrap_err();
+    assert!(err(&d.join("zero.iso")).contains("not a disc image"));
+    assert!(err(&d.join("junk.iso")).contains("not a disc image"));
+    assert!(err(&d.join("noslus.iso")).contains("has no SLUS_202.46"));
+    assert!(err(&d.join("noafs.iso")).contains("has no PS2/AFS02.AFS"));
+    assert!(err(&d.join("other.iso")).contains("is not the retail SLUS-20246 executable"));
+    let mut f = fs::File::open(d.join("other.iso")).unwrap();
+    assert_eq!(iso_find(&mut f, "ps2/afs03.afs").unwrap(), Some((26, 16)));
+    assert_eq!(iso_find(&mut f, "PS2/AFS09.AFS").unwrap(), None);
+    assert_eq!(iso_find(&mut f, "PS2").unwrap(), None); // a directory is not a file
+    // folders
+    let dir = d.join("folder");
+    fs::create_dir_all(&dir).unwrap();
+    assert!(err(&dir).contains("no PS2 folder"));
+    fs::create_dir_all(dir.join("PS2")).unwrap();
+    assert!(err(&dir).contains("has no SLUS_202.46"));
+    fs::write(dir.join("SLUS_202.46"), elf).unwrap();
+    assert!(err(&dir).contains("has no PS2/AFS00.AFS"));
+    for i in 0..4 {
+        fs::write(dir.join(format!("PS2/AFS0{i}.AFS")), b"AFS\0").unwrap();
+    }
+    assert!(err(&dir).contains("is not the retail SLUS-20246 executable"));
     assert!(check_disc(&d.join("missing.iso")).is_err());
     assert!(check_disc(Path::new("disc")).unwrap_err().contains("relative"));
     let ini = d.join("ini");
     assert!(set_disc(&ini, &d.join("other.iso")).is_err());
     assert_eq!(get_disc(&ini), None);
-    set_disc(&ini, &d.join("good.iso")).unwrap();
-    assert_eq!(get_disc(&ini).unwrap(), d.join("good.iso").canonicalize().unwrap().to_string_lossy());
+    if let Ok(real) = std::env::var("PORT_REAL_ISO") {
+        let real = Path::new(&real);
+        check_disc(real).unwrap();
+        set_disc(&ini, real).unwrap();
+        assert_eq!(get_disc(&ini).unwrap(), real.canonicalize().unwrap().to_string_lossy());
+    }
 }
 
 #[test]

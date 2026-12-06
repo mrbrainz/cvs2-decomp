@@ -1,10 +1,17 @@
 /* P97: port_iso_find / port_disc_fopen and the image-mode ADXF + ELF readers on a synthetic ISO 9660 image
-   (no disc data). PORT_REAL_ISO=<image> also checks the real disc layout (SLUS_202.46, PS2/AFS0n.AFS). */
+   (no disc data). P206: port_disc_check refusals on synthetic images and folders, SHA-256 test vectors.
+   PORT_REAL_ISO=<image> also checks the real disc layout (SLUS_202.46, PS2/AFS0n.AFS) and that the check accepts it
+   as the Redump image. */
+#include <sys/stat.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port_iso.h"
+#include "port_os.h"
 #include "port_snd.h"
 #include "port_host.h"
 
@@ -81,6 +88,55 @@ static void build(const char *path) {
     fclose(f);
 }
 
+static void write_file(const char *path, const void *data, size_t n) {
+    FILE *f = fopen(path, "wb");
+    if (f) { fwrite(data, 1, n, f); fclose(f); }
+}
+
+/* P206: the disc check's refusals (the synthetic SLUS_202.46 is not the retail executable) */
+static void disc_checks(const char *path) {
+    char msg[1024], hex[65], p[600], q[700];
+    static const unsigned char zeros[40 * SEC];
+    int i;
+    port_sha256_hex("abc", 3, hex);
+    CHECK(!strcmp(hex, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    port_sha256_hex("", 0, hex);
+    CHECK(!strcmp(hex, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+    port_sha256_hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", 56, hex);   /* two padding blocks */
+    CHECK(!strcmp(hex, "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"));
+    snprintf(p, sizeof p, "%s.zero", path);
+    write_file(p, zeros, sizeof zeros);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "not a disc image"));
+    remove(p);
+    CHECK(port_disc_check(path, msg, sizeof msg) == -1 && strstr(msg, "has no PS2/AFS02.AFS"));   /* AFS00, AFS01 only */
+    rec(20, 44, "AFS02.AFS;1", 11, 26, 16, 0);
+    rec(20, 88, "AFS03.AFS;1", 11, 26, 16, 0);
+    snprintf(p, sizeof p, "%s.full", path);
+    write_file(p, img, sizeof img);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "is not the retail SLUS-20246 executable"));
+    remove(p);
+    memset(img + 16 * SEC, 0, SEC); memcpy(img + 16 * SEC + 1, "CD001", 5); img[16 * SEC] = 1;   /* root without SLUS_202.46 */
+    rec(16, 156, "\0", 1, 19, 2 * SEC, 1);                                                     /* root = the PS2 dir */
+    snprintf(p, sizeof p, "%s.other", path);
+    write_file(p, img, sizeof img);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "has no SLUS_202.46"));
+    remove(p);
+    /* folders */
+    snprintf(p, sizeof p, "%s.dir", path);
+    port_mkdir(p);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "has no PS2 folder"));
+    snprintf(q, sizeof q, "%s/PS2", p); port_mkdir(q);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "has no SLUS_202.46"));
+    snprintf(q, sizeof q, "%s/SLUS_202.46", p); write_file(q, "not the game", 12);
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "has no PS2/AFS00.AFS"));
+    for (i = 0; i < 4; i++) { snprintf(q, sizeof q, "%s/PS2/AFS0%d.AFS", p, i); write_file(q, "AFS", 4); }
+    CHECK(port_disc_check(p, msg, sizeof msg) == -1 && strstr(msg, "is not the retail SLUS-20246 executable"));
+    for (i = 0; i < 4; i++) { snprintf(q, sizeof q, "%s/PS2/AFS0%d.AFS", p, i); remove(q); }
+    snprintf(q, sizeof q, "%s/SLUS_202.46", p); remove(q);
+    snprintf(q, sizeof q, "%s/PS2", p); rmdir(q);
+    rmdir(p);
+}
+
 static void real_disc(const char *iso) {
     uint32_t lsn, size;
     static const char *names[] = { "SLUS_202.46", "SYSTEM.CNF", "PS2/AFS00.AFS", "PS2/AFS01.AFS", "PS2/AFS02.AFS",
@@ -93,6 +149,12 @@ static void real_disc(const char *iso) {
     }
     CHECK(port_iso_find(iso, "\\PS2\\AFS02.AFS;1", &lsn, &size) == 0 && size == 95610880u);
     CHECK(port_iso_find(iso, "SLUS_202.46", &lsn, &size) == 0 && size == 4854308u);
+    {
+        char msg[1024];
+        CHECK(port_disc_check(iso, msg, sizeof msg) == 0);
+        CHECK(port_disc_identify(iso, msg, sizeof msg) == 1);
+        printf("  disc check: %s\n", msg);
+    }
 }
 
 int main(void) {
@@ -149,6 +211,7 @@ int main(void) {
     set_env("PORT_ELF", "iso:/SLUS_202.46");
     CHECK(port_elf_read(0x100000, out, 2) == 0 && !memcmp(out, "01", 2));
     set_env("PORT_ELF", "");
+    disc_checks(path);
     remove(path);
 
     set_env("PORT_DISC_IMAGE", "");

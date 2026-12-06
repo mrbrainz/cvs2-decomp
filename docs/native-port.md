@@ -776,6 +776,29 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   clock in `sceCdReadClock`/`flMISCGetDate` is the likely input, UNVERIFIED). `test_host_iso` checks the real image
   with `PORT_REAL_ISO=<iso> make -C port test`.
 
+### Native disc check (P206, 2026-12-06)
+
+The recomp's P97 check (`check_disc_image`, git show d4da66e3:port/recomp/disc_image.cpp), natively in
+port/shims/host_disc_check.c (`port_disc_check`, `port_disc_identify`, a portable SHA-256), called by the player
+(port/tools/wasm_host_player.c `set_disc`) for `--disc` or game.ini `disc=`; harness runs that set `PORT_DISC_IMAGE`
+or `PORT_DISC_DIR` themselves are not checked. The launcher applies the same rule in Rust (port/launcher/src/lib.rs
+`check_disc`, its own ISO 9660 lookup and SHA-256; the crate builds offline), so Play stays off for a disc the
+player would refuse.
+- **Refused** (exit 2 with the reason, and a dialog in a windowed player), in this order: an image that is not ISO
+  9660; no `SLUS_202.46` (image root, or the folder beside `PS2/`); a folder with no `PS2/`; no
+  `PS2/AFS00.AFS`..`AFS03.AFS`; a `SLUS_202.46` whose SHA-256 is not the retail SLUS-20246 executable's
+  (`46ab088e...`). A refused `--disc` is not saved in game.ini.
+- **Named** in the log (`[host] disc: ...`), from a thread so the boot does not wait (the whole 214 MiB image takes
+  about 1 s): the Redump image (SHA-256 `61d80f07...`) as `SLUS-20246 retail image (Redump)`; another image with the
+  retail executable as `unrecognised SLUS-20246 image (...; data may differ, behaviour UNVERIFIED)`, which runs; a
+  folder as `SLUS-20246 disc folder (retail executable)`. A CvS2 Pro patched image changes the executable, so it is
+  refused as not retail until P131 names it.
+- **Tests.** test_host_iso (`make -C port test`): SHA-256 vectors and the refusals on synthetic images and folders;
+  `PORT_REAL_ISO=<iso>` also checks the real disc passes and is named as the Redump image. `make -C port playertest`
+  cases 9-13: the image logged as Redump, the ./disc folder accepted, and a zero-filled file, a copy of the image with
+  one ELF byte changed and one with its AFS02 record renamed refused (exit 2). `make -C port launchertest`: the same
+  refusals on synthetic images and folders, and the real disc accepted and saved when it is at the repo root.
+
 ### Native live pad (P190, 2026-12-04)
 
 - **Input.** `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (the recomp's: arrows, Z/X/C =
@@ -890,8 +913,8 @@ the user's disc, so it is never published, uploaded or committed. The bundle has
 - The whole bundle is signed ad hoc.
 
 The launcher window has three parts:
-- **Disc.** Pick an .iso or an extracted disc folder. An image must be ISO 9660 and name `SLUS_202.46` in its first
-  MiB; a folder must hold `PS2/`. The choice is saved as game.ini `disc=`, keeping every other line, as the
+- **Disc.** Pick an .iso or an extracted disc folder. It must pass the player's disc check (P206, "Native disc
+  check" below; `check_disc` in port/launcher/src/lib.rs). The choice is saved as game.ini `disc=`, keeping every other line, as the
   player's `ini_set` does. Play stays off until the disc checks out. A Finder launch therefore never reaches the
   player's "No disc set" error.
 - **Mods.** Import a `.cvs2plugin` or `.zip` (plugin.json at its top or inside one top folder) or a folder, with a
