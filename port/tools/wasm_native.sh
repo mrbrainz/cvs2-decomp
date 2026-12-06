@@ -25,7 +25,7 @@ HAL=("$here/wasm_host_hal.c" "$here/wasm_host_audio.c" "$here/../shims/host_hal_
 HALF=(-I"$here/../include" -I"$here/../shims")
 HALL=()
 if [ "${NATIVE_HAL:-1}" != 0 ] && pkg-config --exists sdl3 2>/dev/null; then
-    HAL+=("$here/../shims/host_gpu_sdl3.c")
+    HAL+=("$here/../shims/host_gpu_sdl3.c" "$here/../shims/host_fit.c")   # P205: host_fit presents in the window
     HALF+=(-DPORT_HAVE_SDL3_GPU $(pkg-config --cflags sdl3))
     HALL=($(pkg-config --libs sdl3))
 fi

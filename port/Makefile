@@ -181,7 +181,7 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 # its own GENie makefile; shaders need its shaderc). Replay a capture: build/hal_replay cap.bin --backend sdl3 --png out.png
 # (captures were recorded by the recomp GS backend before P202 removed it; none are made now). Linux: tools/hal_linux.sh.
 BGFX_DIR ?= ../tools/bin/bgfx
-HAL_SRCS    := tools/hal_replay.c shims/host_hal_batch.c shims/host_gpu_sdl3.c shims/host_gpu_gl.c
+HAL_SRCS    := tools/hal_replay.c shims/host_hal_batch.c shims/host_gpu_sdl3.c shims/host_fit.c shims/host_gpu_gl.c
 HAL_DEFS    := -DPORT_HAVE_SDL3_GPU -DPORT_HAVE_GL
 HAL_FW      := -framework OpenGL
 BGFX_LIB    := $(BGFX_DIR)/bgfx/.build/osx-arm64/bin

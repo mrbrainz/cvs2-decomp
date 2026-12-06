@@ -204,6 +204,8 @@ void *port_hal_sdl3_device(void);
 int port_hal_sdl3_store(int slot, int fw, int fh);   /* keep the field just drawn in slot 0..3 */
 void *port_hal_sdl3_weave(int slot, int fw, int fh, int parity, int mode, int *ow, int *oh);
 int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out);   /* RGBA8 readback; 1 on success */
+int port_hal_sdl3_key(int key, int mod, int repeat);   /* P205: F11 / Cmd+Ctrl+F fullscreen toggle; 1 = taken */
+int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen);   /* P205: windowed size (points), fullscreen; 0 = no window */
 
 /* Global HAL management */
 const PortHalRenderer *port_hal_get_renderer(void);

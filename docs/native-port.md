@@ -824,8 +824,8 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
 - **game.ini** is in `port_save_dir` (where the recomp player kept it): `PORT_SAVE_DIR`, else ./save when ./save or
   ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2, else
   $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2; what `SDL_GetPrefPath("", "cvs2")` gives). Keys: `disc=` (an .iso or
-  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). Other lines (the old recomp player's video,
-  audio and input keys; P205 and P100 bring them back natively) are kept as they are. `--disc` and `--save` are saved as
+  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). The window keys are below (P205). Other lines (the old
+  recomp player's audio and input keys; P100 brings input back natively) are kept as they are. `--disc` and `--save` are saved as
   absolute paths once the disc checks out. Precedence: environment, command line, game.ini, default (./disc; the
   game.ini folder). A missing disc exits 2 with a message (and a dialog in a windowed player).
 - **Reports.** A wasm trap, a guest abort or stack overflow, a host signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; not
@@ -842,6 +842,38 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
   not game.ini; a missing `--disc` exits 2 and is not saved; `PORT_FORCE_FAIL=trap@120` gives exit 134 and a trap
   report at frame 120; `freeze@120` with `PORT_STALL_SECONDS=2` gives exit 3 and a freeze report at frame 120.
   paritytest is equal (701 flips), `make -C port test`, savetest and test_wasm_native.py pass.
+
+### Native window options (P205, 2026-12-06)
+
+The recomp player's P99 video options, natively. The player (port/tools/wasm_host_player.c) reads them from game.ini,
+each with a command-line override that is written back (other lines kept), and hands them to the window as
+environment variables, which the SDL3 GPU backend reads when it opens the window (port/shims/host_gpu_sdl3.c
+`open_window`). An environment variable already set wins (harness runs set them directly). A bad game.ini value is
+ignored with a message; a bad option exits 2.
+
+| game.ini key / option | Values (default first) | Variable | Effect |
+|---|---|---|---|
+| `window` / `--window` | `960x720`, WxH in points (320x240 to 7680x4320) | `PORT_WINDOW_SIZE` | windowed size; the size on exit is saved |
+| `fullscreen` | `off`, `on` | `PORT_FULLSCREEN` 0/1 | borderless desktop fullscreen (no macOS Space); **F11** or **Cmd+Ctrl+F** toggles it live; the state on exit is saved |
+| `aspect` | `4:3`, `stretch` | `PORT_ASPECT` | 4:3 with black bars, or fill the window |
+| `scale` | `fit`, `integer` | `PORT_SCALE` | largest size that fits, or the largest whole multiple of the 448 lines (width 4:3 or k x 640); smaller than 448 lines falls back to fit |
+| `filter` | `linear`, `nearest` | `PORT_FILTER` | filter of the scale-up blit |
+| `vsync` | `on`, `off` | `PORT_VSYNC` 1/0 | swapchain present mode VSYNC, or IMMEDIATE (MAILBOX where that is missing); the game paces itself to 59.94 Hz either way (host_time.c) |
+| `hidpi` | `on`, `off` | `PORT_HIDPI` 1/0 | draw at the display's pixel density (Retina) or at point size |
+
+The frame is blitted from the render target into `port_gfx_fit_rect` of the swapchain (in 640x448 units, so integer
+scale counts 448-line steps at any render scale), the rest cleared to black. `port_gfx_fit_rect` moved from
+host_render.c to port/shims/host_fit.c so the native host links it (tools/wasm_native.sh, hal_replay). Presentation
+only: the render target, its readback, headless frames and the state trace come before it, so paritytest is
+unchanged. Key-downs reach the toggle from the host's event loop (wasm_host_hal.c); Enter is Start, so Alt+Enter is not
+a toggle; Escape still quits (host_pad_sdl.c). The window size and fullscreen state are saved by an atexit handler in
+player mode (quit, window close, frame limit; not after a crash signal or freeze). Deinterlace is dropped (native stays
+448 progressive); render scale and texture filters are the game's Options (P199). The window opens at
+`[video] window ...` in the log, naming every setting.
+
+Test: `make -C port playertest` cases 7 and 8 (headless): game.ini values and options reach the variables (read from
+a trap report's settings), options are written back with the other lines kept, `filter=bogus` is ignored with a
+message, `PORT_HIDPI=0` in the environment wins over `--hidpi on`, and `--scale huge` exits 2.
 
 ### macOS app and launcher (P105 with P146, 2026-12-05)
 
