@@ -446,7 +446,8 @@ def build_all(args):
         'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c',
         'psp_memprofile.c', 'psp_mem.c',
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
-        'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
+        'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
+        'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):
         psp_host_srcs.append('psp_heapmap.c')
@@ -565,6 +566,7 @@ def build_all(args):
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpsprtc.a',
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpsppower.a',
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpspaudio.a',
+        pspdev / 'psp' / 'sdk' / 'lib' / 'libpsputility.a',
     ]
     libgcc = subprocess.run([str(pspdev / 'bin' / 'psp-gcc'), '-print-libgcc-file-name'],
                             capture_output=True, text=True, check=True).stdout.strip()
@@ -603,6 +605,17 @@ def build_all(args):
         'psp_audio_hw_start', 'psp_audio_hw_stop', 'psp_audio_hw_pause',
         'psp_audio_hw_is_paused', 'psp_audio_hw_lock', 'psp_audio_hw_unlock',
         'psp_audio_hw_set_volume', 'psp_audio_hw_get_stats', 'psp_audio_hw_report',
+        'gu_set_matrix', 'gu_light', 'gu_light_color', 'gu_light_att', 'gu_light_mode',
+        'gu_ambient', 'gu_material', 'gu_specular', 'gu_fog',
+        'gu_tex_map_mode', 'gu_tex_proj_map_mode', 'gu_tex_env_color', 'gu_color_material',
+        'gu_tex_offset', 'gu_tex_scale',
+        'psp_gu_set_matrix', 'psp_gu_light_color', 'psp_gu_light_mode', 'psp_gu_ambient',
+        'psp_gu_material', 'psp_gu_tex_map_mode', 'psp_gu_tex_proj_map_mode',
+        'psp_gu_tex_env_color', 'psp_gu_color_material',
+        'psp_save_load', 'psp_save_store', 'psp_save_delete',
+        'psp_save_dialog_start', 'psp_save_dialog_frame', 'psp_save_dialog_result',
+        'psp_save_dialog_selected_name', 'psp_save_last_param_size',
+        'psp_save_get_icon', 'psp_save_get_fallback_icon',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
