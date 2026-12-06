@@ -717,6 +717,7 @@ NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j."
 NML_CHAR = {5: {}}
 for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
     NML_CHAR[5][2 * i] = (f"back {b} [pl05_nml_{b[1].lower()}00]", "4" + b)
+    NML_CHAR[5][2 * i + 1] = (f"stand {b} [pl05_nml_{b[1].lower()}00]", "5" + b)  # D74: not "far", any range
     NML_CHAR[5][12 + i] = (f"back crouch {b} [pl05_sit_{b[1].lower()}00]", "1" + b)
     NML_CHAR[5][18 + i] = (f"neutral jump back+{b} [pl05_jatck_set]", "nj.4" + b)
     NML_CHAR[5][24 + i] = (f"diagonal jump back+{b} [pl05_jatck_set]", "j.4" + b)

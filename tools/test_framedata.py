@@ -40,10 +40,18 @@ class ExportSnapshot(unittest.TestCase):
         first, second = self.export(), self.export()
         self.assertEqual(first, second)
         s = summary(first)
-        self.assertEqual((s["characters"], s["moves"]), (48, 2831))  # D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals; D81: +3 God Rugal 2/14-16
+        self.assertEqual((s["characters"], s["moves"]), (48, 2834))  # D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals; D81: +3 God Rugal 2/14-16; D74: +3 Dhalsim slides
         # D58: the community (SuperCombo) convention counts the frames before the first active frame
         for m in (m for c in first["characters"] for m in c["moves"]):
             self.assertEqual(m["startup_community"], m["startup"] - 1, (m["kind"], m["no"]))
+        # D74: pl05 picks the normal by back held, not by range (pl05_nml_p00/k00, pl05_sit_p00/k00)
+        dhalsim = {m["no"]: m for m in next(c for c in first["characters"] if c["id"] == 5)["moves"] if m["kind"] == 3}
+        for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
+            self.assertEqual([dhalsim[n]["input"] for n in (2 * i, 2 * i + 1, 12 + i, 30 + i)],
+                             ["4" + b, "5" + b, "1" + b, "2" + b])
+            self.assertTrue(dhalsim[2 * i + 1]["label"].startswith("stand " + b))
+        self.assertEqual([[dhalsim[n][k] for k in ("startup", "active", "recovery", "total")] for n in (33, 34, 35)],
+                         [[4, 9, 10, 22], [7, 10, 14, 30], [10, 12, 21, 42]])  # slides: fd_timing.dhalsim_slide_total
         if not SNAPSHOT.exists():
             SNAPSHOT.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
             self.skipTest(f"wrote first snapshot {SNAPSHOT.relative_to(ROOT)}")

@@ -488,6 +488,31 @@ def god_rugal_total(ch, kind, no, vy, acc, strength, trace=None):
     return None, None
 
 
+def dhalsim_slide_total(strength, vx, trace=None):
+    """D74: Dhalsim's crouching kicks without back held, pl05_sk_tbl 0x38C8E8 = pl05_sit_k00, pl_atck_move,
+    pl05_sit_k02. sit_k02 moves the animation (3/0x21 + strength, looping), then while frm_03 is set adds vel_x
+    (acc -0x10000); once vel_x < 0 it sets 3/0x24 + strength, which pl_atck_move plays to its end."""
+    a = _Anim(5, 3, 0x21 + strength)
+    step, f = 2, 1
+    while f < 300:
+        if trace is not None:
+            trace.append(a.anim[a.cur + 9])
+        a.seen(f)
+        f += 1
+        if step == 2:
+            a.move()
+            if a.b0 != 0:
+                vx -= 0x10000
+            if vx < 0:
+                step = 1
+                a.set(0x24 + strength)
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        else:
+            a.move()
+    return None, None
+
+
 def rugal_total(ch, kind, no, vy, strength, trace=None):
     """pl19_sp30..32 + pl_suki_move (Genocide Cutter). sp31 tests frm_03
     before moving; apex and landing animations both move in their set frame."""
@@ -970,6 +995,12 @@ def _code_driven():
         result = god_rugal_total(46, 2, 0xE + strength, vy, acc, strength, trace)
         out[(46, 2, 0xE + strength)] = {**_sim(result), "timeline": _box_timeline(46, trace),
                                        "why": "air arc + apex/landing anims (pl2e_sp30..34; H via 2/0x4D)"}
+    # D74: Dhalsim slides 2LK / 2MK / 2HK (pl05_sit_k00 vel_x 8.0 / 9.5 / 11.0)
+    for strength, vx in enumerate((0x80000, 0x98000, 0xB0000)):
+        trace = []
+        result = dhalsim_slide_total(strength, vx, trace)
+        out[(5, 3, 0x21 + strength)] = {**_sim(result), "timeline": _box_timeline(5, trace),
+                                        "why": "slide until vel_x < 0, then 3/36-38 (pl05_sit_k02)"}
     # Terry Crack Shoot: sp31 sets 0x157 before the boxes; sp32 clears on land.
     for strength, vy in enumerate((0x60000, 0x70000, 0x80000)):
         trace = []

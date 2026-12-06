@@ -606,6 +606,18 @@ Results (`framedata_measure --redo --chars 5,8,10,13,22,30,36,38,41,44,47`, then
 wait; old and new rescored against the same `--harness` export): hit measured 1,938 -> 1,979, block 1,291 -> 1,329,
 none worse (try/scratch/d77/worse.py). The `--harness` export takes harness timing for 349 moves (was 315).
 
+### Dhalsim's normals complete (D74, 2026-12-06)
+D72 (crouch, jump) and D80 (standing) had already fixed the back-held inputs. This closes the rest:
+- **Slides** 2LK / 2MK / 2HK (3/33-35) are exported: `fd_timing.dhalsim_slide_total` steps `pl05_sk_tbl` 0x38C8E8
+  (`pl05_sit_k00` vel_x 8.0 / 9.5 / 11.0, acc -1.0 a frame while frm_03 is set; `pl05_sit_k02` sets 3/36-38 once
+  vel_x < 0). Startup/active/recovery 4/9/10, 7/10/14, 10/12/21 (totals 22, 30, 42), advantage -4 / -4 / knockdown on
+  hit, -4 / -4 / -9 on block: equal to the harness on both sides. 2,831 -> 2,834 moves.
+- **Labels**: the odd standing slots are `stand X`, not `far X` (`pl05_nml_p00` / `k00` test back, never range).
+- **Gaps**: 5MK (box from 118 px out) connects at gap 120. Back+HP misses at 89 and throws at 70, and connects at
+  79, so the `near` gaps are now 90, 80.
+
+Results (`--redo --chars 5` twice, then `--rescore`): hit measured 1,979 -> 1,984, block 1,329 -> 1,334, none worse.
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
