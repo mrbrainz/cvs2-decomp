@@ -193,9 +193,15 @@ static void test_frame(void) {
     flPS2SetClearColor(0);
     f0 = flFrame;
     CHECK(flFlip(0) == 1 && flFrame == f0 + 1 && flPs2State[0x3D8] == 1 && fb[7] == 0xFF332211u);
+    flClear(0, 0); CHECK(fb[7] == 0xFF000000u);   /* colour 0: black, as the PS2 buffer swap clears */
+    flFlip(0);
     flPS2SetClearColor(0x000000FF);
     flFlip(0);
-    CHECK(flPs2State[0x3D8] == 0 && fb[7] == 0xFFFF0000u);
+    CHECK(flPs2State[0x3D8] == 1 && fb[7] == 0xFFFF0000u);
+    flPS2SetClearColor(0x0000FF00);       /* set during a frame: under that frame (PS2 flFlip clears, then draws the list) */
+    flClear(0, 0); CHECK(fb[7] == 0xFF00FF00u);
+    flClear(1, 0x00112233); flBeginRender(); flClear(0, 0); CHECK(fb[7] == 0xFF332211u);   /* once a frame */
+    flFlip(0); CHECK(fb[7] == 0xFF332211u);
     flPS2SetDispalyXY(3, 4); port_display_offset(&x, &y); CHECK(x == 3 && y == 4);
 }
 
@@ -225,6 +231,7 @@ static void test_draw(void) {
     CHECK(h == 1);
     flSetRenderState(4, h);
     flSetRenderState(0x5D, 1);            /* end_render: FIX 0x80, Cs opaque */
+    flSetRenderState(0x61, 0x10000);      /* point sampling */
     flClear(1, 0);
     memset(&s, 0, sizeof s);
     s.x0 = 100; s.y0 = 50; s.x1 = 164; s.y1 = 114; s.q0 = s.q1 = 1;
@@ -329,7 +336,7 @@ static void test_draw(void) {
       CHECK(px(331, 300) == 0x8000FF00u && px(300, 300) == 0x800000FFu); }
 }
 
-/* GS TEST (flSetRenderState 0x67 -> Z test, alpha test drop As == 0) and TEX1 bilinear (operation bit 0x10000). */
+/* GS TEST (flSetRenderState 0x67 -> Z test, alpha test drop As == 0) and TEX1 bilinear (operation bit 0x10000 clear). */
 static void flat(float x, float y, float z, unsigned col) {
     FLPSSprF f;
     memset(&f, 0, sizeof f);
@@ -377,13 +384,13 @@ static void test_tests(void) {
     memset(&s, 0, sizeof s);
     s.x1 = 64; s.y1 = 64; s.q0 = s.q1 = 1; s.col = 0xFFFFFFFF; s.s1 = s.t1 = 1;
     flClear(0, 0);
+    flSetRenderState(0x61, 0x10000); CHECK(flSystemRenderOperation & 0x10000);
     flps0F00(&s);
     CHECK((px(31, 10) & 0xFF) == 0 && (px(32, 10) & 0xFF) == 0xFF);       /* NEAREST */
-    flSetRenderState(0x61, 0x10000); CHECK(flSystemRenderOperation & 0x10000);
+    flSetRenderState(0x61, 0); CHECK(!(flSystemRenderOperation & 0x10000));
     flps0F00(&s);
     CHECK((px(31, 10) & 0xFF) == 0x40 && (px(32, 10) & 0xFF) == 0xBF);    /* LINEAR: 0.25, 0.75 */
     CHECK((px(0, 10) & 0xFF) == 0x40 && (px(63, 10) & 0xFF) == 0xBF);     /* REPEAT: edges blend with the wrapped texel */
-    flSetRenderState(0x61, 0);
     flReleaseTextureHandle(h);
 }
 

@@ -4,7 +4,7 @@
  * flPS2SendRenderState_* GS packets are dropped (the host renderer reads the globals). The frame is a host
  * RGBA buffer (flWidth x flHeight): flClear fills it, flFlip presents it through SDL2 (SDL_Renderer, a
  * streaming texture), paces to 60 Hz with sceGsSyncV, bumps flFrame, flips + flushes the TmpBuff and, like
- * the PS2, clears the next frame to the clear colour when it is non-zero. No window is opened without SDL,
+ * the PS2, clears each frame to the clear colour, black by default (port_frame_clear). No window is opened without SDL,
  * with PORT_HEADLESS=1, or after port_gfx_set_headless(1). 2D primitives are drawn by host_draw.c; models come with step 7. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -169,12 +169,13 @@ static void fill(unsigned argb) {
 }
 /* mode 0: colour + Z, 1: colour only (GS TEST 0x3200F / 0x30003); other modes do nothing. Returns 0. */
 void port_gpu_clear(int mode, unsigned argb);
-void port_gpu_flip(unsigned clear_argb);
+void port_gpu_flip(void);
 /* P165: flClear queues one full-screen sprite (flClear_prim__213 0x380800, recomp RAM): RGBAQ alpha 0, Z 0, under
    TEST_1 0x3200F for mode 0 (alpha test NOTEQUAL 0 fails, AFAIL ZB_ONLY: Z only, colour kept) or 0x30003 for mode 1
    (test ALWAYS: colour and Z; ZBUF ZMSK not checked, UNVERIFIED). The host filled colour in mode 0, which wiped the
    2D layers drawn before it (the CRI logo at frames ~150-450). */
 int flClear(int mode, unsigned argb) {
+    port_frame_clear();
     if (port_gpu_active()) { port_gpu_clear(mode, argb); return 0; }   /* P60 */
     if (mode == 1) fill(argb);
     if (mode == 0 || mode == 1) port_zbuffer_clear();
@@ -391,10 +392,25 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
     (void)px; (void)w; (void)h;
 #endif
 }
-/* Present, wait for vsync, swap TmpBuff (flPs2State+0x3D8) and flush it, clear the next frame. */
+/* Frame clear. Each PS2 buffer swap clears the new frame to black and Z 0: flInitialize calls sceGsSetDefDBuffDc with
+   clear = 1 (0x1352DC), which builds sceGsSetDefClear(rgba 0, z 0) packets that sceGsSwapDBuffDc sends (interrupt
+   0x1358B4). A non-zero clear colour (state 0x14) is filled over it: flFlip (0x1358F0) sends that packet, then kicks the
+   display list the frame built, so a colour set during a frame (bg_set in Main_Loop) lies under that same frame. The
+   host draws at once: it clears before the frame's first draw (sprite(), port_draw_triangle_x, flClear), or at the flip
+   if there was none. That can be in Main_Loop (memory-card messages, before begin_render); a clear colour set later in
+   such a frame shows one frame late. */
+static int clear_due;
+void port_frame_clear(void) {
+    if (!clear_due) return;
+    clear_due = 0;
+    if (port_gpu_active()) port_gpu_clear(1, flPS2GetClearColor());
+    else { fill(flPS2GetClearColor()); port_zbuffer_clear(); }
+}
+/* Present, wait for vsync, swap TmpBuff (flPs2State+0x3D8) and flush it. */
 int flFlip(int mode) {
     (void)mode;
-    if (port_gpu_active()) port_gpu_flip(flPS2GetClearColor());   /* P60: present (window) or read back */
+    port_frame_clear();
+    if (port_gpu_active()) port_gpu_flip();   /* P60: present (window) or read back */
     else { port_framebuffer(); port_gfx_present(); }
     sceGsSyncV(0);
     flFrame++;
@@ -402,7 +418,7 @@ int flFlip(int mode) {
     port_tmpbuff_select(st_i(0x3D8));
     flPS2SystemTmpBuffFlush();
     port_ctx2_flip_reset();   /* giftag_reset_tbl__94 0x3806F0, A+D 0x380720 */
-    if (flPS2GetClearColor() && !port_gpu_active()) { fill(flPS2GetClearColor()); port_zbuffer_clear(); }   /* Z: UNVERIFIED */
+    clear_due = 1;
     return 1;
 }
 /* PS2: resets flPs2State, IOP, GS, DMA, the 0x1700000 frame heap and TmpBuff. Host: heap, TmpBuff,

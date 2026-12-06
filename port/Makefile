@@ -369,8 +369,10 @@ bootslice-wasm:
 # PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=tests/cards starts from the saves in tests/cards/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.
 BOOT_PAD ?= 150:4000:4,700:0008:6
 BOOT_CARDS ?=
-# $(call boot_run,DIR,COMMAND): the slice in DIR with fresh memory cards (empty, or copies of $(BOOT_CARDS)/mc0,1)
+# $(call boot_run,DIR,COMMAND): the slice in DIR with fresh memory cards (empty, or copies of $(BOOT_CARDS)/mc0,1) and
+# no shots, dumps or trace of an earlier run (TD-114)
 boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
+	rm -f $(1)/shot_*.ppm $(1)/ram_[0-9]*.ram $(1)/trace.csv && \
 	$(if $(BOOT_CARDS),cp -R $(BOOT_CARDS)/mc0/. $(1)/save/mc0/ && cp -R $(BOOT_CARDS)/mc1/. $(1)/save/mc1/ &&) \
 	$(if $(PORT_TITLE_ENTRY),cp "$(PORT_TITLE_ENTRY)" $(1)/capture.txt &&) \
 	{ ( cd $(1) && PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR="$(CURDIR)/../disc/PS2" PORT_BOOT_PAD=$(BOOT_PAD) \
@@ -391,12 +393,14 @@ boottest-wasm: bootslice-wasm
 # PARITY_STRICT=1 fails on a difference the allow list (tools/parity_allow.txt) does not accept.
 PARITY_FLIPS ?= 60,156,300,457,458,600,700,701
 comma := ,
+# shots of each flip and of 3 flips before it, which a recomp baseline PNG shows (tools/parity_check.sh, P154)
+parity_shots = $(shell for f in $(subst $(comma), ,$(1)); do printf '%d,%d,' $$((f - 3)) $$f; done | sed 's/,$$//')
 PARITY_BASE ?= $(CURDIR)/../try/parity_baseline
 parity_env = PARITY_BASE="$(PARITY_BASE)"
 paritytest: bootslice-wasm
 	$(PY) tools/test_parity.py
 	$(PY) tools/test_parity_baseline.py
-	$(call boot_run,$(WASM_BOOT),PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_ADAPTERS=adapters_used.txt PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(PARITY_FLIPS) PORT_BOOT_SHOTS=$(PARITY_FLIPS) PORT_SOUND_LOG=1 node boot_slice.js)
+	$(call boot_run,$(WASM_BOOT),PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_ADAPTERS=adapters_used.txt PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(PARITY_FLIPS) PORT_BOOT_SHOTS=$(call parity_shots,$(PARITY_FLIPS)) PORT_SOUND_LOG=1 node boot_slice.js)
 	$(PY) tools/parity.py adapters $(WASM_BOOT)/adapters_used.txt $(WASM_BOOT)/adapters.txt --objs $(WASM_BOOT) \
 	  --objdump "$$(em-config LLVM_ROOT)/llvm-objdump"
 	$(parity_env) tools/parity_check.sh title $(WASM_BOOT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
@@ -409,7 +413,7 @@ parityfight: BOOT_CARDS = tests/cards
 parityfight: BOOT_PAD = $(shell cat tests/pads/p68_fight.pad)
 parityfight: bootslice-native
 	mkdir -p $(P68_OUT)
-	-$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(P68_FLIPS) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm "$(CURDIR)/$(NATIVE_BOOT)/boot_slice")
+	-$(call boot_run,$(P68_OUT),PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(P68_FLIPS) PORT_BOOT_SHOTS=$(call parity_shots,$(P68_FLIPS)) PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm "$(CURDIR)/$(NATIVE_BOOT)/boot_slice")
 	grep -q 'stopped at frame 2600 (frame limit); 0 holes' $(P68_OUT)/run.log   # the run's exit is 0 only at the title entry
 	$(parity_env) tools/parity_check.sh p68 $(P68_OUT) $(WASM_BOOT)/boot_slice.wasm ../build/SLUS_202.46.map
 

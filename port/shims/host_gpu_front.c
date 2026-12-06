@@ -27,8 +27,6 @@ static uint64_t s_readback_hash;
 static uint32_t s_fb_tex;   /* readback mode: port_framebuffer() re-uploaded at the next draw after a sync */
 uint32_t *port_framebuffer_raw(void);
 static float s_scale = 1.0f;
-static uint32_t s_pending_clear;  /* flFlip clear colour for the next frame (0 = none) */
-static int s_pending;
 
 #define CACHE_MAX 1024
 typedef struct { uint64_t hash; uint32_t handle; int w, h; uint32_t last_frame; } CacheEnt;
@@ -127,7 +125,6 @@ static void ensure_frame(void) {
             port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
         }
     }
-    if (s_pending) { full_sprite(clear_rgba(s_pending_clear), 1, 1); s_clear_only = 1; s_pending = 0; }
 }
 
 void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n) {
@@ -156,8 +153,8 @@ void port_gpu_clear(int mode, unsigned argb) {
     else if (mode == 1) { full_sprite(clear_rgba(argb), 1, 1); s_clear_only = 1; }
 }
 
-/* flFlip: finish and show (or read back) the frame; clear_argb != 0 clears the next frame (colour + Z). */
-void port_gpu_flip(unsigned clear_argb) {
+/* flFlip: finish and show (or read back) the frame. */
+void port_gpu_flip(void) {
     ensure_frame();
     port_hal_submit_end();
     int w = 0, h = 0;
@@ -165,7 +162,6 @@ void port_gpu_flip(unsigned clear_argb) {
     s_in_frame = 0;
     if (s_readback) readback_complete();
     s_frame++;
-    if (clear_argb) { s_pending = 1; s_pending_clear = clear_argb; }
     if (getenv("PORT_GPU_STATS") && (s_frame % 60) == 0)
         fprintf(stderr, "[gpu] frame %u textures %d hits %llu misses %llu\n", s_frame, s_ncache,
                 (unsigned long long)s_stat_hits, (unsigned long long)s_stat_miss);

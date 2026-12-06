@@ -26,9 +26,12 @@ done
 for ref in "$REF"/frame_*.png "$REF"/frame_*.ppm; do
   [ -e "$ref" ] || continue
   f=${ref##*/frame_}; f=${f%.*}
-  shot=$(printf "%s/shot_%04d.ppm" "$RUN" "$f")
-  [ -s "$shot" ] || { echo "frame $f: no native shot (PORT_BOOT_SHOTS)"; FAIL=1; continue; }
-  P frame "$shot" "$ref" --name "$f" "${CHECK[@]}" || FAIL=1
+  # P154: a recomp PNG of flip f shows what native draws in flip f-3 (display list, buffer swap and field latch come
+  # later there), as two woven fields; a baseline recorded from the native build (PPM) is the shot of flip f itself.
+  n=$f; WOVEN=(); case $ref in *.png) n=$((f - 3)); WOVEN=(--woven);; esac
+  shot=$(printf "%s/shot_%04d.ppm" "$RUN" "$n")
+  [ -s "$shot" ] || { echo "frame $f: no native shot of flip $n (PORT_BOOT_SHOTS)"; FAIL=1; continue; }
+  P frame "$shot" "$ref" --name "$f" ${WOVEN[@]+"${WOVEN[@]}"} "${CHECK[@]}" || FAIL=1
 done
 SLOG="$REF/sound.log"; [ -s "$SLOG" ] || SLOG="$REF/probe.log"
 if [ -s "$SLOG" ] && [ -s "$RUN/run.log" ]; then

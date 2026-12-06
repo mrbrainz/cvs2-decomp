@@ -168,7 +168,9 @@ flmatrMakeViewport(0x22); (0x16-0x18 set flMATRIXFLAG = -1); 0x5C -> keep low 24
 `flGetRenderState(s)` (s < 0x5C, else 0): 1 -> 0x80: 2, 0x100: 1, else 0; 4..7 the words above; 0x14 clear colour;
 0x15 -> bits 3, 0 reads as 1; 0x16/0x17 &flMATRIX[33]/[32]; 0x18 &flACRVIEWPORT; 0x19..0x38 &flMATRIX[]; 0x39..0x58
 &flMATERIAL[]; others 0. flBegin/EndRender store 1/2 at flPs2State+0x3D4. flClear(mode, 0xAARRGGBB): mode 0 colour+Z,
-1 colour only, else nothing; returns 0. flFlip: if the clear colour is non-zero the next frame is cleared to it;
+1 colour only, else nothing; returns 0. flFlip: each buffer swap
+clears the new frame to black and Z 0 (sceGsSetDefDBuffDc clear = 1, 0x1352DC); a non-zero clear colour is filled over it,
+under the display list the frame just built (P154, `port_frame_clear`);
 swaps the TmpBuff index (flPs2State+0x3D8). Texture handles: flTexture/flPalette 256 x 0x40 (port_gfx.h); texture
 handle = index+1 (full: 257), palette = (index+1) << 16 from flPS2GetPaletteHandle; flCreateTextureFromMemory
 returns palette << 16 | texture. thd: s16 w, h; format (low nibble bytes/pixel, high 0/0x10 4-bit/0x20 8-bit indexed);
@@ -220,11 +222,12 @@ TEST (flPS2SendRenderState_TEST, sent by flSetRenderState 0x67 only when flPs2ZO
 sends 1): `test_reg_tbl__286` via jump table anon_304: ZOpe 0 -> 0x1000F (ZTST NEVER), 1 -> 0x5000F (GEQUAL), 3 ->
 0x7000F (GREATER), 7 -> 0x3000F (ALWAYS). Every entry has ATE=1, ATST=NOTEQUAL, AREF=0, AFAIL=KEEP, i.e. the alpha
 test only drops As == 0; flAlphaRefValue (state 0x5F) is stored but no flib code reads it. TEX1
-(flPS2SendRenderState_TEX1): operation bit 0x10000 (state 0x61) -> 0x60 (MMAG/MMIN LINEAR), else 0 (NEAREST).
+(flPS2SendRenderState_TEX1 0x127C70, bne at 0x127CD8): operation bit 0x10000 (state 0x61) set -> 0 (NEAREST), clear -> 0x60
+(MMAG/MMIN LINEAR); `draw_bilinear_set(on)` passes 0 for on (P154: the host had it inverted).
 Host: `port_gs_test` holds the last TEST sent (0 = none yet: no tests); host Z buffer of floats (GS Z, larger =
 nearer), sprites take Z from the second vertex, triangles interpolate it; Z is written whenever a pixel passes
 (ZBUF.ZMSK assumed 0, UNVERIFIED: the ZBUF setup in flInitialize was not read); flClear mode 0 and the flFlip clear
-reset it to 0 (flFlip: UNVERIFIED). Bilinear = 2x2 texels around (u*w - 0.5, v*h - 0.5), wrap/clamp per texel.
+reset it to 0. Bilinear = 2x2 texels around (u*w - 0.5, v*h - 0.5), wrap/clamp per texel.
 `port_draw_triangle` (Gouraud RGBA + Z + STQ) is the shared rasteriser for flps0600 and the clay renderer.
 Not done: fog, field mode.
 

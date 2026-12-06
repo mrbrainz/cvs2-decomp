@@ -433,6 +433,25 @@ def read_image(path):
     return read_png(data) if data[:4] == b"\x89PNG" else read_ppm(data)
 
 
+def woven_diff(n, nc, r, rc, w, h, tol):
+    """P154: pixels off between a native 448-line shot and a recomp PNG, which is two 224-line fields woven (the older
+    one stale or interpolated). One field is compared: the best of the PNG's even or odd rows against the native even
+    or odd lines (the recomp drew both fields at the same half-line offset). Returns (pixels, png rows, native lines)."""
+    best = None
+    for ref_row in (0, 1):
+        for nat_row in (0, 1):
+            bad = 0
+            for y in range(0, h - 1, 2):
+                i, j = (y + nat_row) * w * nc, (y + ref_row) * w * rc
+                for x in range(w):
+                    a, b = i + x * nc, j + x * rc
+                    if max(abs(n[a] - r[b]), abs(n[a + 1] - r[b + 1]), abs(n[a + 2] - r[b + 2])) > tol:
+                        bad += 1
+            if best is None or bad < best[0]:
+                best = (bad, ref_row, nat_row)
+    return best
+
+
 def frame(args):
     nw, nh, nc, n = read_image(args.native)
     rw, rh, rc, r = read_image(args.ref)
@@ -441,6 +460,12 @@ def frame(args):
     if (nw, nh) != (rw, rh):
         print("%s: size native %dx%d, baseline %dx%d" % (name, nw, nh, rw, rh))
         return verdict(args, 1, 0)
+    if getattr(args, "woven", False):
+        bad, ref_row, nat_row = woven_diff(n, nc, r, rc, nw, nh, args.tol)
+        reason = allow.frame(name, bad) if bad else None
+        print("%s: %d of %d field pixels differ by more than %d (baseline rows %d, native lines %d)%s"
+              % (name, bad, nw * (nh // 2), args.tol, ref_row, nat_row, "  [allowed: %s]" % reason if reason else ""))
+        return verdict(args, 1 if bad and not reason else 0, 1 if reason else 0)
     bad = 0
     for p in range(nw * nh):
         i, j = p * nc, p * rc
@@ -596,6 +621,8 @@ def main():
     fr.add_argument("ref")
     fr.add_argument("--tol", type=int, default=8)
     fr.add_argument("--name", help="the frame's allow-list name (default: from the baseline file, frame_<flip>)")
+    fr.add_argument("--woven", action="store_true",
+                    help="the baseline is a recomp PNG (two woven fields): compare one field (P154)")
     fr.set_defaults(fn=frame)
     for p in (t, r, so, fr):
         p.add_argument("--allow", help="allow list (port/tools/parity_allow.txt)")

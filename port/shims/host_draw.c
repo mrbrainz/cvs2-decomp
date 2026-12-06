@@ -7,7 +7,7 @@
  * port_framebuffer(): point-sampled from the linear texture/palette pixels, TFX MODULATE + TCC (colour and alpha
  * scaled by vertex/0x80), then the GS ALPHA blend that flPS2SendRenderState_ALPHA derives from
  * flSystemRenderOperation. GS TEST (Z + alpha test, port_gs_test from flSetRenderState 0x67) and TEX1 bilinear
- * (operation bit 0x10000) are applied; fog is not. Coordinates are the frame's own
+ * (operation bit 0x10000 clear) are applied; fog is not. Coordinates are the frame's own
  * pixels: x - flPs2State+0x38C, y - flPs2State+0x390 (the PS2 also halves y in field mode; the host frame is
  * always flWidth x flHeight). */
 #include <math.h>
@@ -134,11 +134,12 @@ static void texel(const Sampler *s, int x, int y, unsigned char o[4]) {
     }
     unpack(s->cpsm, s->clut + (size_t)idx * (size_t)bytes_of(s->cpsm), o);   /* CLUT bytes as loaded (T8 index swapped above), alpha as stored */
 }
-/* TEX1 (flPS2SendRenderState_TEX1): operation bit 0x10000 -> MMAG/MMIN = LINEAR (0x60), else NEAREST (0).
+/* TEX1 (flPS2SendRenderState_TEX1 0x127C70, bne at 0x127CD8): operation bit 0x10000 set -> MMAG/MMIN = NEAREST (0),
+   clear -> LINEAR (0x60); draw_bilinear_set(on) passes 0 for on.
    Linear = GS bilinear over the 2x2 texels around (u*w - 0.5, v*h - 0.5), CLAMP/REPEAT per texel. */
 static void sample(const Sampler *s, float u, float v, unsigned char o[4]) {
     float fu = u * s->w, fv = v * s->h;
-    if (flSystemRenderOperation & 0x10000) {
+    if (!(flSystemRenderOperation & 0x10000)) {
         unsigned char t[4][4];
         int x0, y0, i;
         float ax, ay;
@@ -265,7 +266,7 @@ static void gpu_state(PortHalState *st, long long alpha, unsigned test, const Sa
     memset(st, 0, sizeof *st);
     st->texture = handle;
     st->tfx = 0; st->tcc = 1;                                   /* TEX0: TCC=1, TFX=MODULATE */
-    st->linear = (flSystemRenderOperation & 0x10000) ? 1 : 0;   /* as sample() */
+    st->linear = (flSystemRenderOperation & 0x10000) ? 0 : 1;   /* as sample() */
     st->clamp_u = st->clamp_v = (tex && (tex->rgn || !tex->repeat)) ? 1 : 0;
     port_hal_decode_alpha((uint64_t)alpha, true, st);           /* put() always blends */
     if (test) {
@@ -369,6 +370,7 @@ static void sprite(float x0, float y0, float x1, float y1, float z, float u0, fl
     if (x1 < x0) { t = x0; x0 = x1; x1 = t; t = u0; u0 = u1; u1 = t; }
     if (y1 < y0) { t = y0; y0 = y1; y1 = t; t = v0; v0 = v1; v1 = t; }
     if (x1 <= x0 || y1 <= y0) return;
+    port_frame_clear();
     if (port_gpu_active()) { gpu_sprite(x0, y0, x1, y1, z, u0, v0, u1, v1, col, tex); return; }
     fb = port_framebuffer();
     ix0 = (int)ceilf(x0); iy0 = (int)ceilf(y0); ix1 = (int)ceilf(x1); iy1 = (int)ceilf(y1);
@@ -431,6 +433,7 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
     int i, px, py;
     area = edge(v[0].x, v[0].y, v[1].x, v[1].y, v[2].x, v[2].y);
     if (area == 0) return;
+    port_frame_clear();
     if (port_gpu_active()) { gpu_triangle(v, tex, fog, ctx); return; }
     minx = maxx = v[0].x; miny = maxy = v[0].y;
     for (i = 1; i < 3; i++) {
