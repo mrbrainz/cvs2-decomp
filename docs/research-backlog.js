@@ -177,25 +177,6 @@
     "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
     "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
-   },
-   {
-    "id": "D66",
-    "order": 221,
-    "phase": "T3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "D65"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "docs/chardata.md"
-    ],
-    "title": "Retire the Python handler sims once the harness agrees",
-    "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
-    "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
-    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    }
   ],
   "completed_ids": [
@@ -257,6 +238,7 @@
    "D63",
    "D64",
    "D65",
+   "D66",
    "D67",
    "D68",
    "D69",

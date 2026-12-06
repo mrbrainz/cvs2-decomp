@@ -5,6 +5,7 @@
   python3 tools/framedata_measure.py --bin BIN [--export try/framedata_export.json] [--out try/framedata_measured.json]
       [--chars 0,18] [--jobs 3] [--work try/fd_measure]
   python3 tools/framedata_measure.py --rescore --export EXPORT.json   # no boots: re-derive from the logs in --work
+  python3 tools/framedata_measure.py --timelines                      # no boots: fd_timing.MEASURED against the logs
 
 For each character (P1, selected with fd_harness.select_pad; P2 is the Kyo training dummy) every move with a decoded
 input is played on hit and on block (training guard mode 2, always guard), many moves per boot. Per move the result holds startup,
@@ -117,6 +118,11 @@ FOLLOWUP = {
     # cycling all six buttons every 3 frames plays all eight parts (2/32-39, 2/69-76)
     **{(c, 2, n): ('632146LK', 0, _RAVE_CYCLE, 'close') for c, r in ((22, range(32, 40)), (41, range(69, 77)))
        for n in r},
+    # D66: Guile's hop knee (pl03_nml_k00: LK with lever_act & 0xC) has no decoded input; Akuma's and Rugal's first 623
+    # of a boot misses the motion (LP / LK comes out instead) unless P1 waits after the walk
+    (3, 3, 33): ('', 0, '6+LK', 'close'),
+    (13, 2, 0): ('623P', 0, '', 'close', '5*60,'),
+    (25, 2, 14): ('623K', 0, '', 'close', '5*60,'),
     # D82, P2 attacks ('|' = P2's pad, fd_harness.c). Guard cancels: cmd_gc_check needs forward + a fresh MP+MK (BTN_MM)
     # in blockstun. P1 holds back until it guards P2's LP, then cancels 13 flips on: P2 is neutral again, so the cancel
     # is no counter hit and P2 can guard it
@@ -245,6 +251,38 @@ def chain(rows, s, kind, no):
         k = [r['p1'].get('kind'), r['p1'].get('no')]
         if None not in k and r['flip'] >= f0 and (end is None or r['flip'] < end) and k != [kind, no] and k not in out:
             out.append(k)
+    return out
+
+
+def timeline(rows, s):
+    """D66: the attack box index per attacker frame, first frame to the last before neutral, as fd_timing.MEASURED
+    writes it ('4:0 4:34 ...' = frames:index). Frames frozen by hitstop (fd_harness.frozen's rule) are left out."""
+    f0 = s['f0_flip']
+    move = [r['p1'] for r in rows if f0 <= r['flip'] < f0 + s['total'] - 1]
+    runs = []
+    for a, b in zip([None] + move, move):
+        if a and a['hs'] > 0 and (a['off'], a['tm']) == (b['off'], b['tm']):
+            continue
+        if runs and runs[-1][1] == b['atk']:
+            runs[-1][0] += 1
+        else:
+            runs.append([1, b['atk']])
+    return ' '.join('%d:%d' % tuple(r) for r in runs)
+
+
+def check_timelines(prev, work, table):
+    """Lines for every entry of table (fd_timing.MEASURED) whose hit or block log gives another timeline or none."""
+    groups, out = log_groups(work), []
+    for (cid, kind, no), want in sorted(table.items()):
+        row = next((m for m in prev.get(cid, {'moves': []})['moves'] if (m['kind'], m['no']) == (kind, no)), {})
+        for side in ('hit', 'block'):
+            x = row.get(side)
+            rows = groups.get((cid, side, x.get('f0_flip'), (kind, no))) if isinstance(x, dict) else None
+            rows = rows and real_rows(rows)
+            s = fd.summary(rows, kind, no) if rows else {}
+            got = timeline(rows, s) if s.get('total') else 'no log'
+            if got != want:
+                out.append('%d %s/%s %s: table %s, log %s' % (cid, kind, no, side, want, got))
     return out
 
 
@@ -574,6 +612,8 @@ def main(argv=None):
     ap.add_argument('--bin', help='native slice with the harness (make -C port bootslice-native)')
     ap.add_argument('--rescore', action='store_true',
                     help='no boots: re-derive --out from the logs in --work and re-check it against --export')
+    ap.add_argument('--timelines', action='store_true',
+                    help='no boots: check fd_timing.MEASURED (D66) against the logs of --out in --work')
     ap.add_argument('--export', default='try/framedata_export.json', help='framedata.py export --json (made if missing)')
     ap.add_argument('--out', default='try/framedata_measured.json')
     ap.add_argument('--work', default='try/fd_measure')
@@ -585,6 +625,12 @@ def main(argv=None):
     ap.add_argument('--jobs', type=int, default=3, help='boots at once (at most 3)')
     a = ap.parse_args(argv)
     os.chdir(ROOT)
+    if a.timelines:
+        import fd_timing
+        prev = {c['id']: c for c in json.load(open(a.out))['characters']}
+        bad = check_timelines(prev, a.work, fd_timing.MEASURED)
+        print('\n'.join(bad + ['%d timelines, %d sides differ from the logs' % (len(fd_timing.MEASURED), len(bad))]))
+        return 1 if bad else 0
     if not os.path.exists(a.export):
         subprocess.check_call([sys.executable, 'tools/framedata.py', 'export', '--json', a.export])
     chars = json.load(open(a.export))['characters']
