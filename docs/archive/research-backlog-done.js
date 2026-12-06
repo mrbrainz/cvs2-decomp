@@ -1112,6 +1112,28 @@
   "origin": "P185 close (2026-12-04)"
  },
  {
+  "id": "D65",
+  "order": 220,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D64",
+   "D55"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "tools/framedata_diff.py",
+   "docs/chardata.md"
+  ],
+  "title": "Compare harness timings with the framedata.py export and explain every disagreement",
+  "description": "Report harness vs export per field. Each disagreement gets an address or traced cause in docs/chardata.md (anything unconfirmed UNVERIFIED); spot-check a sample live with the pcsx2 MCP (at most 3 probe runs at once). Fix the export only where a disagreement proves a field wrong, check with tools/framedata_diff.py, regenerate try/framedata_snapshot.json only for intended changes and update the snapshot test.",
+  "done_when": "Disagreement list in docs/chardata.md with each explained; export changes proven and the snapshot test updated; tests pass.",
+  "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched).",
+  "note": "2026-12-06: Done. All 91 unequal advantages and all harness-timed moves (648 sides, frame sums exact) have a traced cause in docs/chardata.md D65. Export fixed: hop normals (Raiden 5HK, Yun and Rolento f+MK), juggle height in adv_hit_last (knockdown.last_hit, schema 1.1.0), hitstop-0 knockdowns +1, j. specials compared with their total (Kim 2/53 block). Runner fixed: slow-motion flips (Haohmaru 3/4, 2/30), advantage after the last guarded hit (8 sides). Unequal 80/11 -> 57/9, all by definition; none worse. Rules spot-checked live in PCSX2 (Ryu v Kyo)."
+ },
+ {
   "id": "D67",
   "order": 222,
   "phase": "T5",

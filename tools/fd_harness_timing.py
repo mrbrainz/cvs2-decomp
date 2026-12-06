@@ -130,7 +130,8 @@ def apply(doc, measured, candidates=None):
             r = rows.get((c["id"], m["kind"], m["no"]))
             if not r:
                 continue
-            jump = (r.get("input") or "").split(" / ")[0].startswith(("j.", "nj."))
+            # D65: jump normals only (no total by definition); a j. special's total counts (Kim 2/53 on block)
+            jump = r["kind"] == 3 and (r.get("input") or "").split(" / ")[0].startswith(("j.", "nj."))
             why = {side: taken(m, r.get(side), jump) for side in ("hit", "block")}
             sides = [side for side in ("hit", "block") if why[side]]
             if sides:

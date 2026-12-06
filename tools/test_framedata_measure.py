@@ -1,6 +1,6 @@
 import pathlib
 import unittest
-from framedata_measure import measured, plan, redo_keys, span_freeze, tokens
+from framedata_measure import last_advantage, measured, plan, real_rows, redo_keys, span_freeze, tokens
 
 
 def move(**kw):
@@ -50,7 +50,7 @@ class Plan(unittest.TestCase):
         # Iori close MP on hit (try/fd_measure 17_hit_0, D73): box on frames 8-10, hitstop 12 from frame 8; the record
         # steps to a boxless one at 11 and holds there for 9 frames. Those frames are after the span: active stays 3.
         def row(f, atk, hs, off, tm):
-            return {'flip': f, 'p1': {'atk': atk, 'hs': hs, 'off': off, 'tm': tm}}
+            return {'flip': f, 'p1': {'atk': atk, 'hs': hs, 'off': off, 'tm': tm}, 'p2': {'r': [1, 0, 0, 1]}}
         rows = [row(f, 0, 0, 1, 8 - f) for f in range(1, 8)] + [row(8, 7, 12, 2, 3), row(9, 7, 11, 2, 2),
                 row(10, 7, 10, 2, 1)] + [row(f, 0, 20 - f, 3, 5) for f in range(11, 21)] + \
                [row(f, 0, 0, 3, 41 - f) for f in range(21, 41)]
@@ -63,6 +63,23 @@ class Plan(unittest.TestCase):
                  row(6, 0, 0, 2, 1)]
         s2 = {'f0_flip': 1, 'startup': 1, 'active': 5, 'total': 7, 'freeze': 3, 'contact': None}
         self.assertEqual(span_freeze(rows2, s2), 3)
+
+    def test_slow_motion_flips_dropped(self):  # D65: slow_time_set, one game frame per 3 flips for both players
+        def row(f, tm):
+            return {'flip': f, 'p1': {'tm': tm}, 'p2': {'tm': tm}}
+        tms = [40, 39] + [t for t in range(38, 18, -1) for _ in range(3)] + [18, 17]
+        got = real_rows([row(100 + i, t) for i, t in enumerate(tms)])
+        self.assertEqual([(r['flip'], r['p1']['tm']) for r in got], [(100 + i, 40 - i) for i in range(24)])
+        rows = [row(i, t) for i, t in enumerate([5, 5, 5, 4, 4, 4, 3, 2])]   # a short repeat is not slow motion
+        self.assertIs(real_rows(rows), rows)
+
+    def test_advantage_after_last_hit(self):  # D65: Guile 2HK guarded, P2 neutral between the two hits
+        def rows(hit):
+            return [{'flip': f, 'p2': {'r': [1, int(f in hit), 0, 0]}} for f in range(1, 60)]
+        s = {'f0_flip': 1, 'total': 40}
+        self.assertEqual(last_advantage(rows([*range(8, 16), *range(30, 50)]), s), 50 - 41)
+        self.assertIsNone(last_advantage(rows(range(8, 30)), s))                          # one hit: summary's value
+        self.assertIsNone(last_advantage(rows([*range(8, 16), *range(45, 50)]), s))       # hit by a later move
 
 
 class Check(unittest.TestCase):

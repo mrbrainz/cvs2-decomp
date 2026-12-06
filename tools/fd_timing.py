@@ -664,7 +664,13 @@ def _u8_tbl(base, i):
     return elf_u32(base + (i & ~3)) >> 8 * (i & 3) & 0xFF
 
 
-def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
+def dm_vector(launch, i):
+    """dm_rate_set 0x26F610's (vel_y, acc_y) for def+0x18B = launch: i 0 the launch, 1 the bounce."""
+    o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
+    return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
+
+
+def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False, height=0):
     """Defender dispatches of pl_dm40..45 (0x186 = 4: dm_down / dm_dpsy) up to and including
     the one that calls move1_exit_set; dispatch 1 = pl_dm40 (+ pl_dm41 in the same call).
     41: fall (dm_rate_set 0) until land_pos_ck with vel_y < 0, anim 0x14, 6-tick timer (42);
@@ -680,17 +686,15 @@ def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
     frm_time 1 and dm_rate_set 0, pl_dm30/31 fall (pl_char_move only while vel_y < 0) and call move1_exit_set on
     the dispatch that lands with vel_y < 0. Kind 30 (dm_sleep, damage7): pl_dm70 sets timer 0x1E, pl_dm71 counts it
     and on 0 sets 0x186 = 4, step 4, down_timer + 8, then pl_dm44/45 as above. Neither runs pl_dm42/43, so
-    quick_rise and the +15 option do not apply (knockdown_numbers gives the plain value)."""
-    def vec(i):
-        o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
-        return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
+    quick_rise and the +15 option do not apply (knockdown_numbers gives the plain value).
+    height (D65): 16.16 height above the ground the hit finds an already launched defender at (juggle_last)."""
     if kind == 13 and launch <= 0xF:
         anim = _u8_tbl(DM_DOWN0_TBL, launch)
     else:
         anim = _u8_tbl(DAMAGE_TBL, kind)
     a = _Anim(dch, 1, anim)
     lands = lambda: (y >> 16) + struct.unpack("b", a.anim[a.cur + 11:a.cur + 12])[0] < 0
-    y, (vy, ay), step, t, g = 0, vec(0), 1, 0, s8(ground_time)
+    y, (vy, ay), step, t, g = height, dm_vector(launch, 0), 1, 0, s8(ground_time)
     if kind == 12:  # pl_dm30 + pl_dm31
         a.b2 = 1
         for f in range(1, 400):
@@ -732,7 +736,7 @@ def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
             a.move()
             t -= 1
             if t == 0:
-                step, (vy, ay) = 3, vec(1)
+                step, (vy, ay) = 3, dm_vector(launch, 1)
                 a.set(0x15)
         elif step == 4:
             g -= 1
@@ -855,29 +859,38 @@ def _freeze_numbers(n, fz, ch):
         n["knockdown"] = k
 
 
-def knockdown_numbers(n, box, ch):
+def _atkbox(ch, ai):
+    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
+    atk = u32(hit, u32(hit, 8) + 16)
+    return hit[atk + 32 * ai:atk + 32 * (ai + 1)]
+
+
+def knockdown_numbers(n, box, ch, air_kind=None, height=0):
     """Knockdown advantage for one box (n["boxes"] entry) whose ATKBOX+0x0D knocks a grounded defender down
     (KNOCKDOWN_187; dm_set_nml_jmp__536 0x3814E0), or None. knockdown_exit gives D = the defender's dispatch that calls
     move1_exit_set, counted from the first one after hitstop. As on the hit path (pl_dm01 reads the -1 on dispatch
     L + 1, pl_dm02 exits on L + 2), the defender acts on the frame after D and the attacker on the frame after its
     first neutral flip, so adv = D - 2 - remaining, remaining = total - box frame - END_FRAMES - attacker frames played
     in hitstop (hs_steps). Native harness (D68, 2026-12-03, P2 = Kyo): Ryu shoryuken L/M/H hit +64/+53/+42 = KYO below,
-    dispatch count 106 = knockdown_exit(Kyo). Per defender; the reported value is the minimum over all 48."""
-    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
-    atk = u32(hit, u32(hit, 8) + 16)
-    a = hit[atk + 32 * box["atk"]:atk + 32 * (box["atk"] + 1)]
-    kind = knockdown_kind(a)
+    dispatch count 106 = knockdown_exit(Kyo). Per defender; the reported value is the minimum over all 48.
+    Hitstop 0 (D65): dm_normal enters the reaction at once when both hitstop timers are 0, but dm_down_init, dm_down0
+    and dm_sleep do not, so the defender still spends one pl_dm_init1 frame: one frame more for the attacker (Todoh
+    2/28-30 and Yamazaki 2/101 on the harness). air_kind, height: a hit on a launched defender (juggle_last)."""
+    a = _atkbox(ch, box["atk"])
+    kind = air_kind or knockdown_kind(a)
     if kind is None or n.get("total") is None:
         return None
     rem = n["total"] - box["frame"] - END_FRAMES - (box.get("hitstop_played") or {}).get("hit", 0)
-    by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind) - 2 - rem for d in range(len(NAMES))}
-    qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 2 - rem
+    rem -= not hitstop(s8(a[0x10]), False)
+    by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, height=height) - 2 - rem for d in range(len(NAMES))}
+    qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True, height=height) - 2 - rem
           for d in range(len(NAMES))}
-    ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 2 - rem for d in range(len(NAMES))}
+    ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind, height=height) - 2 - rem
+           for d in range(len(NAMES))}
     if kind in (12, 30):  # no pl_dm42 (quick rise) or pl_dm43 (+15) on these paths
         qr = ext = by
     return {"reaction": {12: "dm_tobi", 13: "dm_down0", 14: "dm_ashi", 18: "dm_down", 21: "dm_dfire",
-                         24: "dm_dpsy", 26: "dm_guru", 30: "dm_sleep"}[kind], "def_0x187": kind,
+                         24: "dm_dpsy", 26: "dm_guru", 27: "dm_delec", 30: "dm_sleep"}[kind], "def_0x187": kind,
             "launch": a[0x0A], "ground_time": s8(a[0x1C]) + 8,
             "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
             "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
@@ -912,6 +925,50 @@ def knockdown_boxes(n, ch):
     last = [b for b in boxes if b["new_hit"]][-1:]
     if last:
         n["adv_hit_last"] = last[0]["adv_hit"]
+    k = juggle_last(n, ch)
+    if k:
+        n["adv_hit_last"] = k["adv_hit_last"]["min"]
+        n["knockdown"]["last_hit"] = k
+
+
+# D65: ATKBOX+0x0D -> def+0x187 on an airborne defender already launched (down_flag 1, so dm_set_tobi -> dm_set_down):
+# dm_set_jmp_jmp__537 0x3815B0. Entries not listed (sleep, ranbu, vec, poison, throws) are not modelled.
+JUGGLE_187 = {**{k: 13 for k in (*range(0x0E), 0x0F, 0x10, 0x11, 0x1D, 0x21, 0x22, 0x26)}, 0x0E: 14, 0x12: 18,
+              0x13: 21, 0x14: 21, 0x15: 21, 0x16: 24, 0x17: 24, 0x18: 24, 0x1A: 26, 0x1B: 27, 0x23: 27, 0x24: 27}
+
+
+def juggle_last(n, ch):
+    """D65: knockdown numbers for the last hit of a move whose earlier hit already launched the defender, every hit on
+    its box's first frame. The defender keeps its height: pl_dm40 sets new velocities (dm_rate_set 0) and never pos_y,
+    so each later hit starts the fall higher up. Checked on the harness (contacts from the logs): the defender's
+    frames are exact for every multi-hit knockdown measured (docs/chardata.md D65). None when the last hit is not a
+    juggle, the defender lands in between, a reaction is not modelled, or the juggle limit rejects a hit (src/dm.c
+    em->juggle_cnt: a hit needs ATKBOX+0x1F >= the launches so far, or def+juggle_timer = ATKBOX+0x19 set)."""
+    y, v, cnt, prev, kind = 0, None, 0, None, None
+    for b in (x for x in n.get("boxes") or [] if x["new_hit"]):
+        a = _atkbox(ch, b["atk"])
+        if v:
+            pb, pa = prev
+            hs0 = not hitstop(s8(pa[0x10]), False)
+            for _ in range(b["frame"] - pb["frame"] - (pb.get("hitstop_played") or {}).get("hit", 0) - hs0):
+                y, v = y + v[0], (v[0] + v[1], v[1])
+                if v[0] < 0 and y >> 16 < 0:
+                    return None
+            kind = JUGGLE_187.get(a[0x0D])
+            if kind is None or (a[0x1F] < cnt and not pa[0x19]):
+                return None
+        else:
+            k = knockdown_kind(a)
+            if k in (12, 30):
+                return None
+            if k is None:
+                continue
+        v, cnt, prev = dm_vector(a[0x0A], 0), cnt + 1, (b, a)
+    if kind is None:
+        return None
+    k = knockdown_numbers(n, prev[0], ch, kind, y)
+    return k and {**k, "box_frame": prev[0]["frame"], "height": round(y / 65536, 2),
+                  "assumes": "every hit connects on its first frame; the defender keeps the height of the hits before"}
 
 
 def _box_timeline(ch, trace):
@@ -1027,6 +1084,11 @@ def _code_driven():
                                                "opponent_first_at_release": r + hold + 1},
                            "assumes": "flat ground, no contact/interruption/simultaneous super, +0x15E zero; "
                                       "order per player_move_main (Rnd()&1); pls1f_set objects (Iori) are effect-pool works with no hit-chain entry (no attack boxes)"}}
+    # D65: ground normals whose handler sets air_flag (+0x157) while the box is out, so dm_set_h_back gives the
+    # airborne hitstun (M/H -> 0); measured on the harness (13 frames of stun, hit only)
+    for key, fn in {(24, 3, 10): "pl18_nml_k02: air_flag = frm_03", (24, 3, 11): "pl18_nml_k02: air_flag = frm_03",
+                    (44, 3, 30): "pl2c_nml_k02: air_flag 1 until frm_03", (47, 3, 30): "pl2f_nml_k00: air_flag 1"}.items():
+        out.setdefault(key, {"air_btn": 1, "why": f"hop ({fn}); airborne hit rule"})
     # Jump normals (kind 3 no 18..29, pl_jatck_set): the anim runs until the jump arc lands;
     # pl_land_set leaves wait_timer 0, so pl_mv032 takes input on the next frame. Advantage
     # is for the deepest hit (last airborne frame); the hit uses dm_set_h_back's airborne rule

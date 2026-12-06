@@ -163,6 +163,42 @@ def span_freeze(rows, s):
                and (a['p1']['off'], a['p1']['tm']) == (b['p1']['off'], b['p1']['tm']))
 
 
+def real_rows(rows):
+    """D65: rows without the flips the game skipped in slow motion. slow_time_set (src/dm.c, ATKBOX flag) runs one
+    game frame every 3 flips for 20 frames, for both players (Haohmaru close HP and 2/30 on hit): each frame then
+    shows as 3 equal rows. Runs of at least 5 such triples lose the copies and later flips close up."""
+    same = [i > 0 and (r['p1'], r['p2']) == (rows[i - 1]['p1'], rows[i - 1]['p2']) for i, r in enumerate(rows)]
+    drop, i = set(), 1
+    while i + 1 < len(rows):
+        j = i
+        while j + 1 < len(rows) and same[j] and same[j + 1] and not same[j - 1]:
+            j += 3
+        if j - i >= 15:
+            drop |= {x for x in range(i, j) if same[x]}
+        i = max(j, i + 1)
+    if not drop:
+        return rows
+    out = []
+    for i, r in enumerate(rows):
+        if i not in drop:
+            out.append(dict(r, flip=r['flip'] - (i - len(out))))
+    return out
+
+
+def last_advantage(rows, s):
+    """D65: the advantage after the last hit where P2 is back to neutral between two hits (Guile 2HK guarded), None
+    otherwise. fd_harness.summary takes P2's first neutral flip after the first hit."""
+    f0, total = s['f0_flip'], s.get('total')
+    if not total:
+        return None
+    hits = [b['flip'] for a, b in zip(rows, rows[1:]) if f0 <= b['flip'] < f0 + total - 1
+            and b['p2']['r'][1] == 1 and fd.neutral(a['p2'])]
+    if len(hits) < 2:
+        return None
+    end = next((r['flip'] for r in rows if r['flip'] > hits[-1] and fd.neutral(r['p2'])), None)
+    return end - f0 + 1 - (total + 1) if end else None
+
+
 def measured(s, kind, no, rows=None):
     """fd_harness.summary -> the D64 numbers (total net of hitstop freeze, active net of the freeze inside its span),
     or None if the move never started. Without rows, active is net of the whole freeze (D64's first definition)."""
@@ -178,6 +214,9 @@ def measured(s, kind, no, rows=None):
            'contact': bool(c), 'guarded': c['guarded'] if c else None, 'advantage': c['advantage'] if c else None,
            'f0_flip': s['f0_flip']}
     if rows:
+        late = last_advantage(rows, s)
+        if late is not None:
+            out['advantage'] = late
         out['chain'] = chain(rows, s, kind, no)
         out['steps'] = steps(rows, s)
         out['gap'] = s.get('gap')
@@ -280,6 +319,7 @@ def run_side(binary, work, cid, moves, guard, log, keep=False):
         for i, t in enumerate(todo):
             key, kind, no = t[:3]
             rows = by.get(i)
+            rows = real_rows(rows) if rows else rows
             r = measured(fd.summary(rows, kind, no), kind, no, rows) if rows else None
             want = None if t[4] is None else 'guarded' if guard else 'hit'
             got = r and (r['contact'] and (r['guarded'] == bool(guard)))
@@ -448,7 +488,7 @@ def rescore(prev, chars, work):
             if m is None:
                 continue
             row['export'] = {k: m.get(k) for k in ('startup', 'active', 'recovery', 'total', 'adv_hit', 'adv_block')}
-            jump = (row.get('input') or '').split(' / ')[0].startswith(('j.', 'nj.'))
+            jump = row['kind'] == 3 and (row.get('input') or '').split(' / ')[0].startswith(('j.', 'nj.'))   # D65: not specials
             for side in ('hit', 'block'):
                 s = row.get(side)
                 if not isinstance(s, dict) or 'f0_flip' not in s:
@@ -457,6 +497,7 @@ def rescore(prev, chars, work):
                 if rows is None:
                     missing += 1
                 else:
+                    rows = real_rows(rows)
                     new = measured(fd.summary(rows, row['kind'], row['no']), row['kind'], row['no'], rows)
                     s = dict(new, reason=s['reason']) if 'reason' in s else new
                 c = check(m, s, side, jump)
