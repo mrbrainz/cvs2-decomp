@@ -258,30 +258,10 @@
      "port/tools/fd_harness.c"
     ],
     "title": "Frame-data runner coverage gaps: Kim, Shin Akuma / God Rugal select, moves never set, long moves",
-    "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo.",
+    "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo. From D78 (2026-12-06): re-run Ken (1): 19 of his sides lost their log to a later redo, so --rescore keeps their old numbers and has no chain/steps for them (Ken abise L/M block differ for that reason).",
     "done_when": "Kim, Shin Akuma and God Rugal are measured; each of the 90 no-sibling never-set moves and the 67 long specials is measured or has a specific recorded reason; the 135 sibling animations are measured or explained per input in docs/chardata.md.",
     "origin": "D64 close-out, 2026-12-04.",
     "note": "2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
-   },
-   {
-    "id": "D78",
-    "order": 231,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D73"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Harness vs export triage (D73))",
-     "tools/framedata_measure.py",
-     "port/tools/fd_harness.py"
-    ],
-    "title": "Decide the remaining per-move harness vs export differences",
-    "description": "After D73 these differences have no class that says which side is wrong: code-driven specials in their own animation (39 hit / 37 block: Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu, Zangief rally, Benimaru sp_koma, King sp_trap), super-freeze moves in their own animation (11/11: Sakura and Dan supers +20 to +30 total; check how the runner's freeze count meets super freeze), multi-hit moves where not every hit connected as the export assumes (10/4) and single-hit leftovers (5/3: Chang far MK, Yun and Rolento f+MK, Raiden close/far HK, Ryo Tenchi). From D77: 11 hit sides of multi-hit knockdowns whose later hits land on an airborne defender (Ken Shoryuken M/H, Sagat Tiger Uppercut H, Rugal Genocide Cutter M/H, Ryo Zanretsuken L, Mai Kagerou H, Athena f+MK, Orochi Iori reppa L; Terry Crack Shoot H, hitstun): model the airborne defender's reaction per move. Trace each against its handler, fix the export or the runner, or record it as an artefact. Spot-check with the pcsx2 MCP where the native harness is in doubt (at most 3 probe runs at once).",
-    "done_when": "Each listed move is fixed (export or runner) or recorded with its cause in docs/chardata.md; anything unconfirmed is UNVERIFIED; tests pass.",
-    "origin": "D73 split, user 2026-12-06."
    },
    {
     "id": "D74",
@@ -366,7 +346,8 @@
    "D73",
    "D75",
    "D76",
-   "D77"
+   "D77",
+   "D78"
   ]
  },
  "archive": "archive/research-backlog-done.js"
