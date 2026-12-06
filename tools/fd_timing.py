@@ -959,6 +959,10 @@ def _code_driven():
         for no in range(18, 30):
             out.setdefault((ch, 3, no), {"jump": True, "air_btn": 0 if (no - 18) % 3 == 0 else 1,
                                          "why": "jump normal: deepest hit, landing recovery 0 (pl_land_set); airborne hit rule"})
+    # D72: Dhalsim's jump normals without back held are 39-50 (pl05_jatck_set adds 0x15; fd_labels.NML_CHAR)
+    for no in range(39, 51):
+        out.setdefault((5, 3, no), {"jump": True, "air_btn": 0 if (no - 39) % 3 == 0 else 1,
+                                    "why": "jump normal: deepest hit, landing recovery 0 (pl_land_set); airborne hit rule"})
     return out
 
 

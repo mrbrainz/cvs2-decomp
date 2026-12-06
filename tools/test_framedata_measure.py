@@ -1,3 +1,4 @@
+import pathlib
 import unittest
 from framedata_measure import measured, plan, redo_keys, span_freeze, tokens
 
@@ -19,6 +20,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(tokens('214PP', 0), '2*2,1*2,4+LP+MP')
         self.assertEqual(tokens('PK', 0), '5+LP+LK')
         self.assertEqual(tokens('nj.HP', 0), '8,5*10,5+HP')
+        self.assertEqual(tokens('j.4LK', 0), '9,5*10,4+LK')     # D72: Dhalsim's back-held jump normals
         self.assertEqual(tokens('[4]6P / [4]6K', 0), '4*60,6+LP')
         self.assertIsNone(tokens('LP LP 6 LK HP', 0))
 
@@ -92,6 +94,29 @@ class Chain(unittest.TestCase):
         self.assertEqual(chain(rows, {'f0_flip': 10, 'total': None}, 2, 34), [[2, 40], [2, 37], [0, 0]])
 
 
+class ChainReasons(unittest.TestCase):
+    def test_chain_reasons(self):  # D72: Kyo 2/40 never set alone, played inside 2/34's chain on hit
+        from framedata_measure import chain_reasons
+        r = {'id': 16, 'moves': [{'kind': 2, 'no': 34, 'hit': {'startup': 5, 'chain': [[2, 40]]}, 'block': {'startup': 5, 'chain': []}},
+                       {'kind': 2, 'no': 40, 'hit': {'reason': 'move never set'}, 'block': {'reason': 'move never set'}},
+                       {'kind': 2, 'no': 41, 'hit': {'reason': 'move never set'}}]}
+        m = chain_reasons(r)['moves']
+        self.assertEqual(m[1]['hit']['reason'], 'played inside 2/34 (its chain on hit; measured there)')
+        self.assertEqual(m[1]['block']['reason'], 'played inside 2/34 (its chain on hit; measured there)')
+        self.assertEqual(m[2]['hit']['reason'], 'move never set')
+
+    def test_never_set(self):  # D72: the table's reason, else the measured move the same input plays
+        from framedata_measure import chain_reasons
+        r = {'id': 10, 'moves': [{'kind': 2, 'no': 24, 'input': '[2]8P', 'hit': {'reason': 'move never set'}},
+                                 {'kind': 2, 'no': 90, 'input': '214P', 'hit': {'reason': 'move never set'}},
+                                 {'kind': 2, 'no': 91, 'input': '214P', 'hit': {'startup': 9}}]}
+        m = chain_reasons(r)['moves']
+        self.assertTrue(m[0]['hit']['reason'].startswith('move never set: devil reverse dive: pl0a_sp072'))
+        self.assertEqual(m[1]['hit']['reason'], 'move never set: 214P plays 2/91 here (another branch of its handler)')
+        kim = {'id': 21, 'moves': [{'kind': 2, 'no': 11, 'hit': {'reason': 'not started (no rows)'}}]}
+        self.assertTrue(chain_reasons(kim)['moves'][0]['hit']['reason'].startswith('native slice: Kim'))
+
+
 class Boot(unittest.TestCase):
     def test_boot_problem(self):
         from framedata_measure import boot_problem
@@ -111,6 +136,33 @@ class Redo(unittest.TestCase):
             {'kind': 0, 'no': 71, 'reason': 'no decoded input (follow-up, CPU-only or shared animation)'}]}
         self.assertEqual(redo_keys(prev, 'hit'), {'3/1'})
         self.assertEqual(redo_keys(prev, 'block'), {'3/0'})
+        # D72: a side measured without a total (past the record) is replayed; a jump normal's never has one
+        prev = {'moves': [{'kind': 2, 'no': 26, 'input': '236236P', 'hit': {'startup': 1, 'total': None}},
+                          {'kind': 3, 'no': 18, 'input': 'nj.LP', 'hit': {'startup': 4, 'total': None}}]}
+        self.assertEqual(redo_keys(prev, 'hit'), {'2/26'})
+
+    def test_hung(self):  # D72: Kim 214K never returns to neutral, so the harness skips the move after it
+        from framedata_measure import hung
+        text = '[fd] flip 2001: move 0 start\n[fd] skip move 1 at flip 3166: state 0, gap 94\n' \
+               '[fd] skip move 2 at flip 4067: state 0, gap 94\n'
+        self.assertEqual(hung(text, {0: [1]}, 3), {0})
+        self.assertEqual(hung(text, {0: [1], 1: [], 2: []}, 3), {0})
+        self.assertEqual(hung('[fd] skip move 1 at flip 3166: state 1, gap 94\n', {0: [1]}, 2), set())   # walk stall
+
+    def test_motion(self):
+        from framedata_measure import motion
+        self.assertEqual(motion('2*2,1*2,4+LK'), '2*2,1*2,4')
+        self.assertEqual(motion(tokens('214K', 2)), motion(tokens('214K', 0)))
+        self.assertEqual(motion('8,5*10,5+HP'), '8,5*10,5')
+
+    def test_boot_dir(self):  # D72: redo boots never reuse a log dir
+        import tempfile
+        from framedata_measure import boot_dir
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / '01_hit_0').mkdir()
+            (pathlib.Path(d) / '01_hit_1').mkdir()
+            self.assertEqual(boot_dir(d, 1, 'hit', 0, True).name, '01_hit_2')
+            self.assertEqual(boot_dir(d, 1, 'hit', 0, False).name, '01_hit_0')
 
 
 if __name__ == '__main__':

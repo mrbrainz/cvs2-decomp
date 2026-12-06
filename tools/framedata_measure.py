@@ -33,6 +33,8 @@ PUNCH, KICK = ('LP', 'MP', 'HP'), ('LK', 'MK', 'HK')
 CHARGE = 60            # frames a [d] charge direction is held
 JUMP_DELAY = 10        # frames from the jump input to the button (airborne after the pre-jump)
 RETRIES = 2            # extra boots for moves skipped, not connected or not guarded
+MAX_BOOTS = 8          # D72: boots per side at most when a move holds the boot (each hang costs one more)
+FRAMES = 600           # D72: flips recorded after a move's last input (was 200: long supers and throws had no total)
 GAPS = {'far': [90, 70, 60], 'near': [90], 'close': [40, 80, 120]}   # gap per try after 'no contact'
 DUMMY = 'KYO'          # P2 in the P68 prefix (docs/chardata.md D68)
 
@@ -61,9 +63,9 @@ BUTTON_NAMES = set(PUNCH + KICK)
 def tokens(inp, st):
     """Export input notation -> fd_harness.encode() input, or None when it is not a single motion + buttons."""
     inp = inp.split(' / ')[0].strip()
-    m = re.fullmatch(r'(n?j)\.([LMH][PK])', inp)
+    m = re.fullmatch(r'(n?j)\.(\d?)([LMH][PK])', inp)     # j.4LP: the button with back held (D72, Dhalsim)
     if m:
-        return ('8' if m.group(1) == 'nj' else '9') + ',5*%d,5+%s' % (JUMP_DELAY, m.group(2))
+        return ('8' if m.group(1) == 'nj' else '9') + ',5*%d,%s+%s' % (JUMP_DELAY, m.group(2) or '5', m.group(3))
     m = re.fullmatch(r'(?:\[(\d)\])?(\d*)((?:[LMH][PK])|P{1,2}|K{1,2}|PK)', inp)
     if not m:
         return None
@@ -165,16 +167,41 @@ def boot_problem(text, cid):
     return None
 
 
-def run_side(binary, work, cid, moves, guard, log):
-    """Play moves [(key, kind, no, input, dist)] for one character on one side; retries; {key: result or reason}."""
-    res, todo, tries, gi = {}, list(moves), {}, {}
+def hung(text, by, n):
+    """D72: indices of moves that never let both players return to neutral, so the harness skipped the move after
+    them ('[fd] skip move i+1 ... state 0'); the last move cannot show it."""
+    skipped = {int(x) for x in re.findall(r'\[fd\] skip move (\d+) at flip \d+: state 0', text)}
+    return {i for i in range(n - 1) if by.get(i) and i + 1 in skipped}
+
+
+def motion(tok):
+    """A move's tokens without the buttons of its last step: every strength of one motion ('2*2,1*2,4+LK' ->
+    '2*2,1*2,4'), so all of a move that holds the boot go to the end together."""
+    return tok.rsplit('+', 1)[0] if '+' in tok.rsplit(',', 1)[-1] else tok
+
+
+def boot_dir(work, cid, side, attempt, keep):
+    """Log dir for one boot. keep (redo runs): never reuse a dir, so earlier redo logs stay for --rescore (D72: 19 Ken
+    sides lost theirs when a later redo wrote over the same name)."""
+    n = attempt
+    while keep and (pathlib.Path(work) / ('%02d_%s_%d' % (cid, side, n))).exists():
+        n += 1
+    return pathlib.Path(work) / ('%02d_%s_%d' % (cid, side, n))
+
+
+def run_side(binary, work, cid, moves, guard, log, keep=False):
+    """Play moves [(key, kind, no, input, dist)] for one character on one side; retries; {key: result or reason}.
+    A move that holds the boot (hung()) goes to the end of the next boot with every move of the same motion, and buys
+    one more boot (MAX_BOOTS at most)."""
+    res, todo, tries, gi, hold = {}, list(moves), {}, {}, set()
     gap = lambda t: None if t[4] is None else GAPS[t[4]][min(gi.get(t[0], 0), len(GAPS[t[4]]) - 1)]  # noqa: E731
-    for attempt in range(RETRIES + 1):
-        if not todo:
-            break
-        out = pathlib.Path(work) / ('%02d_%s_%d' % (cid, 'block' if guard else 'hit', attempt))
+    boots, attempt = RETRIES + 1, 0
+    while todo and attempt < min(boots, MAX_BOOTS):
+        todo = [t for t in todo if motion(t[3]) not in hold] + [t for t in todo if motion(t[3]) in hold]
+        out = boot_dir(work, cid, 'block' if guard else 'hit', attempt, keep)
+        attempt += 1
         try:
-            by, text = fd.run_moves(binary, out, [(t[3], gap(t)) for t in todo], guard=guard, frames=200, p1=str(cid))
+            by, text = fd.run_moves(binary, out, [(t[3], gap(t)) for t in todo], guard=guard, frames=FRAMES, p1=str(cid))
         except SystemExit as e:                     # the slice stopped (crash or frame limit): keep what it recorded
             text = (out / 'run.log').read_text(errors='replace') if (out / 'run.log').exists() else str(e)
             by = {}
@@ -191,6 +218,10 @@ def run_side(binary, work, cid, moves, guard, log):
             for t in todo:
                 res[t[0]] = {'reason': blocked}
             return res
+        h = hung(text, by, len(todo))
+        if h:
+            boots += 1
+            hold |= {motion(todo[i][3]) for i in h}
         again = []
         for i, t in enumerate(todo):
             key, kind, no = t[:3]
@@ -198,6 +229,8 @@ def run_side(binary, work, cid, moves, guard, log):
             r = measured(fd.summary(rows, kind, no), kind, no, rows) if rows else None
             want = None if t[4] is None else 'guarded' if guard else 'hit'
             got = r and (r['contact'] and (r['guarded'] == bool(guard)))
+            if r and i in h:
+                r['hangs'] = True                   # D72: never neutral again within the boot
             if r and (want is None or got):
                 res[key] = r
                 continue
@@ -269,10 +302,20 @@ def check(m, r, side, jump):
 
 
 def redo_keys(prev, side):
-    """Moves a previous run listed on this side (never set, not started, no contact, not guarded) to play again with
-    --redo; jump normals (whiff only) and characters the slice cannot reach stay as they are."""
-    return {'%s/%s' % (m['kind'], m['no']) for m in prev['moves'] if isinstance(m.get(side), dict) and 'reason' in m[side]
-            and not m[side]['reason'].startswith(('jump normal', 'native slice'))}
+    """Moves a previous run listed on this side (never set, not started, no contact, not guarded) or measured without
+    a total (past the record) to play again with --redo; jump normals (whiff only, no total by definition) and
+    characters the slice cannot reach stay as they are."""
+    out = set()
+    for m in prev['moves']:
+        s = m.get(side)
+        if not isinstance(s, dict):
+            continue
+        if 'reason' in s and not s['reason'].startswith(('jump normal', 'native slice', 'played inside', 'character select')):
+            out.add('%s/%s' % (m['kind'], m['no']))
+        elif 'reason' not in s and 'total' in s and s['total'] is None \
+                and not (m.get('input') or '').startswith(('j.', 'nj.')):
+            out.add('%s/%s' % (m['kind'], m['no']))     # D72: ran past the record (no total): replay with FRAMES
+    return out
 
 
 def measure_char(binary, work, ch, log, prev=None):
@@ -292,10 +335,13 @@ def measure_char(binary, work, ch, log, prev=None):
             for side in old:
                 if isinstance(m.get(side), dict):
                     old[side]['%s/%s' % (m['kind'], m['no'])] = {k: v for k, v in m[side].items() if k != 'check'}
-    want = {side: redo_keys(prev, side) if prev else None for side in old}
+    known = {'%s/%s' % (m['kind'], m['no']) for m in prev['moves']} if prev else set()
+    new = {t[0] for t in moves} - known              # D72: moves the export gained since (Cammy/Dan jump normals)
+    want = {side: redo_keys(prev, side) | new if prev else None for side in old}
     pick = lambda side, ts: [t[:5] for t in ts if want[side] is None or t[0] in want[side]]  # noqa: E731
-    hit = dict(old['hit'], **run_side(binary, work, ch['id'], pick('hit', moves), False, log))
-    block = dict(old['block'], **run_side(binary, work, ch['id'], pick('block', [t for t in moves if not t[5]]), True, log))
+    hit = dict(old['hit'], **run_side(binary, work, ch['id'], pick('hit', moves), False, log, bool(prev)))
+    block = dict(old['block'], **run_side(binary, work, ch['id'], pick('block', [t for t in moves if not t[5]]), True,
+                                          log, bool(prev)))
     out = []
     for m in ch['moves']:
         key = '%s/%s' % (m['kind'], m['no'])
@@ -316,9 +362,11 @@ def measure_char(binary, work, ch, log, prev=None):
 
 
 def log_groups(work):
-    """{(char id, side, f0 flip, (kind, no)): rows} from every fd.jsonl under work (redo runs included)."""
+    """{(char id, side, f0 flip, (kind, no)): rows} from every fd.jsonl under work (redo runs included); where two
+    boots started the same animation on the same flip, the newer log (the one the runner kept) wins."""
     out = {}
-    for p in sorted(pathlib.Path(work).glob('*/fd.jsonl')) + sorted(pathlib.Path(work).glob('redo/*/fd.jsonl')):
+    logs = list(pathlib.Path(work).glob('*/fd.jsonl')) + list(pathlib.Path(work).glob('redo/*/fd.jsonl'))
+    for p in sorted(logs, key=lambda p: p.stat().st_mtime, reverse=True):   # D72: the newest boot wins a tie
         cid, side = p.parent.name.split('_')[:2]
         by = {}
         for line in open(p):
@@ -362,6 +410,90 @@ def rescore(prev, chars, work):
     return prev, missing
 
 
+# D72: why each move with no measured sibling of its input is never set in the harness (all single-motion presses
+# from neutral against a standing dummy). Evidence is the handler in src/plNN*.c; UNVERIFIED where the condition
+# is read but not confirmed as the cause.
+_GC = 'guard cancel: 6PK only works in blockstun, the harness starts every move from neutral'
+_HITF = 'a later part its handler sets after hit_flag; not reached on the harness hit (UNVERIFIED why)'
+_RAVE = 'a Deadly Rave part: set per timed button press after the first hit (%s); the harness presses no follow-up'
+_KIM = 'native slice: Kim often never returns to neutral (round start and pl15_sp12 hangetu), port bug UNVERIFIED'
+NEVER_SET = {
+    **{k: _GC for k in [(5, 2, 46), (10, 2, 57), (10, 2, 58), (11, 2, 0), (14, 2, 49), (19, 2, 94), (26, 2, 79),
+                        (27, 2, 59), (29, 2, 79), (29, 2, 80), (35, 2, 41), (39, 2, 37), (47, 2, 44)]},
+    (5, 3, 8): 'close MK: 5MK picks the far version at every harness gap (close range UNVERIFIED)',
+    (8, 2, 39): 'pl08_sp93: ' + _HITF,
+    **{(10, 2, n): 'devil reverse dive: pl0a_sp072 sets it on a punch in the jump (lever_chg & 0x700 above '
+       'ground_y + 0x40); the harness presses no follow-up' for n in (24, 25, 26)},
+    **{(13, 2, n): 'hyakki follow-up: pl0d_sp0e_p_check sets it on a press during the jump; no follow-up press'
+       for n in (63, 64, 65)},
+    **{(21, 2, n): _KIM for n in (53, 55, 56)},
+    (22, 2, 8): 'atemi (counter, pl16_sp13): only set when P2 attacks into it; the dummy does not attack',
+    **{(22, 2, n): _RAVE % 'pl16_sp75, dead_sw_t / dead_chr_t' for n in range(32, 40)},
+    **{(41, 2, n): _RAVE % 'pl29_sp85, rave_sw_tbl / rave_char_tbl' for n in range(69, 77)},
+    **{(25, 2, n): 'special 6 (pl19_sp60) not reached by its decoded input 236P (input or condition UNVERIFIED)'
+       for n in (30, 31, 32)},
+    **{(30, 2, n): 'Mamahaha ride (pl1e_sp63): set by a press during the ride (lever_trg 0x40 / 0x400); no '
+       'follow-up press' for n in (28, 29, 31, 32)},
+    **{(36, 2, n): 'follow-up: pl24_sp74 / pl24_sp75 set it on a kick press during the super (lever_trg & 0x70)'
+       for n in (45, 48)},
+    (38, 2, 26): 'pl26_sp32: ' + _HITF,
+    **{(38, 2, n): 'pl26_sp84: ' + _HITF for n in (49, 50, 51)},
+    **{(40, 2, n): 'pl28_sp56 (after ef_sp_gr_hit_set): ' + _HITF for n in (28, 29, 30)},
+    **{(44, 2, n): 'pl2c_sp30 sets it only when timer == 0, else animation 0x15 (UNVERIFIED which press clears '
+       'the timer)' for n in (18, 19, 20)},
+    (44, 2, 35): 'pl2c_sp93: ' + _HITF,
+    **{(47, 2, n): 'delta air attack (pl2f_sp7_atck_set): needs a press in the air; no follow-up press (UNVERIFIED)'
+       for n in (28, 29, 30)},
+}
+
+
+def chain_reasons(r):
+    """D72: a move never set on a side whose animation another measured move of the character plays inside its chain
+    gets that as its reason (its frames are part of that move's harness timing), the same side's owner first."""
+    owner = {}
+    for m in r['moves']:
+        for side in ('hit', 'block'):
+            x = m.get(side)
+            if isinstance(x, dict) and 'reason' not in x:
+                for k in x.get('chain') or []:
+                    owner.setdefault((side, tuple(k)), (m['kind'], m['no']))
+    for m in r['moves']:
+        for side, other in (('hit', 'block'), ('block', 'hit')):
+            x = m.get(side)
+            why = x.get('reason', '') if isinstance(x, dict) else ''
+            if not why.startswith(('move never set', 'played inside')):
+                continue
+            o = owner.get((side, (m['kind'], m['no']))) or owner.get((other, (m['kind'], m['no'])))
+            if o:
+                m[side] = {'reason': 'played inside %s/%s (its chain on %s; measured there)' % (
+                    o[0], o[1], side if (side, (m['kind'], m['no'])) in owner else other)}
+            else:
+                m[side] = {'reason': never_set(r, m, side)}
+    for m in r['moves']:                                  # D72: Kim's moves the hang keeps from starting
+        for side in ('hit', 'block'):
+            x = m.get(side)
+            if r['id'] == 21 and isinstance(x, dict) and x.get('reason', '').startswith('not started'):
+                m[side] = {'reason': _KIM}
+    return r
+
+
+def never_set(r, m, side):
+    """D72: the specific reason a move is never set: the NEVER_SET table, else the measured move its input plays."""
+    why = NEVER_SET.get((r['id'], m['kind'], m['no']))
+    if why:
+        return why if why.startswith('native slice') else 'move never set: ' + why
+    sib = ['%s/%s' % (o['kind'], o['no']) for o in r['moves'] if o is not m and m.get('input') and o.get('input') == m['input']
+           and isinstance(o.get(side), dict) and 'reason' not in o[side]]
+    if sib:
+        return 'move never set: %s plays %s here (another branch of its handler)' % (m.get('input'), ', '.join(sib))
+    hit = m.get('hit')
+    if side == 'block' and isinstance(hit, dict) and ('reason' not in hit or hit['reason'].startswith('played inside')):
+        return 'move never set: a part played on hit only (see the hit side)'
+    if side == 'block' and isinstance(hit, dict) and hit.get('reason', '').startswith('move never set: '):
+        return hit['reason']                            # not set on hit either: the hit side's reason holds
+    return 'move never set'
+
+
 def char_line(r):
     """One summary line per character: measured / equal counts per side."""
     parts = []
@@ -386,6 +518,8 @@ def main(argv=None):
     ap.add_argument('--chars', default='', help='comma-separated char ids (default all)')
     ap.add_argument('--redo', action='store_true',
                     help='replay only the moves --out lists as never set / not started / no contact / not guarded')
+    ap.add_argument('--fresh', default='', help='with --redo: char ids to measure from scratch instead (D72: Ken, '
+                    'whose redo logs were overwritten; Kim, whose first move used to stop the rest)')
     ap.add_argument('--jobs', type=int, default=3, help='boots at once (at most 3)')
     a = ap.parse_args(argv)
     os.chdir(ROOT)
@@ -398,6 +532,7 @@ def main(argv=None):
     prev = {c['id']: c for c in json.load(open(a.out))['characters']} if os.path.exists(a.out) else {}
     if a.rescore:
         prev, missing = rescore(prev, chars, a.work)
+        prev = {k: chain_reasons(v) for k, v in prev.items()}
         json.dump({'source': 'tools/framedata_measure.py (D64)', 'characters': [prev[k] for k in sorted(prev)]},
                   open(a.out, 'w'), indent=None, separators=(',', ':'))
         for k in sorted(prev):
@@ -411,10 +546,11 @@ def main(argv=None):
             concurrent.futures.ThreadPoolExecutor(min(a.jobs, 3)) as pool:
         if a.redo:
             chars = [c for c in chars if c['id'] in prev]
-        futs = {pool.submit(measure_char, a.bin, a.work, c, log, prev.get(c['id']) if a.redo else None): c
-                for c in chars}
+        fresh = {int(x) for x in a.fresh.split(',') if x}
+        futs = {pool.submit(measure_char, a.bin, a.work, c, log,
+                            prev.get(c['id']) if a.redo and c['id'] not in fresh else None): c for c in chars}
         for f in concurrent.futures.as_completed(futs):
-            r = f.result()
+            r = chain_reasons(f.result())
             prev[r['id']] = r
             json.dump({'source': 'tools/framedata_measure.py (D64)', 'characters': [prev[k] for k in sorted(prev)]},
                       open(a.out, 'w'), indent=None, separators=(',', ':'))

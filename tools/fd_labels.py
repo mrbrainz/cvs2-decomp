@@ -679,6 +679,27 @@ NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j."
              for k, v in NML.items()}  # close/far 5X, crouch 2X, neutral jump nj.X, diagonal jump j.X
 
 
+# D72: per-character kind-3 layouts that differ from NML, (label, input) per animation. Dhalsim (pl05, src/pl05.c):
+# pl05_sit_p00 / pl05_sit_k00 pick NML_ANIM_CROUCH_* (12-17) only while lever_act & 8 (back) and otherwise 0x1E-0x23
+# (30-35; the kicks are slides that pl05_sit_k02 ends in 36-38); pl05_jatck_set picks 18-29 only with back held and
+# otherwise adds 0x15 (39-50). The harness saw it (try/fd_measure 05_hit_0: 1LP plays 3/12, 2LP 3/30, nj.LP 3/39).
+NML_CHAR = {5: {}}
+for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
+    NML_CHAR[5][12 + i] = (f"back crouch {b} [pl05_sit_{b[1].lower()}00]", "1" + b)
+    NML_CHAR[5][18 + i] = (f"neutral jump back+{b} [pl05_jatck_set]", "nj.4" + b)
+    NML_CHAR[5][24 + i] = (f"diagonal jump back+{b} [pl05_jatck_set]", "j.4" + b)
+    NML_CHAR[5][30 + i] = (f"crouch {b} [pl05_sit_{b[1].lower()}00]" + (" (slide)" if i >= 3 else ""), "2" + b)
+    NML_CHAR[5][39 + i] = (f"neutral jump {b} [pl05_jatck_set]", "nj." + b)
+    NML_CHAR[5][45 + i] = (f"diagonal jump {b} [pl05_jatck_set]", "j." + b)
+
+
+def nml_labels(ch):
+    """(3, no) -> label of the shared kind-3 layout with the character's NML_CHAR entries over it."""
+    out = {(3, k): v for k, v in NML.items()}
+    out.update({(3, k): v[0] for k, v in NML_CHAR.get(ch, {}).items()})
+    return out
+
+
 CACHE = "build/framedata_labels.pkl"
 
 
@@ -732,6 +753,8 @@ def all_labels():
 def move_input(cache, ch, k, no):
     """(input, input_checked) or None for an animation, following the label's source (dump: NML and
     SYS_ANIM first, then the character's own labels)."""
+    if k == 3 and no in NML_CHAR.get(ch, {}):
+        return (NML_CHAR[ch][no][1],) * 2
     if k == 3 and no in NML:
         return (NML_INPUT[no], NML_INPUT[no])
     if (k, no) in SYS_ANIM:
@@ -741,7 +764,7 @@ def move_input(cache, ch, k, no):
 
 def move_name(cache, ch, k, no):
     """(source, name) or None, following the label's source like move_input."""
-    if (k == 3 and no in NML) or (k, no) in SYS_ANIM:
+    if (k == 3 and (no in NML or no in NML_CHAR.get(ch, {}))) or (k, no) in SYS_ANIM:
         return None
     return cache["name"][ch].get((k, no))
 

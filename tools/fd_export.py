@@ -6,7 +6,7 @@ assets/ only). Combines the disc, label and timing layers."""
 import contextlib, json, os, re, struct
 from afs import entry
 from fd_disc import ATCK_LEVEL_TBL, NAMES, PL_HIT_TBL, PL_PIYO_TBL, PL_TBL_TBL, atk_extras, box, elf_u16, stun_tables, u32
-from fd_labels import NML, SYS_ANIM, all_labels, move_input, move_name
+from fd_labels import SYS_ANIM, all_labels, move_input, move_name, nml_labels
 from fd_timing import CODE_DRIVEN, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
@@ -106,7 +106,7 @@ def export_doc():
 def dump(ch, only, rec=None):
     print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
     cache = all_labels()
-    labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
+    labels = {**nml_labels(ch), **SYS_ANIM}
     for key, v in cache["char"][ch].items():
         labels.setdefault(key, v)
     for key, v in cache["shared"].items():
