@@ -1309,24 +1309,6 @@
     "done_when": "determinism.py record --native twice on one host compares equal over the P68 script; test_determinism.py covers the native command line; no default path names port/recomp.",
     "category": "Testing",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
-    "id": "P212",
-    "order": 79.1,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md (`live_args.py` and K&R bodies)",
-     "port/tools/wasm_link.py"
-    ],
-    "title": "wasm build drops sprintf arguments past the third",
-    "description": "The P211 IR scan (calls passing more arguments than their wasm_link adapter takes) found sprintf called with 4-6 arguments in Replay_record (replay.c, 3 sites) and Dc13_result_set (svm.c) through sprintf__as_i32i32i32_* adapters that forward three: the format's later values read garbage. Give variadic host functions a real variadic path (host_varargs in live_args.py, or a va_list adapter) and check the replay and result texts.",
-    "done_when": "No adapter drops an argument a variadic callee reads (the P211 scan shows none for sprintf); Replay_record and Dc13_result_set text equals the PS2's for one replay save.",
-    "category": "Bug",
-    "origin": "P211 (2026-12-06)."
    }
   ],
   "completed_ids": [
@@ -1405,6 +1387,7 @@
    "P202",
    "P204",
    "P211",
+   "P212",
    "P23",
    "P24",
    "P25",

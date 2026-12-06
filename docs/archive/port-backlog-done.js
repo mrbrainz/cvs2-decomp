@@ -2969,5 +2969,24 @@
   "category": "Bug",
   "origin": "D72 (2026-12-06): 12 hit / 13 block Kim sides not started, 214K / 21416K have no total.",
   "note": "2026-12-06 Done: the hang was a dropped argument, not landing. live_args.py missed K&R bodies, so pl15 sp8_rate_sub kept a bare pl_jump_sub() and wasm_link routed all 11 pl15 calls through pl_jump_sub__as__i32(void) -> pl_jump_sub(0); Kim's physics ran on address 0 (RAM dumps: vel_y 0x30000, pos_y 0 frozen). bodies() now reads K&R definitions: 4 new sites, each checked in the PS2 object. Kim re-measured: 43 hit / 27 block, all with a total, none worse; P68 parity fight passes. The \"round start\" hang was 214K played first. docs/native-port.md, docs/chardata.md."
+ },
+ {
+  "id": "P212",
+  "order": 79.1,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md (`live_args.py` and K&R bodies)",
+   "port/tools/wasm_link.py"
+  ],
+  "title": "wasm build drops sprintf arguments past the third",
+  "description": "The P211 IR scan (calls passing more arguments than their wasm_link adapter takes) found sprintf called with 4-6 arguments in Replay_record (replay.c, 3 sites) and Dc13_result_set (svm.c) through sprintf__as_i32i32i32_* adapters that forward three: the format's later values read garbage. Give variadic host functions a real variadic path (host_varargs in live_args.py, or a va_list adapter) and check the replay and result texts.",
+  "done_when": "No adapter drops an argument a variadic callee reads (the P211 scan shows none for sprintf); Replay_record and Dc13_result_set text equals the PS2's for one replay save.",
+  "category": "Bug",
+  "note": "2026-12-06: the IR showed two different cases. svm.c Dc13_result_set declares sprintf variadic, so its call passes (buf, fmt, va-buffer pointer) and sprintf__as_i32i32i32_void forwards all three: nothing was lost (only the return type is adapted; an emcc+node check of that call shape with the ELF formats %03d%02d%02d / %08d prints every value). replay.c Replay_record calls sprintf undeclared: 4 unprototyped calls passed 6-9 arguments directly and sprintf__as_i32i32i32i32i32i32_i32 forwarded three. Fix: live_args.py variadic_protos() prepends the libc prototype (HOST_VARIADIC: sprintf, printf) to a TU that calls one without declaring it, so clang emits a real varargs call; the 6-argument adapter is gone. New port/tools/adapter_scan.py (the P211 scan, variadic-aware; exit 1 on a lost variadic argument): 495 calls drop arguments, 0 to a variadic callee (was 4). Replay header in the native vs_replay_save card file equals the PS2 baseline (ULD=1000, RYURYUXXX011/KYOKYOXXX011) apart from the clock date and the 13th character of each team string: native '1', baseline 0x02. That character is sprintf's 9th argument, an EABI stack slot (replay.c.o +0x798 lbu 0x28(ReplayWork) -> +0x84c sd $6, 0($sp)); b[0x28] = b[0x2B] = 1 in both files, so '1' is the PS2 result and 0x02 was the recomp's stack read (PCSX2 not run: UNVERIFIED on hardware). test_wasm_boot 35 OK (2 new), parityfight passes, sweep vs_replay_save + replay pass strict (logs try/scratch/p212).",
+  "origin": "P211 (2026-12-06)."
  }
 ];
