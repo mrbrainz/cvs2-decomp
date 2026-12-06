@@ -947,6 +947,31 @@ Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, 
 - **Replays.** The card picker goes; the ten slot headers are read and the replay mode's own slot screen follows.
 - **Checks.** `make -C port savetest` (port/tools/save_roundtrip.sh: autosave on leaving Options, reload, RESET YES, reload). Headless frames (`PORT_BOOT_SHOTS`) of boot, Options, reset, colour edit exit and VS replay save/load show no card wording. `paritytest` is unchanged (card flow).
 
+### Port credit in the staff roll (P207, 2026-12-06)
+
+The recomp's P140 credit, natively: the ending staff roll opens with DECOMP & PORT (red heading) over MR BRAINZ and
+LLM VIBES (white names), drawn by the game itself, then the game's own roll from CAPCOM VS. SNK 2 / STAFF on.
+port/shims/host_staff.c defines `staff_roll01` 0x2D3040, which wins over the matched one (wasm_link "shim wins";
+src/ unchanged) and calls it as `staff_roll01__matched`. On the roll's first call (`staff_ptr` 0x3F25FC still at
+`staff_tbl` 0x398B90, set by `staff_roll00`) it points `staff_ptr` at our 44 bytes (7 lines: blank, heading, blank, two
+names, two blanks) followed by a copy of the game's table up to its 0xFF (2,100 bytes, copied at run time; nothing
+from the disc is stored), and logs `[staff] staff roll starts; credit added (44 + 2100 bytes)`. Table codes are in
+the shim's header (as the recomp's README listed them: glyph codes, 0x8n colour, 0x9n size, 0xA0+n centre, 0xFE end
+of line, 0xFF end of roll).
+
+On by default; `PORT_STAFF_CREDIT=0` turns it off. Like the save flow (P191), it is off by default when
+`PORT_BOOT_PAD` replays a script, so the arcade mode sweep keeps the baseline's timing past the ending
+(`PORT_STAFF_CREDIT=1` turns it on there). The roll is 280 frames longer with the credit (7 lines x 40).
+
+Checked 2026-12-06 (headless, port/tests/pads/modes/arcade.pad with the mode sweep's ONE_HP p2 / FULL_HP p1, cards
+port/tests/cards, `PORT_BOOT_SHOTS=21300,21500,21780`, try/scratch/p207/, ignored): the roll starts at flip 21127 as
+on the recomp, with the credit log line at 21128; at 21500 the frame shows DECOMP & PORT in red over MR BRAINZ and
+LLM VIBES, with the game's CAPCOM VS. SNK 2 line coming in below; with `PORT_STAFF_CREDIT=0` frame 21500 shows the
+game's CAPCOM VS. SNK 2 / STAFF and PLANNER, and the credit run shows the same at 21780 (280 frames later) with our
+names above. The two state traces are byte-identical through flip 21800 (the hashes do not cover `staff_ptr`), and
+the credit-off run against the frozen arcade baseline has no difference outside the allow list. paritytest and
+`make -C port test` pass.
+
 ## 4. PS2Recomp services and their native replacements
 
 The recomp was removed in P202 (2026-12-06; its files are in commit d4da66e3). This table is the record of what
