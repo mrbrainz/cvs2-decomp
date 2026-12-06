@@ -1,0 +1,473 @@
+/* PSP GE swizzled textures, CSM1 CLUT upload, epoch-based dirty tracking,
+ * and 2 MB EDRAM partition / cache (compiled as clang o32).
+ */
+#include <malloc.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "psp_gu_shim.h"
+#include "psp_tex_ge.h"
+
+typedef struct {
+    const void *src_pix;
+    int         width;
+    int         height;
+    int         psm;
+    uint32_t    voff;
+    uint32_t    vbytes;
+    unsigned    vused;
+    unsigned    tex_epoch;
+    uint8_t    *ram_swz;
+    uint32_t    ram_swz_cap;
+    uint8_t     swizzled;
+    uint8_t     valid;
+    uint8_t     dirty;
+} PspGeTexSlot;
+
+typedef struct {
+    const uint32_t *src_clut;
+    int             ncolors;
+    int             is_t8;
+    unsigned        pal_epoch;
+    uint32_t        ge_clut[256] __attribute__((aligned(16)));
+    uint8_t         valid;
+    uint8_t         dirty;
+} PspGePalSlot;
+
+static PspGeEdramLayout g_layout;
+static PspGeTexSlot     g_tex[PSP_TEX_GE_MAX_TEX];
+static PspGePalSlot     g_pal[PSP_TEX_GE_MAX_PAL];
+static PspGeDrawLog     g_log;
+
+static unsigned g_vr_epoch = 1;
+static unsigned g_last_port_epoch = 0;
+static int      g_vr_full = 0;
+
+/* ---------------- EDRAM partition ---------------- */
+
+void psp_tex_ge_init(int color16, uint32_t mesh_pool_kb)
+{
+    uint32_t bpp, fb_bytes, zb_bytes;
+    psp_tex_ge_shutdown();
+
+    memset(&g_layout, 0, sizeof(g_layout));
+    memset(&g_log, 0, sizeof(g_log));
+
+    if (mesh_pool_kb > 512u) mesh_pool_kb = 512u;
+
+    g_layout.color16 = color16 ? 1 : 0;
+    bpp = g_layout.color16 ? 2u : 4u;
+    fb_bytes = (uint32_t)PSP_GE_BUF_W * (uint32_t)PSP_GE_SCR_H * bpp;
+    zb_bytes = (uint32_t)PSP_GE_BUF_W * (uint32_t)PSP_GE_SCR_H * 2u;
+
+    g_layout.draw_off  = 0u;
+    g_layout.disp_off  = fb_bytes;
+    g_layout.depth_off = fb_bytes * 2u;
+    g_layout.tex_base  = g_layout.depth_off + zb_bytes;
+    g_layout.tex_next  = g_layout.tex_base;
+
+    g_layout.mesh_size = mesh_pool_kb << 10;
+    g_layout.mesh_base = PSP_GE_EDRAM_SIZE - g_layout.mesh_size;
+    g_layout.tex_top   = g_layout.mesh_base;
+
+    g_vr_epoch = 1;
+    g_last_port_epoch = port_tex_epoch;
+    g_vr_full = 0;
+
+    g_log.edram_cap = (g_layout.tex_top > g_layout.tex_base)
+                          ? (g_layout.tex_top - g_layout.tex_base)
+                          : 0u;
+    g_log.epoch = g_vr_epoch;
+}
+
+void psp_tex_ge_shutdown(void)
+{
+    int i;
+    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+        free(g_tex[i].ram_swz);
+    }
+    memset(g_tex, 0, sizeof(g_tex));
+    memset(g_pal, 0, sizeof(g_pal));
+}
+
+void psp_tex_ge_get_layout(PspGeEdramLayout *out)
+{
+    if (out) *out = g_layout;
+}
+
+void psp_tex_ge_configure_buffers(void)
+{
+    int psm = g_layout.color16 ? GU_PSM_5650 : GU_PSM_8888;
+    psp_gu_draw_buffer(psm, (void *)(uintptr_t)g_layout.draw_off, PSP_GE_BUF_W);
+    psp_gu_disp_buffer(PSP_GE_SCR_W, PSP_GE_SCR_H,
+                       (void *)(uintptr_t)g_layout.disp_off, PSP_GE_BUF_W);
+    psp_gu_depth_buffer((void *)(uintptr_t)g_layout.depth_off, PSP_GE_BUF_W);
+}
+
+/* ---------------- GE 16x8-byte swizzle ---------------- */
+
+int psp_tex_ge_psm_row_bytes(int width, int psm)
+{
+    if (width <= 0) return 0;
+    switch (psm) {
+    case GU_PSM_T4:   return width >> 1;
+    case GU_PSM_T8:   return width;
+    case GU_PSM_5650:
+    case GU_PSM_5551:
+    case GU_PSM_4444: return width * 2;
+    case GU_PSM_8888: return width * 4;
+    default:          return 0;
+    }
+}
+
+int psp_tex_ge_can_swizzle(int width, int height, int psm)
+{
+    int row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
+    if (row_bytes < 16 || (row_bytes & 15) != 0) return 0;
+    if (height < 8 || (height & 7) != 0) return 0;
+    return 1;
+}
+
+static void dcache_wb_if_cached(const void *p, uint32_t bytes)
+{
+    uintptr_t addr = (uintptr_t)p;
+    /* Skip uncached mirror (0x40000000+) and direct EDRAM (0x04000000..0x04200000) */
+    if ((addr & 0x40000000u) != 0) return;
+    if (addr >= PSP_GE_EDRAM_BASE && addr < PSP_GE_EDRAM_BASE + PSP_GE_EDRAM_SIZE) return;
+    psp_dcache_writeback_range(p, bytes);
+}
+
+uint32_t psp_tex_ge_swizzle(const void *src, void *dst, int width, int height, int psm)
+{
+    const uint8_t *s = (const uint8_t *)src;
+    uint8_t *d = (uint8_t *)dst;
+    int row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
+    int bx, by, y, blocks_x, blocks_y;
+    uint32_t total;
+
+    if (!s || !d || !psp_tex_ge_can_swizzle(width, height, psm)) return 0;
+
+    blocks_x = row_bytes >> 4;
+    blocks_y = height >> 3;
+    total = (uint32_t)row_bytes * (uint32_t)height;
+
+    for (by = 0; by < blocks_y; by++) {
+        for (bx = 0; bx < blocks_x; bx++) {
+            const uint8_t *src_blk = s + ((by * 8) * row_bytes) + (bx * 16);
+            uint8_t *dst_blk = d + ((by * blocks_x + bx) * 128);
+            for (y = 0; y < 8; y++) {
+                memcpy(dst_blk + y * 16, src_blk + y * row_bytes, 16);
+            }
+        }
+    }
+
+    dcache_wb_if_cached(dst, total);
+    return total;
+}
+
+uint32_t psp_tex_ge_unswizzle(const void *src, void *dst, int width, int height, int psm)
+{
+    const uint8_t *s = (const uint8_t *)src;
+    uint8_t *d = (uint8_t *)dst;
+    int row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
+    int bx, by, y, blocks_x, blocks_y;
+
+    if (!s || !d || !psp_tex_ge_can_swizzle(width, height, psm)) return 0;
+
+    blocks_x = row_bytes >> 4;
+    blocks_y = height >> 3;
+
+    for (by = 0; by < blocks_y; by++) {
+        for (bx = 0; bx < blocks_x; bx++) {
+            const uint8_t *src_blk = s + ((by * blocks_x + bx) * 128);
+            uint8_t *dst_blk = d + ((by * 8) * row_bytes) + (bx * 16);
+            for (y = 0; y < 8; y++) {
+                memcpy(dst_blk + y * row_bytes, src_blk + y * 16, 16);
+            }
+        }
+    }
+
+    return (uint32_t)row_bytes * (uint32_t)height;
+}
+
+/* ---------------- CSM1 CLUT & PS2 alpha expansion ---------------- */
+
+uint8_t psp_tex_ge_alpha_expand(uint8_t ps2_alpha)
+{
+    unsigned v = ((unsigned)ps2_alpha * 255u + 64u) / 128u;
+    return (uint8_t)(v > 255u ? 255u : v);
+}
+
+unsigned psp_tex_ge_csm1_swap(unsigned idx)
+{
+    return (idx & ~0x18u) | ((idx & 0x08u) << 1) | ((idx & 0x10u) >> 1);
+}
+
+void psp_tex_ge_convert_clut(const uint32_t *src_clut, uint32_t *dst_clut_16aligned,
+                             int ncolors, int csm1_swap)
+{
+    int i;
+    if (!src_clut || !dst_clut_16aligned || ncolors <= 0) return;
+
+    for (i = 0; i < ncolors; i++) {
+        unsigned src_i = csm1_swap ? psp_tex_ge_csm1_swap((unsigned)i) : (unsigned)i;
+        uint32_t c = src_clut[src_i];
+        uint8_t a = psp_tex_ge_alpha_expand((uint8_t)(c >> 24));
+        dst_clut_16aligned[i] = (c & 0x00FFFFFFu) | ((uint32_t)a << 24);
+    }
+
+    dcache_wb_if_cached(dst_clut_16aligned, (uint32_t)ncolors * 4u);
+}
+
+void psp_tex_ge_upload_clut(const uint32_t *ge_clut_16aligned, int ncolors)
+{
+    unsigned mask;
+    int blocks;
+    if (!ge_clut_16aligned || ncolors <= 0) return;
+    mask = (ncolors <= 16) ? 0x0Fu : 0xFFu;
+    blocks = (ncolors + 7) >> 3;
+    psp_gu_clut_mode(GU_PSM_8888, 0u, mask, 0u);
+    psp_gu_clut_load(blocks, ge_clut_16aligned);
+}
+
+/* ---------------- Epoch-keyed cache & bind ---------------- */
+
+static uint8_t *ensure_ram_swz(PspGeTexSlot *s, uint32_t bytes)
+{
+    if (s->ram_swz_cap < bytes) {
+        uint8_t *nb = (uint8_t *)memalign(16, bytes);
+        if (!nb) return NULL;
+        free(s->ram_swz);
+        s->ram_swz = nb;
+        s->ram_swz_cap = bytes;
+    }
+    return s->ram_swz;
+}
+
+const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int height,
+                                int psm, int dirty_flag, int write_edram, int *out_swizzled)
+{
+    PspGeTexSlot *s;
+    int row_bytes, can_swz;
+    uint32_t bytes, aligned_bytes;
+
+    if (out_swizzled) *out_swizzled = 0;
+    if (slot < 0 || slot >= PSP_TEX_GE_MAX_TEX || !src_pix) return NULL;
+
+    row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
+    if (row_bytes <= 0 || height <= 0) return NULL;
+
+    bytes = (uint32_t)row_bytes * (uint32_t)height;
+    aligned_bytes = (bytes + 63u) & ~63u;
+    can_swz = psp_tex_ge_can_swizzle(width, height, psm);
+    s = &g_tex[slot];
+
+    if (g_last_port_epoch != port_tex_epoch) {
+        g_last_port_epoch = port_tex_epoch;
+    }
+
+    if (dirty_flag || !s->valid || s->dirty ||
+        s->src_pix != src_pix || s->width != width || s->height != height || s->psm != psm) {
+        s->src_pix = src_pix;
+        s->width = width;
+        s->height = height;
+        s->psm = psm;
+        s->voff = 0;
+        s->vbytes = aligned_bytes;
+        s->dirty = 0;
+        s->valid = 1;
+        s->tex_epoch = port_tex_epoch;
+
+        if (can_swz) {
+            uint8_t *ram = ensure_ram_swz(s, bytes);
+            if (ram) {
+                psp_tex_ge_swizzle(src_pix, ram, width, height, psm);
+                s->swizzled = 1;
+            } else {
+                dcache_wb_if_cached(src_pix, bytes);
+                s->swizzled = 0;
+            }
+        } else {
+            dcache_wb_if_cached(src_pix, bytes);
+            s->swizzled = 0;
+        }
+    }
+
+    if (out_swizzled) *out_swizzled = s->swizzled;
+
+    if (s->voff != 0u) {
+        g_log.hits++;
+        s->vused = g_vr_epoch;
+        return (const void *)(uintptr_t)(PSP_GE_EDRAM_BASE + s->voff);
+    }
+
+    g_log.misses++;
+    if (g_layout.tex_next + aligned_bytes <= g_layout.tex_top) {
+        const void *upload_src = (s->swizzled && s->ram_swz) ? (const void *)s->ram_swz : src_pix;
+        if (write_edram) {
+            void *dst_edram = (void *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED + g_layout.tex_next);
+            memcpy(dst_edram, upload_src, bytes);
+        }
+        s->voff = g_layout.tex_next;
+        s->vbytes = aligned_bytes;
+        s->vused = g_vr_epoch;
+        g_layout.tex_next += aligned_bytes;
+        g_log.bytes_uploaded += aligned_bytes;
+        g_log.edram_used = g_layout.tex_next - g_layout.tex_base;
+        return (const void *)(uintptr_t)(PSP_GE_EDRAM_BASE + s->voff);
+    }
+
+    g_vr_full = 1;
+    g_log.ram_fallbacks++;
+    return (s->swizzled && s->ram_swz) ? (const void *)s->ram_swz : src_pix;
+}
+
+const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncolors,
+                                    int is_t8, int dirty_flag, int do_gu_load)
+{
+    PspGePalSlot *p;
+    if (slot < 0 || slot >= PSP_TEX_GE_MAX_PAL || !src_clut || ncolors <= 0 || ncolors > 256) {
+        return NULL;
+    }
+
+    p = &g_pal[slot];
+    if (g_last_port_epoch != port_tex_epoch) {
+        g_last_port_epoch = port_tex_epoch;
+    }
+
+    if (dirty_flag || !p->valid || p->dirty ||
+        p->src_clut != src_clut || p->ncolors != ncolors || p->is_t8 != (is_t8 != 0)) {
+        p->src_clut = src_clut;
+        p->ncolors = ncolors;
+        p->is_t8 = (is_t8 != 0);
+        p->pal_epoch = port_tex_epoch;
+        p->dirty = 0;
+        p->valid = 1;
+
+        psp_tex_ge_convert_clut(src_clut, p->ge_clut, ncolors, p->is_t8);
+        g_log.clut_uploads++;
+    }
+
+    if (do_gu_load) {
+        psp_tex_ge_upload_clut(p->ge_clut, ncolors);
+    }
+    return p->ge_clut;
+}
+
+void psp_tex_ge_invalidate_tex(int slot)
+{
+    if (slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) {
+        g_tex[slot].dirty = 1;
+        g_tex[slot].voff = 0;
+    }
+}
+
+void psp_tex_ge_invalidate_pal(int slot)
+{
+    if (slot >= 0 && slot < PSP_TEX_GE_MAX_PAL && g_pal[slot].valid) {
+        g_pal[slot].dirty = 1;
+    }
+}
+
+void psp_tex_ge_invalidate_all(void)
+{
+    int i;
+    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+        if (g_tex[i].valid) {
+            g_tex[i].dirty = 1;
+            g_tex[i].voff = 0;
+        }
+    }
+    for (i = 0; i < PSP_TEX_GE_MAX_PAL; i++) {
+        if (g_pal[i].valid) {
+            g_pal[i].dirty = 1;
+        }
+    }
+}
+
+void psp_tex_ge_frame_end(int force_drop)
+{
+    int i;
+    uint32_t allocated = g_layout.tex_next - g_layout.tex_base;
+
+    if (g_vr_full && !force_drop) {
+        uint32_t used = 0;
+        for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+            if (g_tex[i].valid && g_tex[i].voff != 0u && g_tex[i].vused == g_vr_epoch) {
+                used += g_tex[i].vbytes;
+            }
+        }
+        /* Retain cache across frames while >= 50% of allocated EDRAM was used */
+        if (used * 2u >= allocated) {
+            g_vr_full = 0;
+        }
+    }
+
+    g_vr_epoch++;
+    g_log.epoch = g_vr_epoch;
+
+    if (!g_vr_full && !force_drop) return;
+
+    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+        if (g_tex[i].voff != 0u) {
+            g_tex[i].voff = 0u;
+            g_log.evictions++;
+        }
+    }
+    g_layout.tex_next = g_layout.tex_base;
+    g_log.edram_used = 0u;
+    g_vr_full = 0;
+}
+
+void psp_tex_ge_get_drawlog(PspGeDrawLog *out)
+{
+    if (out) *out = g_log;
+}
+
+void psp_tex_ge_reset_drawlog(void)
+{
+    uint32_t used = g_log.edram_used;
+    uint32_t cap = g_log.edram_cap;
+    uint32_t ep = g_log.epoch;
+    memset(&g_log, 0, sizeof(g_log));
+    g_log.edram_used = used;
+    g_log.edram_cap = cap;
+    g_log.epoch = ep;
+}
+
+static char *append_str(char *dst, char *end, const char *s)
+{
+    while (*s && dst < end) *dst++ = *s++;
+    return dst;
+}
+
+static char *append_u64(char *dst, char *end, uint64_t v)
+{
+    char tmp[24];
+    int n = 0;
+    do {
+        tmp[n++] = (char)('0' + (v % 10u));
+        v /= 10u;
+    } while (v != 0u);
+    while (n > 0 && dst < end) *dst++ = tmp[--n];
+    return dst;
+}
+
+int psp_tex_ge_format_drawlog(char *buf, size_t cap)
+{
+    char *p, *end;
+    if (!buf || cap == 0) return 0;
+    p = buf;
+    end = buf + cap - 1;
+    p = append_str(p, end, "DRAWLOG hits=");          p = append_u64(p, end, g_log.hits);
+    p = append_str(p, end, " misses=");             p = append_u64(p, end, g_log.misses);
+    p = append_str(p, end, " evictions=");          p = append_u64(p, end, g_log.evictions);
+    p = append_str(p, end, " ram_fallbacks=");      p = append_u64(p, end, g_log.ram_fallbacks);
+    p = append_str(p, end, " clut_uploads=");       p = append_u64(p, end, g_log.clut_uploads);
+    p = append_str(p, end, " bytes_uploaded=");     p = append_u64(p, end, g_log.bytes_uploaded);
+    p = append_str(p, end, " edram=");              p = append_u64(p, end, g_log.edram_used);
+    p = append_str(p, end, "/");                    p = append_u64(p, end, g_log.edram_cap);
+    p = append_str(p, end, " epoch=");              p = append_u64(p, end, g_log.epoch);
+    *p = '\0';
+    return (int)(p - buf);
+}

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "psp_entry.h"
+#include "psp_platform.h"
 
 PSP_MODULE_INFO("cvs2", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
@@ -102,29 +103,10 @@ void psp_mem_report(const char *when) {
     psp_log(b);
 }
 
-static volatile int exit_req, main_done;
-
-static int exit_cb(int a, int b, void *c) {
-    int i;
-    (void)a; (void)b; (void)c;
-    exit_req = 1;
-    for (i = 0; i < 100 && !main_done; i++)
-        sceKernelDelayThread(10000);
-    sceKernelExitGame();
-    return 0;
-}
-
-static int cb_thread(SceSize a, void *b) {
-    int cbid;
-    (void)a; (void)b;
-    cbid = sceKernelCreateCallback("exit", exit_cb, NULL);
-    sceKernelRegisterExitCallback(cbid);
-    sceKernelSleepThreadCB();
-    return 0;
-}
+static volatile int main_done;
 
 int main(int argc, char **argv) {
-    int t, rc;
+    int rc;
     char prev[224];
     SceUID fd;
 
@@ -138,9 +120,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    t = sceKernelCreateThread("cb", cb_thread, 0x11, 0x1000, 0, 0);
-    if (t >= 0) sceKernelStartThread(t, 0, 0);
-    scePowerSetClockFrequency(333, 333, 166);
+    psp_plat_init();
     pspDebugScreenInit();
 
     gpath(prev, sizeof prev, "cvs2_psp.prev.log");
@@ -156,6 +136,7 @@ int main(int argc, char **argv) {
     psp_prx_image_report();
     rc = cvs2_psp_run();
     main_done = 1;
+    psp_plat_mark_main_done();
     {
         char line[64];
         sniprintf(line, sizeof line, "[host] done rc=%d\n", rc);

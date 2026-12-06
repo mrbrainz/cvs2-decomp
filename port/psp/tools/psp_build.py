@@ -49,6 +49,7 @@ EXCLUDE_SHIMS = {
     'host_hal_batch',
     'host_fit',
     'host_asset',
+    'host_iso',
     'host_padscript',
     'host_mem',
     'host_clay',
@@ -441,7 +442,11 @@ def build_all(args):
         if s.stem in EXCLUDE_SHIMS:
             continue
         units[f'shim/{s.stem}'] = [s, out / 'shims' / f'{s.stem}.ll', out / 'shims' / f'{s.stem}.o', shim_flags, [], False]
-    psp_host_srcs = ['psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c', 'psp_memprofile.c', 'psp_mem.c']
+    psp_host_srcs = [
+        'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c',
+        'psp_memprofile.c', 'psp_mem.c',
+        'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c', 'psp_tex_ge.c',
+    ]
     if getattr(args, 'heapmap', False):
         psp_host_srcs.append('psp_heapmap.c')
     for h in psp_host_srcs:
@@ -449,19 +454,28 @@ def build_all(args):
         fl = [*game_flags, '-I', str(PSP_DIR / 'host')] if h == 'psp_main.c' else shim_flags
         units[f'host/{stem}'] = [PSP_DIR / 'host' / h, out / 'shims' / f'{stem}.ll', out / 'shims' / f'{stem}.o', fl, [], False]
 
+    fp_cc = PSP_DIR / 'cmake' / 'psp-fp-cc.pl'
+
     def compile_one(item):
-        src, ll, obj, flags, renames, _ = item
+        src, ll, obj, flags, renames, is_game = item
         if not renames and ll.exists() and obj.exists():
             if obj.stat().st_mtime >= src.stat().st_mtime and ll.stat().st_mtime >= src.stat().st_mtime:
                 return
         defs = [f'-D{k}={v}' for k, v in renames]
-        run([clang, *flags, *defs, '-S', '-emit-llvm', src, '-o', ll])
-        run([clang, *MIPS_O32_FLAGS, '-O2', '-c', ll, '-o', obj])
+        use_fp = is_game or src.stem in ('host_math', 'guest_main')
+        if use_fp:
+            ll_fp = ll.with_suffix('.fp.ll')
+            run([clang, *flags, *defs, '-Xclang', '-disable-llvm-passes', '-ffp-contract=off', '-S', '-emit-llvm', src, '-o', ll])
+            run(['perl', fp_cc, '--rewrite', ll, ll_fp])
+            run([clang, *MIPS_O32_FLAGS, '-O2', '-ffp-contract=off', '-c', ll_fp, '-o', obj])
+        else:
+            run([clang, *flags, *defs, '-S', '-emit-llvm', src, '-o', ll])
+            run([clang, *MIPS_O32_FLAGS, '-O2', '-c', ll, '-o', obj])
 
     pool = concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4)
     list(pool.map(compile_one, units.values()))
 
-    # 2. Compile newlib 1.9.0 single-precision libm
+    # 2. Compile newlib 1.9.0 single-precision libm (with psp-fp-cc.pl strict-FP pass)
     newlib_dir = PORT_DIR / 'third_party' / 'newlib' / 'newlib'
     libm_flags = [
         '-std=gnu89', '-w', '-O2', '-fno-builtin', '-fno-strict-aliasing', '-fwrapv',
@@ -477,7 +491,7 @@ def build_all(args):
 
     def compile_libm(pair):
         src, obj = pair
-        run([clang, *libm_flags, '-c', src, '-o', obj])
+        run(['perl', fp_cc, clang, *libm_flags, '-c', src, '-o', obj])
 
     list(pool.map(compile_libm, libm_jobs))
     libm_objs = [obj for _, obj in libm_jobs]
@@ -562,6 +576,24 @@ def build_all(args):
         '__real_puts', '__real_putchar',
         '__real_malloc', '__real_calloc', '__real_realloc', '__real_memalign', '__real_free',
         '__real_port_draw_triangle', '__real_port_draw_triangle_x',
+        '__real___truncdfsf2',
+        'vfpu_mat_mul', 'vfpu_mat_mul33', 'vfpu_mat_transpose',
+        'vfpu_vec_dot', 'vfpu_vec_cross', 'vfpu_vec_normalize',
+        'vfpu_vec_apply_mat', 'vfpu_vec_apply_mat33', 'vfpu_vec_apply_mat_trans',
+        'psp_disc_io_open', 'psp_disc_io_read', 'psp_disc_io_close', 'psp_disc_io_stats',
+        'psp_plat_init', 'psp_plat_exit_requested', 'psp_plat_suspended',
+        'psp_plat_sleep_asked', 'psp_plat_woke', 'psp_plat_mark_main_done',
+        'psp_plat_test_exit', 'psp_plat_ctrl_read', 'psp_plat_ctrl_peek',
+        'psp_plat_local_time', 'psp_plat_system_time_us',
+        'psp_plat_wait_vblank', 'psp_plat_vcount',
+        'gu_blend', 'gu_draw', 'gu_teximage', 'gu_texscale', 'psp_gu_copy_image',
+        'psp_gu_init', 'psp_gu_term', 'psp_gu_start', 'psp_gu_finish', 'psp_gu_sync',
+        'psp_gu_swap_buffers', 'psp_gu_display', 'psp_gu_draw_buffer', 'psp_gu_disp_buffer',
+        'psp_gu_depth_buffer', 'psp_gu_tex_mode', 'psp_gu_tex_func', 'psp_gu_tex_filter',
+        'psp_gu_tex_wrap', 'psp_gu_tex_flush', 'psp_gu_clut_mode', 'psp_gu_clut_load',
+        'psp_gu_alpha_func', 'psp_gu_depth_func', 'psp_gu_depth_mask',
+        'psp_gu_enable', 'psp_gu_disable', 'psp_gu_get_memory',
+        'psp_dcache_writeback_range', 'psp_dcache_writeback_invalidate_range',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
