@@ -600,7 +600,7 @@ Dhalsim's even standing normals are `back X` (`pl05_nml_p00` / `k00` pick the ev
 **Confirmed reasons left** (`NEVER_SET`): guard cancels (6PK only in blockstun) and counters (Geese atemi
 `pl16_sp13`, Todoh's catch `pl28_sp54` / `sp56` after the `pl28_sp52` wait) need P2 to attack, which the harness
 cannot do. Yun 2/35 on block: `pl2c_sp93` bounces off (hit_flag < 0, 2/33) and the catch runs only on hit.
-Shin Akuma 2/55 is still UNVERIFIED (step 2 of `pl2d_sp0e` is never written on the 22KK path).
+Shin Akuma 2/55 is still UNVERIFIED (step 2 of `pl2d_sp0e` is never written on the 22KK path). (D82 below: all measured.)
 
 Results (`framedata_measure --redo --chars 5,8,10,13,22,30,36,38,41,44,47`, then `--redo --chars 30` for the
 wait; old and new rescored against the same `--harness` export): hit measured 1,938 -> 1,979, block 1,291 -> 1,329,
@@ -617,6 +617,24 @@ D72 (crouch, jump) and D80 (standing) had already fixed the back-held inputs. Th
   79, so the `near` gaps are now 90, 80.
 
 Results (`--redo --chars 5` twice, then `--rescore`): hit measured 1,979 -> 1,984, block 1,329 -> 1,334, none worse.
+
+### Guard cancels and counters: P2 attacks (D82, 2026-12-06)
+**Harness** (port/tools/fd_harness.c / .py): a move's tokens after `|` are P2's pad, and for that move the dummy is
+HUMAN: `CS_Train_Work`+2 = 4 (the live training action, src/traininginit.c; Sys+0x12C[1] is only its copy and
+does nothing). `*w` holds a token until P1 is hit or guards. The runner's inputs are in `FOLLOWUP`. Needs a slice built
+since D82 (`make -C port fdmeasure` builds it).
+- **Guard cancels** (13 moves): `cmd_gc_check` (src/cmd.c) wants forward + a fresh MP+MK (`BTN_MM` 0x220) in blockstun.
+  P1 guards P2's LP and cancels 13 flips later, when P2 is neutral again: no counter hit, and P2 can guard.
+- **Counters** (src/dm.c, the defender frame's `DEF_ATTR_CNTR_*`): Geese's low atemi 2/8 catches 2LK; Todoh's Mind's
+  Eye Slingshot 2/28-30 catches an LP after its super freeze.
+- **Shin Akuma's 22PP / 22KK is a counter too**, which explains 2/55: its stances 2/52 and 2/53 carry attributes 17
+  and 18 (`DEF_ATTR_CNTR_ARMOR_HIGH` / `_LOW`), and catching an attack does `step++`, which starts the drop 2/54 and
+  the landing 2/55. Unattacked, `pl_suki_move` returns to neutral. P2 can guard the drop.
+
+Results (`--redo` of 5,10,11,14,19,22,26,27,29,35,39,40,45,47, then `--rescore`): hit measured 1,984 -> 2,002, block
+1,334 -> 1,347, none worse; 360 moves take harness timing (was 349). Guard cancels made of several animations (Bison,
+Sakura, Morrigan, Ryo, Vice, Benimaru, King) now have whole-move totals. Geese's and Todoh's catches cannot be
+guarded (`not guarded`). `NEVER_SET` is down to Yun 2/35 on block (hit only). The fd_harness check (D12, D68) is equal.
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).

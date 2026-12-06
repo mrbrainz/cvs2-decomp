@@ -123,7 +123,10 @@ DISTS = {'near': 90, 'close': 40}         # P2 pos_x - P1 pos_x; 'near' must sta
 
 
 def encode(inp):
-    """'6,2,3+LP' -> hex masks for PORT_FD_INPUT, one game frame each; '*N' repeats a token, '0x..' is a raw mask."""
+    """'6,2,3+LP' -> hex masks for PORT_FD_INPUT, one game frame each; '*N' repeats a token, '0x..' is a raw mask. D82:
+    '*w' holds it until P1 is hit or guards; tokens after '|' are P2's pad (its own forward = 6), P2 being HUMAN."""
+    if '|' in inp:
+        return '|'.join(encode(x) for x in inp.split('|'))
     out = []
     for tok in inp.split(','):
         rep = ''

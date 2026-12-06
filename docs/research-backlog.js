@@ -217,26 +217,6 @@
     "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
     "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
-   },
-   {
-    "id": "D82",
-    "order": 226.4,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D80"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Follow-ups, Deadly Raves and air supers measured (D80))",
-     "tools/framedata_measure.py (NEVER_SET)",
-     "port/tools/fd_harness.py (run_moves)"
-    ],
-    "title": "Frame data: P2-attacks harness mode for guard cancels and counters",
-    "description": "D80 left only sides that need the opponent to attack: guard cancels 6PK (P1 must be in blockstun: 5/2/46, 10/2/57-58, 11/2/0, 14/2/49, 19/2/94, 26/2/79, 27/2/59, 29/2/79-80, 35/2/41, 39/2/37, 47/2/44) and counters (Geese atemi 22/2/8 pl16_sp13, Todoh catch 40/2/28-30 pl28_sp54/sp56 after the pl28_sp52 wait). Add a harness mode where P2 attacks (training dummy action Sys+0x12D = 4 HUMAN and a P2 pad script, or Sys+0x12C[slot] = 3 CPU; settings from pause menu 07, p07_str 0x39E2F0) and a FOLLOWUP-style plan that presses P1's input when P1 enters blockstun or while P2's attack is active, then --redo those characters. Also try Shin Akuma 2/55 (pl2d_sp0e step 2 after the 22KK teleport, UNVERIFIED what sets it: possibly a counter too). The C harness side (port/tools/fd_harness.c, boot_slice) needs the Port / Game slice / build row.",
-    "done_when": "Each guard cancel and counter in NEVER_SET is measured or has a confirmed reason with an address; Shin Akuma 2/55 measured or its cause confirmed; no measured side gets worse (try/scratch/d77/worse.py).",
-    "origin": "D80 close (2026-12-06)."
    }
   ],
   "completed_ids": [
@@ -311,7 +291,8 @@
    "D78",
    "D79",
    "D80",
-   "D81"
+   "D81",
+   "D82"
   ]
  },
  "archive": "archive/research-backlog-done.js"
