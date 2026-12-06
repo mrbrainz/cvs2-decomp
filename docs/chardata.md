@@ -348,7 +348,7 @@ try/framedata_measured.json from those logs with the current definitions and re-
 
 | | timing = export | advantage = export |
 |---|---|---|
-| hit | 1,341 → **1,469** | 807 → **832** of 1,106 |
+| hit | 1,341 → **1,469** | 807 → **832** of 1,106 (D76 888, D77 **917**) |
 | block | 841 → **956** | 919 → **962** of 1,164 |
 
 **Fixed**
@@ -380,6 +380,27 @@ try/framedata_measured.json from those logs with the current definitions and re-
   `knockdown` fields only). `knockdown_exit` with kind 14 agrees with the original MIPS of `pl_dm40..45` (session 51's
   interpreter, try/scratch/d76/trip_check.py) for every launch value trip boxes use (1, 5, 7, 23, 70) × 48 defenders:
   240/240.
+- **E: the other knockdown and launch reactions** (export, D77). `pl_dm_init0_jmp__2264` 0x3922E0 by def+0x187:
+  0x0D 13 `dm_set_down` → 13 `dm_down0` (0x186 = 4; first anim `dm_down0_tbl` 0x3CFF30[def+0x18B] while 0x18B ≤ 0xF,
+  else `damage_tbl[13]`), 21 `dm_set_fdown` → `dm_dfire` and 26 `dm_set_guru` → `dm_guru` (0x186 = 4,
+  `dm_down_init`; fire_set / pl_spin_sd are effects and sound) all run the `pl_dm40..45` chain, so they only needed
+  `KNOCKDOWN_187` entries and their first animation. 12 `dm_set_tobi` goes to `dm_set_down` (13) when ATKBOX+0x13 ≠ 0
+  (every measured case, e.g. Eagle golf) and otherwise to `dm_tobi` (0x186 = 3): `pl_dm30` sets frm_time 1 and
+  `dm_rate_set` 0, `pl_dm31` falls (anim steps only while vel_y < 0) and calls `move1_exit_set` on landing: the
+  defender lands on its feet (4 boxes: Rugal and God Rugal close HK, Kim close HP and its shared copy; none measured on that box: Rugal
+  close HK connects with its first, hitstun box). 30
+  `dm_set_sleep` → `dm_sleep` (0x186 = 7): `pl_dm70` sets timer 0x1E, `pl_dm71` counts it, then 0x186 = 4, step 4,
+  down_timer + 8 and `pl_dm44/45`; it never runs `pl_dm42/43`, so no SAFE FALL or +15 (those fields equal the plain
+  value). `down_timer` (0x1B0) is s8: ground time 126 + 8 wraps negative and the defender gets up at once (5 dm_guru
+  boxes), now modelled. 16 `dm_set_hbokki` (and 17 `bbokki`) is hitstun (`dm_normal`, HEAD_H / BODY_H, crouch cleared)
+  and needs no model: it skips `dm_set_h_back`, and all 9 such boxes with ATKBOX+0x13 = 0 are strength ≥ 3, where the
+  export's counter and air-attacker cases do not apply. Checks: `knockdown_exit` agrees with the original MIPS
+  (try/scratch/d77/react_check.py, from D76's interpreter, calling `pl_dm<0x186><step>`) for every (kind, launch,
+  ground time) the export's boxes use × 48 defenders, 5,376/5,376, and the tobi path for 61 launches × 48, 2,928/2,928.
+  29 hit sides now equal (Honda f+HK +59, Kyo f+HP +61, Mai Ryuuenbu +62, Yamazaki sp_yaki +40/+43/+44, Eagle golf,
+  Dan Koryuken, Honda f_zutuki M, Cammy asn, Maki and Chang specials, Geese f+HP, Hibiki far MK, Yun close MK and far HK), none worse (hit advantage 888 → 917 of 1,106);
+  432 exported moves change (advantage, knockdown and adv_counter fields only; adv_counter goes null on a first
+  knockdown box as in D68).
 
 **Open** (after the fixes; sides)
 
@@ -389,7 +410,8 @@ try/framedata_measured.json from those logs with the current definitions and re-
 | A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record for those moves |
 | E? own animation, code-driven specials (Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu) | 39 | 37 | per-handler trace; UNVERIFIED which side is wrong |
 | E? super-freeze moves in their own animation (Sakura and Dan supers +20 to +30 total) | 11 | 11 | how the runner's freeze count meets super freeze; UNVERIFIED |
-| E other launch/knockdown reactions not modelled (D77, after D76): 0x0D 12 `dm_set_tobi`, 13 `dm_set_down`, 16 `dm_set_hbokki`, 21 `dm_set_fdown`, 26 `dm_set_guru`, 30 `dm_set_sleep` (Honda/Kyo command normals, Mai Ryuuenbu, Eagle, Yamazaki) | 37 | – | same |
+| A? a later box connected: the harness value is that box's knockdown value against Kyo, which the check only offers for the first knockdown box (Vega f+HK +58, Yun far MK +79; D77) | 2 | – | none (check definition) |
+| E? multi-hit knockdowns whose later hits land on an airborne defender (Ken Shoryuken M/H, Sagat Tiger Uppercut H, Rugal Genocide Cutter M/H, Ryo Zanretsuken L, Mai Kagerou H, Athena f+MK, Orochi Iori super L; 1 to 14 frames off the last box) and Terry Crack Shoot H (hitstun, 0x0D 16) | 11 | – | the airborne reaction (dm_set for an airborne defender) per move |
 | A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 31 | – | none (definition) |
 | E? multi-hit moves where not every hit connected as the export assumes (Akuma/Evil Ryu Shoryuken) | 10 | 4 | per move |
 | E? single hit, unexplained (Chang far MK, Yun / Rolento f+MK, Raiden close/far HK, Ryo Tenchi) | 5 | 3 | per move |

@@ -166,6 +166,20 @@ class StunMeterGuard(unittest.TestCase):
         self.assertEqual(m["knockdown"]["reaction"], "dm_ashi")
         self.assertEqual(m["knockdown"]["adv_hit_last"]["by_defender"]["KYO"], 42)
 
+    def test_other_knockdown_reactions(self):  # D77: native harness values vs Kyo; MIPS check try/scratch/d77
+        for (ch, kind, no), reaction, kyo in (((6, 3, 30), "dm_down0", 59),   # Honda f+HK: 0x0D 13 dm_set_down
+                                              ((16, 3, 33), "dm_down0", 61),  # Kyo f+HP
+                                              ((35, 2, 15), "dm_down0", 52),  # 0x0D 12, ATKBOX+0x13 1 -> dm_set_down
+                                              ((20, 2, 4), "dm_dfire", 62),   # Mai Ryuuenbu L: 21 dm_set_fdown
+                                              ((23, 2, 37), "dm_sleep", 40)):  # Yamazaki: 30 dm_set_sleep
+            k = self.move(ch, kind, no)["knockdown"]
+            self.assertEqual((k["reaction"], k["adv_hit_last"]["by_defender"]["KYO"]), (reaction, kyo))
+        k = self.move(23, 2, 37)["knockdown"]  # dm_sleep skips pl_dm42/43: no quick rise, no +15
+        self.assertEqual(k["safe_fall"]["min"], k["adv_hit_last"]["min"])
+        self.assertEqual(k["tactical_recovery"]["min"], k["adv_hit_last"]["min"])
+        k = self.move(25, 3, 10)["knockdown"]  # 0x0D 12, ATKBOX+0x13 0: dm_tobi lands on its feet (pl_dm30/31)
+        self.assertEqual((k["reaction"], k["adv_hit_last"]["by_defender"]["KYO"]), ("dm_tobi", 5))
+
     def test_special_start_meter(self):  # pl00_sp00: super_add(wk, 4); hadoken traced live
         self.assertEqual(self.move(0, 2, 0)["meter_start"], 4)
         self.assertEqual(self.move(0, 2, 25)["meter_start"], 0)  # Shinku Tatsumaki: super, no super_add
