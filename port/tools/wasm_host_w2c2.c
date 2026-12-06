@@ -62,6 +62,7 @@ void i3_env23_X5FX5FhandleX5FstackX5Foverflow(wasmModuleInstance *i, U32 a0) { (
 U32 i3_env18_portX5FsndX5FhostX5Fpush(wasmModuleInstance *i, U32 p, U32 n) { (void)i; return (U32)nh_snd_push(p, n); }
 /* P160: frame import (reports) */
 void i3_env15_portX5FhostX5Fframe(wasmModuleInstance *i, U32 f) { (void)i; nh_frame(f); }
+void i3_env17_portX5FhostX5Fpresent(wasmModuleInstance *i, U32 p, U32 w, U32 h) { (void)i; nh_present(p, w, h); }   /* P208 */
 /* P190: pad import */
 U32 i3_env18_portX5FpadX5FhostX5Fread(wasmModuleInstance *i, U32 p) { (void)i; return (U32)nh_pad_read(p); }
 U32 i3_env20_portX5FhalX5FhostX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, F32 s, F32 sy, U32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }

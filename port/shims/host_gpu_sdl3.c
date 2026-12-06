@@ -1023,6 +1023,13 @@ int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out) {
     return 1;
 }
 
+/* P208: draws are only recorded until s_end_frame, so between frames the target holds the last one presented. */
+void *port_hal_sdl3_last_frame(int *w, int *h) {
+    if (!dev || !rt || !s_depth_valid) return NULL;
+    *w = tw_; *h = th_;
+    return rt;
+}
+
 static const PortHalGpu sdl3_gpu = {
     "sdl3-gpu", s_create, s_destroy, drv_name, s_tex_create, s_tex_update, s_tex_destroy, s_begin_frame, s_draw, s_end_frame,
 };

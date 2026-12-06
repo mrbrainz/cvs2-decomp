@@ -157,8 +157,10 @@ uint32_t nh_clock_time_get(uint32_t clock, uint64_t precision, uint32_t out) {
 }
 /* the guest's wait for its frame tick (tools/wasm_sleep.js under node) */
 void nh_sleep_ms(double ms) {
+    static int no_pace = -1;   /* P208: PORT_NO_PACE=1 skips the 60 Hz waits (a report's replay, headless) */
     struct timespec t;
-    if (!(ms > 0)) return;
+    if (no_pace < 0) { const char *e = getenv("PORT_NO_PACE"); no_pace = e && *e == '1'; }
+    if (!(ms > 0) || no_pace) return;
     t.tv_sec = (time_t)(ms / 1e3);
     t.tv_nsec = (long)((ms - (double)t.tv_sec * 1e3) * 1e6);
     while (nanosleep(&t, &t) && errno == EINTR) {}

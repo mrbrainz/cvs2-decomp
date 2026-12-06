@@ -154,6 +154,20 @@ int nh_window_state(int *w, int *h, int *fullscreen) {
 #endif
 }
 
+/* P208: the last frame the GPU drew (RGBA8, malloc'd, at the render scale), read back only when a report asks; NULL
+   without one. Any thread: it records its own command buffer. */
+uint32_t *nh_gpu_last_frame(int *w, int *h) {
+#ifdef PORT_HAVE_SDL3_GPU
+    void *t = gpu ? port_hal_sdl3_last_frame(w, h) : NULL;
+    uint32_t *px = t ? malloc((size_t)*w * *h * 4) : NULL;
+    if (px && !port_hal_sdl3_download(t, *w, *h, px)) { free(px); px = NULL; }
+    return px;
+#else
+    (void)w; (void)h;
+    return NULL;
+#endif
+}
+
 /* P160: the player's error and report dialog (wasm_host_player.c); stderr already has the message. */
 void nh_error_dialog(const char *message) {
 #ifdef PORT_HAVE_SDL3_GPU

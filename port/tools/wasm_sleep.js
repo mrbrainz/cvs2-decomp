@@ -17,6 +17,7 @@ addToLibrary({
     port_pad_host_read: (out) => -1,
     // P160: the frame import (port/tools/boot_slice.c): the native host's freeze watchdog and reports; node: none.
     port_host_frame: (frame) => {},
+    port_host_present: (rgba, w, h) => {},   // P208
     port_host_sleep: (ms) => {
         if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     },

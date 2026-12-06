@@ -68,10 +68,14 @@ void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);
 int32_t nh_snd_push(uint32_t pcm, uint32_t frames);
 /* P190: pad import (wasm_host_pad.c) */
 int32_t nh_pad_read(uint32_t out);
+void nh_pad_report(const char *dir);          /* P208: pad.txt and sticks.txt of the session */
 
 /* P160: player settings and reports (wasm_host_player.c) */
 void nh_player_init(int *argc, char **argv);   /* takes the host's options out of argv; may exit */
 int nh_player_mode(void);
+int nh_reports_on(void);                       /* P208: PORT_NO_REPORTS not set */
+uint32_t *nh_gpu_last_frame(int *w, int *h);   /* P208 (wasm_host_hal.c) */
+void nh_present(uint32_t rgba, uint32_t w, uint32_t h);   /* import port_host_present */
 void nh_install_crash_handlers(void);
 void nh_frame(uint32_t frame);                 /* import port_host_frame */
 const char *nh_report(const char *kind, const char *message);
