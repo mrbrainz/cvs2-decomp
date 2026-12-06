@@ -69,41 +69,24 @@
   ],
   "activities": [
    {
-    "id": "P108",
-    "order": 11,
-    "phase": "Q9",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [
-     "P93"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Idle vsync wait (P93) and no IOP modules (P109)"
-    ],
-    "title": "Live pad check with no IOP modules loaded",
-    "description": "P109 made the default run load no pad or memory-card IRX modules (PADMAN, SIO2MAN, MCMAN, MCSERV skipped). Scripted input and the card create/load path were verified (port/recomp/README.md), but nobody has played with real controllers on this build. Run the cvs2 player with two controllers and the keyboard.",
-    "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison.",
-    "category": "Testing"
-   },
-   {
     "id": "P131",
     "order": 21,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
     "depends": [
-     "P97"
+     "P206"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/recomp/README.md Disc image (P97)",
-     "docs/cvs2-pro-survey.md"
+     "port/shims/host_iso.c and the native disc check from P206",
+     "docs/cvs2-pro-survey.md",
+     "the recomp's check, removed in P202: git show d4da66e3:port/recomp/disc_image.cpp"
     ],
     "title": "Recognise a CvS2 Pro patched image as a known variant",
-    "description": "P97 identifies the retail Redump image by SHA-256 and refuses any other SLUS_202.46. The CvS2 Pro patch (CvS2PRO/Capcom vs SNK 2 Pro.xdelta, P28) changes both the ELF and 41 AFS02 entries, so a Pro image gets the generic 'not the retail executable' error. Apply the patch to the user's ISO in gitignored scratch (needs xdelta3: ask the user before installing), record the Pro ELF, AFS02 and image SHA-256 in port/recomp/disc_image.cpp, and give a Pro image its own message (the build runs the retail code only; behaviour of Pro data on retail code UNVERIFIED). Delete the patched image afterwards.",
-    "done_when": "A Pro patched image is named as CvS2 Pro in the error dialog or log; the hashes are recorded with their source; no patched data is kept or committed.",
-    "note": "2026-11-26: moved from Ready to Backlog by the user (P89 first)."
+    "description": "P206 identifies the retail Redump image natively and refuses any other SLUS_202.46. The CvS2 Pro patch (CvS2PRO/Capcom vs SNK 2 Pro.xdelta, P28) changes both the ELF and 41 AFS02 entries, so a Pro image gets the generic refusal. Apply the patch to the user's ISO in gitignored scratch (needs xdelta3: ask the user before installing), record the Pro ELF, AFS02 and image SHA-256 in the native disc check (player and launcher), and give a Pro image its own message (the native game runs the retail code; Pro play is the cvs2-pro gameplay plugin, P188). Delete the patched image afterwards.",
+    "done_when": "A Pro patched image is named as CvS2 Pro in the native player's log and the launcher; the hashes are recorded with their source; no patched data is kept or committed.",
+    "note": "2026-11-26: moved from Ready to Backlog by the user (P89 first). 2026-12-06 (P203): rescoped from the recomp's disc_image.cpp (P97) to the native check (depends P206)."
    },
    {
     "id": "P100",
@@ -118,12 +101,12 @@
     "read": [
      "port/shims/host_pad.c",
      "port/tools/wasm_host_hal.c",
-     "port/recomp/README.md Live input (P06)"
+     "git show d4da66e3:port/recomp/README.md \"Live input (P06)\""
     ],
     "title": "Controller and keyboard input: gamepads, six-button layout, remapping, hot-plug",
     "description": "Native program (user 2026-12-04: new features native only). After P190's basic keyboard and gamepad input: SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the native settings file (P160), and analog stick as d-pad. P201 (2026-12-06): also the input=both|keyboard|gamepad choice the recomp kept in game.ini (natively only the PORT_INPUT variable today); the recomp's audio=on|off key is dropped.",
     "done_when": "In the native program, two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays (paritytest, fdtest) are unchanged.",
-    "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96)."
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96). 2026-12-06 (P203): recomp ref points at d4da66e3."
    },
    {
     "id": "P88",
@@ -139,11 +122,14 @@
     "read": [
      "docs/chardata.md",
      "tools/framedata.py export --json",
-     "port/recomp/README.md First fight loop (P68)"
+     "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
+     "port/tests/pads/sweep/",
+     "docs/native-port.md \"Native player config and reports (P160)\""
     ],
     "title": "Character sweep: every selectable fighter performs its specials and supers",
-    "description": "Use the P87 harness and tools/framedata.py move lists to drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2. This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
-    "done_when": "Each character's script runs to completion without Unimplemented or STALL with identical hashes on two runs; any wrong sprite, effect or sound is filed as a ticket with the replay attached.",
+    "description": "Drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2, on the native game with PORT_BOOT_PAD scripts built from tools/framedata.py move lists (pads beside port/tests/pads/sweep). This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
+    "done_when": "Each character's script runs to completion natively with no trap or freeze report and identical PORT_BOOT_STATE_HASH traces on two runs; any wrong sprite, effect or sound is filed as a ticket with the pad script attached.",
+    "note": "2026-12-06 (P203): rescoped from the recomp sweep harness (P87) to the native game.",
     "category": "Testing"
    },
    {
@@ -202,12 +188,14 @@
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/recomp/README.md Stage and groove sweep (P87)",
-     "tools/recomp_sweep_pads.py"
+     "port/tests/pads/sweep/",
+     "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
+     "tools/recomp_sweep_pads.py checks, removed in P202 (git show d4da66e3:tools/recomp_sweep_pads.py)"
     ],
     "title": "Sweep stages 8 and 9 (locked in VS)",
-    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to the sweep.",
-    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented.",
+    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to port/tests/pads/sweep and run it on the native game.",
+    "done_when": "Stages 8 and 9 each have a sweep pad that runs natively twice with identical PORT_BOOT_STATE_HASH traces and reaches round 1 over, a super and the groove markers (the checks recomp_sweep_pads.py made), with the unlock route documented.",
+    "note": "2026-12-06 (P203): rescoped from tools/recomp_sweep_pads.py (removed) to native runs.",
     "category": "Testing"
    },
    {
@@ -219,13 +207,14 @@
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md (Parity with the recomp, Every mode)",
-     "port/tools/parity.py"
+     "docs/native-port.md (Parity baselines, Every mode)",
+     "port/tools/parity.py",
+     "try/parity_baseline"
     ],
     "title": "Native x86-64 Linux and Windows determinism validation",
     "description": "Replay the P68 script and the mode sweep (port/tools/mode_sweep.sh) with the native program on real Linux and Windows x86-64 hosts or x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and fight-node hashes (PORT_BOOT_STATE_HASH) against the macOS arm64 native run.",
     "done_when": "Native Linux x86-64 and Windows x86-64 runs reach the fight and match the macOS state hashes over the full scripted loop and the mode sweep; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
-    "note": "2026-12-04: rescoped from recomp probe builds to the native program.",
+    "note": "2026-12-04: rescoped from recomp probe builds to the native program. 2026-12-06 (P203): read ref points at the Parity baselines section.",
     "category": "Testing"
    },
    {
@@ -253,17 +242,18 @@
     "size": "S",
     "status": "Backlog",
     "depends": [
-     "P95",
-     "P96",
-     "P102"
+     "P208",
+     "P209"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "docs/archive/port-backlog-done.js P54 note"
+     "docs/archive/port-backlog-done.js P54 note",
+     "docs/native-port.md \"Native player config and reports (P160)\""
     ],
     "title": "Recorded playtest sessions and bug triage",
-    "description": "Scripted sweeps miss timing-dependent bugs (P54 was found live). Hold recorded user playtests on the game target at full speed (arcade runs, versus with two pads, long sessions); every glitch becomes a ticket with its P102 report, fixes are checked by replaying the recording.",
+    "description": "Scripted sweeps miss timing-dependent bugs (P54 was found live). Hold recorded user playtests on the native player at full speed (arcade runs, versus with two pads, long sessions) with PORT_PAD_RECORD (P209); every glitch becomes a ticket with its native report (P208), fixes are checked by replaying the recording.",
     "done_when": "At least three hours of recorded play are triaged, every defect found has a ticket, and no open defect blocks finishing an arcade run.",
+    "note": "2026-12-06 (P203): rescoped from the recomp game target to the native player; depends P208, P209 in place of P95, P96, P102.",
     "category": "Testing"
    },
    {
@@ -321,17 +311,18 @@
     "phase": "Q2",
     "size": "M",
     "status": "Backlog",
-    "depends": [
-     "P03"
-    ],
+    "depends": [],
     "row": "Port / Render/draw",
     "read": [
+     "tools/pcsx2_frames.py",
+     "tools/state_diff.py",
+     "docs/native-port.md \"Parity baselines\" (PORT_BOOT_SHOTS, PORT_BOOT_RAMDUMP)",
      "port/FLIB.md render sections"
     ],
     "title": "Frame compare against PCSX2",
-    "description": "Compare recomp frames (title, menu, char select) with PCSX2 screenshots/GS dumps at the same state.",
-    "done_when": "Per-screen diff report; mismatches listed with the responsible shim.",
-    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report.",
+    "description": "Compare native frames (title, menu, char select) with PCSX2 screenshots at the same state, synced by the rule in the note (k flips after Sys[1..3] first equals a,b,c), the native side from PORT_BOOT_SHOTS. tools/pcsx2_frames.py and tools/state_diff.py still describe the recomp probe (CVS2_PROBE_PNG_AFTER, its RAM dumps): point their native side at the native game (PORT_BOOT_SHOTS, PORT_BOOT_RAMDUMP[_FRAMES]); state_diff.py compares native dumps with PCSX2 RAM. Native need not match the PS2 where it does better (448 progressive): report differences, don't force them.",
+    "done_when": "pcsx2_frames.py and state_diff.py name only the native game; a per-screen diff report (title, menu, char select) native vs PCSX2, each mismatch listed with the responsible shim or marked intended.",
+    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report. 2026-12-06 (P203): rescoped from recomp frames to the native game (P03 dependency dropped: it was the recomp side). The PCSX2 capture steps above still apply.",
     "category": "Testing"
    },
    {
@@ -578,21 +569,23 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P144",
      "P120",
      "P121",
      "P122",
-     "P123"
+     "P123",
+     "P198",
+     "P199"
     ],
     "row": "Port / Render/draw",
     "read": [
      "assets/hd/catalogue.json",
-     "port/recomp/README.md (P87-P89 sweeps)"
+     "port/tests/pads/sweep/ and port/tests/pads/modes/",
+     "docs/plugins.md (texture packs)"
     ],
     "title": "4K acceptance: full HD pack in every mode",
-    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full HD pack plus the 4K upscale render plugin (character sprites are not in the pack; they draw through the plugin's nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
-    "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
-    "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 pads, port/tests/pads) on the native game at 4K with the full HD pack (P198) and the 4K CRISP video setting (P199, which replaced the retired 4K upscale render plugin; character sprites are not in the pack and draw with its nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
+    "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off and 1X/NATIVE still match the P68 baseline.",
+    "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-06 (P203): rescoped to the native game with P198/P199 (render plugin retired); P144 dropped from depends (Done, recomp pack path).",
     "category": "Testing",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
@@ -668,16 +661,15 @@
     ],
     "row": "Port / Render/draw",
     "read": [
-     "docs/native-port.md sections 4 and 5",
+     "docs/native-port.md sections 2 (Native picture, Native fight) and \"Parity baselines\"",
+     "try/parity_baseline (manifest.json; frozen frames: title 8, p68 7, one per mode)",
      "port/FLIB.md",
-     "port/README.md",
-     "docs/plugins.md",
-     "docs/archive/port-backlog-done.js P144 note"
+     "port/README.md"
     ],
-    "title": "Native picture acceptance: title, menus and a fight against recomp frames",
-    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared.",
-    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
-    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650. 2026-12-05: render plugins and texture packs split out to P198 (user asked for their own ticket).",
+    "title": "Native picture acceptance: title, menus and a fight against the frozen baseline frames",
+    "description": "Compare native title, menu and fight frames with the frozen frames in try/parity_baseline (P200: 8 title, 7 P68 fight, one per mode, recorded from the recomp before P202), and close any remaining fl*/pl* stub or hole the game calls. Known differences (P195: about 34k pixels at sprite edges in the fight, thin tile-seam lines, a paler Ryu) are fixed or recorded as intended; native need not match where it does better.",
+    "done_when": "Every baseline frame is compared with the native frame of the same flip (script, report under try/scratch); each difference is fixed, ticketed or recorded as intended in docs/native-port.md; no game-called fl*/pl* function is a stub or a hole.",
+    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650. 2026-12-05: render plugins and texture packs split out to P198 (user asked for their own ticket). 2026-12-06 (P203): rescoped from live recomp frames to the P200 frozen baseline frames.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
@@ -695,12 +687,12 @@
      "docs/plugins.md (texture packs)",
      "docs/native-port.md section 3 (Native frames on the host renderer; macOS app and launcher)",
      "port/tools/wasm_host_hal.c",
-     "port/recomp/texpack.cpp",
      "the recomp's pack loader and PNG reader, removed in P202: git show d4da66e3:port/recomp/texpack.cpp (also texpack.h, png_read.cpp, png_read.h, test_texpack.cpp, gs_gpu.cpp scale2x and tile hash)"
     ],
     "title": "Native game applies HD texture packs",
-    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) are read only by the recomp player (port/recomp/texpack.cpp), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader move from port/recomp (texpack.cpp, png_read.cpp) into the native host as C, the only copy once the recomp is removed (P202). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings). P201 (2026-12-06): tools/hd_pack_index.py and hd_test_pack.py name the recomp's tile hash and scale2x (texpack.cpp, gs_gpu.cpp): point them at the native copy; test_plugins.cpp and test_texpack.cpp move with the loader.",
+    "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) were read only by the recomp player (texpack.cpp, removed in P202), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader are rewritten in the native host as C from the recomp's (git show d4da66e3, see read refs). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings). P201 (2026-12-06): tools/hd_pack_index.py and hd_test_pack.py name the recomp's tile hash and scale2x (texpack.cpp, gs_gpu.cpp): point them at the native copy; test_plugins.cpp and test_texpack.cpp move with the loader.",
     "done_when": "With the launcher, enabling the HD texture pack at 4X in Options > VIDEO (P199) draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
+    "note": "2026-12-06 (P203): recomp paths point at d4da66e3.",
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
    {
@@ -720,50 +712,13 @@
      "port/tools/wasm_host_hal.c",
      "docs/plugins.md (render: render_scale, texture_filter modes)",
      "port/launcher/src/lib.rs",
-     "port/recomp/game_config.cpp (render_scale fit rule, to move native)"
+     "the recomp's render_scale fit rule, removed in P202: git show d4da66e3:port/recomp/game_config.cpp"
     ],
     "title": "Render scale and texture filters in the game's Options (VIDEO); the render plugin kind is retired",
-    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. The recomp is not changed (it is being removed, P202). (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
+    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
     "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player and the launcher with the retirement message; tests: launchertest (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
+    "note": "2026-12-06 (P203): recomp ref points at d4da66e3.",
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
-   },
-   {
-    "id": "P203",
-    "order": 78.73,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P201"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/port-backlog.js, docs/research-backlog.js D50, docs/tech-debt.js TD-113 (tickets naming the recomp)"
-    ],
-    "title": "Rescope or close the tickets that depend on the recomp",
-    "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. On 2026-12-05 these open tickets named the recomp: P04, P15, P22, P63, P88, P100, P103, P105, P106, P107, P108, P124, P129, P131, P145, P146, P154, P183, P191, P192, P193, P198, P199, D50, TD-113. Rescope each to the native port and the P200 baselines, or close it Won't fix when it only served the recomp (for example P183, aligning native load latency to the recomp); the user confirms closures.",
-    "done_when": "No open ticket depends on the recomp running; each changed ticket has a dated note; backlog check passes.",
-    "origin": "User 2026-12-05: remove the recomp."
-   },
-   {
-    "id": "P183",
-    "order": 78.96,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P177"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Every mode (P157), After loads (P177)",
-     "port/tools/mode_sweep.sh"
-    ],
-    "title": "Parity aid: native load and card latency follow the recomp so mode traces stay aligned past loads",
-    "description": "After P177 the native run differs from the recomp only by I/O latency: host reads and card writes finish at once, the recomp's CRI ADXF/sceCd HLE takes frames (arcade/groove_edit from 17134, survival every fight from 1103, vs_replay_save 5639-5646). The frame-timed pad scripts then play different fights, so parity checks nothing after the first load. Add an off-by-default test aid (like PORT_BOOT_ONE_HP) that keeps the native load queue (load_w busy, 0x470450+5) and card save busy for the recomp's frame count, e.g. from a per-flip busy column the probe writes to its trace. It must not change the default native timing.",
-    "done_when": "With the aid, mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each new difference is a game difference filed as its own ticket.",
-    "category": "Testing",
-    "origin": "P177 (2026-12-02, user: close and file)"
    },
    {
     "id": "P159",
@@ -844,8 +799,8 @@
     ],
     "title": "PSP: Native Allegrex FPU rounding, strict-FP IR pass, o32 libm and VFPU math",
     "description": "Run guest float arithmetic directly on the Allegrex hardware FPU instead of ee_float_ir.py double soft-float helpers (which cost 6-38 ms/frame on PSP): configure FCSR RM=1 (round toward zero) + FS=1 (flush denormals) and clear FPU exception trap enables (0x1F80 | 0x3F000) on every thread via psp_fpu_init() (PSP threads start with traps enabled and freeze real hardware). Reuse ~/Sites/mvc2-psp/port/psp/cmake/psp-fp-cc.pl (C_COMPILER_LAUNCHER converting float ops to constrained round.dynamic strictfp LLVM IR so clang -O2 never constant-folds toward-zero expressions to nearest) and psp_fpu.c's __wrap___truncdfsf2. Compile port/third_party/newlib float libm (tanf, atanf, sinf, cosf, powf, sqrtf, _XOPEN_MODE) as o32 + host_impl.c fptosi/fptoui (avoiding EABI $f13/$f14 ABI mismatches and PSPSDK newlib's broken powf(10, -x) -> NaN). Reuse ~/Sites/mvc2-psp/port/psp/host/psp_vfpu.S (assembled via psp-gcc) for flmat*/flvec* row-major matrix and bounding/clip math.",
-    "done_when": "fputest (all 13 port/recomp/fpu_cases.txt checks) and test_host_math pass on PPSSPP matching PS2/wasm32 bit-for-bit, powf(10.0f, -0.355f) is finite, and VFPU vs C flmat* checks report 0 disagreements.",
-    "note": "2026-12-02: updated with mvc2-psp P09/P10/P42/P82/P93/P122/P124 findings (FCSR trap clear, psp-fp-cc.pl IR launcher, __truncdfsf2 wrap, broken PSPSDK powf, reusable psp_vfpu.S).",
+    "done_when": "fputest (all 13 port/tests/fpu_cases.txt checks) and test_host_math pass on PPSSPP matching PS2/wasm32 bit-for-bit, powf(10.0f, -0.355f) is finite, and VFPU vs C flmat* checks report 0 disagreements.",
+    "note": "2026-12-02: updated with mvc2-psp P09/P10/P42/P82/P93/P122/P124 findings (FCSR trap clear, psp-fp-cc.pl IR launcher, __truncdfsf2 wrap, broken PSPSDK powf, reusable psp_vfpu.S). 2026-12-06 (P203): fpu_cases.txt moved to port/tests in P202.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
@@ -1047,14 +1002,15 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md Parity with the recomp (P158)",
+     "docs/native-port.md \"Parity baselines\"",
      "docs/native-port.md Every mode (P157)",
-     "port/tools/mode_sweep.sh"
+     "port/tools/mode_sweep.sh",
+     "try/parity_baseline"
     ],
-    "title": "PSP: PPSSPP mode_sweep + P68 fight parity suite against wasm32/recomp",
-    "description": "Real-hardware bring-up and profiling split to P180. Wire Q11's state-hash and RAM-dump parity hooks (PORT_BOOT_STATE_HASH, parity.py, P158/P176) into env.txt on the PSP runner and execute P68 (2,600 flips) plus all 10 port/tools/mode_sweep.sh mode scripts (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, groove_edit, survival) in headless PPSSPP (NO_FRAME_SKIP=1), comparing Sys mode, fight nodes, Sys hash and PLW hashes against the wasm32/recomp reference traces (accounting for FCSR div.s RZ vs EE nearest div.s if any float ULP appears, as in mvc2-psp P42).",
+    "title": "PSP: PPSSPP mode_sweep + P68 fight parity suite against the native wasm32 traces",
+    "description": "Real-hardware bring-up and profiling split to P180. Wire Q11's state-hash and RAM-dump parity hooks (PORT_BOOT_STATE_HASH, parity.py, P158/P176) into env.txt on the PSP runner and execute P68 (2,600 flips) plus all 10 port/tools/mode_sweep.sh mode scripts (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, groove_edit, survival) in headless PPSSPP (NO_FRAME_SKIP=1), comparing Sys mode, fight nodes, Sys hash and PLW hashes against the native wasm32 traces and the P200 baselines (accounting for FCSR div.s RZ vs EE nearest div.s if any float ULP appears, as in mvc2-psp P42).",
     "done_when": "Automated PPSSPP regression script runs P68 and all 10 mode_sweep scripts end-to-end with 0 crashes/holes, holds 59.94 fps in PPSSPP, and matches reference traces (or documents any single-ULP Allegrex div.s difference).",
-    "note": "2026-12-02: replaced old 3-TU slicetest reference with Q11's full-game P68 + 10-mode mode_sweep.sh parity harness; split real PSP-2000+ hardware bring-up/profiling into P180.",
+    "note": "2026-12-02: replaced old 3-TU slicetest reference with Q11's full-game P68 + 10-mode mode_sweep.sh parity harness; split real PSP-2000+ hardware bring-up/profiling into P180. 2026-12-06 (P203): reference is the native wasm32 run and the frozen baselines (recomp removed).",
     "category": "Testing",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
@@ -1187,11 +1143,13 @@
     "row": "Port / Game slice / build",
     "read": [
      "docs/native-port.md section 5 (Host C runtime)",
-     "port/tools/wasm_libm.sh"
+     "port/tools/wasm_libm.sh",
+     "git log 4c8ab66f (P212: undeclared variadic sprintf in replay.c)"
     ],
     "title": "Native C library group: text and float formatting equal to the guest's newlib",
-    "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log the sprintf/printf output the game produces over the mode sweep in the recomp and natively and compare, Shift-JIS strings and float formatting included; fix differences at the call site's host body. Split from P155 on 2026-12-04.",
-    "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
+    "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log every sprintf/printf output the game builds natively over the P68 script and the mode sweep, with its call site and format, and check each format the game uses against newlib's behaviour (Shift-JIS strings, float rounding, %g/%e, field widths, padding) in a test that runs the same formats through musl and through newlib semantics; also check that every call site has the varargs prototype (P212 found one that lost arguments). Fix differences at the call site's host body. Split from P155 on 2026-12-04.",
+    "done_when": "A script lists every format the game uses over the P68 script and the mode sweep; the test passes for each (or each difference is explained in docs/native-port.md); no variadic call site lacks a prototype.",
+    "note": "2026-12-06 (P203): rescoped: no recomp log to compare with; native log plus a newlib-semantics test.",
     "category": "Testing",
     "origin": "P155 split (2026-12-04)"
    },
@@ -1204,14 +1162,15 @@
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md \"Video options (P99)\" (git show 4c8de3b9:port/recomp/README.md after P202)",
+     "port/recomp/README.md \"Video options (P99)\" (git show d4da66e3:port/recomp/README.md)",
      "port/shims/host_render.c (port_gfx_fit_rect, PORT_* keys)",
      "port/shims/host_gpu_sdl3.c (window creation)",
      "port/tools/wasm_host_player.c (game.ini)"
     ],
     "title": "Native window options: size, fullscreen, aspect, integer scale, filter, vsync, HiDPI",
-    "description": "The recomp player has P99 video options in game.ini with command-line overrides: window=WxH (size on exit saved), fullscreen on|off with F11 / Cmd+Ctrl+F live, aspect 4:3|stretch, scale fit|integer, filter linear|nearest, vsync on|off, hidpi on|off. The native window has a fixed size and no flags (host_gpu_sdl3.c SDL_CreateWindow flags 0) and the native player reads only disc= and save=. Bring these keys to the native player and HAL present (reuse port_gfx_fit_rect). Deinterlace is dropped (native stays 448 progressive). Render scale and texture filters are P199, which touches the same host files: do not work on both at once.",
+    "description": "The recomp player had P99 video options in game.ini with command-line overrides: window=WxH (size on exit saved), fullscreen on|off with F11 / Cmd+Ctrl+F live, aspect 4:3|stretch, scale fit|integer, filter linear|nearest, vsync on|off, hidpi on|off. The native window has a fixed size and no flags (host_gpu_sdl3.c SDL_CreateWindow flags 0) and the native player reads only disc= and save=. Bring these keys to the native player and HAL present (reuse port_gfx_fit_rect). Deinterlace is dropped (native stays 448 progressive). Render scale and texture filters are P199, which touches the same host files: do not work on both at once.",
     "done_when": "A windowed native run honours each key from game.ini and its command-line override, F11 / Cmd+Ctrl+F toggles fullscreen live, size and fullscreen state on exit are saved, other game.ini lines are kept; headless frames and paritytest unchanged (presentation only); make -C port test and playertest pass; the user checks fullscreen and integer scale on a windowed run.",
+    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
@@ -1223,14 +1182,15 @@
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/disc_image.cpp check_disc_image (git show 4c8de3b9 after P202)",
+     "port/recomp/disc_image.cpp check_disc_image (git show d4da66e3)",
      "port/tools/wasm_host_player.c",
      "port/shims/host_iso.c",
      "port/launcher/src/lib.rs (disc check)"
     ],
     "title": "Native disc check: retail ELF hash and Redump image recognition",
-    "description": "The recomp refuses a disc whose SLUS_202.46 SHA-256 is not the retail SLUS-20246 one, or with no PS2/AFS00..03.AFS, and hashes the whole image to log \"SLUS-20246 retail image (Redump)\" or \"unrecognised\". The native player only checks that the disc exists; the launcher only looks for the name SLUS_202.46 in the image's first MiB. Do the same checks natively (player, with the launcher using the same rule) for images and folders. P131 (Pro image as a known variant) builds on this.",
+    "description": "The recomp (removed in P202) refused a disc whose SLUS_202.46 SHA-256 is not the retail SLUS-20246 one, or with no PS2/AFS00..03.AFS, and hashed the whole image to log \"SLUS-20246 retail image (Redump)\" or \"unrecognised\". The native player only checks that the disc exists; the launcher only looks for the name SLUS_202.46 in the image's first MiB. Do the same checks natively (player, with the launcher using the same rule) for images and folders. P131 (Pro image as a known variant) builds on this.",
     "done_when": "A Redump image and the extracted folder are accepted and the image logged as retail; a zero-filled file, an ISO with another SLUS_202.46 and one without AFS files are refused with a message (exit 2, launcher Play disabled); playertest and launchertest cover the cases with synthetic images.",
+    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
@@ -1242,14 +1202,15 @@
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md \"Port credit in the staff roll (P140)\"",
-     "port/recomp/probe.cpp install_staff_credit (git show 4c8de3b9 after P202)",
+     "git show d4da66e3:port/recomp/README.md \"Port credit in the staff roll (P140)\"",
+     "port/recomp/probe.cpp install_staff_credit (git show d4da66e3)",
      "src/staff.c",
      "port/shims/host_save.c (how P191 overrides game functions)"
     ],
     "title": "Port credit in the staff roll (native)",
-    "description": "The recomp opens the ending staff roll with DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names), drawn by the game itself (P140, CVS2_STAFF_CREDIT=0 turns it off); the native game has no credit. Add it natively by overriding game functions or data from a shim as P191 does, never src/, with PORT_STAFF_CREDIT=0 to turn it off; the disc data stays untouched.",
+    "description": "The recomp opened the ending staff roll with DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names), drawn by the game itself (P140, CVS2_STAFF_CREDIT=0 turns it off); the native game has no credit. Add it natively by overriding game functions or data from a shim as P191 does, never src/, with PORT_STAFF_CREDIT=0 to turn it off; the disc data stays untouched.",
     "done_when": "Headless frames (PORT_BOOT_SHOTS) of the arcade ending show the credit before the game's own roll, in the same layout as the recomp's; with PORT_STAFF_CREDIT=0 the roll is the game's; paritytest unchanged.",
+    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
@@ -1263,11 +1224,12 @@
     "read": [
      "port/tools/boot_slice.c (PORT_BOOT_PAD syntax)",
      "port/tools/wasm_host_pad.c",
-     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD (git show 4c8de3b9 after P202)"
+     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD (git show d4da66e3)"
     ],
     "title": "Record live pad input as a PORT_BOOT_PAD script",
-    "description": "The recomp records live keyboard and gamepad input as a pad script (CVS2_PROBE_PAD_RECORD, flip:buttons:frames:port); the native game can replay PORT_BOOT_PAD scripts but cannot record one. Add PORT_PAD_RECORD=file to the native player: every run since frame 0, both ports, written on exit and readable by PORT_BOOT_PAD. Needed by P106 playtest sessions and P208 reports.",
+    "description": "The recomp recorded live keyboard and gamepad input as a pad script (CVS2_PROBE_PAD_RECORD, flip:buttons:frames:port); the native game can replay PORT_BOOT_PAD scripts but cannot record one. Add PORT_PAD_RECORD=file to the native player: every run since frame 0, both ports, written on exit and readable by PORT_BOOT_PAD. Needed by P106 playtest sessions and P208 reports.",
     "done_when": "A windowed session recorded with PORT_PAD_RECORD replays headless to the same state-hash trace (PORT_BOOT_STATE_HASH) as the recorded run; a unit test round-trips the syntax.",
+    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
@@ -1281,14 +1243,15 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md \"Crash and freeze reports (P102)\"",
-     "tools/recomp_report_replay.py (git show 4c8de3b9 after P202)",
+     "git show d4da66e3:port/recomp/README.md \"Crash and freeze reports (P102)\"",
+     "git show d4da66e3:tools/recomp_report_replay.py",
      "docs/native-port.md \"Native player config and reports (P160)\"",
      "port/tools/wasm_host_player.c"
     ],
     "title": "Native crash reports carry pad input, start saves and last frame, with a replay tool",
-    "description": "P160 native reports hold report.txt and game.ini only. The recomp's also hold the session's pad script from boot, the cards as they were at start and the last frame, and tools/recomp_report_replay.py replays a report to the same failure. Add to native reports: the pad script (P209's recording), a copy of the save files at start, the last presented frame as PNG and a game.log tail; and a replay tool that boots the native game headless with them and compares kind and frame.",
+    "description": "P160 native reports hold report.txt and game.ini only. The recomp's also held the session's pad script from boot, the cards as they were at start and the last frame, and tools/recomp_report_replay.py replayed a report to the same failure. Add to native reports: the pad script (P209's recording), a copy of the save files at start, the last presented frame as PNG and a game.log tail; and a replay tool that boots the native game headless with them and compares kind and frame.",
     "done_when": "PORT_FORCE_FAIL=trap@N and freeze@N with live input give reports holding pad.txt, the start saves and last_frame.png; the replay tool reproduces kind and frame twice; playertest covers it.",
+    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
@@ -1302,11 +1265,12 @@
     "read": [
      "port/tools/determinism.py",
      "port/tools/test_determinism.py",
-     "docs/native-port.md \"Frozen baselines\""
+     "docs/native-port.md \"Parity baselines\""
     ],
     "title": "determinism.py records and compares the native build",
-    "description": "port/tools/determinism.py record runs only the recomp probe (port/build/recomp-O1/probe, cards from port/recomp/mc0, mc1). Give it a native record mode (the native game with PORT_BOOT_PAD and PORT_BOOT_STATE_HASH, cards from where P202 moves them) so P27 and P63 (cross-host determinism) can run once the recomp is gone; drop the probe mode in P202.",
+    "description": "port/tools/determinism.py record ran only the recomp probe, and that recording side went with it in P202; only comparison is left. Give it a native record mode (the native game with PORT_BOOT_PAD and PORT_BOOT_STATE_HASH, saves from port/tests) so P27 and P63 (cross-host determinism) can run.",
     "done_when": "determinism.py record --native twice on one host compares equal over the P68 script; test_determinism.py covers the native command line; no default path names port/recomp.",
+    "note": "2026-12-06 (P203): description updated: P202 already removed the probe mode.",
     "category": "Testing",
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    }
@@ -1385,6 +1349,7 @@
    "P200",
    "P201",
    "P202",
+   "P203",
    "P204",
    "P211",
    "P212",

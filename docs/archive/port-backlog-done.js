@@ -816,6 +816,25 @@
   "note": "2026-11-22, 21d8f03d: GS triangle Gouraud truncation and derived third barycentric weight corrected in CPU path; SDL3 HAL native fragment colour truncates. Controlled pixel regression, two deterministic 60-flip fixtures, port test, gputest and comparator tests passed. Aligned flip-760 RGB diff CPU 271015 -> 269349, HAL 270822 -> 270717, CPU/HAL 158460 -> 165118. 2026-11-22, 2ffaff81: Guest base-0 draw trace identified context-2 additive ALPHA=0x80_00000029/TEST=0x5000F for ten logo triangles (native materials 9 and 2); native had ordinary 0x44 blend. Corrected title routing, removed dark plate. Two fresh 60-flip CPU/HAL fixtures deterministic (frame58 SHA-256 CPU 6e6d92ff, HAL fff32916); aligned RGB diff CPU 267954, HAL 269397, CPU/HAL 164983. CPU mean absolute RGB fell (20.516,17.579,12.937) -> (7.895,7.147,4.925). Full port test passed. Guest field replay versus native >8 RGB count fell 36353 -> 20312; guest replay/reference remains 5120. Remaining: attribute the 267954 CPU/269397 HAL RGB-different pixels, including stone lighting and field replay residual, to specific draw or pixel rules. 2026-11-22, 739122fd: 60-frame timing sweep found native frame55 has lower whole-image mean RGB error than frame58 (5.570 vs 6.656), but stone material16/TEXR2 geometry alignment worsens (187 vs 475 of 568 centroids within 2 field pixels). Frame58 retained provisionally. 2026-11-22, 8f4e62be/7ef2ebaf: Native frame57 is the same-state match: all 568 material16/TEXR2 stone centroids within 2 field pixels, first triangle vertices within 0.06 field pixel, and fade-sensitive material0/1/2 colors exact. Rebased aligned flip760 RGB diff CPU 267101, HAL 269013, CPU/HAL 164764; odd-field guest replay versus native >8 RGB 16285. Most CPU/reference differences (214932) and CPU/HAL differences (159737) are 1-8 levels. Material0 remains 49 native vs 51 guest triangles with divergent geometry and guest U/Q +28/256; a scratch native U shift did not improve the replay or displayed diff, so was not retained. Remaining: attribute 16285 >8 odd-field replay/native pixels and the small-delta field/presentation errors to specific draw or pixel rules. 2026-11-23, 2021ad7a/0a94e56d: Corrected capture POST timing by snapshotting the first field after the submitting run and before target reuse. A transition-gated capture has 1567 base-0 draws byte-identical to the prior sync capture and a fully non-black 640x224 POST. SDL3 Metal replay versus this GS POST has 120186 pixels at delta 1-8, only 5 >8 (all within 0.006 field pixel of triangle edges). Native frame57 odd rows versus POST: CPU 16411 >8, HAL 16050 >8; POST versus displayed odd rows 3908 >8, separating presentation. Material 0/1/16/17 omission masks touch 3950 of the 16411 CPU/POST >8 pixels; 12461 remain outside those masks. The five replay outliers suggest edge coverage; the large small-delta and native draw-stream residuals remain to attribute. See docs/port_hal_spike.md. 2026-11-23, 8f369881: Corrected native CPU triangle Z test/write to round interpolated depth like GS for positive title Z. Port test and two 60-flip CPU/HAL fixtures passed and were deterministic. Only one frame57 pixel changed (blue 10->11); aligned RGB-different counts remain CPU 267101, HAL 269013, CPU/HAL 164764, and CPU odd rows versus GS POST remain 16411 above 8. P83 remains in progress for draw-stream and small-delta pixel attribution; see docs/port_hal_spike.md. 2026-11-23, d246b881: GS-capture SDL3 Metal linear sampling now uses four point texels and integer channel rounding, reducing direct flip760 GS POST RGB-different pixels 120191 -> 119100 of 143360 (five >8 unchanged). Of 7824 replay pixels changed, 4075 moved closer to POST by maximum-channel delta and 154 farther. Native title rules=0 is byte-identical; aligned RGB counts remain CPU 267101, HAL 269013, CPU/HAL 164764. Port test, gputest, and two deterministic 60-flip CPU/HAL title fixtures passed. P83 remains in progress for the remaining small-delta and native draw-stream differences; see docs/port_hal_spike.md. 2026-11-23 (claude-opus-5.5): Attributed the HAL-replay versus GS POST residual. (1) The GS raster summed constant Gouraud colour under FE_TOWARDZERO to 127.99 and truncated 128 to 127; it now interpolates as c2+(c0-c2)*w0+(c1-c2)*w1 (colour, alpha, fog F), and so does the native CPU triangle path. (2) The GS raster fog (F*C>>8)+((255-F)*FOGCOL>>8) drops one level at F=255 on all 1,105 FGE draws; the HAL shader, host_draw.c and hal_replay now use it (hardware equivalence UNVERIFIED). (3) The remaining +1 is GS blend floor versus GPU round-to-nearest: a scratch GPU-style GS blend leaves 624 differing pixels, so it is recorded as an explicit unsupported HAL rule. Replay versus POST 119,100 -> 71,186 (6 >8). Aligned flip760 RGB diff CPU 267,101 -> 214,225, HAL 269,013 -> 216,182, CPU/HAL 158,011. Native odd rows versus POST >8: CPU 16,228, HAL 15,936. Two deterministic probe references and two 60-flip CPU/HAL fixtures were byte-identical; port test, gputest and title_compare tests passed. Remaining: attribute the ~16k >8 native draw-stream pixels (materials 0/1/16/17 and outside them). 2026-11-23 (claude-opus-5.5): A guest last-writer map assigns the 16,228 CPU >8 pixels to TEXR 5 8,963, TEXR 11 3,649, TEXR 6 1,671, TEXR 7 1,301; no integer field shift helps. Cause: the guest renders the title at field resolution (flHeight 224, line-doubled display; 3,998 row pairs >8), while native renders 640x448 progressive; 79.9% of native-vs-displayed >8 pixels lie on a guest field-line edge. A scratch native render with Y halved at the host_draw sprite/triangle entries cut native-vs-POST >8 16,228 -> 5,774 (exact 40,487 -> 49,415), line-doubled vs displayed >8 49,758 -> 27,604; reverted. Remaining under field rendering: TEXR 11 glyph sprite V sampling 2,979, TEXR 5 1,966. Open (user): whether the port offers a field-resolution title mode; see docs/port_hal_spike.md. 2026-11-23: Decision (user): keep 640x448 progressive rendering (upscaling planned); the frame-versus-field difference is intentional, not a draw rule. Done: the residual is attributed (GS raster constant-Gouraud and fog rules fixed; GPU blend rounding and high-alpha recorded as unsupported; remaining large deltas are the intentional resolution difference); aligned diff and two deterministic 60-flip fixtures recorded."
  },
  {
+  "id": "P108",
+  "order": 11,
+  "phase": "Q9",
+  "size": "XS",
+  "status": "Won't fix",
+  "depends": [
+   "P93"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Idle vsync wait (P93) and no IOP modules (P109)"
+  ],
+  "title": "Live pad check with no IOP modules loaded",
+  "description": "P109 made the default run load no pad or memory-card IRX modules (PADMAN, SIO2MAN, MCMAN, MCSERV skipped). Scripted input and the card create/load path were verified (port/recomp/README.md), but nobody has played with real controllers on this build. Run the cvs2 player with two controllers and the keyboard.",
+  "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison.",
+  "note": "2026-12-06 (P203): Won't fix (user): it checked the recomp's no-IOP-module build; the native port has no IOP modules. Live native pads: P190 (Done), P100, and the user's play in P105.",
+  "category": "Testing"
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
@@ -2813,6 +2832,25 @@
   "origin": "User playtest of P190 (2026-12-04)."
  },
  {
+  "id": "P203",
+  "order": 78.73,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P201"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/port-backlog.js, docs/research-backlog.js D50, docs/tech-debt.js TD-113 (tickets naming the recomp)"
+  ],
+  "title": "Rescope or close the tickets that depend on the recomp",
+  "description": "the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port. On 2026-12-05 these open tickets named the recomp: P04, P15, P22, P63, P88, P100, P103, P105, P106, P107, P108, P124, P129, P131, P145, P146, P154, P183, P191, P192, P193, P198, P199, D50, TD-113. Rescope each to the native port and the P200 baselines, or close it Won't fix when it only served the recomp (for example P183, aligning native load latency to the recomp); the user confirms closures.",
+  "done_when": "No open ticket depends on the recomp running; each changed ticket has a dated note; backlog check passes.",
+  "note": "2026-12-06: the user approved every proposal (2026-12-06). Won't fix: P183 (only aligned native load/card latency to the recomp; baselines allow-list it), P108 (no-IOP-module recomp build; native live pads are P190/P100/P105). Rescoped to the native game and the P200 baselines: P04 (native PORT_BOOT_SHOTS/RAMDUMP vs PCSX2; pcsx2_frames.py and state_diff.py to name only native; P03 dependency dropped), P154 (compare with the frozen baseline frames, not live recomp frames), P192 (native format log plus a newlib-semantics test and varargs prototype check, after P212), P88 (native PORT_BOOT_PAD/state-hash harness), P129 (pads in port/tests/pads/sweep, native double runs replace recomp_sweep_pads.py), P106 (native player; depends P208, P209 for P95, P96, P102), P124 (HD pack P198 plus 4K CRISP P199; depends P198, P199 for P144), P131 (depends P206, native disc check), P22 (native wasm32 traces and baselines), P15 (port/tests/fpu_cases.txt), P63 (Parity baselines ref), TD-113 (recomp_boot_coverage.py part dropped), D50 (PS2Recomp upstream issues dropped). Refs to removed recomp files now cite d4da66e3: P100, P198, P199, P205-P209; P210 description notes P202 already dropped the probe mode. No change (recomp only as history): P103, P105, P107, P145, P146, P191. P193 was already Done. No open ticket depends on the recomp running; backlog check passes.",
+  "origin": "User 2026-12-05: remove the recomp."
+ },
+ {
   "id": "P193",
   "order": 78.75,
   "phase": "Q11",
@@ -2949,6 +2987,27 @@
   "done_when": "The PS2 value is recorded with its address and source, the host shim answers it by default, and the title-path parity dumps show no flpad kind difference (or the reason it must differ is written down).",
   "origin": "P158 parity harness (2026-11-28)",
   "note": "2026-12-01 (Gemini 4 Hydrogen): closed Done. Traced in PCSX2 (2026-12-01, pcsx2dbg.py): ps2slot[0] (0x0045F260) has state=0x01, phase=0x5A, id=0x79, ext=0x01; tarpad_root[0] (0x0045F6E0) has state=0x01, kind=0x73, type=0x0001; flpad_root[0] (0x0054ABD0) has state=0x01, kind=0x73, type=0x0001. Host shim (port/shims/host_pad.c:146, host_paddec.c:45) already answers id=0x79 / kind=0x73 by default, matching real PS2/PCSX2; parity dumps differ only because PS2Recomp's pad HLE returns id=0x73 (analog, no pressure -> kind=0x60). Recorded in docs/native-port.md."
+ },
+ {
+  "id": "P183",
+  "order": 78.96,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P177"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Every mode (P157), After loads (P177)",
+   "port/tools/mode_sweep.sh"
+  ],
+  "title": "Parity aid: native load and card latency follow the recomp so mode traces stay aligned past loads",
+  "description": "After P177 the native run differs from the recomp only by I/O latency: host reads and card writes finish at once, the recomp's CRI ADXF/sceCd HLE takes frames (arcade/groove_edit from 17134, survival every fight from 1103, vs_replay_save 5639-5646). The frame-timed pad scripts then play different fights, so parity checks nothing after the first load. Add an off-by-default test aid (like PORT_BOOT_ONE_HP) that keeps the native load queue (load_w busy, 0x470450+5) and card save busy for the recomp's frame count, e.g. from a per-flip busy column the probe writes to its trace. It must not change the default native timing.",
+  "done_when": "With the aid, mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each new difference is a game difference filed as its own ticket.",
+  "note": "2026-12-06 (P203): Won't fix (user): it only aligned native load and card latency to the recomp, which P202 removed; the P200 baselines allow-list that latency.",
+  "category": "Testing",
+  "origin": "P177 (2026-12-02, user: close and file)"
  },
  {
   "id": "P211",

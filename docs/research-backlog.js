@@ -114,8 +114,9 @@
      "docs/matching-swarm.md"
     ],
     "title": "Write up MWCC matching findings for the wider decomp community",
-    "description": "Collect what this project learned about MWCC 2.4.1 for the PS2 (declaration order colours registers, divbyzerocheck pragma placement inside the body, an explicit return changing delay-slot filling, seeded compiles, K&R definitions for argless callers, mutation probes) into one public doc, and offer the tool-specific parts to m2c, decomp-permuter and objdiff as issues. PS2Recomp problems found along the way can be reported upstream as issues; its source is still never edited here. Filing issues is posting publicly: the user approves each one.",
+    "description": "Collect what this project learned about MWCC 2.4.1 for the PS2 (declaration order colours registers, divbyzerocheck pragma placement inside the body, an explicit return changing delay-slot filling, seeded compiles, K&R definitions for argless callers, mutation probes) into one public doc, and offer the tool-specific parts to m2c, decomp-permuter and objdiff as issues. Filing issues is posting publicly: the user approves each one.",
     "done_when": "docs/matching/mwcc-findings.md written and listed in docs/README.md; issues the user approved are filed and linked in the note.",
+    "note": "2026-12-06 (P203): PS2Recomp upstream issues dropped (recomp removed).",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {

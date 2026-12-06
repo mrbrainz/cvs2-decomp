@@ -55,11 +55,12 @@
     "read": [
      "tools/library.py",
      "port/tools/game_tus.py",
-     "tools/recomp_boot_coverage.py"
+     "tools/candidates.py"
     ],
     "title": "port/tools/game_tus.py still calls the candidates.LIB alias instead of tools/library.py",
-    "description": "config/library_tus.txt became the one game/library list on 2026-12-01 (tools/library.py, dashboard core/src/library.rs). tools/candidates.py keeps LIB only as an alias for port/tools/game_tus.py, whose row (Port / Game slice / build) was claimed by P175 at the time. Switch game_tus.py to library.is_library_tu, drop the alias from candidates.py, and change the candidates.LIB wording in tools/recomp_boot_coverage.py's docstring (Port / Static recomp row) to config/library_tus.txt.",
+    "description": "config/library_tus.txt became the one game/library list on 2026-12-01 (tools/library.py, dashboard core/src/library.rs). tools/candidates.py keeps LIB only as an alias for port/tools/game_tus.py, whose row (Port / Game slice / build) was claimed by P175 at the time. Switch game_tus.py to library.is_library_tu and drop the alias from candidates.py.",
     "done_when": "git grep candidates.LIB finds only HISTORY/archive lines; tools/candidates.py has no LIB; make -C port slicetest and python3 tools/test_library.py pass.",
+    "note": "2026-12-06 (P203): tools/recomp_boot_coverage.py part dropped (file removed in P202).",
     "origin": "Library single source 2026-12-01."
    },
    {
