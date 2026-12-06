@@ -100,10 +100,21 @@ def names_in(texts):
     return out
 
 
+def kr_first_param(m):
+    """First parameter of a K&R definition `T f(a, b) T1 a; T2 b; {` (KR_DEF match), None if its declared type is a
+    float (it arrives in $f12, not $a0). P211: pl15 sp8_rate_sub(arg0) PLW *arg0; called pl_jump_sub() unrewritten."""
+    name = m.group(2).split(",")[0].strip()
+    decls = m.group(0)[m.end(2) - m.start() + 1:]
+    d = re.search(r'([^;{}]*)\b%s\b[^;]*;' % re.escape(name), decls)
+    return None if d and FLOAT_TYPE.match(d.group(1).strip().rstrip("*").strip()) else name
+
+
 def bodies(text):
-    """Yield (body_start, body_end, first_param) for each top-level function definition (static ones too, P167)."""
-    for m in ALLDEF.finditer(text):
-        p0 = first_param(m.group(2))
+    """Yield (body_start, body_end, first_param) for each top-level function definition (static ones too, P167),
+    K&R definitions included (P211)."""
+    defs = [(m, first_param(m.group(2))) for m in ALLDEF.finditer(text)]
+    defs += [(m, kr_first_param(m)) for m in KR_DEF.finditer(text)]
+    for m, p0 in sorted(defs, key=lambda d: d[0].start()):
         i, depth = m.end(), 1
         while depth and i < len(text):
             depth += {"{": 1, "}": -1}.get(text[i], 0)

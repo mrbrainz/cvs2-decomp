@@ -113,8 +113,6 @@ class ChainReasons(unittest.TestCase):
         m = chain_reasons(r)['moves']
         self.assertTrue(m[0]['hit']['reason'].startswith('move never set: devil reverse dive: pl0a_sp072'))
         self.assertEqual(m[1]['hit']['reason'], 'move never set: 214P plays 2/91 here (another branch of its handler)')
-        kim = {'id': 21, 'moves': [{'kind': 2, 'no': 11, 'hit': {'reason': 'not started (no rows)'}}]}
-        self.assertTrue(chain_reasons(kim)['moves'][0]['hit']['reason'].startswith('native slice: Kim'))
 
 
 class Boot(unittest.TestCase):

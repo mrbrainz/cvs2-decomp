@@ -111,6 +111,13 @@ class Fix(unittest.TestCase):
         self.assertEqual(wasm_fix.export_statics('extern int a[];static void f(void *p);\n', {'f'}),
                          'extern int a[];void f(void *p);\n')
 
+    def test_kr_bodies_pass_their_live_argument(self):  # P211: pl15 sp8_rate_sub(arg0) PLW *arg0; -> pl_jump_sub()
+        src = 's32 sp8_rate_sub(arg0) PLW *arg0; {\n    pl_jump_sub();\n}\nvoid f(x) f32 x; {\n    g();\n}\n'
+        out, sites = live_args.rewrite(src, {'pl_jump_sub', 'g'})
+        self.assertIn('pl_jump_sub(arg0);', out)
+        self.assertIn('    g();', out)   # a float first parameter is in $f12, not $a0
+        self.assertEqual([s[1] for s in sites], ['sp8_rate_sub'])
+
     def test_block_declaration_is_not_a_call(self):
         src = 'void f(PLW *wk) {\n    extern s32 g();\n    g();\n}\n'
         out, sites = live_args.rewrite(src, {'g'})
