@@ -235,9 +235,9 @@ static void screenshot(void) {
     }
 }
 
-/* ---- P158 parity with the recomp probe ------------------------------------------------------------------
-   PORT_BOOT_STATE_HASH=file: the columns of the probe's CVS2_PROBE_STATE_HASH trace (port/recomp/probe.cpp
-   trace_on_flip), one row before each flip, numbered from 1 like the probe's flips; sys_ptr is the guest address of
+/* ---- P158 parity against the frozen baselines (port/tools/parity_baseline.py) -----------------------------
+   PORT_BOOT_STATE_HASH=file: the columns of the recomp probe's CVS2_PROBE_STATE_HASH trace the baselines hold
+   (trace_on_flip), one row before each flip, numbered from 1 like the probe's flips; sys_ptr is the guest address of
    SystemWork, frame_hash is "-", and a pointer to a host-defined block symbol hashes as its PS2 address
    (guest_fnv). PORT_BOOT_RAMDUMP=prefix with PORT_BOOT_RAMDUMP_FRAMES=n1,n2,... writes prefix_<n>.ram at those
    rows: the data block 0x37C780-0x56B300 laid out at its PS2 addresses, with the live copy of each symbol C or a

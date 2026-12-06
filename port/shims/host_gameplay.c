@@ -1,5 +1,5 @@
 /* Gameplay plugins (P147): plugin.json reader for the native port, AFS entry overlay and data patches.
- * Format: docs/plugins.md (same checks as port/recomp/plugins.cpp check_plugin_manifest); PRO: docs/pro-rules.md. */
+ * Format: docs/plugins.md (the checks the recomp's plugins.cpp made; the launcher repeats them); PRO: docs/pro-rules.md. */
 
 #include "port_gameplay.h"
 #include "port_rules.h"
@@ -331,7 +331,7 @@ int port_gameplay_load(const char *save_dir, const char *plugin_root) {
         const char *err;
         snprintf(dir, sizeof dir, "%s/%s", root, ids[i]);
         snprintf(path, sizeof path, "%s/plugin.json", dir);
-        if (!(text = slurp(path, &len))) continue;  /* not installed here: render/texture plugins are the recomp's */
+        if (!(text = slurp(path, &len))) continue;  /* not applied here: texture packs are P198; render plugins are retired (P199) */
         m = jparse(text, len);
         free(text);
         if (!m) { fprintf(stderr, "plugins: %s refused: plugin.json is not valid JSON\n", ids[i]); continue; }

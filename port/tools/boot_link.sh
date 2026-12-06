@@ -1,7 +1,7 @@
 #!/bin/bash
 # P65: link the native cold-boot slice (port/tools/boot_slice.c), run from port/ by `make bootslice`.
 #   - game C: the native TU objects of `make nativeall` listed in tools/boot_tus.txt (the TUs whose matched
-#     bodies the recomp boot runs before the title entry; tools/recomp_boot_coverage.py)
+#     bodies the boot runs before the title entry, measured with the recomp's coverage logs before P202)
 #   - a TU defining a name the shim archive also defines is recompiled with -D<name>=<name>__matched:
 #     the shim (host implementation) serves every caller, the matched copy stays under an explicit name
 #   - asm-side data: tools/data_init.py from the ELF; remaining functions: tools/hole_stubs.py holes

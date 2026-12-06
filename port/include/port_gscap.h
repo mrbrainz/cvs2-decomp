@@ -1,5 +1,5 @@
 /* GS draw capture format (P23): one frame of GS primitives with decoded textures, written by the recomp GS
- * backend (port/recomp/gs_raster.cpp, CVS2_GS_CAPTURE=<path> CVS2_GS_CAPTURE_FLIP=<n>) and replayed through the
+ * backend (CVS2_GS_CAPTURE, until P202 removed the recomp; existing captures still replay) and replayed through the
  * renderer HAL (port/include/port_hal.h) by port/tools/hal_replay.c.
  *
  * File: "CVS2GSC1", then records, each a u32 tag followed by its payload (little-endian, packed as declared):

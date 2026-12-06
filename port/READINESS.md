@@ -1,5 +1,7 @@
 # Port-readiness survey: Capcom vs. SNK 2 (PS2, SLUS_202.46)
 
+> The recomp (port/recomp/, tools/recomp_*.py, PS2Recomp) was removed in P202 (2026-12-06). Paths to it below are history; its files are in commit d4da66e3 (`git show d4da66e3:port/recomp/README.md`).
+
 Read-only survey. Method: the original ELF (`disc/SLUS_202.46`, symtab with 13,902 functions) is decoded directly with a small MIPS/R5900 scanner (`try/port_scan.py` + helpers), so it covers matched and unmatched functions alike (not only `asm/nonmatchings`). Call edges = `jal` only (846 `jalr` in game code are function-pointer calls, unresolved; callbacks passed to libraries are listed where visible). Library zones come from symbol names and the TU layout in `config/cvs2.yaml`. Full per-function list (addr, size, name, group, TU, call-site counts): `try/port-library-functions.csv`.
 
 ## 0. One-page summary

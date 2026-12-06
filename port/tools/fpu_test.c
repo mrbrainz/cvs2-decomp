@@ -1,4 +1,4 @@
-/* P156: the recomp's FPU cases (recomp/fpu_cases.txt, PCSX2 values) against the wasm32 build's float code:
+/* P156: the recomp's FPU cases (tests/fpu_cases.txt, PCSX2 values) against the wasm32 build's float code:
    the flib math of shims/host_math.c over the game's newlib (tools/wasm_libm.sh), all with the EE float
    operations. Same file format and output as the recomp's CVS2_FPU_TEST (recomp/init_thunks.cpp), so the two
    can also be diffed on cases without an expected value. Built and run by `make fputest`.

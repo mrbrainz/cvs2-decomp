@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for port/tools/parity_baseline.py and parity.py's allow list, sound and frame checks (P200).
-No build, disc or recomp needed: synthetic runs."""
+No build or disc needed: synthetic runs."""
 import contextlib, io, json, struct, subprocess, sys, tempfile, unittest, zlib
 from pathlib import Path
 from types import SimpleNamespace
@@ -70,7 +70,7 @@ class AllowList(unittest.TestCase):
         d = Path(self.d.name)
         (d / "r.csv").write_text(rows([0] * 4 + [1] * 4))
         (d / "n.csv").write_text(rows([0] * 4 + [2, 2, 1, 1]))
-        args = SimpleNamespace(native=str(d / "n.csv"), recomp=str(d / "r.csv"), window=0, runs=8,
+        args = SimpleNamespace(native=str(d / "n.csv"), ref=str(d / "r.csv"), window=0, runs=8,
                                allow=str(self.path), entry="modes/vs", strict=True)
         rc, text = run(parity.trace, args)
         self.assertEqual(rc, 0, text)
@@ -89,7 +89,7 @@ class Sound(unittest.TestCase):
                    "[snd] bgm start 25 flip 457 se 0\n"
             (d / "b.log").write_text(base)
             (d / "n.log").write_text("[boot] x\n[snd] req code 0x1 id 0x2 pan 0 prio 3 flip 10\n")
-            args = SimpleNamespace(native=str(d / "n.log"), recomp=str(d / "b.log"), pcm=None, allow=None,
+            args = SimpleNamespace(native=str(d / "n.log"), ref=str(d / "b.log"), pcm=None, allow=None,
                                    entry=None, strict=True, show=6)
             rc, text = run(parity.sound, args)
             self.assertEqual(rc, 0, text)
@@ -109,7 +109,7 @@ class Sound(unittest.TestCase):
             (d / "b.log").write_text(req % (0x90, 100) + req % (0x92, 200) + req % (0x90, 300))
             (d / "n.log").write_text(req % (0x90, 100) + req % (0x93, 150) + req % (0x92, 200) + req % (0x90, 290))
             (d / "a.txt").write_text("modes/x sound req@150-150 menu SE the recomp loses (test)\n")
-            args = SimpleNamespace(native=str(d / "n.log"), recomp=str(d / "b.log"), pcm=None, allow=str(d / "a.txt"),
+            args = SimpleNamespace(native=str(d / "n.log"), ref=str(d / "b.log"), pcm=None, allow=str(d / "a.txt"),
                                    entry="modes/x", strict=True, show=6)
             rc, text = run(parity.sound, args)
         self.assertEqual(rc, 1)
@@ -125,7 +125,7 @@ class Sound(unittest.TestCase):
             (d / "b.pcm").write_bytes(loud + loud)
             (d / "n.pcm").write_bytes(loud + quiet)
             (d / "x.log").write_text("")
-            args = SimpleNamespace(native=str(d / "x.log"), recomp=str(d / "x.log"), pcm=[str(d / "n.pcm"),
+            args = SimpleNamespace(native=str(d / "x.log"), ref=str(d / "x.log"), pcm=[str(d / "n.pcm"),
                                    str(d / "b.pcm")], window=2, silence=16.0, rms_tol=0.25, allow=None,
                                    entry=None, strict=True, show=6)
             rc, text = run(parity.sound, args)
@@ -144,7 +144,7 @@ class Frame(unittest.TestCase):
             d = Path(d)
             (d / "frame_300.png").write_bytes(png(w, h, ref))
             (d / "shot_0300.ppm").write_bytes(ppm(w, h, nat))
-            args = SimpleNamespace(native=str(d / "shot_0300.ppm"), recomp=str(d / "frame_300.png"), tol=8,
+            args = SimpleNamespace(native=str(d / "shot_0300.ppm"), ref=str(d / "frame_300.png"), tol=8,
                                    name=None, allow=None, entry=None, strict=True)
             rc, text = run(parity.frame, args)
         self.assertEqual(rc, 1)

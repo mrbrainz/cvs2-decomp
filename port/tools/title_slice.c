@@ -18,7 +18,7 @@
 #include "port_snd.h"
 #endif
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "../recomp/stb_image_write.h"
+#include "../third_party/stb_image_write.h"
 
 SYS SystemWork;
 SYS *Sys = &SystemWork;

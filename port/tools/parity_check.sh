@@ -5,13 +5,13 @@
 #   ENTRY  title | p68 | modes/<mode>;  RUN_DIR holds the native trace.csv, ram_<f>.ram, ram_shadows.txt,
 #   shot_NNNN.ppm, run.log (PORT_SOUND_LOG lines) and sound.pcm;  WASM the module (function table indices);
 #   MAP build/SLUS_202.46.map (list only game-TU data).
-# env: PARITY_BASE (default try/parity_baseline), PARITY_REF (a directory to use instead of BASE/ENTRY, e.g. a live
-#      recomp run), PARITY_STRICT=1 (exit 1 on any difference the allow list does not accept).
+# env: PARITY_BASE (default try/parity_baseline), PARITY_REF (a directory to use instead of BASE/ENTRY, e.g. another
+#      native run), PARITY_STRICT=1 (exit 1 on any difference the allow list does not accept).
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 ENTRY=$1 RUN=$2 WASM=$3 MAP=$4
 [ -n "$WASM" ] || { sed -n 2,9p "$0"; exit 2; }
 REF=${PARITY_REF:-${PARITY_BASE:-$R/try/parity_baseline}/$ENTRY}
-[ -s "$REF/trace.csv" ] || { echo "parity_check: no baseline $REF (port/tools/parity_baseline.py record-recomp $ENTRY)"; exit 2; }
+[ -s "$REF/trace.csv" ] || { echo "parity_check: no baseline $REF (port/tools/parity_baseline.py)"; exit 2; }
 P() { python3 "$R/port/tools/parity.py" "$@"; }
 CHECK=(--allow "$R/port/tools/parity_allow.txt" --entry "$ENTRY"); [ "${PARITY_STRICT:-0}" = 1 ] && CHECK+=(--strict)
 FAIL=0

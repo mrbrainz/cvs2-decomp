@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""P158: native (wasm32 boot slice) against recomp parity.
+"""P158: the native game (wasm32 boot slice) against a parity baseline.
 
-  trace NATIVE.csv RECOMP.csv      per-flip state hashes (boot_slice PORT_BOOT_STATE_HASH against the probe's
-                                   CVS2_PROBE_STATE_HASH): best flip offset, then every field's first difference
+  trace NATIVE.csv BASE.csv        per-flip state hashes (boot_slice PORT_BOOT_STATE_HASH against the baseline's
+                                   trace, same columns): best flip offset, then every field's first difference
                                    and the runs where it differs
-  ram NATIVE.ram RECOMP.ram        the data block 0x37C780-0x56B300 of one flip, native image (boot_slice
-                                   PORT_BOOT_RAMDUMP) against the probe's 32 MB CVS2_PROBE_RAMDUMP; differences by
-                                   symbol. --fixups/--init turn native function table indices back into PS2 addresses.
+  ram NATIVE.ram BASE.ram          the data block 0x37C780-0x56B300 of one flip, native image (boot_slice
+                                   PORT_BOOT_RAMDUMP) against the baseline's 32 MB PS2 RAM image (the recomp's dumps);
+                                   differences by symbol. --fixups/--init turn native function table indices back into
+                                   PS2 addresses.
 
-Classes of a differing word: func (the native value is the table index of the function the recomp word names, or
-the host address of a symbol the host defines where the recomp word points at its PS2 copy: equal), heap (both values are pointers outside the block: allocator addresses differ by design, not compared),
+Classes of a differing word: func (the native value is the table index of the function the baseline word names, or
+the host address of a symbol the host defines where the baseline word points at its PS2 copy: equal), heap (both values are pointers outside the block: allocator addresses differ by design, not compared),
 data (anything else: a real difference). Data words are what needs a cause.
 
 P200: the reference is a frozen baseline (port/tools/parity_baseline.py, try/parity_baseline/<entry>/), recorded from
-the recomp or re-recorded from the native build. Also:
+the recomp before P202 removed it or re-recorded from the native build. Also:
   sound NATIVE.log BASE.log        sdRequestN sequences (code, id, pan, prio, flip) and BGM starts, aligned (events one
                                    side lacks, events at another flip; allow rules per event flip), with PCM RMS per
                                    200-flip window when --pcm NATIVE.pcm BASE.pcm are given
@@ -110,7 +111,7 @@ def verdict(args, open_diffs, allowed):
 
 
 def trace(args):
-    nat, rec = read_trace(args.native), read_trace(args.recomp)
+    nat, rec = read_trace(args.native), read_trace(args.ref)
     best = None
     for d in range(-args.window, args.window + 1):
         same = sum(1 for n, r in rec.items() for k in STATE if n + d in nat and nat[n + d][k] == r[k])
@@ -118,7 +119,7 @@ def trace(args):
             best = (d, same)
     d = best[0]
     common = sorted(n for n in rec if n + d in nat)
-    print("native %d rows, recomp %d rows; offset native = recomp %+d (%d of %d fields equal)"
+    print("native %d rows, baseline %d rows; offset native = baseline %+d (%d of %d fields equal)"
           % (len(nat), len(rec), d, best[1], len(common) * len(STATE)))
     allow, open_diffs, allowed = allow_of(args), 0, 0
     for key in STATE:
@@ -131,7 +132,7 @@ def trace(args):
             continue
         rs = runs(bad)
         shown = ", ".join("%d-%d" % r if r[0] != r[1] else "%d" % r[0] for r in rs[:args.runs])
-        print("  %-11s differs on %d flips, first %d (native %s, recomp %s); runs: %s%s"
+        print("  %-11s differs on %d flips, first %d (native %s, baseline %s); runs: %s%s"
               % (key, len(bad), bad[0], nat[bad[0] + d][key], rec[bad[0]][key], shown,
                  " ..." if len(rs) > args.runs else ""))
         if ok:
@@ -220,7 +221,7 @@ def owner(address, data, starts):
 def ram(args):
     symbols = data_init.load_symbols(args.symbols)
     nat = Path(args.native).read_bytes()
-    rec = Path(args.recomp).read_bytes()
+    rec = Path(args.ref).read_bytes()
     if len(nat) != HI - LO:
         sys.exit("parity: %s is %d bytes, not the block" % (args.native, len(nat)))
     rec = rec if len(rec) == HI - LO else rec[LO:HI]   # a native baseline holds the block only
@@ -308,7 +309,7 @@ def rms_windows(path, window):
 
 def sound(args):
     nr, nb = sound_events(args.native)
-    rr, rb = sound_events(args.recomp)
+    rr, rb = sound_events(args.ref)
     allow, open_diffs, allowed = allow_of(args), 0, 0
 
     def compare(kind, nat, rec, flip_of, show):
@@ -344,7 +345,7 @@ def sound(args):
             print("       %s%s" % (w, "  [allowed: %s]" % reason if reason else ""))
         allowed += len(diffs) - len(bad)
         open_diffs += len(bad)
-    print("%s against %s" % (Path(args.native).name, args.recomp))
+    print("%s against %s" % (Path(args.native).name, args.ref))
     compare("req", nr, rr, lambda e: e[4], lambda e: "code %s id %s pan %d prio %d flip %d" % e)
     if nb or not rb:
         compare("bgm", nb, rb, lambda e: e[1], lambda e: "%d flip %d" % e)
@@ -434,9 +435,9 @@ def read_image(path):
 
 def frame(args):
     nw, nh, nc, n = read_image(args.native)
-    rw, rh, rc, r = read_image(args.recomp)
+    rw, rh, rc, r = read_image(args.ref)
     allow = allow_of(args)
-    name = args.name or Path(args.recomp).stem.replace("frame_", "")
+    name = args.name or Path(args.ref).stem.replace("frame_", "")
     if (nw, nh) != (rw, rh):
         print("%s: size native %dx%d, baseline %dx%d" % (name, nw, nh, rw, rh))
         return verdict(args, 1, 0)
@@ -557,13 +558,13 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("trace")
     t.add_argument("native")
-    t.add_argument("recomp")
+    t.add_argument("ref")
     t.add_argument("--window", type=int, default=3)
     t.add_argument("--runs", type=int, default=8)
     t.set_defaults(fn=trace)
     r = sub.add_parser("ram")
     r.add_argument("native")
-    r.add_argument("recomp")
+    r.add_argument("ref")
     r.add_argument("--symbols", default=str(Path(__file__).resolve().parents[2] / "config/symbol_addrs.txt"))
     r.add_argument("--fixups", help="guest_fixups.c of the wasm build")
     r.add_argument("--init", help="the native prefix_init.ram (with --fixups)")
@@ -583,7 +584,7 @@ def main():
     a.set_defaults(fn=adapters)
     so = sub.add_parser("sound", help="sdRequestN and BGM start sequences (PORT_SOUND_LOG / CVS2_SOUND_LOG lines)")
     so.add_argument("native")
-    so.add_argument("recomp", help="the baseline's sound.log (or a probe log)")
+    so.add_argument("ref", help="the baseline's sound.log")
     so.add_argument("--pcm", nargs=2, metavar=("NATIVE", "BASE"), help="raw 48 kHz stereo s16le captures")
     so.add_argument("--window", type=int, default=200, help="flips per RMS window")
     so.add_argument("--silence", type=float, default=16.0, help="RMS at or below this is silent")
@@ -592,7 +593,7 @@ def main():
     so.set_defaults(fn=sound)
     fr = sub.add_parser("frame", help="a native shot (PPM) against a baseline frame (PNG or PPM)")
     fr.add_argument("native")
-    fr.add_argument("recomp")
+    fr.add_argument("ref")
     fr.add_argument("--tol", type=int, default=8)
     fr.add_argument("--name", help="the frame's allow-list name (default: from the baseline file, frame_<flip>)")
     fr.set_defaults(fn=frame)

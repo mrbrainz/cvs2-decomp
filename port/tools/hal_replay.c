@@ -16,7 +16,7 @@
 #include <time.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "../recomp/stb_image_write.h"
+#include "../third_party/stb_image_write.h"
 
 typedef struct Tex { uint32_t id; int w, h; uint32_t *px; uint32_t handle; } Tex;
 static Tex *texs; static size_t ntex;
