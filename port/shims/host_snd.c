@@ -705,7 +705,10 @@ int sdStrVolumeSetN(int v) {
     return ADXT_SetOutVol(sd_h(), sd_vol_db10(v));
 }
 int sdStreamStopN(void) { ADXT_Pause(sd_h(), 0); return ADXT_Stop(sd_h()); }
+/* P193: optional observer (boot_slice PORT_SOUND_LOG): every BGM start with the game's stream number */
+void (*port_sd_stream_hook)(int n) = 0;
 int sdStreamStartN(int n) {
+    if (port_sd_stream_hook) port_sd_stream_hook(n);
     sdStreamStopN();
     if (ADXT_StartAfs(sd_h(), 0, n & 0xFF)) return -1;
     sd_max_vol = 0x7F;

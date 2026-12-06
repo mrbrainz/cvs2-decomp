@@ -436,6 +436,9 @@ extern void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio);
 static void log_sd_request(int code, unsigned id, int pan, int prio) {
     printf("[snd] req code %#x id %#x pan %d prio %d flip %u\n", code, id, pan, prio, frame);
 }
+/* P193: BGM starts as the recomp's note "bgm start N flip F" (sound_hle.cpp sdStreamStartN) */
+extern void (*port_sd_stream_hook)(int n);
+static void log_sd_stream(int n) { printf("[snd] bgm start %d flip %u\n", n, frame); }
 
 #ifdef __EMSCRIPTEN__
 /* P160: the frame count goes to the host after each frame (no-op under node, tools/wasm_sleep.js). Test aid for the
@@ -512,7 +515,7 @@ void port_on_frame(void) {
 int main(int argc, char **argv) {
     const char *const *u;
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
-    if (getenv("PORT_SOUND_LOG")) port_sd_request_hook = log_sd_request;
+    if (getenv("PORT_SOUND_LOG")) { port_sd_request_hook = log_sd_request; port_sd_stream_hook = log_sd_stream; }
     frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)strtoul(getenv("PORT_BOOT_FRAMES"), NULL, 10) : 800;
     timing = getenv("PORT_BOOT_TIMING") != NULL;
     timing_from = getenv("PORT_BOOT_TIMING_FROM") ? (unsigned)atoi(getenv("PORT_BOOT_TIMING_FROM")) : 0;
