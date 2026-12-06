@@ -88,8 +88,41 @@ def tokens(inp, st):
     return ','.join(steps + ['+'.join([last] + b)])
 
 
-def plan(m):
-    """(input, dist, jump) for a move the harness can start, or a reason string."""
+# D80: moves set by a press after their parent's input starts: (char id, kind, no) -> (parent input, its strength,
+# follow-up tokens appended to the parent's, gap). Probed on the harness (try/scratch/d80 probe.py).
+_RAVE_CYCLE = ''.join(',5*2,5+' + b for _ in range(14) for b in ('LP', 'LK', 'MP', 'MK', 'HP', 'HK'))
+# (input, strength, follow-up tokens, gap[, tokens before the input])
+FOLLOWUP = {
+    # Vega Red Impact ([4]646P): the [4] charge walks P1 back (x 310 -> 122) and the grab whiffs from ~230; charged
+    # in down-back it grabs at every gap and plays 2/39 (pl08_sp93, hit_flag > 0)
+    **{(8, 2, n): ('[1]646P', 2, '', 'close') for n in (38, 39)},
+    # Bison devil reverse: [2]8P then any punch from 12 frames on (pl0a_sp072, lever_chg & 0x700 above ground_y +
+    # 0x40); 2/24-26 follow the stomp's own strength
+    **{(10, 2, 24 + s): ('[2]8P', s, ',5*12,5+LP', 'close') for s in range(3)},
+    # Akuma hyakki: a punch while falling (pl0d_sp0e3: vel_y < 0, lever2_trg & 0x700 -> pl0d_sp0e_p_check sets
+    # 2/0x3F + the flip's strength); the probe hit it 26-38 frames after the flip's input
+    **{(13, 2, 63 + s): ('623K', s, ',5*32,5+LP', 'close') for s in range(3)},
+    # Maki Tesshinhou (236236K): a kick 60-80 frames on plays 2/45 then 2/48 (pl24_sp74 / pl24_sp75, lever_trg & 0x70)
+    **{(36, 2, n): ('236236K', 2, ',5*70,5+LK', 'close') for n in (45, 48)},
+    # Rolento delta (214P): a punch 8-14 frames on plays the air attack 2/28 LP, 29 MP, 30 HP (pl2f_sp7_atck_set)
+    **{(47, 2, 28 + s): ('214P', 0, ',5*11,5+' + b, 'close') for s, b in enumerate(('LP', 'MP', 'HP'))},
+    # Nakoruru Mamahaha ride (214K): a button 24-32 frames on plays 2/28 LP, 29 MP, 30 HP, 31 LK, 32 MK (pl1e_sp63)
+    # com_tukamaru also needs +0x3C9 set, still clear at fight start (the boot's first move): wait 120 flips first
+    **{(30, 2, n): ('214K', 0, ',5*28,5+' + b, 'close', '5*120,') for n, b in ((28, 'LP'), (29, 'MP'), (31, 'LK'),
+                                                                             (32, 'MK'))},
+    # Deadly Rave (Geese pl16_sp75 / com_dead_sw, Rock pl29_sp85): after the dash hits (2/31, 2/68) each part needs
+    # a fresh press equal to the next dead_sw_t / rave_sw_tbl entry (LP LP LK LK MP MK HP HK) while frm_02 is set;
+    # cycling all six buttons every 3 frames plays all eight parts (2/32-39, 2/69-76)
+    **{(c, 2, n): ('632146LK', 0, _RAVE_CYCLE, 'close') for c, r in ((22, range(32, 40)), (41, range(69, 77)))
+       for n in r},
+}
+
+
+def plan(m, cid=None):
+    """(input, dist, jump) for a move the harness can start, or a reason string. cid: the character (FOLLOWUP)."""
+    f = FOLLOWUP.get((cid, m['kind'], m['no']))
+    if f:
+        return (f[4] if len(f) > 4 else '') + tokens(f[0], f[1]) + f[2], f[3], False
     if m.get('alias_of') is not None:
         return 'alias of %s (same frame data)' % m['alias_of']
     if m['kind'] == 'proj':
@@ -333,7 +366,7 @@ def measure_char(binary, work, ch, log, prev=None):
     moves, listed = [], {}
     for m in ch['moves']:
         key = '%s/%s' % (m['kind'], m['no'])
-        p = plan(m)
+        p = plan(m, ch['id'])
         if isinstance(p, str):
             listed[key] = p
         else:
@@ -424,37 +457,22 @@ def rescore(prev, chars, work):
 # from neutral against a standing dummy). Evidence is the handler in src/plNN*.c; UNVERIFIED where the condition
 # is read but not confirmed as the cause.
 _GC = 'guard cancel: 6PK only works in blockstun, the harness starts every move from neutral'
-_HITF = 'a later part its handler sets after hit_flag; not reached on the harness hit (UNVERIFIED why)'
-_RAVE = 'a Deadly Rave part: set per timed button press after the first hit (%s); the harness presses no follow-up'
 NEVER_SET = {
     **{k: _GC for k in [(5, 2, 46), (10, 2, 57), (10, 2, 58), (11, 2, 0), (14, 2, 49), (19, 2, 94), (26, 2, 79),
                         (27, 2, 59), (29, 2, 79), (29, 2, 80), (35, 2, 41), (39, 2, 37), (47, 2, 44)]},
-    (5, 3, 8): 'close MK: 5MK picks the far version at every harness gap (close range UNVERIFIED)',
-    (8, 2, 39): 'pl08_sp93: ' + _HITF,
-    **{(10, 2, n): 'devil reverse dive: pl0a_sp072 sets it on a punch in the jump (lever_chg & 0x700 above '
-       'ground_y + 0x40); the harness presses no follow-up' for n in (24, 25, 26)},
-    **{(13, 2, n): 'hyakki follow-up: pl0d_sp0e_p_check sets it on a press during the jump; no follow-up press'
-       for n in (63, 64, 65)},
     (22, 2, 8): 'atemi (counter, pl16_sp13): only set when P2 attacks into it; the dummy does not attack',
-    **{(22, 2, n): _RAVE % 'pl16_sp75, dead_sw_t / dead_chr_t' for n in range(32, 40)},
-    **{(41, 2, n): _RAVE % 'pl29_sp85, rave_sw_tbl / rave_char_tbl' for n in range(69, 77)},
-    **{(30, 2, n): 'Mamahaha ride (pl1e_sp63): set by a press during the ride (lever_trg 0x40 / 0x400); no '
-       'follow-up press' for n in (28, 29, 31, 32)},
-    **{(36, 2, n): 'follow-up: pl24_sp74 / pl24_sp75 set it on a kick press during the super (lever_trg & 0x70)'
-       for n in (45, 48)},
-    (38, 2, 26): 'pl26_sp32: ' + _HITF,
-    **{(38, 2, n): 'pl26_sp84: ' + _HITF for n in (49, 50, 51)},
-    **{(40, 2, n): 'pl28_sp56 (after ef_sp_gr_hit_set): ' + _HITF for n in (28, 29, 30)},
-    **{(44, 2, n): 'pl2c_sp30 sets it only when timer == 0, else animation 0x15 (UNVERIFIED which press clears '
-       'the timer)' for n in (18, 19, 20)},
-    (44, 2, 35): 'pl2c_sp93: ' + _HITF,
+    # D80: Todoh's singan is a counter: pl28_sp52 waits frm_time 20/30/40 by strength, sp53 returns to neutral;
+    # the catch (sp54, sp56 after ef_sp_gr_hit_set) only runs when P2 attacks into the wait
+    **{(40, 2, n): 'counter catch (pl28_sp54 / sp56 after ef_sp_gr_hit_set): only set when P2 attacks into '
+                   'the pl28_sp52 wait; the dummy does not attack' for n in (28, 29, 30)},
+    # D80: ranbu is an air super (j.214214K); measured on hit
+    (44, 2, 35): 'ranbu catch (pl2c_sp93, hit_flag == 1 -> ok_catch): hit only; on block (hit_flag < 0) it '
+                 'bounces off as 2/33',
     # D79 (Shin Akuma: harness unlock PORT_FD_UNLOCK); D81 found the cause
     (45, 2, 55): 'Tenma Shurettou drop landing (pl2d_sp0e3; table pl2d_sp0e_tbl 0x391AB0: sp0e0, pl_suki_move, '
                  'sp0e2, sp0e3, pl_suki_move): 22KK (cmd_22k_check + cmd_KKK_check, special 0xE) plays the teleport '
                  '2/53; pl_suki_move only returns to neutral, so step 2 (the drop 2/54, then 2/55) needs a write no '
                  'code on this path makes (UNVERIFIED what sets it)',
-    **{(47, 2, n): 'delta air attack (pl2f_sp7_atck_set): needs a press in the air; no follow-up press (UNVERIFIED)'
-       for n in (28, 29, 30)},
 }
 
 

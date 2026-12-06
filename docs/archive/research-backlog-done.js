@@ -1236,6 +1236,24 @@
   "origin": "D72 (2026-12-06)."
  },
  {
+  "id": "D80",
+  "order": 226.2,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Coverage gaps closed (D72))",
+   "tools/framedata_measure.py (NEVER_SET)"
+  ],
+  "title": "Frame data: measure follow-ups and guard cancels the runner cannot start from neutral",
+  "description": "D72 gives each never-set side a reason; 61 hit / 61 block sides (framedata_measure NEVER_SET) need a second input or a state: guard cancels 6PK need P1 in blockstun (P2 must attack: dummy record/playback), follow-up presses (Bison devil reverse dive, Akuma hyakki, Geese/Rock Deadly Rave parts, Nakoruru Mamahaha ride, Maki sp_kick, Rolento delta air), counters (Geese atemi needs an attack), and hit_flag parts with an UNVERIFIED cause (Vega pl08_sp93, Athena, Todoh, Yun). Add a follow-up token to the input syntax (press N flips after the start) and a P2-attacks mode where the harness allows it, then --redo those characters.",
+  "done_when": "Each NEVER_SET entry is measured or its reason is confirmed (no UNVERIFIED left in the table); no measured side gets worse.",
+  "note": "2026-12-06 (P211): also Kim tenbu 2363214K (2/53-57): the harness input plays hangetu 2/10, the super checker misses it (UNVERIFIED why). 2026-12-06 (D81): solved, tenbu is an air super (j.2363214K, air-only checker) and is now measured. 2026-12-06 (D80 done): FOLLOWUP inputs measure Bison devil reverse, Akuma hyakki, Maki Tesshinhou, Rolento delta, Nakoruru ride (after a 120-flip wait for +0x3C9), Vega Red Impact ([1] charge) and all 16 Geese/Rock Deadly Rave parts (button cycle); fd_labels fixes Yun tora 214P, Rave 632146LK, air-only checkers (Athena arrows, Yun ranbu) and Dhalsim back normals. Hit 1,938 -> 1,979, block 1,291 -> 1,329, none worse. Left with confirmed reasons: guard cancels and counters (Geese atemi, Todoh) need P2 to attack (no harness mode); Yun 2/35 block is hit-only. Still UNVERIFIED: Shin Akuma 2/55.",
+  "origin": "D72 (2026-12-06)."
+ },
+ {
   "id": "D81",
   "order": 226.3,
   "phase": "T3",

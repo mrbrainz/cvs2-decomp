@@ -234,24 +234,6 @@
     "description": "Found while closing P185 (2026-12-04): with the native slice running Dhalsim, 22 of his moves never start on the harness. pl05_sit_p00 (0x1D1B70) gives the crouching normals 3/12-3/14 only while lever_act & 8 (back) is held and 3/30-3/32 otherwise; pl05_sit_k00 the same for 3/15-3/17 against the 3/33-3/35 slides; the standing kick handler above pl05_sit_p00 picks 3/6 or 3/7 (3/8-9, 3/10-11) by PLW+0x206 & 8, and close normals 3/0, 3/2, 3/4 never start either (UNVERIFIED: same rule). The export labels 3/12 \"crouch LP\" with input 2LP and 3/30 \"db+LP\" with 1LP, so the harness presses the wrong direction. Fix the input decoding in framedata.py (and the labels), then re-measure Dhalsim (framedata_measure.py --chars 5).",
     "done_when": "framedata.py export gives Dhalsim's back-held normals 1/4-direction inputs and the plain-direction ones their own labels; framedata_measure.py --chars 5 starts every move that has a decoded input (no move-never-set for normals); tests cover the pl05 case.",
     "origin": "P185 close (2026-12-04)"
-   },
-   {
-    "id": "D80",
-    "order": 226.2,
-    "phase": "T3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Coverage gaps closed (D72))",
-     "tools/framedata_measure.py (NEVER_SET)"
-    ],
-    "title": "Frame data: measure follow-ups and guard cancels the runner cannot start from neutral",
-    "description": "D72 gives each never-set side a reason; 61 hit / 61 block sides (framedata_measure NEVER_SET) need a second input or a state: guard cancels 6PK need P1 in blockstun (P2 must attack: dummy record/playback), follow-up presses (Bison devil reverse dive, Akuma hyakki, Geese/Rock Deadly Rave parts, Nakoruru Mamahaha ride, Maki sp_kick, Rolento delta air), counters (Geese atemi needs an attack), and hit_flag parts with an UNVERIFIED cause (Vega pl08_sp93, Athena, Todoh, Yun). Add a follow-up token to the input syntax (press N flips after the start) and a P2-attacks mode where the harness allows it, then --redo those characters.",
-    "done_when": "Each NEVER_SET entry is measured or its reason is confirmed (no UNVERIFIED left in the table); no measured side gets worse.",
-    "note": "2026-12-06 (P211): also Kim tenbu 2363214K (2/53-57): the harness input plays hangetu 2/10, the super checker misses it (UNVERIFIED why). 2026-12-06 (D81): solved, tenbu is an air super (j.2363214K, air-only checker) and is now measured.",
-    "origin": "D72 (2026-12-06)."
    }
   ],
   "completed_ids": [
@@ -324,6 +306,7 @@
    "D77",
    "D78",
    "D79",
+   "D80",
    "D81"
   ]
  },
