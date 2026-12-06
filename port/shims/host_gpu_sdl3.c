@@ -123,11 +123,16 @@ static bool open_window(const char *title) {
     vo_integer = env_is("PORT_SCALE", "integer", 0);
     vo_linear = !env_is("PORT_FILTER", "nearest", 0);
     if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    if (vo_fs) flags |= SDL_WINDOW_FULLSCREEN;
     SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
     win = SDL_CreateWindow(title, ww, wh, flags);
     if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
     vo_win_w = ww; vo_win_h = wh;
+    /* As F11 does, from the windowed size: created with SDL_WINDOW_FULLSCREEN, macOS showed a screen-wide window for the
+       first 20 frames (SDL 3.4.20), which was saved as the windowed size and came back on leaving fullscreen. */
+    if (vo_fs) {
+        if (SDL_SetWindowFullscreen(win, true)) SDL_SyncWindow(win);
+        else { fprintf(stderr, "[video] fullscreen: %s\n", SDL_GetError()); vo_fs = 0; }
+    }
     if (!vsync) {
         SDL_GPUPresentMode m = SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
                              : SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_MAILBOX) ? SDL_GPU_PRESENTMODE_MAILBOX

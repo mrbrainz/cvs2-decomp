@@ -10,7 +10,7 @@
  * file's entry order, as on the PS2 (PaletteConvertRECtoNATIVE, src/camera_142AB0.c, is flMemcpy + flPS2ConvertAlpha);
  * the GS's CSM1 entry order for 8-bit textures is applied when sampling (host_draw.c texel, P170).
  * Lock hands out the buffer itself (the PS2 copies into a temporary and converts per lock mode; modes 1-3
- * are logged and treated as 0). Unlock/flReloadTexture set +0x2E dirty for the renderer. */
+ * are logged once and treated as 0). Unlock/flReloadTexture set +0x2E dirty for the renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -367,7 +367,13 @@ int flReleasePaletteHandle(unsigned h) { return release(pal_at(h)); }
 static int lock(FLTexture *t, PLContext *out, int mode) {
     if (!t || !t->used) return 0;
     port_tex_epoch++;
-    if (mode & 3) fprintf(stderr, "flLockTexture: mode %d treated as 0 on the host\n", mode & 3);
+    {   /* once per mode */
+        static unsigned char logged;
+        if ((mode & 3) && !(logged >> (mode & 3) & 1)) {
+            logged |= (unsigned char)(1 << (mode & 3));
+            fprintf(stderr, "flLockTexture: mode %d treated as 0 on the host\n", mode & 3);
+        }
+    }
     t->lockmode = mode;
     out->desc = t->desc | 2;
     out->width = t->width;
