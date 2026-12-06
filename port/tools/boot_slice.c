@@ -56,6 +56,7 @@ static int title_entry;
    CVS2_PROBE_PAD syntax, so one script drives both: without a port an entry drives both pads. */
 void port_pad_set_keys(int port, unsigned buttons);
 void port_pad_live(int on);   /* P190 (shims/host_pad.c): live keyboard/gamepad words from the native host */
+#include "port_padscript.h"
 
 #ifdef __EMSCRIPTEN__
 /* wasm does not trap a NULL pointer: the first 4 KB is the unused far end of the stack, so any byte that changes
@@ -76,18 +77,9 @@ static int low_page_dirty(void) {
 #endif
 
 static void scripted_pad(void) {
-    const char *p = getenv("PORT_BOOT_PAD");
-    unsigned held[2] = { 0, 0 }, at, mask, len, port;
-    int used, k;
-    while (p && sscanf(p, "%u:%x:%u%n", &at, &mask, &len, &used) == 3) {
-        p += used;
-        port = 2;
-        if (sscanf(p, ":%u%n", &port, &used) == 1) p += used;
-        if (frame + 1 >= at && frame + 1 < at + len)   /* numbered by flip (from 1), as the probe's pad_on_flip */
-            for (k = 0; k < 2; k++)
-                if (port > 1 || port == (unsigned)k) held[k] |= mask;
-        if (*p == ',') p++;
-    }
+    unsigned held[2];
+    /* numbered by flip (from 1), as the probe's pad_on_flip; the parser is shared with the P209 recorder */
+    port_pad_script_held(getenv("PORT_BOOT_PAD"), frame + 1, held);
     port_pad_set_keys(0, held[0]);
     port_pad_set_keys(1, held[1]);
 }
