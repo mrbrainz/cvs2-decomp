@@ -1168,5 +1168,27 @@
   "done_when": "Each residue move is measured on the harness (or the reason it cannot be is recorded), the export agrees with every measurement, and docs/chardata.md says which wiki rows are off.",
   "note": "2026-12-03: done. fd_harness.py run --p1 NAME selects Ryu, Sakura, Terry, Guile, Sagat or Cammy (SELECT: held-direction paths on the free select cursor, point_lever_ck 0x1B9320; the prefix after the select Cross moves back by select_shift; each path checked by the char_id the harness prints). All 11 residue normals measured: startup/active/total (net of hitstop freeze on the close-normal hits) and the 4 hit advantages equal the export, so the wiki rows are off on those timings. fd_harness check all equal on the rebuilt binary. docs/chardata.md D71 section; no export change.",
   "origin": "D70 close-out, 2026-12-03."
+ },
+ {
+  "id": "D73",
+  "order": 227,
+  "phase": "T3",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "D64"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Every exported move on the harness (D64))",
+   "tools/framedata_measure.py",
+   "tools/fd_timing.py",
+   "tools/fd_export.py"
+  ],
+  "title": "Triage the D64 harness vs export differences and fix the export where the harness is right",
+  "description": "D64 measured 1,619 moves on hit and 1,127 on block; 384 hit timings (296 specials, 88 normals: mostly active span, then total) and 278 hit / 231 block advantages differ from the export (try/framedata_measured.json, check fields). Sort each group into an export error (fix fd_timing/fd_export, with the anim address as evidence) or a measurement artefact (fix the runner's definition: multi-hit active spans, jump normal active, knockdown advantage). Known examples: Ryu Shinkuu Tatsumaki total 26 vs 14 and adv +59 vs +10, Ryu / Evil Ryu 6MK total 38 vs 40, Joe close/far MK totals, Bison press 1/12/102 vs 1/1/3, Vega 6MK startup 25 vs 22.",
+  "done_when": "Every hit/block timing and advantage difference is classified in docs/chardata.md; export errors are fixed (framedata.py export re-run, tests pass) and a --redo run shows the remaining differences are all explained artefacts.",
+  "origin": "D64 close-out, 2026-12-04.",
+  "note": "2026-12-06 part 1 (391ad04f, 0f4568e0, 98696861): every difference classified in docs/chardata.md (Harness vs export triage (D73)). Fixed: runner active span net of only the freeze inside it (framedata_measure.span_freeze; --rescore re-derives from the kept logs), same-frame exit for 47 moves whose handler steps before testing frm_flags (fd_timing.SAME_FRAME_EXIT: total -1, adv +1), jump normals play their 0x80 record (14 changed, 12 Cammy/Dan jump normals newly exported, 2,804 -> 2,816). Rescored: hit timing 1,341 -> 1,469, adv 807 -> 832 of 1,106; block timing 841 -> 956, adv 919 -> 962 of 1,164. Open export errors (sides hit/block): chained animations 159/160, trip knockdown ATKBOX+0x0D 14 (pl_dm1x) 56 hit, other launch/knockdown reactions (0x0D 12/13/16/21/26/30) 37 hit, code-driven own-animation specials 39/37 and super-freeze ones 11/11 (UNVERIFIED which side), multi-hit 10/4, single-hit 5/3. Artefacts left: 200-flip record 72/33 (needs a longer record and a run), jump normals on hit at the harness arc point 31. The 12 new jump normals are not measured yet. 2026-12-06: closed by splitting the open classes (user): D75 chained animations, D76 trip knockdown, D77 other launch/knockdown reactions, D78 per-move residue; the 200-flip record and the 12 new jump normals go to D72; jump normals on hit at the harness arc point are a definition, no ticket."
  }
 ];
