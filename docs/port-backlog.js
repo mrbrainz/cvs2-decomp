@@ -928,26 +928,6 @@
     "origin": "P155 split (2026-12-04)"
    },
    {
-    "id": "P205",
-    "order": 78.75,
-    "phase": "Q11",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/recomp/README.md \"Video options (P99)\" (git show d4da66e3:port/recomp/README.md)",
-     "port/shims/host_render.c (port_gfx_fit_rect, PORT_* keys)",
-     "port/shims/host_gpu_sdl3.c (window creation)",
-     "port/tools/wasm_host_player.c (game.ini)"
-    ],
-    "title": "Native window options: size, fullscreen, aspect, integer scale, filter, vsync, HiDPI",
-    "description": "The recomp player had P99 video options in game.ini with command-line overrides: window=WxH (size on exit saved), fullscreen on|off with F11 / Cmd+Ctrl+F live, aspect 4:3|stretch, scale fit|integer, filter linear|nearest, vsync on|off, hidpi on|off. The native window has a fixed size and no flags (host_gpu_sdl3.c SDL_CreateWindow flags 0) and the native player reads only disc= and save=. Bring these keys to the native player and HAL present (reuse port_gfx_fit_rect). Deinterlace is dropped (native stays 448 progressive). Render scale and texture filters are P199, which touches the same host files: do not work on both at once.",
-    "done_when": "A windowed native run honours each key from game.ini and its command-line override, F11 / Cmd+Ctrl+F toggles fullscreen live, size and fullscreen state on exit are saved, other game.ini lines are kept; headless frames and paritytest unchanged (presentation only); make -C port test and playertest pass; the user checks fullscreen and integer scale on a windowed run.",
-    "note": "2026-12-06: built (a9387f12). The player reads window, fullscreen, aspect, scale, filter, vsync, hidpi from game.ini with --window/--fullscreen/--aspect/--scale/--filter/--vsync/--hidpi overrides written back (other lines kept; a bad game.ini value is ignored with a message, a bad option exits 2; environment wins) and passes them as PORT_WINDOW_SIZE/FULLSCREEN/ASPECT/SCALE/FILTER/VSYNC/HIDPI; host_gpu_sdl3.c open_window makes a resizable window (default 960x720, HiDPI, borderless fullscreen with no macOS Space), sets the swapchain to IMMEDIATE (else MAILBOX) for vsync off, and blits the target into port_gfx_fit_rect (640x448 units; moved to port/shims/host_fit.c, linked by wasm_native.sh and hal_replay) with the bars cleared black and the chosen filter; F11 / Cmd+Ctrl+F from the host event loop (wasm_host_hal.c) toggle fullscreen; window size and fullscreen are saved on exit by an atexit handler in player mode. Checked: make -C port test, playertest (new cases 7-8: keys and options reach the variables, written back, bad value ignored, env wins, bad option exit 2), paritytest (only allow-listed differences) pass; a windowed run logged [video] window 1100x700 scale=integer filter=nearest and saved window=1100x700 fullscreen=off on exit. docs/native-port.md \"Native window options (P205)\". Left: the user checks fullscreen (F11 toggle, state kept next start) and integer scale on a windowed run. 2026-12-06 (user's play): F11 toggled seven times and fullscreen=on was kept for the next start; that start saved window=1512x860 over 960x720. Fixed (89b5ffc0): the window opens at its windowed size, then switches, as F11 does; start, leave and enter checked on screen. Left: the user checks integer scale.",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P210",
     "order": 78.8,
     "phase": "Q11",
@@ -1053,6 +1033,7 @@
    "P202",
    "P203",
    "P204",
+   "P205",
    "P206",
    "P207",
    "P208",
