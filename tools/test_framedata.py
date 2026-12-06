@@ -189,6 +189,14 @@ class StunMeterGuard(unittest.TestCase):
         k = self.move(25, 3, 10)["knockdown"]  # 0x0D 12, ATKBOX+0x13 0: dm_tobi lands on its feet (pl_dm30/31)
         self.assertEqual((k["reaction"], k["adv_hit_last"]["by_defender"]["KYO"]), ("dm_tobi", 5))
 
+    def test_d65_harness_disagreements(self):  # D65: native harness values vs Kyo
+        for key, adv in (((24, 3, 10), -9), ((24, 3, 11), -9), ((44, 3, 30), -4), ((47, 3, 30), -25)):
+            self.assertEqual(self.move(*key)["adv_hit"], adv)      # hop: air_flag -> dm_set_h_back's 12 frames
+        for key, kyo in (((1, 2, 1), 58), ((1, 2, 2), 46), ((9, 2, 2), 75), ((18, 2, 13), 83), ((38, 3, 30), 74),
+                         ((46, 2, 16), 74)):                        # later hits keep the juggled defender's height
+            self.assertEqual(self.move(*key)["knockdown"]["last_hit"]["adv_hit_last"]["by_defender"]["KYO"], kyo)
+        self.assertEqual(self.move(40, 2, 28)["knockdown"]["adv_hit_last"]["by_defender"]["KYO"], 41)   # hitstop 0
+
     def test_schema_v1_documented(self):  # D51: version in meta, every move field in the schema table
         self.assertEqual(self.doc["meta"]["schema"]["name"], "cvs2-framedata")
         self.assertRegex(self.doc["meta"]["schema"]["version"], r"^1\.\d+\.\d+$")

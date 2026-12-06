@@ -179,32 +179,11 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D65",
-    "order": 220,
-    "phase": "T3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D64",
-     "D55"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "tools/framedata_diff.py",
-     "docs/chardata.md"
-    ],
-    "title": "Compare harness timings with the framedata.py export and explain every disagreement",
-    "description": "Report harness vs export per field. Each disagreement gets an address or traced cause in docs/chardata.md (anything unconfirmed UNVERIFIED); spot-check a sample live with the pcsx2 MCP (at most 3 probe runs at once). Fix the export only where a disagreement proves a field wrong, check with tools/framedata_diff.py, regenerate try/framedata_snapshot.json only for intended changes and update the snapshot test.",
-    "done_when": "Disagreement list in docs/chardata.md with each explained; export changes proven and the snapshot test updated; tests pass.",
-    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
-   },
-   {
     "id": "D66",
     "order": 221,
     "phase": "T3",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "D65"
     ],
@@ -277,6 +256,7 @@
    "D62",
    "D63",
    "D64",
+   "D65",
    "D67",
    "D68",
    "D69",

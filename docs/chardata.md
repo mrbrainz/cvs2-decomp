@@ -438,7 +438,7 @@ construction, not a model confirmed (the rescore's `check.harness` marks them).
   per side; these timings hold at the harness gap (`harness.<side>.gap`), UNVERIFIED at others for moves that travel.
 - **Advantage only → `adv_<side>_harness`** (export, D78). Where a side's timing equals the export but the harness
   advantage is none of the values the export's definition gives (`framedata_measure.adv_candidates`), the export
-  keeps its values and adds the harness one: 27 hit / 7 block sides. Causes, UNVERIFIED beyond what the logs show:
+  keeps its values and adds the harness one: 27 hit / 7 block sides. Causes as seen then (D65 below traces each and corrects some):
   multi-hit knockdowns whose later hits land on an already airborne defender (the export models every hit on a
   grounded one: Ken, Akuma, Evil Ryu, Sagat uppercuts, Terry Rising Tackle, Rugal Genocide Cutter, Joe Tiger Kick,
   Mai Kagerou H, Athena f+MK, Ryo Zanretsuken, Orochi Iori reppa, Terry Crack Shoot H); a later box or frame
@@ -635,6 +635,149 @@ Results (`--redo` of 5,10,11,14,19,22,26,27,29,35,39,40,45,47, then `--rescore`)
 1,334 -> 1,347, none worse; 360 moves take harness timing (was 349). Guard cancels made of several animations (Bison,
 Sakura, Morrigan, Ryo, Vice, Benimaru, King) now have whole-move totals. Geese's and Todoh's catches cannot be
 guarded (`not guarded`). `NEVER_SET` is down to Yun 2/35 on block (hit only). The fd_harness check (D12, D68) is equal.
+
+### Every harness vs export disagreement explained (D65, 2026-12-06)
+Starting point: 2,002 hit / 1,347 block sides measured, 80 hit / 11 block advantages unequal, 360 moves taking harness
+timing. Each side was replayed from its boot log (try/scratch/d65: events.py, juggle.py, timing.py, causes.py).
+
+**Fixed: the export was wrong**
+- **Hop normals.** Raiden 5HK close and far (3/10, 3/11: `pl18_nml_k02` sets `air_flag` = frm_03), Yun f+MK (3/30:
+  `pl2c_nml_k02`) and Rolento f+MK (3/30: `pl2f_nml_k00`) are airborne when they hit, so `dm_set_h_back` (src/dm.c)
+  gives the 12-frame hitstun: adv_hit 0 → −9, 0 → −9, +1 → −4, −20 → −25. D78 had put these down to a later frame.
+- **`adv_hit_last` of juggling moves.** A later hit on a launched defender sets new velocities (`pl_dm40`,
+  `dm_rate_set` 0x26F610) and leaves pos_y, so the fall starts from the height reached. `fd_timing.juggle_last` carries that
+  height (reactions: `dm_set_jmp_jmp__537` 0x3815B0) and adds `knockdown.last_hit`. With the contact frames from
+  the logs the defender's frame count is exact for every multi-hit knockdown in the list; on first-frame contacts the
+  export alone now equals 17 more sides (Ken, Sagat, Akuma, Evil Ryu and Shin Akuma uppercuts, Terry Rising Tackle M/H,
+  Rugal and God Rugal 623K, Joe 623K, Athena f+MK). 71 moves carry `last_hit`; the ones not measured are UNVERIFIED (does
+  every hit connect on its first frame?).
+- **Knockdown with hitstop 0.** `dm_normal` enters the reaction at once when both hitstop timers are 0; `dm_down_init`,
+  `dm_down0` and `dm_sleep` do not and spend one `pl_dm_init1` frame: +1 for the attacker (Todoh 2/28-30, Yamazaki 2/101).
+- **`j.` specials compared without their total.** Kim 2/53 on block kept the disc total 61 and +21; now 118 and −36.
+
+**Fixed: the harness numbers were wrong**
+- **Slow motion.** `slow_time_set` (src/dm.c) runs one game frame every 3 flips for 20 frames. Haohmaru close HP (3/4)
+  and 2/30 on hit counted those flips as length; without them (`framedata_measure.real_rows`) both equal the disc
+  (total 69 → 57, 165 → 153), so 358 moves take harness timing.
+- **Guarded twice.** Where P2 recovers between two guarded hits the runner took the first recovery. `last_advantage` uses
+  the last: Guile 2HK −39 → +8 (= export), Terry 2/36-38 −58/−63/−67 → −16/−16/−14, Rugal and God Rugal 2/46 −74 → −40,
+  Maki 2/49 −46 → −26, Yun 2/24 −70 → −36.
+
+**Left unequal: 57 hit / 9 block, all by definition** (the export means "first frame of the box, grounded defender")
+
+| cause | hit | block | sides |
+|---|---|---|---|
+| Jump normal hit early in the arc | 39 | – | listed below |
+| Box connects after its first frame: export + frames late | 4 | 7 | Sagat 5HK (3/10) hit and block, Terry 2/18 hit and block, Orochi Iori 2/62 hit and block, Chang 5MK (3/9) hit and block; block only: Ryo 2/73, Rugal and God Rugal 2HP (3/14) |
+| The same on the third hit of a juggle (2-3 frames late) | 4 | – | Akuma 2/1, Evil Ryu 2/0, Shin Akuma 2/0, 2/1 |
+| Per-box value is the minimum over defenders; Kyo is +4 | 3 | – | Vega f+HK (3/30), Yun 5MK (3/9), Todoh 2/30 |
+| Defender already off the ground when this animation's hits start | 4 | – | Ryo 2/17 (`pl13_sp24` adds 3 to the defender's pos_y per marked frame), Mai 2/36 (hit by the part before), Yamazaki 2/101, 2/102 (the drill hits before) |
+| The animation is the tail of a move whose hit came in the part before | 3 | 2 | Dhalsim 2/46 (box 100 of 2/45) and Shin Akuma 2/55 (box 124 of 2/54) hit and block, Shin Akuma 2/57 (box 126 of 2/56) |
+
+Jump normals: advantage = export − (airborne flips from contact to landing, without hitstop) − 1 for 35 of the 39, − 2 for
+Raiden and Kyosuke, whose landing animation 0/17 lasts 3 frames, not 2 (the harness waits for its end; the export counts
+`pl_mv032` input on the frame after landing). The sides (harness advantage):
+Dhalsim nj.LP −32; E. Honda j.LP −24; Sagat j.LK +2; Sakura nj.HK −18; Ryo nj.HK −16, j.HK −14; Mai nj.LK +3, j.LK +2;
+Geese j.LK −24; Yamazaki nj.LP −1, j.LP +2, j.LK −1, j.HK −15; Raiden nj.LK −25, j.LK −23; Vice j.LK −2; Orochi Iori
+nj.LP +5; Dan nj.LK −23; Eagle nj.LK −25, nj.MK −23, j.LK −24, j.MK −22, j.HK −17; Kyosuke nj.MK −25, j.MK −25; Chang
+nj.HK −17, j.HK −15; Todoh nj.LK −23, j.LK −22; Hibiki nj.LK −27, j.HK −18; Shin Akuma j.LK −21; Ocean/God Rugal nj.LP
+−3, nj.LK +4, nj.MK −10, j.LP +1, j.LK +5, j.MK −9; Rolento nj.MP −19.
+
+**Moves with harness timing: 358 moves, 648 sides.** For every side, frames in its own animation + frames in the chained
+ones + 1 = the harness total, hitstop excluded. Causes (sides):
+- **A** (241) the animation plays to its last record, then the handler sets the next one.
+- **B** (230) the handler leaves it early (a hit, landing or a timer) for another animation.
+- **L** (39) its last record loops until the handler sees the landing or timer, then another animation.
+- **H** (74) one animation, with a record held or cut by the handler (a dash, an arc, a landing wait).
+- **S** (43) same-frame exit: the handler steps before it tests frm_flags (D73's rule), total −1.
+- **M** (21) starts inside its first record (set and stepped on the same frame): one frame shorter.
+
+Added letters: **h** a record is also held or cut on the way, **m** it also starts inside its first record. The function is the one that
+sets the next animation (A, B, L) or runs at the held or last record (H, S, M); "hit" / "block" where only that side is taken or
+the two differ.
+
+- **Ryu**: 2/25 B `pl00_sp55` 0x1c4bd0. 2/26-27 A `pl00_sp55` 0x1c4bd0. 3/31 B `pl00_nml_k02` 0x1c33f0.
+- **Ken**: 2/9 B `pl01_sp21` 0x1c6b60. 2/37 A `pl01_sp94` 0x1c7c10. 2/38 A `pl01_sp95` 0x1c7c80. 2/41 Ah `pl01_spa2`
+  0x1c7fa0. 2/42-43 A `pl01_spa2` 0x1c7fa0.
+- **Chun-Li**: 2/30-32 B `pl02_sp55` 0x1cae50. 2/35-36 S `pl02_sp36` 0x1ca7e0.
+- **Guile**: 2/11, 13, 15 L `pl03_sp02` 0x1cc530. 2/23-24 L `pl03_sp26` 0x1cc940. 2/25 L `pl03_sp24` 0x1cc870. 2/27-29
+  L `pl03_sp28` 0x1cca90.
+- **Zangief**: 2/11-12 H `pl04_sp31` 0x1cf1f0, `pl04_sp32` 0x1cf260.
+- **E. Honda**: 2/9-10 H `pl06_sp02` 0x1d51e0, `pl06_sp03` 0x1d52b0. 2/33-35 Bh `pl06_sp45` 0x1d5e70. 2/36 H
+  `pl06_sp47` 0x1d5fa0, `pl06_sp48` 0x1d6050. 2/37-38 Bh `pl06_sp48` 0x1d6050. 2/41-43 Bh `pl06_sp14` 0x1d55a0.
+- **Vega (claw)**: 2/38 hit B `pl08_sp93` 0x1de120. 2/39 hit S `pl08_sp96` 0x1de280. 3/31 H `pl08_nml_k03` 0x1dae30.
+- **Sagat**: 2/12-14 Ah `pl09_sp32` 0x1e0950. 2/19-21 Ah `pl09_sp54` 0x1e0cc0. 2/25-26 Ah `pl09_sp58` 0x1e0ee0. 2/27 L
+  `pl09_sp58` 0x1e0ee0. 2/32-34 A `pl09_sp65` 0x1e1200.
+- **M. Bison (dictator)**: 2/1-2 Ah `pl0a_sp002` 0x1e34f0. 2/11-13 Ah `pl0a_sp064` 0x1e3e20. 2/14-16 Ah `pl0a_sp065`
+  0x1e3f40. 2/27-29 Ah `pl0a_sp083` 0x1e4910. 2/57 B `pl0a_sp0c2` 0x1e58c0. 2/58 S `pl0a_sp0c3` 0x1e5930. 3/17 H
+  `pl0a_sit_k03` 0x1e26a0.
+- **Sakura**: 2/0 L `pl0b_spd2` 0x1e8f20. 2/30-32 H `pl0b_sp23` 0x1e7b40, `pl0b_sp65` 0x1e8250. 2/33-35 S `pl0b_sp74`
+  0x1e8470. 2/85-86 L `pl0b_sp22` 0x1e7a80. 2/87 B `pl0b_sp22` 0x1e7a80.
+- **Cammy**: 2/20-22 H `pl0c_sp12` 0x1eb2d0. 2/109-111 H `pl0c_les` 0x1ec2f0.
+- **Akuma**: 2/9 B `pl0d_sp021` 0x1efaf0. 2/63 B `pl0d_sp0e11` 0x1f1ef0.
+- **Morrigan**: 2/9-11 A `pl0e_sp033` 0x1f4040. 2/44-46 A `pl0e_sp0d5` 0x1f5a80. 2/49 A `pl0e_sp0e3` 0x1f5cb0.
+- **Evil Ryu**: 3/31 B `pl0f_nml_k02` 0x1f7380.
+- **Kyo**: 2/7-9 Lh `pl10_sp22` 0x1fc0d0. 2/34-36 B `pl10_sp44` 0x1fc9c0. 2/52-54 B `pl10_sp65` 0x1fd110. 2/56-57 A
+  `pl10_sp66` 0x1fd190. 2/65-66 B `pl10_sp82` 0x1fd860. 2/73-75 B `pl10_sp92` 0x1fdda0.
+- **Iori**: 2/30-32 B `pl11_sp54` 0x200f40. 2/40-42 B `pl11_sp63` 0x201280. 2/44-46 hit B `pl11_sp64` 0x2013a0.
+- **Terry**: 2/27-29 B `pl12_sp66` 0x203d50. 2/36-37 A `pl12_sp72` 0x203f80. 2/38 Ah `pl12_sp72` 0x203f80.
+- **Ryo**: 2/11-13 hit B `pl13_sp21` 0x205cf0; block A `pl13_sp21` 0x205cf0. 2/20-22 A `pl13_sp31` 0x205f50. 2/23-25
+  Ahm `pl13_sp32` 0x205fc0. 2/36-38 hit Ah `pl13_sp44` 0x206350. 2/54-56 hit B `pl13_sp74` 0x2069d0; block A
+  `pl13_sp74` 0x2069d0. 2/57 hit B `pl13_sp76` 0x206b90. 2/62-64 hit Ahm `pl13_sp78` 0x206ca0. 2/73 hit A `pl13_sp83`
+  0x2070c0. 2/75-77 B `pl13_sp91` 0x207230. 2/94 Ahm `pl13_spb2` 0x2076f0.
+- **Mai**: 2/19-21 M `pl_suki_move` 0x29a010.
+- **Kim**: 2/10-12 Ah `pl15_sp12` 0x20be60. 2/49 hit B `pl15_sp76` 0x20cc00. 2/50-52 hit B `pl15_sp77` 0x20ccc0. 2/53
+  B `pl15_sp83` 0x20d030. 2/55-57 hit Bh `pl15_sp84` 0x20d190. 2/62-64 block S `pl15_spa3` 0x20d430.
+- **Geese**: 2/8 hit S `pl16_sp15` 0x20f4f0. 2/18-20 B `pl16_sp43` 0x20fc50. 2/32-37 B `pl16_sp75` 0x2101b0. 2/38 hit
+  B `pl16_sp75` 0x2101b0; block S `pl16_sp75` 0x2101b0. 2/39 hit S `pl16_sp75` 0x2101b0.
+- **Yamazaki**: 2/31-33 S `pl17_sp61` 0x2127e0. 2/50 hit B `pl17_sp99` 0x213530. 2/60-61 hit Am `pl17_spa9` 0x213e00.
+  2/62 hit Am `pl17_spaa` 0x214840.
+- **Raiden**: 2/30-32 A `pl18_sp73` 0x2174a0. 2/46-48 Ah `spc_level0` 0x218130.
+- **Rugal**: 2/30 Bh `pl19_sp62` 0x21a880. 2/31-32 Ah `pl19_sp62` 0x21a880. 2/45-47 A `pl19_sp93` 0x21b6d0.
+- **Vice**: 2/21-23 B `pl1a_sp41` 0x21ddf0. 2/38 hit B `pl1a_sp81` 0x21ebc0; block A `pl1a_sp81` 0x21ebc0. 2/79 hit B
+  `pl1a_spd1` 0x21fec0; block L `pl1a_spd1` 0x21fec0.
+- **Benimaru**: 2/24-26 M `pl1b_sp62` 0x222270. 2/33-35 A `pl1b_sp82` 0x222920. 2/59 A `pl1b_spb2` 0x2230d0.
+- **Yuri**: 2/33-35 Ah `pl1c_sp41` 0x225730. 2/74 hit Am `pl1c_sp99` 0x226700. 2/75-76 hit Ahm `pl1c_sp95` 0x226530.
+  3/30 Bh `pl1c_nml_k03` 0x223fa0.
+- **King**: 2/6-8 Am `pl1d_sp13` 0x2283f0. 2/15-17 hit L `pl1d_sp42` 0x228b30. 2/18-20 hit M `pl_suki_move` 0x29a010.
+  2/27-29 Bh `pl1d_sp65` 0x229000. 2/36-38 A `pl1d_sp72` 0x229270. 2/42-44 hit Lh `pl1d_sp74` 0x229400. 2/45 hit Bh
+  `pl1d_sp84` 0x229700; block Ah `pl1d_sp84` 0x229700. 2/53-54, 56-57 hit Am `pl1d_sp85` 0x229860. 2/61, 73-74 hit Am
+  `pl1d_sp87` 0x2299f0. 2/79 A `pl1d_spb2` 0x229df0. 2/80 hit A `pl1d_spb3` 0x229ec0.
+- **Nakoruru**: 2/29, 31-32 B `pl1e_sp66` 0x22c7a0. 2/52 hit B `pl1e_spb7` 0x22d520. 2/56-57 hit A `pl1e_spb9`
+  0x22d610.
+- **Orochi Iori**: 2/30-32 B `pl1f_sp54` 0x22fa90. 2/40-42 B `pl1f_sp63` 0x22fdd0. 2/44-46 hit B `pl1f_sp64` 0x22fef0.
+- **Balrog (boxer)**: 2/11-13 H `pl20_sp01` 0x231eb0. 2/34-36 H `pl20_sp43` 0x232270. 2/40 Ah `pl20_sp83` 0x2329c0.
+  2/41-42 A `pl20_sp83` 0x2329c0. 2/46-48 H `pl20_sp85` 0x232b30. 2/49 H `pl20_sp74` 0x2327c0.
+- **Dan**: 2/13-15 H `pl21_sp55` 0x234de0. 2/21-23 H `pl21_sp76` 0x235230.
+- **Joe**: 2/8-10 Bh `pl22_sp22` 0x2376a0. 2/19-21 A `pl22_sp72` 0x238430. 2/43 B `pl22_sp46` 0x237d40. 2/44-45 A
+  `pl22_sp46` 0x237d40. 2/46 B `pl22_sp47` 0x237db0. 2/47-48 A `pl22_sp47` 0x237db0. 3/8-9 B `pl22_nml_k03` 0x236760.
+  3/11 B `pl22_nml_k02` 0x236710.
+- **Eagle**: 2/33 hit B `pl23_sp54` 0x23a9f0. 2/35-37 B `pl23_sp63` 0x23ac80.
+- **Maki**: 2/45 B `pl24_sp75` 0x23f800. 2/48 S `pl24_sp76` 0x23f8a0. 2/49-51 Ah `pl24_sp54` 0x23e9e0.
+- **Kyosuke**: 2/12-14 B `pl25_sp32` 0x241b50. 2/39 hit B `pl25_sp73` 0x242730. 2/40 hit H `pl_suki_move` 0x29a010.
+- **Athena**: 2/49-51 M `pl26_sp85` 0x2465a0.
+- **Chang**: 2/24-26 hit B `pl27_sp66` 0x248c70. 2/28 hit S `pl27_sp67` 0x248ea0. 2/32 hit S `pl27_sp69` 0x248f70.
+  2/37 S `pl27_sp91` 0x2493a0.
+- **Rock**: 2/25 B `pl29_sp33` 0x24d6e0. 2/56-57 A `pl29_sp74` 0x24e850. 2/58 hit B `pl29_sp74` 0x24e850; block A
+  `pl29_sp74` 0x24e850. 2/69-75 B `pl29_sp85` 0x24ede0. 2/76 S `pl29_sp85` 0x24ede0.
+- **Hibiki**: 2/57 hit B `pl2a_sp63` 0x252600.
+- **Haohmaru**: 2/6-8 Ah `pl2b_sp03` 0x254610. 2/24-26 Ah `pl2b_sp46` 0x254d40.
+- **Yun**: 2/3-5 H `pl2c_sp12` 0x257820. 2/6 A `pl2c_sp25` 0x257bf0. 2/18-20 S `pl2c_sp31` 0x257d70. 2/24 Ah
+  `pl2c_sp54` 0x258150. 2/28 S `pl2c_sp63` 0x258330. 2/35 hit H `pl2c_sp96` 0x258920, `pl2c_sp97` 0x258950. 3/10 H
+  `pl2c_nml_k05` 0x256580.
+- **Shin Akuma**: 2/9 B `pl2d_sp021` 0x25ab70. 2/57 block B `pl2d_sp126` 0x25cc60. 3/2 S `pl2d_nml_p03` 0x259410.
+- **Ocean/God Rugal**: 2/30 Bh `pl2e_sp62` 0x25f2b0. 2/31-32 Ah `pl2e_sp62` 0x25f2b0. 2/45-47 A `pl2e_sp93` 0x260140.
+  2/65 hit B `pl2e_spd3` 0x260bd0. 2/77 hit Ahm `pl2e_sp32` 0x25ea40.
+- **Rolento**: 2/28-30 B `pl2f_sp73` 0x2655f0.
+
+**Live check** (patched PCSX2, training, turbo off, Ryu v Kyo; try/scratch/d65/live.py, live2.py). Ryu f+MK (a B move), far HP
+and 623LP, hit and guarded: total and advantage equal the harness in all six. One poked input per rule, predicted =
+seen: `air_flag` 1 at contact on far HP, 0 → −9; hitstop level 0 on 623LP's box, +64 → +65; Kyo raised 31 / 64 px
+during the hitstop of 623LP, +68 / +71. Other characters were not run live.
+
+Results: advantage = export on hit 1,286 → 1,309 of 1,366, block 1,336 → 1,338 of 1,347; none worse
+(try/scratch/d77/worse.py); 120 exported moves change (tools/framedata_diff.py). **For D66:** 47 of the 50 exported moves
+timed by a handler sim were measured and equal the harness on both sides; Guile 3/33, Akuma 2/0 and Rugal 2/14 were not measured.
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
@@ -899,10 +1042,10 @@ and effect animations):
 | `active`, `recovery`, `total` | box frames first to last; frames after them to the end; whole move incl. the exit frames | live (Ryu), harness |
 | `str`, `hitstun`, `blockstun` | hit_back list strength and its lengths | derived |
 | `adv_hit`, `adv_block`, `adv_counter` | frame advantage if the first active frame connects, standing (counter: +0x15F counter hit); knockdowns: the minimum over the 48 defenders | harness (vs Kyo); knockdown chains also against the original MIPS (D76/D77) |
-| `hits`, `adv_hit_last`, `adv_block_last` | number of separate hits; advantage after the last one when every hit connects | derived; UNVERIFIED where later hits juggle (see `adv_*_harness`) |
+| `hits`, `adv_hit_last`, `adv_block_last` | number of separate hits; advantage after the last one when every hit connects | derived; juggles since D65 (`knockdown.last_hit`), UNVERIFIED where not measured |
 | `boxes[]` | per attack-box change: `frame`, `atk` (ATKBOX index), `str`, `new_hit`, `adv_hit`, `adv_block`, `hitstop_played` | derived |
 | `hitstop_played` | attacker frames that still step during hitstop {hit, block} (hs_char_move) | harness |
-| `knockdown` | reaction (dm_down, dm_down0, dm_ashi, dm_dfire, dm_dpsy, dm_guru, dm_sleep, dm_tobi), `def_0x187`, `launch`, `ground_time`, `adv_hit_last` {min, max, by_defender}, `safe_fall`, `tactical_recovery`, `assumes`, `box_frame` | original MIPS per defender (D76/D77), harness vs Kyo |
+| `knockdown` | reaction (dm_down, dm_down0, dm_ashi, dm_dfire, dm_dpsy, dm_guru, dm_sleep, dm_tobi), `def_0x187`, `launch`, `ground_time`, `adv_hit_last` {min, max, by_defender}, `safe_fall`, `tactical_recovery`, `assumes`, `box_frame`; `last_hit` (1.1.0): the same for the last hit of a juggle, with the `height` it starts from | original MIPS per defender (D76/D77), harness vs Kyo |
 | `adv_hit_last_safe_fall`, `adv_hit_last_tactical_recovery` | the same options on the last hit of the super-freeze moves | derived (session 52 interpreter) |
 | `freeze` | Yuri / Orochi Iori super-freeze record (set/release ticks, opponent hold and resume) | derived (session 45) |
 | `code` | why timing comes from a handler sim instead of the records (DP arcs, hops) | harness where measured |
@@ -910,7 +1053,7 @@ and effect animations):
 | `timing_source` | `harness` when the timing and advantages below came from the harness (D75/D78) | harness |
 | `disc` | the disc numbers those replaced (startup, startup_community, active, recovery, total, adv_hit, adv_block) | as above |
 | `harness` | `sides` taken, `why` per side (`chain` / `own animation`), `hit`/`block` as measured (with `chain` and `gap`), `handlers` (functions that set each chained animation, with addresses), `steps` (step-table functions run), `source` | harness; handler names from the original asm |
-| `adv_hit_harness`, `adv_block_harness` | harness advantage where the timing equals but the definition-based values do not (later hits juggling, later frame at the harness gap) | harness; causes UNVERIFIED |
+| `adv_hit_harness`, `adv_block_harness` | harness advantage where the timing equals but the definition-based values do not (later hits juggling, later frame at the harness gap) | harness; causes: D65 |
 | `atk_kind` | ATKBOX+0x13 of the first box (0/1/2: scaling and K-groove class) | derived |
 | `damage` | `level` (atck_level_tbl row), `col16` (human damage ×100), `min`/`max` (CPU difficulty columns) | live (column 16) |
 | `stun`, `stun_counter` | stun points on hit, and on a counter hit (×120%) | live (D59) |

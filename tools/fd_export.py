@@ -10,7 +10,7 @@ from fd_labels import SYS_ANIM, all_labels, move_input, move_name, nml_labels
 from fd_timing import CODE_DRIVEN, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
-SCHEMA_VERSION = "1.0.0"  # D51: major = a field removed or its meaning changed, minor = fields added, patch = values fixed
+SCHEMA_VERSION = "1.1.0"  # D51: major = a field removed or its meaning changed, minor = fields added, patch = values fixed
 
 
 def export_json(out):
