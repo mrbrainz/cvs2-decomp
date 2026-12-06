@@ -1174,26 +1174,6 @@
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
-    "id": "P207",
-    "order": 78.77,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "git show d4da66e3:port/recomp/README.md \"Port credit in the staff roll (P140)\"",
-     "port/recomp/probe.cpp install_staff_credit (git show d4da66e3)",
-     "src/staff.c",
-     "port/shims/host_save.c (how P191 overrides game functions)"
-    ],
-    "title": "Port credit in the staff roll (native)",
-    "description": "The recomp opened the ending staff roll with DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names), drawn by the game itself (P140, CVS2_STAFF_CREDIT=0 turns it off); the native game has no credit. Add it natively by overriding game functions or data from a shim as P191 does, never src/, with PORT_STAFF_CREDIT=0 to turn it off; the disc data stays untouched.",
-    "done_when": "Headless frames (PORT_BOOT_SHOTS) of the arcade ending show the credit before the game's own roll, in the same layout as the recomp's; with PORT_STAFF_CREDIT=0 the roll is the game's; paritytest unchanged.",
-    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P209",
     "order": 78.79,
     "phase": "Q11",
@@ -1332,6 +1312,7 @@
    "P203",
    "P204",
    "P206",
+   "P207",
    "P211",
    "P212",
    "P23",
