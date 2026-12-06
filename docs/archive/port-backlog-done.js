@@ -2632,6 +2632,26 @@
   "origin": "P130 native source port plan (2026-11-27); split 2026-12-04"
  },
  {
+  "id": "P200",
+  "order": 78.7,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/Makefile (paritytest, PARITY_RECOMP)",
+   "tools/test_parity.py",
+   "tools/parity.py",
+   "docs/native-port.md section 2 (Parity with the recomp; Every mode)"
+  ],
+  "title": "Freeze the recomp's reference data as local baselines",
+  "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), record once, while it still runs, what the native tests compare against: the P68 state-hash trace and RAM dumps paritytest reads (PARITY_RECOMP), the P157 mode sweep traces, the P193 sound request and BGM logs, and the frames P154 compares. They go in one gitignored baseline folder with a small manifest (what, recomp build, date); frames and RAM are disc-derived, so nothing is committed. The tests read the baselines instead of a recomp run. User 2026-12-05: the baselines are a regression aid, not a target. Matching the PS2 mattered for the byte-matched decomp; the native port may differ on purpose where it does better, and such a difference is accepted by updating the baseline or an allow list with a reason, never by forcing the native code back.",
+  "done_when": "With no recomp build present, make -C port paritytest and the mode sweep, sound log and frame comparisons run against the baselines and give the same results as against the live recomp; a documented command re-records a baseline from the native build for intended changes.",
+  "note": "2026-12-06: try/parity_baseline (gitignored, 1.0 GB, manifest.json) holds title, p68, modes/<10 modes> and the start cards, recorded from the recomp-O1 build of 2026-12-01 by port/tools/parity_baseline.py record-recomp; every trace equals the earlier live captures and the title PNGs are byte-identical. paritytest, new parityfight (P68: trace, RAM, frames, sound) and mode_sweep.sh (trace and sound) read it via port/tools/parity_check.sh / parity.py (new sound and frame checks); LIVE_RECOMP=1 / PARITY_RECOMP still use a live run until P202. Intended changes: parity_baseline.py record-native ENTRY --from RUN --reason; accepted differences: port/tools/parity_allow.txt (reasons required; PARITY_STRICT=1 fails on others). Strict paritytest passes with the recomp probe hidden; parityfight 13,000/13,000 fields equal, 74 sound requests equal. Fixed: guest_fnv hashed Sys+0xC/+0x10 numbers as flPalette pointers (isolated sys_hash flips), frame-limited runs lost the last trace rows. For P193: option/option_then_vs play 0x11/0x90 at 1864 natively vs 2024, vs_replay_save 0x11/0x92 at 5080 vs 5160, states equal. For P202: native tests still use files under port/recomp (modes/*.pad, p68_fight.pad, fpu_cases.txt, the local mc0/mc1 cards, stb_image_write.h in hal_replay.c; test_ee_float.py includes ps2recomp headers) and determinism.py records with the recomp probe. Full sweep ran before the guest_fnv fix; after it, P68 and vs to 4,200 were rerun equal.",
+  "origin": "User 2026-12-05: remove the recomp; parity compares against frozen baselines."
+ },
+ {
   "id": "P189",
   "order": 78.71,
   "phase": "Q11",

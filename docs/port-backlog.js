@@ -727,25 +727,6 @@
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
    },
    {
-    "id": "P200",
-    "order": 78.7,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/Makefile (paritytest, PARITY_RECOMP)",
-     "tools/test_parity.py",
-     "tools/parity.py",
-     "docs/native-port.md section 2 (Parity with the recomp; Every mode)"
-    ],
-    "title": "Freeze the recomp's reference data as local baselines",
-    "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), record once, while it still runs, what the native tests compare against: the P68 state-hash trace and RAM dumps paritytest reads (PARITY_RECOMP), the P157 mode sweep traces, the P193 sound request and BGM logs, and the frames P154 compares. They go in one gitignored baseline folder with a small manifest (what, recomp build, date); frames and RAM are disc-derived, so nothing is committed. The tests read the baselines instead of a recomp run. User 2026-12-05: the baselines are a regression aid, not a target. Matching the PS2 mattered for the byte-matched decomp; the native port may differ on purpose where it does better, and such a difference is accepted by updating the baseline or an allow list with a reason, never by forcing the native code back.",
-    "done_when": "With no recomp build present, make -C port paritytest and the mode sweep, sound log and frame comparisons run against the baselines and give the same results as against the live recomp; a documented command re-records a baseline from the native build for intended changes.",
-    "origin": "User 2026-12-05: remove the recomp; parity compares against frozen baselines."
-   },
-   {
     "id": "P201",
     "order": 78.71,
     "phase": "Q11",
@@ -1346,6 +1327,7 @@
    "P195",
    "P196",
    "P197",
+   "P200",
    "P23",
    "P24",
    "P25",

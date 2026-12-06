@@ -287,6 +287,10 @@ static int heap_ptr_at(const uint16_t *list, size_t off) {
     for (; *list; list++) if (*list == off) return 1;
     return 0;
 }
+/* P200: Sys words that hold numbers which can fall inside a host copy: Sys+0xC 0xB30000 (P68 flip 1620, arcade 2023)
+   and Sys+0x10 0xB3003B (arcade 2688) lay in the host copy of flPalette and hashed as its PS2 address; the bytes are
+   equal to the recomp's in both dumps (try/scratch/p200/f1620, a2023) */
+static const uint16_t sys_numbers[] = {0x00C, 0x010, 0};
 static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
     static unsigned char copy[0x5D0];
     size_t i;
@@ -298,6 +302,7 @@ static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
         uint32_t w;
         memcpy(&w, copy + i, 4);
         if (heap_ptrs && !heap_ptr_at(heap_ptrs, i)) continue;   /* a PLW number can fall in a live range (P157) */
+        if (!heap_ptrs && heap_ptr_at(sys_numbers, i)) continue; /* so can a Sys number (P200) */
         for (sh = port_guest_shadows; sh->at; sh++)
             if (w >= (uint32_t)(uintptr_t)sh->live && w < (uint32_t)(uintptr_t)sh->live + sh->size) {
                 w = sh->at + (w - (uint32_t)(uintptr_t)sh->live);
