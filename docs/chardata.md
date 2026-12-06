@@ -279,6 +279,7 @@ Listed instead of measured (whole move): no decoded input 505 (follow-ups, CPU-o
   animation: Yamazaki's drill levels, Kyo's 236P chain, Iori's yaotome parts); 90 have no measured sibling (guard
   cancels `6PK` need blockstun, `[2]8P`, Akuma's hyakki follow-ups, Geese 632146K);
 - Kim: his first move never returns both players to neutral, so the other 46 never start (42 / 30 rows "not started");
+  (D72 below: every never-set side now has a specific reason; Kim 35 hit / 22 block measured)
 - no contact after every gap 10 / 15, not guarded 3.
 
 Hit timing differences (384): specials 296 (67 ran past the 200-frame record, so no total: long supers and throws;
@@ -448,11 +449,73 @@ construction, not a model confirmed (the rescore's `check.harness` marks them).
 
 | class | hit | block | what is needed |
 |---|---|---|---|
-| A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record and a run (D72) |
-| A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 31 | – | none (definition) |
-| A Ken abise L/M block: its log was lost to a redo, so no chain is known and the side keeps its old numbers | – | 2 | a re-run of Ken (D72) |
+| ~~A ran past the 200-flip record: no measured total~~ (D72: 600-flip record; only Kim's 214K / 21416K left, his port hang) | ~~72~~ 2 | ~~33~~ 1 | the Kim port fix |
+| A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 32 | – | none (definition; +1 Dhalsim nj.LP, D72) |
+| ~~A Ken abise L/M block: its log was lost to a redo~~ (D72: Ken re-run from scratch) | – | ~~2~~ 0 | – |
 
 Every other measured side equals the export or carries its harness value (`timing_source` harness, `adv_*_harness`).
+
+### Coverage gaps closed (D72, 2026-12-06)
+Runner changes (`tools/framedata_measure.py`, tests in `tools/test_framedata_measure.py`):
+- **600-flip record** per move (was 200): the 72 hit / 33 block sides that ran past the record now have a total,
+  except Kim's 214K / 21416K (below).
+- **Hung moves go last**: a move whose players never return to neutral (`[fd] skip move N` after it) is moved to the
+  end of the next boot with every strength of its motion and buys one more boot (at most 8 a side); its measurement
+  carries `hangs` (measured file only, not the export).
+- **Redo logs kept**: each redo boot takes a fresh `try/fd_measure/redo/<cid>_<side>_<n>` (a redo used to overwrite the
+  previous one; Ken lost 19 logs that way); rescore takes the newest log per move. `--fresh IDS` re-measures
+  characters from scratch inside a `--redo` (Ken, Kim this run). `--redo` also replays sides with no total and
+  moves the export gained since the last run (the 12 Cammy / Dan jump normals: all 24 sides equal the export).
+- **Specific reasons** for sides the input never sets (`never_set`; no side is left as plain "move never set"):
+  `played inside K/N` when another measured move of the character plays it in its chain; the `NEVER_SET` table
+  (handler and condition per move, below); `<input> plays K/N here (another branch of its handler)` when the
+  same input starts a measured sibling; on block, `a part played on hit only` or the hit side's reason.
+
+Export fix (`tools/fd_labels.py` `NML_CHAR`, `fd_export`, `fd_timing`): **Dhalsim**'s normals 12-29 play only with
+back held (`pl05_sit_p00` / `pl05_sit_k00` test `lever_act & 8`; `pl05_jatck_set` adds 0x15 otherwise). Plain 2X is
+30-35 (the kicks are slides, ended by `pl05_sit_k02` in 36-38), plain jump normals 39-50, back + jump normals 18-29.
+The export labelled 12-29 as plain crouch / jump normals and had no 39-50: labels and inputs (`1X`, `nj.4X`, `j.4X`)
+are now per animation and 39-50 are exported (2,816 → 2,828 moves). The harness confirms it (1LP plays 3/12, 2LP 3/30,
+nj.LP 3/39).
+
+Results (before → after; try/framedata_measured.json, try/framedata.json rebuilt with `--harness`):
+
+| | measured | timing = export (old export) | timing = export (new export) | adv = export (new export) |
+|---|---|---|---|---|
+| hit | 1,750 → 1,843 | 1,678 → 1,764 | 1,841 | 1,161 / 1,222 |
+| block | 1,197 → 1,228 | 1,162 → 1,194 | 1,227 | 1,220 / 1,227 |
+
+No side got worse (try/scratch/d77/worse.py). 289 moves now carry harness timing (was 225): the newly totalled long
+supers take their measured length and advantage (Ryu Shinkuu Tatsumaki 2/37 total 108 → 195, Bison 2/60-62 startup
+one earlier). Advantage left unequal: 32 jump normals on hit (definition) and 29 hit / 7 block sides of the D78
+"advantage only" class.
+
+Per side, what is not measured and why (hit / block):
+- **jump normals on block** 588: whiff only (definition, D64).
+- **Shin Akuma (45), God Rugal (46)** 78 / 54: character select picks Akuma / Orochi Iori. src/esel.c skips a cell
+  whose bit in the available mask `((s32 *)Sys)[0x59 + id / 32]` is clear; src/sel_1BE5D0.c tests Sys+0x168 bits
+  0x2000 (45) and 0x4000 (46). The harness save cards most likely leave both locked (UNVERIFIED: needs a RAM read of
+  0x49D4D8 at character select). Needs a harness unlock (port/tools).
+- **Kim** 12 / 13 not started + 2 / 1 without a total: in the native slice Kim often never returns to neutral, from
+  the round start in most boots and after hangetu 214K (`pl15_sp12`, routine 7 step 2: x frozen, frame flags 0xFF,
+  until the round resets). The native `pl_jump_sub` → `pl_rate_add` → `land_pos_ck` path reads correctly; cause
+  UNVERIFIED (port bug; needs y / velocity logging in the harness). 35 hit / 22 block sides are measured.
+- **played inside another move** 23 / 44: measured as part of that move's chain.
+- **another branch of the same input** 151 / 153: the input starts the measured sibling (strength, distance, timer or
+  hit-check branches; Yamazaki drill levels, Kyo 236P chain, Iori yaotome parts, Bison U-drill parts).
+- **hit only** – / 13: a later part that plays only on hit (the hit side has it).
+- **NEVER_SET table** 61 / 61 (the 64 hit sides that had no sibling, by handler):
+  guard cancels `6PK` (Dhalsim, Bison, Sakura, Morrigan, Ryo, Vice, Benimaru, King, Eagle, Chang, Rolento) need
+  blockstun; Bison devil reverse dive (`pl0a_sp072`: a punch in the jump, `lever_chg & 0x700` above ground_y + 0x40);
+  Akuma hyakki follow-ups (`pl0d_sp0e_p_check`); Geese / Rock Deadly Rave parts (`pl16_sp75` dead_sw_t / dead_chr_t,
+  `pl29_sp85` rave_sw_tbl / rave_char_tbl: timed presses after the first hit); Geese atemi H (a counter: P2 never
+  attacks); Nakoruru Mamahaha ride (`pl1e_sp63`, presses during the ride); Maki sp_kick H (`pl24_sp74` / `_sp75`,
+  kick press); Rolento delta air attack (`pl2f_sp7_atck_set`, press in the air, UNVERIFIED); Yun tora (`pl2c_sp30`
+  sets strength + 0x12 only at timer 0, else 0x15; UNVERIFIED which press clears it); hit_flag parts not reached on
+  the harness hit (Vega `pl08_sp93`, Athena `pl26_sp32` / `pl26_sp84`, Todoh `pl28_sp56`, Yun `pl2c_sp93`;
+  UNVERIFIED why); Rugal special 6 `pl19_sp60` not reached by its decoded 236P (UNVERIFIED); Dhalsim close MK (5MK
+  picks far at every gap, UNVERIFIED); Kim tenbu (the Kim hang).
+- **no contact** 12 / 17, **not guarded** – / 9: as D64.
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
