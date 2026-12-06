@@ -264,26 +264,6 @@
     "note": "2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
    },
    {
-    "id": "D75",
-    "order": 228,
-    "phase": "T3",
-    "size": "L",
-    "status": "Ready",
-    "depends": [
-     "D73"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Harness vs export triage (D73))",
-     "tools/fd_timing.py (CODE_DRIVEN, _code_driven)",
-     "tools/fd_export.py"
-    ],
-    "title": "Time moves that continue into other animations",
-    "description": "The export times only a move's first animation; 159 hit / 160 block harness sides run on into others and differ (D73 class 'chained animations'): Ryu Shinkuu Tatsumaki 2/25 -> 2/28, Ken Shippu (2/38-40), Ken/Akuma Tatsumaki and Morrigan specials into landing 0/17, Ryu/Evil Ryu 6MK -> 3/32, Yuri f+MK, Joe close/far MK. Group them by the handler that sets the next animation (pl_char_set from the step handlers) and model each group like the CODE_DRIVEN sims, or take the timing from the harness where a static model is not practical (agree that with D66). Every changed move needs the handler address as evidence; check with framedata_diff and `framedata_measure.py --rescore`.",
-    "done_when": "Each chained-animation difference is fixed in the export (rescore equal) or recorded in docs/chardata.md with the reason it stays; framedata_diff shows only the intended moves; tests pass.",
-    "origin": "D73 split, user 2026-12-06."
-   },
-   {
     "id": "D78",
     "order": 231,
     "phase": "T3",
@@ -384,6 +364,7 @@
    "D70",
    "D71",
    "D73",
+   "D75",
    "D76",
    "D77"
   ]
