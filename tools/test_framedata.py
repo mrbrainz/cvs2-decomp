@@ -161,6 +161,11 @@ class StunMeterGuard(unittest.TestCase):
         self.assertEqual(m["meter_start"], 0)
         self.assertEqual(self.doc["characters"][0]["stun_threshold"], 70)
 
+    def test_sweep_is_a_trip_knockdown(self):  # D76: ATKBOX+0x0D 14 -> dm_ashi -> dm_down; native harness +42 vs Kyo
+        m = self.move(0, 3, 17)
+        self.assertEqual(m["knockdown"]["reaction"], "dm_ashi")
+        self.assertEqual(m["knockdown"]["adv_hit_last"]["by_defender"]["KYO"], 42)
+
     def test_special_start_meter(self):  # pl00_sp00: super_add(wk, 4); hadoken traced live
         self.assertEqual(self.move(0, 2, 0)["meter_start"], 4)
         self.assertEqual(self.move(0, 2, 25)["meter_start"], 0)  # Shinku Tatsumaki: super, no super_add

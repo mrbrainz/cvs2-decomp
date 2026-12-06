@@ -574,7 +574,9 @@ def kyo_path(first=None, second=None):
     raise RuntimeError("Kyo path did not finish in 300 frames")
 
 
-KNOCKDOWN_187 = {0x12: 18, 0x18: 24}  # grounded dm_set_nml_jmp__536: dkihon -> dm_down, pdown -> dm_dpsy
+KNOCKDOWN_187 = {0x12: 18, 0x18: 24, 0x0E: 14}  # grounded dm_set_nml_jmp__536: dkihon -> dm_down, pdown -> dm_dpsy;
+# 0x0E dm_set_ashi (sweeps): def+0x187 = 14, pl_dm_init0_jmp__2264[14] = dm_ashi 0x26D0C0 -> dm_down 0x26D0D0 (186 = 4,
+# dm_down_init): the same pl_dm40..45 path, first anim damage_tbl[14] (D76)
 
 
 def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
@@ -763,7 +765,7 @@ def knockdown_numbers(n, box, ch):
     qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 2 - rem
           for d in range(len(NAMES))}
     ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 2 - rem for d in range(len(NAMES))}
-    return {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
+    return {"reaction": {14: "dm_ashi", 18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
             "launch": a[0x0A], "ground_time": a[0x1C] + 8,
             "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
             "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
