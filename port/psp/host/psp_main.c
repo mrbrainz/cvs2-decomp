@@ -1,4 +1,4 @@
-/* PSP headless cold-boot runner (clang o32, P13). */
+/* PSP headless cold-boot & HWM profiling runner (clang o32, P13/P14). */
 #include <setjmp.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -10,6 +10,8 @@
 #include "port_guest_main.h"
 #include "port_pad.h"
 #include "psp_entry.h"
+#include "psp_mem.h"
+#include "psp_memprofile.h"
 
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
@@ -25,7 +27,7 @@ void port_pad_set_keys(int port, unsigned buttons);
 void port_snd_pump(void);
 
 static unsigned frame, frame_limit = 800;
-static int title_entry;
+static int title_entry, past_title;
 static jmp_buf exit_jmp;
 
 #define MAX_HOLES 512
@@ -62,6 +64,7 @@ static uint64_t fnv(const void *p, size_t n) {
 
 static void finish(void) {
     int i;
+    psp_mem_hwm_report("final", 1);
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n",
            frame, title_entry ? "title entry" : "frame limit", nholes);
     for (i = 0; i < nholes; i++)
@@ -77,29 +80,114 @@ static void title_entry_wrapper(void) {
     finish();
 }
 
-static void scripted_pad(void) {
-    const char *p = getenv("PORT_BOOT_PAD");
-    unsigned held[2] = { 0, 0 }, at, mask, len, port;
-    int used, k;
-    while (p && sscanf(p, "%u:%x:%u%n", &at, &mask, &len, &used) == 3) {
+/* Pre-parsed pad script for O(1) per-frame lookup across 4,000+ entry arcade scripts. */
+typedef struct { unsigned start, end, mask; unsigned char port; } PadEvt;
+static PadEvt *pad_evts;
+static unsigned pad_count, pad_cur;
+
+static void parse_pad_str(const char *p) {
+    unsigned cap = 0, at, mask, len, port;
+    int used;
+    while (p && *p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == ',') p++;
+        if (sscanf(p, "%u:%x:%u%n", &at, &mask, &len, &used) != 3) break;
         p += used;
         port = 2;
         if (sscanf(p, ":%u%n", &port, &used) == 1) p += used;
-        if (frame + 1 >= at && frame + 1 < at + len)
-            for (k = 0; k < 2; k++)
-                if (port > 1 || port == (unsigned)k) held[k] |= mask;
-        if (*p == ',') p++;
+        if (pad_count == cap) {
+            cap = cap ? cap * 2 : 128;
+            pad_evts = realloc(pad_evts, (size_t)cap * sizeof *pad_evts);
+        }
+        pad_evts[pad_count].start = at;
+        pad_evts[pad_count].end = at + len;
+        pad_evts[pad_count].mask = mask;
+        pad_evts[pad_count].port = (unsigned char)port;
+        pad_count++;
+    }
+}
+
+static void load_pad_script(void) {
+    const char *pf = getenv("PORT_BOOT_PAD_FILE");
+    if (pf && *pf) {
+        FILE *f = fopen(pf, "rb");
+        if (f) {
+            long sz;
+            fseek(f, 0, SEEK_END);
+            sz = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            if (sz > 0) {
+                char *buf = malloc((size_t)sz + 1u);
+                if (buf) {
+                    size_t got = fread(buf, 1, (size_t)sz, f);
+                    buf[got] = 0;
+                    parse_pad_str(buf);
+                    free(buf);
+                }
+            }
+            fclose(f);
+            printf("[boot] loaded %u pad events from %s\n", pad_count, pf);
+            return;
+        }
+    }
+    parse_pad_str(getenv("PORT_BOOT_PAD"));
+}
+
+static void scripted_pad(void) {
+    unsigned f = frame + 1, held[2] = { 0, 0 }, i;
+    while (pad_cur < pad_count && pad_evts[pad_cur].end <= f)
+        pad_cur++;
+    for (i = pad_cur; i < pad_count && pad_evts[i].start <= f; i++) {
+        if (f < pad_evts[i].end) {
+            unsigned p = pad_evts[i].port;
+            if (p == 0 || p > 1) held[0] |= pad_evts[i].mask;
+            if (p == 1 || p > 1) held[1] |= pad_evts[i].mask;
+        }
     }
     port_pad_set_keys(0, held[0]);
     port_pad_set_keys(1, held[1]);
 }
 
+/* P89 HP test aid for arcade/vs mode scripts (from boot_slice.c). */
+static int hp_mask(const char *name) {
+    const char *e = getenv(name);
+    if (!e || !*e || !strcmp(e, "off") || !strcmp(e, "0")) return 0;
+    if (!strcmp(e, "p1")) return 1;
+    if (!strcmp(e, "p2") || !strcmp(e, "1")) return 2;
+    if (!strcmp(e, "both")) return 3;
+    return 0;
+}
+
+static void test_hp_on_flip(void) {
+    static int init, one, full;
+    int slot;
+    if (!init) {
+        init = 1;
+        one = hp_mask("PORT_BOOT_ONE_HP");
+        full = hp_mask("PORT_BOOT_FULL_HP");
+        if (one | full) printf("[boot] test aid: one-hp mask %d, full-hp mask %d\n", one, full);
+    }
+    if (!(one | full) || SystemWork[0] != 2) return;
+    for (slot = 0; slot < 2; slot++) {
+        unsigned char *w = (unsigned char *)&player_work[slot];
+        int16_t vit, max, want;
+        memcpy(&vit, w + 0x144, 2);
+        memcpy(&max, w + 0x148, 2);
+        if (vit < 0 || max <= 0) continue;
+        want = vit;
+        if (one & (1 << slot)) want = vit > 1 ? 1 : vit;
+        else if ((full & (1 << slot)) && vit < max) want = max;
+        if (want != vit) memcpy(w + 0x144, &want, 2);
+    }
+}
+
 void port_on_guest_init(void) {
-    psp_mem_report("guest_init");
+    psp_mem_hwm_report("guest_init", 0);
     if (!frame_limit) finish();
 }
 
-void port_on_flip(void) {}
+void port_on_flip(void) {
+    test_hp_on_flip();
+}
 
 void port_on_input(void) {
     port_snd_pump();
@@ -107,18 +195,20 @@ void port_on_input(void) {
 }
 
 void port_on_frame(void) {
-    if (getenv("PORT_BOOT_TRACE")) {
-        static unsigned char last[12];
-        unsigned char now[12] = {
-            Sys->unk_000[0], Sys->unk_000[1], Sys->unk_000[2], Sys->unk_000[3],
-            (u8)Psw[0], (u8)(Psw[0] >> 8), (u8)Psw[2], (u8)(Psw[2] >> 8),
-            (u8)flpad_root[0].sw, (u8)(flpad_root[0].sw >> 8), (u8)flpad_root[0].state, 0
-        };
-        if (memcmp(now, last, 12) || (frame % 60) == 0 || frame >= 455) {
-            memcpy(last, now, 12);
-            printf("[trace] frame %u sys %02x %02x %02x %02x Psw0 %04x Psw2 %04x pad %d %04x\n",
-                   frame, now[0], now[1], now[2], now[3], Psw[0], Psw[2], now[10], flpad_root[0].sw);
+    static unsigned char prev_sys0 = 0xFF;
+    static int logged_fight;
+    if (frame == 0 || (frame % 300u) == 0)
+        psp_mem_sample_free();
+    if (Sys->unk_000[0] != prev_sys0) {
+        prev_sys0 = Sys->unk_000[0];
+        if (prev_sys0 == 2 && !logged_fight) {
+            logged_fight = 1;
+            psp_mem_hwm_report("fight_enter", 0);
         }
+    } else if (frame && (frame % 5000u) == 0) {
+        char tag[32];
+        snprintf(tag, sizeof tag, "frame_%u", frame);
+        psp_mem_hwm_report(tag, 0);
     }
     ++frame;
     if (frame >= frame_limit) finish();
@@ -163,11 +253,15 @@ int cvs2_psp_run(void) {
     init_fpu();
     atexit(on_atexit);
     load_env(gd);
+    load_pad_script();
+    psp_mem_profile();
 
     if ((e = getenv("FRAMES")) != NULL && *e)
         frame_limit = (unsigned)strtoul(e, NULL, 10);
     else if ((e = getenv("PORT_BOOT_FRAMES")) != NULL && *e)
         frame_limit = (unsigned)strtoul(e, NULL, 10);
+
+    past_title = (e = getenv("PORT_BOOT_PAST_TITLE")) != NULL && *e && *e != '0';
 
     snprintf(def_elf, sizeof def_elf, "%s/SLUS_202.46", gd);
     snprintf(def_disc, sizeof def_disc, "%s/PS2", gd);
@@ -192,10 +286,10 @@ int cvs2_psp_run(void) {
     psp_mem_report("after guest_image");
 
     /* Install after port_guest_image_init so relocation does not overwrite it. */
-    if (!getenv("PORT_BOOT_PAST_TITLE"))
+    if (!past_title)
         demo_wait_jmp__145[0] = title_entry_wrapper;
 
     if (setjmp(exit_jmp) == 0)
         port_guest_main();
-    return title_entry ? 0 : 1;
+    return ((title_entry || (past_title && frame >= frame_limit)) && psp_mem_oom_total() == 0) ? 0 : 1;
 }

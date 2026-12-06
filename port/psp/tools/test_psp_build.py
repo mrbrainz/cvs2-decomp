@@ -91,6 +91,32 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
         self.assertEqual(decl, 'void foo(float);')
         self.assertEqual(body, 'int foo__as_f64_i32(double a0) { foo(a0); return 0; }')
 
+    def test_exclude_shims_keeps_required_and_trims_desktop(self):
+        for trimmed in ('host_mem', 'host_clay', 'host_hal', 'host_hal_batch', 'host_fit', 'host_asset', 'host_padscript'):
+            self.assertIn(trimmed, psp_build.EXCLUDE_SHIMS)
+        for kept in ('host_iso', 'host_image', 'host_file', 'host_draw', 'host_render', 'host_tex', 'host_ss'):
+            self.assertNotIn(kept, psp_build.EXCLUDE_SHIMS)
+
+    def test_prx_bss_trimmed_when_built(self):
+        prx = HERE.parent.parent.parent / 'build' / 'port-psp' / 'cvs2_psp.prx'
+        if not prx.exists():
+            self.skipTest('build/port-psp/cvs2_psp.prx not built')
+        data = prx.read_bytes()
+        e_shoff, = struct.unpack_from('<I', data, 32)
+        e_shentsize, e_shnum, e_shstrndx = struct.unpack_from('<HHH', data, 46)
+        shstr_off, = struct.unpack_from('<I', data, e_shoff + e_shstrndx * e_shentsize + 16)
+        bss_size = None
+        for i in range(e_shnum):
+            off = e_shoff + i * e_shentsize
+            sh_name, sh_type, _, _, _, sh_size = struct.unpack_from('<6I', data, off)
+            end = data.index(b'\0', shstr_off + sh_name)
+            name = data[shstr_off + sh_name:end].decode('ascii', 'replace')
+            if name == '.bss':
+                bss_size = sh_size
+                self.assertEqual(sh_type, 8)  # SHT_NOBITS
+        self.assertIsNotNone(bss_size)
+        self.assertLess(bss_size, 2_500_000)
+
 
 if __name__ == '__main__':
     unittest.main()
