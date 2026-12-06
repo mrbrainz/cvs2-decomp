@@ -32,7 +32,7 @@ Moved from NOTES.md.
 - `tools/framedata.py <ch> [kind]` dumps every animation (frames, durations, hurtboxes, attack boxes + raw ATKBOX bytes) from the AFS files. Output is disc-derived: keep it under `assets/` (gitignored).
   - `framedata.py all [outdir]` writes `assets/fd/<ch>.txt` for all 48 in one process (~4 s cold, <1 s warm; was ~170 s). Move labels are cached in `build/framedata_labels.pkl`, rebuilt when framedata.py/charset_calls.py/symbol_addrs.txt/the ELF or the asm tree (newest mtime, file count) change.
   - `tools/coverage.py [--check|--update]` prints labelled/total per list (kind 0-3, kind 3 >= 30, proj, eff; @0x0 excluded) over `assets/fd`; `--check` fails if a labelled count drops or a total changes vs `tools/coverage_baseline.json` (counts only). 2026-10-14: kind0 2434/3983, kind1 1824/2431, kind2 2620/3207, kind3 1551/1597 (>=30: 111/157), proj 423/852, eff 794/1394.
-- `framedata.py export --json [out]` (default `try/framedata.json`, disc-derived, gitignored): every animation that has a frame summary (2,804 over 48 characters; 2,079 when first written) with label, startup (first active frame) and startup_community (frames before it, = startup − 1, the SuperCombo convention; D58, 2026-12-02), active/recovery/total, str, hitstun/blockstun, adv hit/block/counter, ATKBOX kind, and damage = `atck_level_tbl` (0x3C88C0, u8[128][32]) row for `ATKBOX+0x08 & 0x7F`, ×100: `col16` (== level) and min/max over the 32 columns (column = PLW+0x1DD: 16 for human players, verified in D59). Stun, guard damage and meter per move: section "Stun, meter and guard damage" below. Checked: the JSON reproduces all 2,079 `  = ` lines of `framedata.py all`, and `all`'s text output is unchanged.
+- `framedata.py export --json [out]` (default `try/framedata.json`, disc-derived, gitignored): every animation that has a frame summary (2,816 over 48 characters since D73; 2,804 before, 2,079 when first written) with label, startup (first active frame) and startup_community (frames before it, = startup − 1, the SuperCombo convention; D58, 2026-12-02), active/recovery/total, str, hitstun/blockstun, adv hit/block/counter, ATKBOX kind, and damage = `atck_level_tbl` (0x3C88C0, u8[128][32]) row for `ATKBOX+0x08 & 0x7F`, ×100: `col16` (== level) and min/max over the 32 columns (column = PLW+0x1DD: 16 for human players, verified in D59). Stun, guard damage and meter per move: section "Stun, meter and guard damage" below. Checked: the JSON reproduces all 2,079 `  = ` lines of `framedata.py all`, and `all`'s text output is unchanged.
 - Code layout (D55, 2026-12-02): `tools/framedata.py` is the argparse CLI (`[dump] <char> [kind|proj|eff]`, `all`, `export --json`, `kyo-paths`) over four layers: `fd_disc.py` (ELF/AFS reads, roster, ATKBOX decoding, hit_back/damage/knockdown tables), `fd_labels.py` (code labels, command list, names, inputs, meter; label cache), `fd_timing.py` (`frame_numbers`, the handler sims, `kyo_path`, `super_freeze_path`, `CODE_DRIVEN`) and `fd_export.py` (`dump`, `export_json`). Each layer imports only lower ones (test_framedata `Layers`); `framedata` re-exports every name. Checked on the split: the export JSON and all 48 `all` text files are byte-identical to the pre-split output, and kyo-paths gives the same JSON for 4 argument pairs.
 - **Per-record geometry** (D60, 2026-12-02): every exported move has `geometry` = `{records, end, loop_to}`. `records` are the animation's PL_FRAME records in list order as stored, not the code-driven timeline: `frame` (1-based first frame when played straight through), `t` (record byte 0, s8), `flags` (0x40 hold, 0x80 jump), `spr` (sprite frame in the character's sprite set, AFS02 349 + 3 × chr_id; negative = none), `hurt_set`, `hurt` (the head/body/foot boxes present) and `atk` (`{index, box}` or null). `end` is `hold` (last record 0x40), `loop` (0x80 jump; `loop_to` = record index when the target is inside the list, a self-loop being a hold in the timing model) or `cut` (list ran out). Boxes are `[x, y, w, h]`: centre and half-sizes relative to the character position, y up, x < 0 in front, x mirrored when PLW+0x0A4 `dir` is set (`hit_range_ck` 0x14D510, src/dm.c: hit when |dx| ≤ (u16)(w1 + w2) and |dy| ≤ (u16)(h1 + h2), so a negative half-size makes that axis always pass; 1 labelled list has one, Rolento proj 30). `frame` counts `t` the way `pl_char_move` 0x1A3110 does (s8 timer decremented to 0), so a record with t ≤ 0 lasts 256 + t frames played straight; in game a handler leaves those records (839 such records, mostly in unlabelled lists), and the timing summary sums them as signed, so `boxes[].frame` and `geometry` agree only for moves without `code` and without t ≤ 0 (2,822 boxes checked in test_framedata `Geometry`). Checked: framedata_diff before/after shows only `geometry` (2,804 → 2,804), every other field byte-identical in value and key order, and `framedata.py all` text identical for all 48 characters. Ryu H Shoryuken (2/2): records 0-1 have no hurtboxes, ATK 36 `[-39, 47, 19, 24]` from frame 5.
 
@@ -338,6 +338,55 @@ coverage gaps above.
 | 45 | Shin Akuma | 40 | 3 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
 | 46 | Ocean/God Rugal | 43 | 2 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
 | 47 | Rolento | 48 | 13 | 31 | 31 | 17/20 | 19 | 19 | 19/19 |
+
+### Harness vs export triage (D73, 2026-12-06)
+Every D64 difference sorted into an export error (E) or a measurement artefact (A), from the kept boot logs
+(try/fd_measure, including redo/). `python3 tools/framedata_measure.py --rescore --export EXPORT.json` re-derives
+try/framedata_measured.json from those logs with the current definitions and re-checks it against an export, no boots
+(19 sides, all Ken, lost their log to a later redo and keep their numbers). Counts below are sides with a check and no
+`reason` flag (1,750 hit / 1,197 block), before → after:
+
+| | timing = export | advantage = export |
+|---|---|---|
+| hit | 1,341 → **1,469** | 807 → **832** of 1,106 |
+| block | 841 → **956** | 919 → **962** of 1,164 |
+
+**Fixed**
+- **A: active span net of the whole freeze** (runner). D64 subtracted every frame hitstop froze from the active span,
+  but a move that hits on its last box frames steps to a boxless record and then freezes (Iori close MP: box frames
+  8-10, record 10104 held frames 11-20), so active came out 3 − 9 = −6. `framedata_measure.span_freeze` now takes off
+  only the frozen frames between the first and last box frame (test `test_active_net_of_span_freeze`). 72 hit and 73
+  block timings.
+- **E: same-frame exit** (export). The generic handlers `pl_atck_move` 0x298EA0 and `pl_suki_move` 0x29A010 test
+  `(s8)frm_flags < 0` and then call `pl_char_move` 0x1A3110, so the move ends the frame after the 0x40 hold record is
+  entered (END_FRAMES = 2; the hold frame shows frm_flags 0xFF in the logs). Handlers that call `pl_char_move` first
+  (`pl2c_nml_p05` 0x2560B0, `pl27_sp11`, ...) end on the same frame: total −1, attacker acts one frame sooner,
+  advantage +1. The handler is the plNN_atck / plNN_spN step-table entry for the step on the move's exit frame. Over
+  the logs every move-first handler ends with no hold frame (47 moves) and every test-first one with it (651); 192
+  moves whose handler was not resolved all show it. `fd_timing.SAME_FRAME_EXIT` lists the 47 (Evil Ryu close MP,
+  Maki, Athena, Chang, Todoh, Hibiki, Haohmaru, Yun normals and specials, and supers such as Chun-Li Houyoku); moves
+  not measured keep END_FRAMES (UNVERIFIED where their handler is move-first).
+- **E: jump normal 0x80 record** (export). A jump normal's handler does not end on frm_flags < 0, so its final 0x80
+  record plays out with its box live (`pl_char_move` follows the jump only when that record's timer runs out); the
+  export stopped before it. 14 jump normals gain 4-7 active frames (Morrigan and Kyo nj./j.LP 18 → 22) and all 516
+  measured jump normals now equal the export; 12 Cammy/Dan jump normals whose only box is in that record were not
+  exported at all and are now (2,804 → 2,816 moves; not yet on the harness).
+
+**Open** (after the fixes; sides)
+
+| class | hit | block | what is needed |
+|---|---|---|---|
+| E chained animations: the move continues into other animations (Ryu Shinkuu Tatsumaki 2/25 → 2/28, Ken Shippu, Ken/Akuma Tatsumaki into landing 0/17, Ryu/Evil Ryu 6MK → 3/32); the export times only the first | 159 | 160 | follow the handler's next animation (sims like CODE_DRIVEN, or harness timings, D66) |
+| A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record for those moves |
+| E? own animation, code-driven specials (Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu) | 39 | 37 | per-handler trace; UNVERIFIED which side is wrong |
+| E? super-freeze moves in their own animation (Sakura and Dan supers +20 to +30 total) | 11 | 11 | how the runner's freeze count meets super freeze; UNVERIFIED |
+| E trip knockdown: ATKBOX+0x0D = 14 (`dm_set_ashi`, sweeps) puts the defender in routine 1/1/1/x (`pl_dm1x`, anims 23, 20, 21, 22, 25), not the `pl_dm40..45` knockdown the export models; export gives hitstun advantage (Ryu crouch HK −15, measured +42) | 56 | – | a trip exit model like `knockdown_exit` |
+| E other launch/knockdown reactions not modelled: 0x0D 12 `dm_set_tobi`, 13 `dm_set_down`, 16 `dm_set_hbokki`, 21 `dm_set_fdown`, 26 `dm_set_guru`, 30 `dm_set_sleep` (Honda/Kyo command normals, Mai Ryuuenbu, Eagle, Yamazaki) | 37 | – | same |
+| A jump normal on hit: the harness connects where its 10-frame delay puts the button in the arc, the export gives the deepest hit | 31 | – | none (definition) |
+| E? multi-hit moves where not every hit connected as the export assumes (Akuma/Evil Ryu Shoryuken) | 10 | 4 | per move |
+| E? single hit, unexplained (Chang far MK, Yun / Rolento f+MK, Raiden close/far HK, Ryo Tenchi) | 5 | 3 | per move |
+
+Advantage differences on moves whose timing also differs follow the timing class (135 hit, 195 block).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
