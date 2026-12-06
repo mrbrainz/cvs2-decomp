@@ -17,6 +17,10 @@
    PORT_HIDPI (port/shims/host_gpu_sdl3.c). Other keys are kept as they are. --disc and --save are written back too.
    Precedence: environment, command line, game.ini, default (disc: ./disc; save: the game.ini folder).
 
+   Disc check (P206, port/shims/host_disc_check.c): an image or folder without SLUS_202.46 and PS2/AFS00..03.AFS, or
+   whose SLUS_202.46 is not the retail executable (SHA-256), exits 2 with the reason; an image is then hashed whole
+   and logged as the Redump image or unrecognised.
+
    Reports: a wasm trap, a guest abort or stack overflow, a host crash signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; best
    effort, the writer is not signal-safe) or a freeze (no frame for PORT_STALL_SECONDS, default 10, 0 = off, once
    the first frame is out) writes <save>/reports/<YYYYMMDD-HHMMSS>-<kind>/report.txt (kind, message, frame, build,
@@ -25,6 +29,7 @@
    player mode unless PORT_HEADLESS or PORT_NO_DIALOG is set (never for a freeze: the main thread is stuck).
    Test aid (in the guest): PORT_FORCE_FAIL=trap@N or freeze@N at frame N. */
 #include "wasm_host.h"
+#include "port_iso.h"
 
 #include <errno.h>
 #include <pthread.h>
@@ -306,12 +311,31 @@ static void absolute(const char *in, char *out, size_t n) {
     else snprintf(out, n, "%s/%s", cwd, in);
 }
 
+/* P206: the recomp's checks (port/shims/host_disc_check.c), before the game starts; then the image is named in the
+   log from a thread (hashing the whole image takes about a second, so the game does not wait for it) */
+static char identify_path[1024];
+static void *identify(void *arg) {
+    char msg[1024];
+    (void)arg;
+    port_disc_identify(identify_path, msg, sizeof msg);
+    fprintf(stderr, "[host] disc: %s\n", msg);
+    return NULL;
+}
+static void check_disc(const char *disc, const char *from) {
+    char msg[1024];
+    pthread_t t;
+    if (port_disc_check(disc, msg, sizeof msg)) player_error("%s (%s)", msg, from);
+    snprintf(identify_path, sizeof identify_path, "%s", disc);
+    if (!pthread_create(&t, NULL, identify, NULL)) pthread_detach(t);
+}
+
 static void set_disc(const char *disc, const char *from) {
     char ps2[1100];
-    if (is_file(disc)) { setenv("PORT_DISC_IMAGE", disc, 1); return; }
+    if (is_file(disc)) { check_disc(disc, from); setenv("PORT_DISC_IMAGE", disc, 1); return; }
     if (is_dir(disc)) {
         snprintf(ps2, sizeof ps2, "%s/PS2", disc);
         if (!is_dir(ps2)) player_error("Missing disc data in %s (expected a PS2 folder) (%s)", disc, from);
+        check_disc(disc, from);
         setenv("PORT_DISC_DIR", ps2, 1);
         return;
     }

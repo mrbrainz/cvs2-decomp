@@ -418,11 +418,13 @@ playertest:
 
 # P105: build/app/CvS2.app, the launcher (port/launcher: disc, mods, play) with the native game from
 # bootslice-native inside it (run that first; it is not rebuilt here). Contains code derived from your disc: never
-# publish or commit it. launchertest: the launcher's file operations (cargo test, generated fixtures).
+# publish or commit it. launchertest: the launcher's file operations (cargo test, generated fixtures; the P206 disc check also accepts
+# the real disc when it is at the repo root).
 app:
 	tools/make_app.sh
 launchertest:
-	cd launcher && cargo test --offline -q
+	iso="$(CURDIR)/../Capcom vs SNK 2 PS2.iso"; if [ -f "$$iso" ]; then export PORT_REAL_ISO="$$iso"; fi; \
+	  cd launcher && cargo test --offline -q
 
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;
 # WASM_TRANSLATOR=wasm2c from wabt, or w2c2). Passes when the dumped state equals the node run's.

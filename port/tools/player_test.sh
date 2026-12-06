@@ -11,6 +11,9 @@
 #    report), the options are written back keeping the other lines, a bad game.ini value is ignored with a message,
 #    and an environment variable wins over its option
 #  8 --scale with a bad value: exit 2 with a message
+#  9-13 P206 disc check: the image is logged as the Redump one (case 1) and the disc folder as retail (when ./disc is
+#    there); a zero-filled file, a copy of the image with one byte of SLUS_202.46 changed, and one whose AFS02 record
+#    is renamed exit 2 with the reason (copies are APFS clones in OUT, removed at the end)
 # Cases 1-3 end at the frame limit (boot_slice exits 1 there). Usage: port/tools/player_test.sh   env: BIN (default try/scratch/p151/wasm2c/boot_slice), OUT (default
 # try/scratch/p160/player), DISC_IMAGE (default <repo>/Capcom vs SNK 2 PS2.iso)
 R="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -70,4 +73,41 @@ for l in "# kept comment" "foo=bar" "fullscreen=on" "filter=bogus" "window=1280x
 done
 rc=$(run r8.log 150 PORT_SAVE_DIR="$V" -- --scale huge)
 [ "$rc" = 2 ] && grep -q -- "--scale huge: expected fit or integer" "$OUT/r8.log" || fail "case 8 exit $rc"
-echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window keys: $(grep '^build' "$rep/report.txt"))"
+grep -q "^\[host\] disc: SLUS-20246 retail image (Redump)" "$OUT/r1.log" || fail "case 9: the image was not logged as the Redump one"
+if [ -d "$R/disc/PS2" ]; then
+    rc=$(run r10.log 60 PORT_SAVE_DIR="$OUT/fold" -- --disc "$R/disc")
+    [ "$rc" = 1 ] && grep -q "^\[host\] disc: SLUS-20246 disc folder (retail executable)" "$OUT/r10.log" || fail "case 10 exit $rc ($OUT/r10.log)"
+fi
+head -c 1048576 /dev/zero > "$OUT/zero.iso"
+rc=$(run r11.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/zero.iso")
+[ "$rc" = 2 ] && grep -q "zero.iso is not a disc image" "$OUT/r11.log" || fail "case 11 exit $rc"
+cp -c "$ISO" "$OUT/elf.iso" 2>/dev/null || cp "$ISO" "$OUT/elf.iso"
+cp -c "$ISO" "$OUT/afs.iso" 2>/dev/null || cp "$ISO" "$OUT/afs.iso"
+python3 - "$OUT/elf.iso" "$OUT/afs.iso" <<'PY' || fail "cannot patch the image copies"
+import struct, sys
+def records(f, lba, size):
+    for s in range((size + 2047) // 2048):
+        f.seek((lba + s) * 2048); sec = f.read(2048); at = 0
+        while at < 2048 and sec[at]:
+            n = sec[at]; yield (lba + s) * 2048 + at, sec[at:at + n]; at += n
+with open(sys.argv[1], "r+b") as f:   # flip one byte of SLUS_202.46
+    f.seek(16 * 2048 + 156); root = f.read(34)
+    for off, r in records(f, struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0]):
+        if r[33:33 + r[32]].startswith(b"SLUS_202.46"):
+            f.seek(struct.unpack_from("<I", r, 2)[0] * 2048 + 0x1000); b = f.read(1)
+            f.seek(-1, 1); f.write(bytes([b[0] ^ 0xFF]))
+with open(sys.argv[2], "r+b") as f:   # rename PS2/AFS02.AFS
+    f.seek(16 * 2048 + 156); root = f.read(34)
+    for off, r in records(f, struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0]):
+        if r[33:33 + r[32]] == b"PS2":
+            for o, q in records(f, struct.unpack_from("<I", r, 2)[0], struct.unpack_from("<I", r, 10)[0]):
+                if q[33:33 + q[32]].startswith(b"AFS02.AFS"):
+                    f.seek(o + 33 + 2); f.write(b"X")
+PY
+rc=$(run r12.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/elf.iso")
+[ "$rc" = 2 ] && grep -q "its SLUS_202.46 is not the retail SLUS-20246 executable" "$OUT/r12.log" || fail "case 12 exit $rc"
+rc=$(run r13.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/afs.iso")
+[ "$rc" = 2 ] && grep -q "has no PS2/AFS02.AFS" "$OUT/r13.log" || fail "case 13 exit $rc"
+[ -f "$OUT/bad/game.ini" ] && grep -q "^disc=" "$OUT/bad/game.ini" && fail "cases 11-13: a refused disc was saved in game.ini"
+rm -f "$OUT/zero.iso" "$OUT/elf.iso" "$OUT/afs.iso"
+echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window keys, disc check: $(grep '^build' "$rep/report.txt"))"
