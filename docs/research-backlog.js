@@ -222,7 +222,7 @@
     "order": 226,
     "phase": "T3",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [
      "D64"
     ],
@@ -236,7 +236,7 @@
     "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo. From D78 (2026-12-06): re-run Ken (1): 19 of his sides lost their log to a later redo, so --rescore keeps their old numbers and has no chain/steps for them (Ken abise L/M block differ for that reason).",
     "done_when": "Kim, Shin Akuma and God Rugal are measured; each of the 90 no-sibling never-set moves and the 67 long specials is measured or has a specific recorded reason; the 135 sibling animations are measured or explained per input in docs/chardata.md.",
     "origin": "D64 close-out, 2026-12-04.",
-    "note": "2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
+    "note": "2026-12-06 (D72 run, 4ac782cf): 600-flip record, hung moves last, Ken re-run, Cammy/Dan jump normals measured (all equal), every never-set side has a specific reason (docs/chardata.md Coverage gaps closed (D72)); long specials all have a total except Kim's 214K/21416K. Not met: Kim (native slice hang, P211) and Shin Akuma / God Rugal (select unlock, D79). 2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
    },
    {
     "id": "D74",
@@ -254,6 +254,41 @@
     "description": "Found while closing P185 (2026-12-04): with the native slice running Dhalsim, 22 of his moves never start on the harness. pl05_sit_p00 (0x1D1B70) gives the crouching normals 3/12-3/14 only while lever_act & 8 (back) is held and 3/30-3/32 otherwise; pl05_sit_k00 the same for 3/15-3/17 against the 3/33-3/35 slides; the standing kick handler above pl05_sit_p00 picks 3/6 or 3/7 (3/8-9, 3/10-11) by PLW+0x206 & 8, and close normals 3/0, 3/2, 3/4 never start either (UNVERIFIED: same rule). The export labels 3/12 \"crouch LP\" with input 2LP and 3/30 \"db+LP\" with 1LP, so the harness presses the wrong direction. Fix the input decoding in framedata.py (and the labels), then re-measure Dhalsim (framedata_measure.py --chars 5).",
     "done_when": "framedata.py export gives Dhalsim's back-held normals 1/4-direction inputs and the plain-direction ones their own labels; framedata_measure.py --chars 5 starts every move that has a decoded input (no move-never-set for normals); tests cover the pl05 case.",
     "origin": "P185 close (2026-12-04)"
+   },
+   {
+    "id": "D79",
+    "order": 226.1,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Coverage gaps closed (D72))",
+     "src/esel.c",
+     "port/tools/fd_harness.c"
+    ],
+    "title": "Frame data: measure Shin Akuma (45) and God Rugal (46) on the harness",
+    "description": "Character select picks Akuma / Orochi Iori for them (78 hit / 54 block sides). src/esel.c skips a cell whose bit in the available mask ((s32 *)Sys)[0x59 + id / 32] is clear; src/sel_1BE5D0.c tests Sys+0x168 bits 0x2000 (45) and 0x4000 (46). Confirm at runtime that the harness cards leave both bits clear (RAM read of 0x49D4D8 at character select), then add a harness test aid that sets them (port/tools/fd_harness.c, needs the Port / Game slice / build row; or unlocked cards once P202 moves them) and run framedata_measure --redo --chars 45,46.",
+    "done_when": "Shin Akuma and God Rugal sides are measured (or each carries a specific reason) in try/framedata_measured.json and the export is rebuilt with --harness; docs/chardata.md records the unlock with its address.",
+    "origin": "D72 (2026-12-06)."
+   },
+   {
+    "id": "D80",
+    "order": 226.2,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Coverage gaps closed (D72))",
+     "tools/framedata_measure.py (NEVER_SET)"
+    ],
+    "title": "Frame data: measure follow-ups and guard cancels the runner cannot start from neutral",
+    "description": "D72 gives each never-set side a reason; 61 hit / 61 block sides (framedata_measure NEVER_SET) need a second input or a state: guard cancels 6PK need P1 in blockstun (P2 must attack: dummy record/playback), follow-up presses (Bison devil reverse dive, Akuma hyakki, Geese/Rock Deadly Rave parts, Nakoruru Mamahaha ride, Maki sp_kick, Rolento delta air), counters (Geese atemi needs an attack), and hit_flag parts with an UNVERIFIED cause (Vega pl08_sp93, Athena, Todoh, Yun). Add a follow-up token to the input syntax (press N flips after the start) and a P2-attacks mode where the harness allows it, then --redo those characters.",
+    "done_when": "Each NEVER_SET entry is measured or its reason is confirmed (no UNVERIFIED left in the table); no measured side gets worse.",
+    "origin": "D72 (2026-12-06)."
    }
   ],
   "completed_ids": [
