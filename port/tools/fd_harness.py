@@ -102,6 +102,11 @@ def select_steps(cid):
     return [(k, 12) for k in path] + ([(half, 6)] if half else [])
 
 
+# D79: characters the harness cards leave locked -> their bit in Sys+0x168 (0x49D4D8, the available-character mask's
+# second word; src/esel.c, src/sel_1BE5D0.c), set by fd_harness.c's PORT_FD_UNLOCK test aid
+UNLOCK = {45: 0x2000, 46: 0x4000}
+
+
 def select_pad(p1):
     """--p1: '' / a SELECT_ID name / a character id -> pad-0 presses 'flip:mask:frames,...'; anything else is raw."""
     cid = SELECT_ID.get(p1, int(p1) if str(p1).isdigit() else None)
@@ -174,6 +179,9 @@ def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin=''):
                PORT_BOOT_FRAMES=str(4000 + 1100 * len(moves)),   # the harness exits after the last move
                PORT_FD='fd.jsonl', PORT_FD_START=str(1950 + select_shift(sel)), PORT_FD_INPUT=spec,
                PORT_FD_FRAMES=str(frames))
+    cid = SELECT_ID.get(p1, int(p1) if str(p1).isdigit() else None)
+    if cid in UNLOCK:
+        env['PORT_FD_UNLOCK'] = '%x' % UNLOCK[cid]
     if plugin:
         # P184: an installed plugin (docs/plugins.md) enabled for this boot, e.g. cvs2-pro for PRO rules
         (out / 'save' / 'plugins.json').write_text(json.dumps({'format': 1, 'enabled': [plugin]}))

@@ -442,6 +442,14 @@ NEVER_SET = {
     **{(44, 2, n): 'pl2c_sp30 sets it only when timer == 0, else animation 0x15 (UNVERIFIED which press clears '
        'the timer)' for n in (18, 19, 20)},
     (44, 2, 35): 'pl2c_sp93: ' + _HITF,
+    # D79 (Shin Akuma, God Rugal: harness unlock PORT_FD_UNLOCK)
+    (45, 2, 55): 'Tenma Shurettou landing (pl2d_sp0e3; table pl2d_sp0e_tbl 0x391AB0): the decoded 22KK (2,2,2+LK+MK) '
+                 'plays crouch MK 3/16; with a neutral between the downs (2,5,2+KK) it starts 2/53 (pl2d_sp0e0) but '
+                 'step 1 pl_suki_move returns to neutral before the drop pl2d_sp0e2 (condition UNVERIFIED)',
+    **{(46, 2, n): 'special 6 (pl2e_sp60) not reached by its decoded 236P: the harness 236P plays 2/0-2/2 (not an '
+       'export move; input or condition UNVERIFIED, as Rugal)' for n in (30, 31, 32)},
+    (46, 2, 77): 'special 3 (pl2e_sp31) not reached by its decoded 623K: the harness 623K plays 2/14, 2/17, 2/20 '
+                 '(not export moves; UNVERIFIED why)',
     **{(47, 2, n): 'delta air attack (pl2f_sp7_atck_set): needs a press in the air; no follow-up press (UNVERIFIED)'
        for n in (28, 29, 30)},
 }

@@ -1217,6 +1217,25 @@
   "note": "2026-12-06 Done (user closed it): Kim moved to P211, Shin Akuma / God Rugal to D79, follow-ups and guard cancels to D80. 2026-12-06 (D72 run, 4ac782cf): 600-flip record, hung moves last, Ken re-run, Cammy/Dan jump normals measured (all equal), every never-set side has a specific reason (docs/chardata.md Coverage gaps closed (D72)); long specials all have a total except Kim's 214K/21416K. Not met: Kim (native slice hang, P211) and Shin Akuma / God Rugal (select unlock, D79). 2026-12-06 (D73 split): after D73 72 hit / 33 block sides still ran past the 200-flip record (no total; docs/chardata.md Harness vs export triage (D73)). Also measure the 12 Cammy/Dan jump normals D73 added to the export (kind 3 nos 19-27, not on the harness yet). `framedata_measure.py --rescore` re-checks without boots after export changes."
  },
  {
+  "id": "D79",
+  "order": 226.1,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Coverage gaps closed (D72))",
+   "src/esel.c",
+   "port/tools/fd_harness.c"
+  ],
+  "title": "Frame data: measure Shin Akuma (45) and God Rugal (46) on the harness",
+  "description": "Character select picks Akuma / Orochi Iori for them (78 hit / 54 block sides). src/esel.c skips a cell whose bit in the available mask ((s32 *)Sys)[0x59 + id / 32] is clear; src/sel_1BE5D0.c tests Sys+0x168 bits 0x2000 (45) and 0x4000 (46). Confirm at runtime that the harness cards leave both bits clear (RAM read of 0x49D4D8 at character select), then add a harness test aid that sets them (port/tools/fd_harness.c, needs the Port / Game slice / build row; or unlocked cards once P202 moves them) and run framedata_measure --redo --chars 45,46.",
+  "done_when": "Shin Akuma and God Rugal sides are measured (or each carries a specific reason) in try/framedata_measured.json and the export is rebuilt with --harness; docs/chardata.md records the unlock with its address.",
+  "note": "2026-12-06: Sys+0x168 (0x49D4D8) = 0x00009FFF at character select with the harness cards (RAM dump, flips 1000/1030): 0x2000 (45) and 0x4000 (46) clear. Test aid PORT_FD_UNLOCK (port/tools/fd_harness.c) ORs the mask into Sys+0x168 from Sys[0] = 2 on; fd_harness.run_moves sets it for p1 45/46 only. Measured: Shin Akuma 35 hit / 23 block, God Rugal 34 / 22; all characters hit 1,851 -> 1,920 measured (timing = export 1,844 -> 1,914), block 1,233 -> 1,278 (1,230 -> 1,272); none worse. Left with specific NEVER_SET reasons: Shin Akuma 2/55 (22KK plays 2MK; with a neutral tap 2/53 starts but pl_suki_move ends it before the drop, UNVERIFIED), God Rugal 2/30-32 (236P plays 2/0-2/2) and 2/77 (623K plays 2/14-20), UNVERIFIED. Export rebuilt with --harness (11 moves of 45/46 change). docs/chardata.md D79.",
+  "origin": "D72 (2026-12-06)."
+ },
+ {
   "id": "D73",
   "order": 227,
   "phase": "T3",
