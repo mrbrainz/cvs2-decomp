@@ -833,7 +833,7 @@ recordings through both (`make -C port test`).
 - **Replaying.** A pad script switches the save flow to the card screens (P191) and the staff credit off (P207), so
   replay a player recording with the player's defaults: `PORT_SAVE_FLOW=desktop PORT_STAFF_CREDIT=1
   PORT_BOOT_PAD="$(cat file)"`, from the saves the session started with. `PORT_PAD_RECORD` is ignored (with a log line)
-  when `PORT_BOOT_PAD` is set.
+  when `PORT_BOOT_PAD` is set. `PORT_PAD_REPLAY=file` (P208, "Native player config and reports") needs neither setting.
 - **Test.** `make -C port padrecordtest` (port/tools/pad_record_test.sh): the P68 fight script goes in through the live
   path (`PORT_PAD_RECORD_TEST=<script>`, a test aid standing in for the devices, also headless) while recording; the
   recording replays to a state-hash trace byte-equal to the recorded run's, and both equal the plain scripted run
@@ -882,12 +882,39 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
   the `PORT_*` settings, plus a copy of game.ini. The guest reports its frame count after each frame through the
   import `port_host_frame` (port/tools/boot_slice.c; a no-op under node). The windowed player shows a dialog naming
   the folder (not for a freeze: the main thread is stuck). `PORT_NO_REPORTS=1` turns reports off,
-  `PORT_NO_DIALOG=1` the dialogs. Not carried over from the recomp (P102): the pad session, cards and last frame in
-  the report, and a replay tool.
+  `PORT_NO_DIALOG=1` the dialogs.
+- **What a player's report adds (P208, 2026-12-06).** Next to report.txt and game.ini, what a replay needs:
+
+  | File | What |
+  |---|---|
+  | `pad.txt` | the session's buttons since boot, a pad script in the P209 syntax (no file when `PORT_BOOT_PAD` drives the pads: report.txt has that script) |
+  | `sticks.txt` | stick bytes when a stick left the centre, `flip:port:frames:rrrrllll` a line (rx ry lx ly in hex) |
+  | `saves/` | the `*.sav` files and `plugins.json` as they were at start (kept in memory; not the mc0/mc1 folders of `PORT_SAVE_FLOW=card`) |
+  | `last_frame.png` | the last frame shown, at the render scale |
+  | `game.log.tail` | the last 256 KiB of the log when stderr goes to a file (the launcher's last-run.log); harness reports too. It names the disc path |
+
+  Recording is always on in player mode (off with `PORT_NO_REPORTS=1`): the devices are read at the first pad read of a
+  frame, which is the game's own read just after the 60 Hz tick (`CS_IORead`). Sticks stay live, unlike under `PORT_PAD_RECORD`: the game takes the lever from
+  the left stick when the d-pad is idle, and `Psw[6]`/`[7]` hold its raw x/y (src/cs_13B5A0.c `CS_IORead`). The last
+  frame costs nothing while playing on the GPU: the render target is read back once, for the report, on its own thread
+  with a 5 s limit in case the failure is inside the driver. The CPU raster's frame is copied at each flip (import
+  `port_host_present`, player only).
+- **Replaying a report (P208).** `python3 port/tools/report_replay.py REPORT_DIR [--runs N] [--disc ...] [--cpu]` copies
+  saves/ to a work folder under try/scratch/p208, runs the native executable headless on it and compares kind and frame
+  (exit 0 same, 1 different, 2 cannot be replayed). The input goes in through the live path (`PORT_PAD_REPLAY=pad.txt`,
+  with the sticks.txt beside it), not `PORT_BOOT_PAD`, so the desktop save flow and staff credit stay on by themselves,
+  sticks replay, and a long session need not fit in an environment variable. `PORT_NO_PACE=1` skips the 60 Hz waits:
+  1,400 frames take about 7 s on the GPU, 56 s with `--cpu`. Enabled plugins are read from the player's own plugins
+  folder (`--plugins` when the report was moved); reports do not copy them. A report from another build replays with
+  a note.
 - **Test.** `make -C port playertest` (port/tools/player_test.sh, headless, HOME in scratch): `--disc` written to
   game.ini and saves in the per-user folder; the next run takes the disc from game.ini; `--save` moves the saves and
   not game.ini; a missing `--disc` exits 2 and is not saved; `PORT_FORCE_FAIL=trap@120` gives exit 134 and a trap
   report at frame 120; `freeze@120` with `PORT_STALL_SECONDS=2` gives exit 3 and a freeze report at frame 120.
+  P208: training.pad as live input to `trap@1400`, and with stick input to `freeze@1300`: the reports hold the input,
+  the start saves and the frame, and two replays each give the same kind and frame, record the same input and end on
+  the same picture (sessions on the CPU raster, replays on the GPU). Also run by hand in a window (2026-12-06): trap
+  at 1x and freeze at 2x, both with the frame read back, both replayed.
   paritytest is equal (701 flips), `make -C port test`, savetest and test_wasm_native.py pass.
 
 ### Native window options (P205, 2026-12-06)
