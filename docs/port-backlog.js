@@ -739,53 +739,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P178",
-    "order": 82.5,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P16",
-     "P18"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/README.md host_file/host_mcglue",
-     "port/FLIB.md Memcard glue",
-     "src/vms.c"
-    ],
-    "title": "PSP: sceUtilitySavedata backend for SYS and RD0-RD9 replay slots",
-    "description": "Map CvS2's vms.c / ps2Mc* memory-card operations (mc_data_name 0x3BB4F0: BASLUS-20246SYS 5,024-byte system save plus the 10 replay slots BASLUS-20246RD0..RD9; NET unused offline) to PSP sceUtilitySavedata (ms0:/PSP/SAVEDATA/CVS2PSP00*/), adapting ~/Sites/mvc2-psp/port/psp/host/psp_save.c, psp_saveui.c and port/psp/tools/make_icon0.py. Enforce p->base.size = 1480 (FW 2.x struct size: SDK sizeof 1536 fails every save on real PSP-2003 hardware with 0x80110388), read the save icon at runtime from the running EBOOT.PBP's ICON0.PNG with a non-copyrighted fallback icon, run boot AUTOLOAD / AUTOSAVE without blocking prompts where appropriate, and drive LISTSAVE/LISTLOAD from the sceGu present path with EDRAM caches paused while the utility dialog owns VRAM.",
-    "done_when": "Boot autoload, option/groove/colour-edit save+load (SYS), and replay save+load (RD0-RD9, vs_replay_save -> replay) round-trip cleanly in PPSSPP with base.size == 1480 and runtime ICON0.",
-    "origin": "Split from P16 after mvc2-psp comparison (2026-12-02)"
-   },
-   {
-    "id": "P20",
-    "order": 87,
-    "phase": "Q7",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P12",
-     "P15",
-     "P18",
-     "P19",
-     "P174",
-     "P175"
-    ],
-    "row": "Port / 3D",
-    "read": [
-     "port/FLIB.md Clay pipeline",
-     "port/shims/host_clay.c",
-     "docs/native-port.md Native 3D on the title (P175)"
-    ],
-    "title": "PSP: Hardware-T&L flExecuteClay 3D stage/model pipeline on sceGu and VFPU",
-    "description": "Bypass host_clay.c's CPU triangle rasteriser (P68 fights call flExecuteClay ~110 times/frame; software vertex projection + PortHalGpu triangles is too heavy on 333 MHz Allegrex) by porting ~/Sites/mvc2-psp/port/render/r_gu_mesh.c, r_gu_me.c (gume_build main-CPU direct GE command writer; skip Media Engine offload, which gave 0 ms gain and broke PSP sleep in mvc2-psp P116/P117) and psp_vfpu.S onto CvS2's FLClay / host_amo.c / host_motion.c. Build indexed GE vertex buffers at flCreateClayHandle (caching static unlit stage vertices + indices in the top-of-EDRAM 256 KB pool to avoid GE main-RAM bus stalls), run vfpu_mesh_mats + vfpu_bbox_inside/vfpu_clip_any for VU1 ADC trivial reject and near-plane clipping (keeping GE hardware clip planes off for clip-space z < 0), merge contiguous same-material strip ranges, and support the active NormalModel/NormalModel2 shader families (0x102/0x100/0x002/0x000 + fade 0x20000, fog 0x8000, tex-matrix 0x4000, clipper 0x40, specular 0x4, sphere-map 0x0100; weighted/toon ids 1/6/49 are confirmed unreachable on disc).",
-    "done_when": "claytest and motiontest pass; title/ranking 3D scenes, cpExecuteClay 3D fight effects, and all stages (st00-st09, incl. locked stages 8/9) render with accurate lighting, fog/specular/fade and 2D/3D depth ordering in PPSSPP.",
-    "note": "2026-12-02: updated with mvc2-psp r_gu_mesh.c / gume_build / EDRAM mesh pool / VFPU culling architecture and P174/P175 host AMO findings.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P179",
     "order": 87.5,
     "phase": "Q7",
@@ -1080,6 +1033,7 @@
    "P175",
    "P176",
    "P177",
+   "P178",
    "P18",
    "P184",
    "P185",
@@ -1093,6 +1047,7 @@
    "P195",
    "P196",
    "P197",
+   "P20",
    "P200",
    "P201",
    "P202",

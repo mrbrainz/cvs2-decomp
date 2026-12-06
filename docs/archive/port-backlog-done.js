@@ -3217,6 +3217,28 @@
   "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
  },
  {
+  "id": "P178",
+  "order": 82.5,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P16",
+   "P18"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/README.md host_file/host_mcglue",
+   "port/FLIB.md Memcard glue",
+   "src/vms.c"
+  ],
+  "title": "PSP: sceUtilitySavedata backend for SYS and RD0-RD9 replay slots",
+  "description": "Map CvS2's vms.c / ps2Mc* memory-card operations (mc_data_name 0x3BB4F0: BASLUS-20246SYS 5,024-byte system save plus the 10 replay slots BASLUS-20246RD0..RD9; NET unused offline) to PSP sceUtilitySavedata (ms0:/PSP/SAVEDATA/CVS2PSP00*/), adapting ~/Sites/mvc2-psp/port/psp/host/psp_save.c, psp_saveui.c and port/psp/tools/make_icon0.py. Enforce p->base.size = 1480 (FW 2.x struct size: SDK sizeof 1536 fails every save on real PSP-2003 hardware with 0x80110388), read the save icon at runtime from the running EBOOT.PBP's ICON0.PNG with a non-copyrighted fallback icon, run boot AUTOLOAD / AUTOSAVE without blocking prompts where appropriate, and drive LISTSAVE/LISTLOAD from the sceGu present path with EDRAM caches paused while the utility dialog owns VRAM.",
+  "done_when": "Boot autoload, option/groove/colour-edit save+load (SYS), and replay save+load (RD0-RD9, vs_replay_save -> replay) round-trip cleanly in PPSSPP with base.size == 1480 and runtime ICON0.",
+  "note": "2026-12-06: Done (commit a078d8b2). Added psp_save.{h,c} (EABI32 sceUtilitySavedata enforcing p->base.size == 1480, runtime EBOOT ICON0.PNG extraction + fallback psp_icon0.h), psp_saveui.{h,c} (BASLUS-20246SYS/RD0..RD9 -> CVS2PSP00* mapping, EDRAM pause via psp_tex_ge_frame_end(1), sceGu frame pump), tools/make_icon0.py + test_make_icon0.py (3/3), and tests/savetest/. PPSSPP savetest: [savetest] ALL PASSED (fails=0; SYS 5,024 B + RD0/RD9 4,096 B round-trip, base.size == 1480, ICON0 extract + fallback valid).",
+  "origin": "Split from P16 after mvc2-psp comparison (2026-12-02)"
+ },
+ {
   "id": "P17",
   "order": 83,
   "phase": "Q7",
@@ -3306,6 +3328,32 @@
   "description": "Adapt host_snd.c + P155's C sd*N/ADXT_* bindings for PSP using ~/Sites/mvc2-psp's psp_audio_hw.c, audio_psp.c, mix_psp.c and vag_psp.c. Replace host_snd.c's whole-file port_adx_decode calloc (up to 14.8 MB PCM for a single AFS00 track) with streaming 18-byte ADX block decode from a small sector ring buffer, and replace upfront port_pack_vag PCM expansion (~3.5x RAM) with lazy in-place SPU2 VAG 16-byte block decoding inside a fixed-point linear-interpolating mixer on a dedicated sceAudioOutputPannedBlocking thread (calling psp_fpu_init() on thread start). Compute dB gains via expf / o32 libm (avoiding PSPSDK newlib's powf -> NaN hardware bug, mvc2-psp P124) and apply a -2.5 dBFS soft-knee limiter (mvc2-psp P125, verified via PCM_CAPTURE).",
   "done_when": "sndtest and setest pass; BGM loops seamlessly without whole-track PCM allocation (<256 KB stream RAM), announcer/fighter VAG voices and SE play with 0 underruns and 0 clipped samples in PCM_CAPTURE during a 3v3 fight.",
   "note": "2026-12-06: Done (commit 6ef8a1fa). Added psp_audio_hw.{h,c} (44100 Hz sceAudioOutputPannedBlocking thread calling psp_fpu_init()), psp_adx_stream.{h,c} (69,916 B < 256 KB sector ring ADX decoder with v3 loop), psp_vag_mix.{h,c} (lazy 16B SPU2 VAG block decoder, 48-voice fixed-point mixer, expf dB gains, -2.5 dBFS soft-knee limiter), psp_snd.{h,c}, and tests/sndtest/. PPSSPP sndtest: [sndtest] ALL PASSED (fails=0, 0 underruns, 0 clipped samples). Unified EBOOT.PBP Title (701f) + P68 3v3 (2,600f): 0 OOMs, 29,888 KB free.",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P20",
+  "order": 87,
+  "phase": "Q7",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P12",
+   "P15",
+   "P18",
+   "P19",
+   "P174",
+   "P175"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/FLIB.md Clay pipeline",
+   "port/shims/host_clay.c",
+   "docs/native-port.md Native 3D on the title (P175)"
+  ],
+  "title": "PSP: Hardware-T&L flExecuteClay 3D stage/model pipeline on sceGu and VFPU",
+  "description": "Bypass host_clay.c's CPU triangle rasteriser (P68 fights call flExecuteClay ~110 times/frame; software vertex projection + PortHalGpu triangles is too heavy on 333 MHz Allegrex) by porting ~/Sites/mvc2-psp/port/render/r_gu_mesh.c, r_gu_me.c (gume_build main-CPU direct GE command writer; skip Media Engine offload, which gave 0 ms gain and broke PSP sleep in mvc2-psp P116/P117) and psp_vfpu.S onto CvS2's FLClay / host_amo.c / host_motion.c. Build indexed GE vertex buffers at flCreateClayHandle (caching static unlit stage vertices + indices in the top-of-EDRAM 256 KB pool to avoid GE main-RAM bus stalls), run vfpu_mesh_mats + vfpu_bbox_inside/vfpu_clip_any for VU1 ADC trivial reject and near-plane clipping (keeping GE hardware clip planes off for clip-space z < 0), merge contiguous same-material strip ranges, and support the active NormalModel/NormalModel2 shader families (0x102/0x100/0x002/0x000 + fade 0x20000, fog 0x8000, tex-matrix 0x4000, clipper 0x40, specular 0x4, sphere-map 0x0100; weighted/toon ids 1/6/49 are confirmed unreachable on disc).",
+  "done_when": "claytest and motiontest pass; title/ranking 3D scenes, cpExecuteClay 3D fight effects, and all stages (st00-st09, incl. locked stages 8/9) render with accurate lighting, fog/specular/fade and 2D/3D depth ordering in PPSSPP.",
+  "note": "2026-12-06: Done (commit 1b80a8a7, wired in a078d8b2). Added psp_gu_3d_eabi.{h,c} + psp_gu_mesh.{h,c} (indexed GE vertex buffers, 256 KB EDRAM static mesh pool + RAM fallback, contiguous same-material strip merge, VFPU bbox reject & near-plane check, NormalModel/NormalModel2 shader families) wired into psp_clay.c, plus tests/claytest/. PPSSPP claytest: [claytest] ALL PASSED (draws=12 tris=30 rej=1 edram=5). Unified EBOOT.PBP Title (701f) + P68 3v3 (2,600f): 0 OOMs, 29,504 KB free; test_psp_build/test_pack_psar/test_make_icon0 13/13 pass.",
   "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
  }
 ];
