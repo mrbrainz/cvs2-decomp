@@ -945,6 +945,10 @@ player mode (quit, window close, frame limit; not after a crash signal or freeze
 448 progressive); render scale and texture filters are the game's Options (P199). The window opens at
 `[video] window ...` in the log, naming every setting.
 
+Fullscreen at start goes through the same switch as F11, from the windowed size (fixed 2026-12-06, found in the user's
+play): a window created fullscreen was a screen-wide window for its first 20 frames on macOS, which overwrote the saved
+`window=` and came back on leaving fullscreen.
+
 Test: `make -C port playertest` cases 7 and 8 (headless): game.ini values and options reach the variables (read from
 a trap report's settings), options are written back with the other lines kept, `filter=bogus` is ignored with a
 message, `PORT_HIDPI=0` in the environment wins over `--hidpi on`, and `--scale huge` exits 2.
