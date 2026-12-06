@@ -2609,6 +2609,32 @@
   "note": "2026-12-01 Done: the PLWs were equal; only frame-heap pointers differed (PLW+0x54C data_base first, at 1555 by load_player), by 0x680 plus the host heap base. The retail ps2CriadxInit takes 0x668 bytes (dv_fcprm+0x8) the host shim never took: port_flInitialize now takes them, and the slice's PLW hash maps heap pointers at PLW pointer fields to the PS2 heap (0x800000). Sys mode, fight nodes, Sys and both PLW hashes equal on every flip to 2589; title paritytest equal. Picture: native shot N = recomp PNG N+3 (capture point). docs/native-port.md Native fight."
  },
  {
+  "id": "P154",
+  "order": 78.6,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P149",
+   "P164",
+   "P165",
+   "P166",
+   "P167"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md sections 2 (Native picture, Native fight) and \"Parity baselines\"",
+   "try/parity_baseline (manifest.json; frozen frames: title 8, p68 7, one per mode)",
+   "port/FLIB.md",
+   "port/README.md"
+  ],
+  "title": "Native picture acceptance: title, menus and a fight against the frozen baseline frames",
+  "description": "Compare native title, menu and fight frames with the frozen frames in try/parity_baseline (P200: 8 title, 7 P68 fight, one per mode, recorded from the recomp before P202), and close any remaining fl*/pl* stub or hole the game calls. Known differences (P195: about 34k pixels at sprite edges in the fight, thin tile-seam lines, a paler Ryu) are fixed or recorded as intended; native need not match where it does better.",
+  "done_when": "Every baseline frame is compared with the native frame of the same flip (script, report under try/scratch); each difference is fixed, ticketed or recorded as intended in docs/native-port.md; no game-called fl*/pl* function is a stub or a hole.",
+  "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only. 2026-12-04 (P195): native vs recomp fight frames differ by about 34k pixels, sprite edges only, across the whole frame and before any wall; no 1-pixel shift removes it (colour/filter, UNVERIFIED); also thin tile-seam lines and a slightly paler Ryu at P195 walk frame 2650. 2026-12-05: render plugins and texture packs split out to P198 (user asked for their own ticket). 2026-12-06 (P203): rescoped from live recomp frames to the P200 frozen baseline frames. 2026-12-06 Done (619bbe07; user confirmed the before/after pictures): the texture filter bit was inverted (TEX1 0x127C70: the P195 sprite edges, tile seams and paler Ryu), frames were not cleared at the buffer swap (clear = 1, 0x1352DC), the clear colour came one frame late, flMISCGetSerialID was a stub. A recomp PNG of flip N is native flip N-3 as two woven 224-line fields; parity_check compares one field. 7 of 15 title/p68 frames have 0 field pixels over 8; the rest is 448 progressive against 224-line fields (intended; docs/native-port.md \"Native picture acceptance\"). No game-called fl*/pl* stub or hole left. test, gputest, gpumixedtest, paritytest and parityfight (strict) pass; mode sweep: 9 modes reach their stop flip with 0 holes, survival traps at 27865 as the build before did (P213). Limits: the mode baselines hold no mode picture (TD-115), so most menus were checked by eye in a play replay; sound tests not run.",
+  "origin": "P130 native source port plan (2026-11-27)"
+ },
+ {
   "id": "P171",
   "order": 78.61,
   "phase": "Q11",
