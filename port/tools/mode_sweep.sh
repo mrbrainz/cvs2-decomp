@@ -52,7 +52,7 @@ for m in ${*:-$ALL}; do
   [ $REC = 1 ] && grep -a "recomp rc\|Unimplemented\|STALL" rec_$m/probe.log | tail -2
   if [ "${NATIVE_ONLY:-0}" != 1 ]; then
     CHECK=(--allow "$ALLOW" --entry modes/$m); [ "${PARITY_STRICT:-0}" = 1 ] && CHECK+=(--strict)
-    python3 "$R/port/tools/parity.py" trace nat_$m/trace.csv "$REF/trace.csv" "${CHECK[@]}" > nat_$m/parity.txt 2>&1 || FAIL=1
+    python3 "$R/port/tools/parity.py" trace nat_$m/trace.csv "$REF/trace.csv" --window 0 "${CHECK[@]}" > nat_$m/parity.txt 2>&1 || FAIL=1
     tail -9 nat_$m/parity.txt
     SLOG="$REF/sound.log"; [ -s "$SLOG" ] || SLOG="$REF/probe.log"
     PCM=(); [ -s "$REF/sound.pcm" ] && [ -s nat_$m/sound.pcm ] && PCM=(--pcm nat_$m/sound.pcm "$REF/sound.pcm")

@@ -441,7 +441,27 @@ recomp's `bgm start` notes; `sound.pcm` is the headless capture (48 kHz stereo s
 - **Checks** (`port/tools/parity_check.sh ENTRY RUN_DIR WASM [MAP]`): `trace`, `ram` per dump, `frame` (a native
   `shot_NNNN.ppm` against the baseline PNG or PPM: pixels off by more than 8 in a channel), `sound` (the `req`
   sequence in code, id, pan, priority and flip; BGM starts once the native log has them, P193; RMS per 200-flip
-  window and silence against the capture when both PCM files exist).
+  window and silence against the capture when both PCM files exist). The sweep compares traces at offset 0
+  (`--window 0`), so allow rules name baseline flips.
+
+Recorded 2026-12-05 from the recomp-O1 build of 2026-12-01 (1.0 GB). Every recomp trace equals the earlier live capture
+(title P158; all ten modes of the 2026-12-02 sweep, whose groove_edit capture had stopped at 32,100), and the title
+PNGs are byte-identical, so the checks give the live results. Results on the native build of 2026-12-06, strict:
+paritytest passes with no recomp probe present (701 flips equal; RAM and frame differences all allow-listed);
+parityfight passes (2,600 flips, all 13,000 fields equal; 74 sound requests equal, RMS equal in all 13 windows). The
+mode sweep gives the table in "Every mode" below, with the load-latency rows allow-listed. Found on the way:
+
+- **Hash artifact.** `guest_fnv` translated any Sys word inside a host copy; `Sys+0xC` 0xB30000 and `Sys+0x10`
+  0xB3003B (P68 flip 1620; vs 1925, 3388, 4132; arcade 2023, 2688, ...) fall in the host copy of `flPalette` once the
+  build moved it there, though the bytes are equal in the dumps (`try/scratch/p200/f1620`, `a2023`). Those offsets
+  are now hashed as numbers (`boot_slice.c` `sys_numbers`).
+- **Lost trace rows.** The last ~10 rows of a frame-limited run were not flushed (the wasm runtime's `exit`); now
+  flushed in `finish()`.
+- **Sound (for P193).** option and option_then_vs play request `0x11/0x90` at flip 1864 natively, 2024 on the recomp,
+  with every state hash equal (36 vs 34 requests); vs_replay_save plays `0x11/0x92` at 5080 vs 5160. Not allowed
+  (no cause yet). BGM starts are not compared until the native log prints them (P193).
+- **Frames.** The recomp PNG of a flip often shows another phase of the screen (title 457: the CRI logo fading; the
+  P68 wipe at 1800) while the state is equal: capture timing, UNVERIFIED; allow-listed by pixel count (P154).
 
 **Title path (cold boot to `demo_wait00`, 701 flips).** Found and fixed on the way:
 

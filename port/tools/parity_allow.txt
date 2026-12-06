@@ -29,7 +29,6 @@ title  frame  700<=123300         as 600
 title  frame  701<=249500         as 600
 
 # P68 fight script
-p68    trace  sys_hash@1620-1620  Sys+0xC holds 0xB30000, inside the host copy of the symbol at 0x455D70, so guest_fnv hashes it as that symbol's PS2 address; the Sys bytes are equal in both dumps at 1619-1621 (P200, try/scratch/p200/f1620)
 *      ram    table               vms memory-card directory dates come from the host card files (P158)
 *      ram    target_fd           vms file handle from the host card files (P158)
 *      ram    LoadQArea           host file reads finish before the recomp's asynchronous ADXF reads; the requests are equal (P158, P183)
@@ -42,3 +41,13 @@ p68    frame  1554<=88600         as 600 (order select)
 p68    frame  1800<=167600         the wipe into the fight at another phase in the recomp PNG: capture timing as 600, UNVERIFIED
 p68    frame  2200<=65100         fight frame: sprite edges, tile seams and the 1800 wipe phase class; P195 measured about 34k edge pixels, cause UNVERIFIED (P154)
 p68    frame  2598<=60100         as 2200
+
+# Mode sweep: host I/O latency (native reads and card writes finish at once; the recomp's ADXF/card HLE does not),
+# same requests in the same order; traces part there and the frame-timed pad then plays other fights (P157, P177, P183)
+modes/arcade          trace  *@17134-     load_w busy byte 0 natively, 1 on the recomp at 17134: load latency (P183)
+modes/arcade          sound  *@17134-     as the arcade trace (load latency, P183)
+modes/groove_edit     trace  *@17134-     as arcade (same fights; P183)
+modes/groove_edit     sound  *@17134-     as arcade (P183)
+modes/survival        trace  *@1103-      SurvivalDemoMain state 2 leaves once LoadBusyCheck() is 0: about 24 flips earlier natively at every fight (P183)
+modes/survival        sound  *@1103-      as the survival trace (P183)
+modes/vs_replay_save  trace  sys_hash@5639-5646  replay_save_move state 9 completes the card save in 1 flip natively, 8 on the recomp (P157)
