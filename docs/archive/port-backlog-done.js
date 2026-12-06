@@ -3149,5 +3149,26 @@
   "category": "Bug",
   "note": "2026-12-06: the IR showed two different cases. svm.c Dc13_result_set declares sprintf variadic, so its call passes (buf, fmt, va-buffer pointer) and sprintf__as_i32i32i32_void forwards all three: nothing was lost (only the return type is adapted; an emcc+node check of that call shape with the ELF formats %03d%02d%02d / %08d prints every value). replay.c Replay_record calls sprintf undeclared: 4 unprototyped calls passed 6-9 arguments directly and sprintf__as_i32i32i32i32i32i32_i32 forwarded three. Fix: live_args.py variadic_protos() prepends the libc prototype (HOST_VARIADIC: sprintf, printf) to a TU that calls one without declaring it, so clang emits a real varargs call; the 6-argument adapter is gone. New port/tools/adapter_scan.py (the P211 scan, variadic-aware; exit 1 on a lost variadic argument): 495 calls drop arguments, 0 to a variadic callee (was 4). Replay header in the native vs_replay_save card file equals the PS2 baseline (ULD=1000, RYURYUXXX011/KYOKYOXXX011) apart from the clock date and the 13th character of each team string: native '1', baseline 0x02. That character is sprintf's 9th argument, an EABI stack slot (replay.c.o +0x798 lbu 0x28(ReplayWork) -> +0x84c sd $6, 0($sp)); b[0x28] = b[0x2B] = 1 in both files, so '1' is the PS2 result and 0x02 was the recomp's stack read (PCSX2 not run: UNVERIFIED on hardware). test_wasm_boot 35 OK (2 new), parityfight passes, sweep vs_replay_save + replay pass strict (logs try/scratch/p212).",
   "origin": "P211 (2026-12-06)."
+ },
+ {
+  "id": "P14",
+  "order": 80,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P13"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/FLIB.md Memory",
+   "port/shims/host_mem.c",
+   "docs/native-port.md Native fight (P167)"
+  ],
+  "title": "PSP: PSP-2000+ RAM budget, PRX image trim and flFMS/handle high-water marks",
+  "description": "Profile memory across .text/.data/.bss PRX sections (llvm-readelf -S; avoid --gc-sections dropping symbol-aliased EE data, size FLTexture/FLPalette/FLClay tables tightly), kernel free (sceKernelTotalFreeMemSize / sceKernelMaxFreeMemSize), newlib mallinfo(), flFMS bottom+top frame heap (0x1700000 = 23 MB on PS2 + 0x680 ADX cache from P176), host_mem.c system-memory handles (0x3000 slots, 686 live in P68 incl. P175 MLCLAY copies), and TmpBuff (2x 512 KB) over an arcade/survival/3v3 run (reusing ~/Sites/mvc2-psp psp_memprofile.c, psp_ee_hwm.c, psp_heapmap.c). Right-size flFMS and TmpBuff so PSP-2000+ (MEMSIZE=1, ~52 MB user RAM) keeps >= 6 MB largest free block for renderer/audio allocations, and record the measured live arena floor showing why PSP-1000 (~15.7 MB free user heap after image) is unsupported.",
+  "done_when": "[mem] and [hwm] logs record PRX image, flFMS bottom/top peaks, handle-byte peak and largest free block across arcade + 3v3 fights in PPSSPP (MEMSIZE=1), with 0 OOMs and >= 6 MB contiguous free headroom.",
+  "note": "2026-12-06: Done (commit 12068ff6, port/psp/README.md). Replaced static FLClay[0x400] with on-demand psp_clay.c and excluded host_hal_batch/unused desktop shims (no --gc-sections): PRX .bss trimmed 0x522148 (5.13 MB) -> 0x232198 (2.20 MB), loaded PRX 4,917 KB (.text 2,518 KB, .rodata 145 KB, .data 4 KB, .bss 2,248 KB). Right-sized flFMS 23 MB -> 12 MB (12,288 KB) and TmpBuff 2x 512 KB -> 2x 64 KB (128 KB). Verified in PPSSPP (MEMSIZE=1, 0 OOMs across all runs): Title (701f) flFMS 9,747 KB, handles 120 (1,473 KB), min free 35,520 KB; P68 3v3 (2,600f) flFMS 9,762 KB (written 7,328 KB), handles 686 (5,338 KB), clay 480 (1,314 KB), min free 29,888 KB; VS 3v3 (14,400f) flFMS 9,785 KB (written 7,908 KB), handles 606 (5,335 KB), min free 30,080 KB; Arcade (10,000f multi-fight) flFMS 9,813 KB (written 9,000 KB), handles 684 (5,653 KB), tex 133/pal 67, min free 29,440 KB (28.8 MB >= 6 MB target). Live arena floor = 16,780 KB (total malloc in use 21,641 KB), exceeding PSP-1000's ~15.7 MB free user heap.",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
  }
 ];

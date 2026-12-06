@@ -739,27 +739,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P14",
-    "order": 80,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/FLIB.md Memory",
-     "port/shims/host_mem.c",
-     "docs/native-port.md Native fight (P167)"
-    ],
-    "title": "PSP: PSP-2000+ RAM budget, PRX image trim and flFMS/handle high-water marks",
-    "description": "Profile memory across .text/.data/.bss PRX sections (llvm-readelf -S; avoid --gc-sections dropping symbol-aliased EE data, size FLTexture/FLPalette/FLClay tables tightly), kernel free (sceKernelTotalFreeMemSize / sceKernelMaxFreeMemSize), newlib mallinfo(), flFMS bottom+top frame heap (0x1700000 = 23 MB on PS2 + 0x680 ADX cache from P176), host_mem.c system-memory handles (0x3000 slots, 686 live in P68 incl. P175 MLCLAY copies), and TmpBuff (2x 512 KB) over an arcade/survival/3v3 run (reusing ~/Sites/mvc2-psp psp_memprofile.c, psp_ee_hwm.c, psp_heapmap.c). Right-size flFMS and TmpBuff so PSP-2000+ (MEMSIZE=1, ~52 MB user RAM) keeps >= 6 MB largest free block for renderer/audio allocations, and record the measured live arena floor showing why PSP-1000 (~15.7 MB free user heap after image) is unsupported.",
-    "done_when": "[mem] and [hwm] logs record PRX image, flFMS bottom/top peaks, handle-byte peak and largest free block across arcade + 3v3 fights in PPSSPP (MEMSIZE=1), with 0 OOMs and >= 6 MB contiguous free headroom.",
-    "note": "2026-12-02: updated with mvc2-psp P04/P53-P55/P73-P80 lessons; dead net/lobby TUs are already excluded by tools/game_tus.py (P161/P159).",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P15",
     "order": 81,
     "phase": "Q7",
@@ -1204,6 +1183,7 @@
    "P136",
    "P137",
    "P139",
+   "P14",
    "P140",
    "P141",
    "P142",
