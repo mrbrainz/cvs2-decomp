@@ -2892,6 +2892,26 @@
   "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
  },
  {
+  "id": "P207",
+  "order": 78.77,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "git show d4da66e3:port/recomp/README.md \"Port credit in the staff roll (P140)\"",
+   "port/recomp/probe.cpp install_staff_credit (git show d4da66e3)",
+   "src/staff.c",
+   "port/shims/host_save.c (how P191 overrides game functions)"
+  ],
+  "title": "Port credit in the staff roll (native)",
+  "description": "The recomp opened the ending staff roll with DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names), drawn by the game itself (P140, CVS2_STAFF_CREDIT=0 turns it off); the native game has no credit. Add it natively by overriding game functions or data from a shim as P191 does, never src/, with PORT_STAFF_CREDIT=0 to turn it off; the disc data stays untouched.",
+  "done_when": "Headless frames (PORT_BOOT_SHOTS) of the arcade ending show the credit before the game's own roll, in the same layout as the recomp's; with PORT_STAFF_CREDIT=0 the roll is the game's; paritytest unchanged.",
+  "note": "2026-12-06: Done (69822037). port/shims/host_staff.c defines staff_roll01 (wasm_link shim wins; src/ unchanged): on the roll first call (staff_ptr still at staff_tbl) it points staff_ptr at the 44 credit bytes (blank, DECOMP & PORT size 1 colour 2, blank, MR BRAINZ, LLM VIBES, two blanks) plus a run-time copy of the game table (2,100 bytes), then calls staff_roll01__matched. PORT_STAFF_CREDIT=0 turns it off; off by default when PORT_BOOT_PAD replays a script (as P191 save flow) so the arcade sweep keeps the baseline timing (PORT_STAFF_CREDIT=1 turns it on there). Checked headless with the arcade mode pad: roll starts at flip 21127 (as the recomp); frame 21500 shows the credit, with PORT_STAFF_CREDIT=0 the game CAPCOM VS. SNK 2 / STAFF / PLANNER, which the credit run shows at 21780; traces on and off byte-identical through 21800; the off run against the frozen arcade baseline has nothing outside the allow list; paritytest and make -C port test pass. docs/native-port.md \"Port credit in the staff roll (P207)\".",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
