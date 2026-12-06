@@ -239,31 +239,7 @@ int port_gfx_display_lines(void) {
     return 0;
 #endif
 }
-/* P99 video options. Destination rectangle (x, y, w, h in output pixels) of a fw x fh frame in an out_w x out_h
- * output. aspect43: the frame is shown at 4:3 display aspect (the PS2 games here run field modes that a TV
- * stretches to 4:3, P42), with black bars on the long side; otherwise it fills the output (fit) or keeps its own
- * pixel aspect (integer). integer: the height is the largest whole multiple of fh that fits (and the width k * fw
- * without aspect43); an output smaller than one frame falls back to fit. Presentation only: the frame is untouched. */
-void port_gfx_fit_rect(int out_w, int out_h, int fw, int fh, int aspect43, int integer, int r[4]) {
-    int w = out_w, h = out_h;
-    if (out_w <= 0 || out_h <= 0 || fw <= 0 || fh <= 0) { r[0] = r[1] = 0; r[2] = out_w > 0 ? out_w : 0; r[3] = out_h > 0 ? out_h : 0; return; }
-    if (integer) {
-        int k = out_h / fh;
-        for (; k >= 1; k--) {
-            h = k * fh;
-            w = aspect43 ? (h * 4 + 1) / 3 : k * fw;
-            if (w <= out_w) break;
-        }
-        if (k < 1) integer = 0;
-    }
-    if (!integer && aspect43) {
-        if ((long long)out_w * 3 > (long long)out_h * 4) { h = out_h; w = (out_h * 4 + 1) / 3; }   /* pillarbox */
-        else { w = out_w; h = (out_w * 3 + 2) / 4; }                                            /* letterbox */
-        if (w > out_w) w = out_w;
-        if (h > out_h) h = out_h;
-    } else if (!integer) { w = out_w; h = out_h; }                                                 /* stretch */
-    r[0] = (out_w - w) / 2; r[1] = (out_h - h) / 2; r[2] = w; r[3] = h;
-}
+/* port_gfx_fit_rect (P99 destination rectangle) lives in host_fit.c: the native host links it too (P205). */
 static int env_is(const char *name, const char *value, int dflt) {
     const char *e = getenv(name);
     return e && *e ? !strcmp(e, value) : dflt;

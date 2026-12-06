@@ -16,7 +16,7 @@ glslangValidator -V -S vert --vn port_hal_vs_spv "$O/hal.vert" -o "$O/vs.h" > /d
 glslangValidator -V -S frag --vn port_hal_fs_spv "$O/hal.frag" -o "$O/fs.h" > /dev/null
 cat "$O/vs.h" "$O/fs.h" > "$O/port_hal_spirv.h"
 cc -std=c11 -O2 -DPORT_HAVE_SDL3_GPU -DPORT_HAL_HAVE_SPIRV $(pkg-config --cflags sdl3) -Iport/include -Iport/shims -I"$O" \
-   port/tools/hal_replay.c port/shims/host_gpu_sdl3.c port/shims/host_hal_batch.c -o "$O/hal_replay" $(pkg-config --libs sdl3) -lm
+   port/tools/hal_replay.c port/shims/host_gpu_sdl3.c port/shims/host_fit.c port/shims/host_hal_batch.c -o "$O/hal_replay" $(pkg-config --libs sdl3) -lm
 ls -l "$O/hal_replay" | awk '{print "binary bytes", $5}'
 cap="$1"; png="$2"; shift 2
 "$O/hal_replay" "$cap" --backend sdl3 --png "$png" "$@"

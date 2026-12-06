@@ -9,9 +9,13 @@
    game.ini lives in port_save_dir (port/shims/host_file.c): PORT_SAVE_DIR, else
    ./save when ./save or ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2,
    else $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2). Keys read here: disc= (an .iso or a folder holding PS2/) and
-   save= (where the saves go; game.ini stays put). Other keys (the old recomp player's) are kept as they are. --disc and
-   --save are written back to game.ini. Precedence: environment, command
-   line, game.ini, default (disc: ./disc; save: the game.ini folder).
+   save= (where the saves go; game.ini stays put), and the window keys (P205, the recomp's P99 set; defaults first):
+   window=960x720 (points; the windowed size on exit is saved), fullscreen=off|on (F11 / Cmd+Ctrl+F toggle it live;
+   the state on exit is saved), aspect=4:3|stretch, scale=fit|integer, filter=linear|nearest, vsync=on|off,
+   hidpi=on|off, each with a command-line override (--window WxH, --fullscreen on, ...) that is written back, and
+   passed to the window as PORT_WINDOW_SIZE, PORT_FULLSCREEN, PORT_ASPECT, PORT_SCALE, PORT_FILTER, PORT_VSYNC,
+   PORT_HIDPI (port/shims/host_gpu_sdl3.c). Other keys are kept as they are. --disc and --save are written back too.
+   Precedence: environment, command line, game.ini, default (disc: ./disc; save: the game.ini folder).
 
    Reports: a wasm trap, a guest abort or stack overflow, a host crash signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; best
    effort, the writer is not signal-safe) or a freeze (no frame for PORT_STALL_SECONDS, default 10, 0 = off, once
@@ -178,11 +182,113 @@ static void player_error(const char *fmt, ...) {
 }
 
 static void usage(void) {
-    puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [P70 capture]\n"
+    puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [window options] [P70 capture]\n"
          "  --play        run as the game (on by default when no PORT_* variable is set)\n"
          "  --disc PATH   your SLUS-20246 disc image (.iso) or its extracted folder (holding PS2/); saved in game.ini\n"
          "  --save DIR    where the saves go; saved in game.ini (which stays in the per-user folder)\n"
+         "Window options (saved in game.ini; F11 or Cmd+Ctrl+F toggles fullscreen while playing):\n"
+         "  --window WxH              windowed size in points (default 960x720)\n"
+         "  --fullscreen on|off       borderless desktop fullscreen (default off)\n"
+         "  --aspect 4:3|stretch      4:3 with black bars, or fill the window (default 4:3)\n"
+         "  --scale fit|integer       largest size that fits, or whole multiples of 448 lines (default fit)\n"
+         "  --filter linear|nearest   filter for the scale-up (default linear)\n"
+         "  --vsync on|off            wait for the display's refresh when presenting (default on)\n"
+         "  --hidpi on|off            draw at the display's pixel density (default on)\n"
          "Settings: game.ini in the per-user folder (or ./save with ./save or ./portable.txt, or PORT_SAVE_DIR).");
+}
+
+/* ---- window settings (P205) ---------------------------------------------------------------------------- */
+
+/* game.ini key, command-line option, environment variable, allowed values and what each sets the variable to */
+static const struct video_key {
+    const char *key, *env, *values[2], *env_values[2];
+} video_keys[] = {
+    { "fullscreen", "PORT_FULLSCREEN", { "on", "off" }, { "1", "0" } },
+    { "aspect", "PORT_ASPECT", { "4:3", "stretch" }, { "4:3", "stretch" } },
+    { "scale", "PORT_SCALE", { "fit", "integer" }, { "fit", "integer" } },
+    { "filter", "PORT_FILTER", { "linear", "nearest" }, { "linear", "nearest" } },
+    { "vsync", "PORT_VSYNC", { "on", "off" }, { "1", "0" } },
+    { "hidpi", "PORT_HIDPI", { "on", "off" }, { "1", "0" } },
+};
+#define N_VIDEO_KEYS (int)(sizeof video_keys / sizeof video_keys[0])
+
+static int window_size_ok(const char *v) {
+    int w = 0, h = 0;
+    char end;
+    return sscanf(v, "%dx%d%c", &w, &h, &end) == 2 && w >= 320 && h >= 240 && w <= 7680 && h <= 4320;
+}
+
+/* index of value in key k's values, or -1 */
+static int video_value(int k, const char *v) {
+    int i;
+    for (i = 0; i < 2; i++)
+        if (!strcmp(v, video_keys[k].values[i])) return i;
+    return -1;
+}
+
+static const char *cli_video[N_VIDEO_KEYS], *cli_window;
+
+/* --window / --fullscreen ...: 1 when argv[i] was one (and its value taken), exits on a bad value */
+static int video_option(int *i, int argc, char **argv) {
+    const char *name = argv[*i] + 2, *v;
+    int k;
+    if (strncmp(argv[*i], "--", 2)) return 0;
+    for (k = 0; k < N_VIDEO_KEYS && strcmp(name, video_keys[k].key); k++) {}
+    if (k == N_VIDEO_KEYS && strcmp(name, "window")) return 0;
+    if (*i + 1 >= argc) { fprintf(stderr, "[host] %s needs a value\n", argv[*i]); exit(2); }
+    v = argv[++*i];
+    if (k == N_VIDEO_KEYS) {
+        if (!window_size_ok(v)) { fprintf(stderr, "[host] --window %s: expected WxH, 320x240 to 7680x4320\n", v); exit(2); }
+        cli_window = v;
+        return 1;
+    }
+    if (video_value(k, v) < 0) {
+        fprintf(stderr, "[host] --%s %s: expected %s or %s\n", name, v, video_keys[k].values[0], video_keys[k].values[1]);
+        exit(2);
+    }
+    cli_video[k] = v;
+    return 1;
+}
+
+/* command line over game.ini; the result goes to the window's variable unless the environment set it */
+static void apply_video(void) {
+    const char *v;
+    int k, saved = 0;
+    v = cli_window ? cli_window : ini_get("window");
+    if (v && *v) {
+        if (window_size_ok(v)) setenv("PORT_WINDOW_SIZE", v, 0);
+        else fprintf(stderr, "[host] game.ini window=%s ignored (WxH, 320x240 to 7680x4320)\n", v);
+    }
+    if (cli_window) { ini_set("window", cli_window); saved = 1; }
+    for (k = 0; k < N_VIDEO_KEYS; k++) {
+        int i;
+        v = cli_video[k] ? cli_video[k] : ini_get(video_keys[k].key);
+        if (!v || !*v) continue;
+        if ((i = video_value(k, v)) < 0) {
+            fprintf(stderr, "[host] game.ini %s=%s ignored (%s or %s)\n", video_keys[k].key, v, video_keys[k].values[0],
+                    video_keys[k].values[1]);
+            continue;
+        }
+        setenv(video_keys[k].env, video_keys[k].env_values[i], 0);
+        if (cli_video[k]) { ini_set(video_keys[k].key, v); saved = 1; }
+    }
+    if (saved) ini_write();
+}
+
+/* on exit: the windowed size and fullscreen state, as the recomp player kept them; other lines stay */
+static void save_window_state(void) {
+    int w, h, fs, same;
+    char size[32];
+    const char *v;
+    if (!nh_window_state(&w, &h, &fs)) return;
+    snprintf(size, sizeof size, "%dx%d", w, h);
+    same = (v = ini_get("window")) && !strcmp(v, size);   /* ini_get's buffer is reused: compare at once */
+    same = same && (v = ini_get("fullscreen")) && !strcmp(v, fs ? "on" : "off");
+    if (same) return;
+    ini_set("window", size);
+    ini_set("fullscreen", fs ? "on" : "off");
+    ini_write();
+    fprintf(stderr, "[host] saved window=%s fullscreen=%s\n", size, fs ? "on" : "off");
 }
 
 /* ---- start-up ------------------------------------------------------------------------------------------ */
@@ -225,6 +331,7 @@ void nh_player_init(int *argc, char **argv) {
             if (argv[i][2] == 'd') cli_disc = argv[++i]; else cli_save = argv[++i];
             continue;
         }
+        if (video_option(&i, *argc, argv)) { play = 1; continue; }
         if (!strncmp(argv[i], "--", 2)) { fprintf(stderr, "[host] unknown option %s (--help)\n", argv[i]); exit(2); }
         argv[out++] = argv[i];
     }
@@ -252,6 +359,8 @@ void nh_player_init(int *argc, char **argv) {
     if (cli_disc) ini_set("disc", abs_disc);
     if (cli_save) ini_set("save", abs_save);
     if (cli_disc || cli_save) ini_write();
+    apply_video();
+    atexit(save_window_state);
     setenv("PORT_BOOT_PAST_TITLE", "1", 0);
     setenv("PORT_BOOT_FRAMES", "4294967295", 0);
     setenv("PORT_GPU", "1", 0);

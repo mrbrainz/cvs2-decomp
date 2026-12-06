@@ -136,9 +136,21 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
 #ifdef PORT_HAVE_SDL3_GPU
     if (windowed) {
         SDL_Event e;
-        while (SDL_PollEvent(&e))
+        while (SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) { fprintf(stderr, "[hal-host] window closed\n"); exit(0); }
+            if (e.type == SDL_EVENT_KEY_DOWN) port_hal_sdl3_key((int)e.key.key, (int)e.key.mod, e.key.repeat);   /* P205 */
+        }
     }
+#endif
+}
+
+/* P205: the window's size (points, windowed) and fullscreen state for the player to save on exit; 0 = no window. */
+int nh_window_state(int *w, int *h, int *fullscreen) {
+#ifdef PORT_HAVE_SDL3_GPU
+    return gpu && windowed ? port_hal_sdl3_window_state(w, h, fullscreen) : 0;
+#else
+    (void)w; (void)h; (void)fullscreen;
+    return 0;
 #endif
 }
 

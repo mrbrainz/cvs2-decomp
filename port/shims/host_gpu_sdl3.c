@@ -7,6 +7,7 @@
  * and C = FIX is the blend constant FIX / 128. Readback converts alpha back to the GS range.
  */
 #include "port_hal.h"
+#include "port_gfx.h"
 
 #ifdef PORT_HAVE_SDL3_GPU
 #include <SDL3/SDL.h>
@@ -96,6 +97,79 @@ static SDL_GPUShader *mk_shader(SDL_GPUShaderStage stage, int samplers, int unif
     return s;
 }
 
+/* P205: the window and how the frame is presented (the recomp's P99 options), read from the environment when the
+ * window opens; the native player sets them from game.ini (tools/wasm_host_player.c). PORT_WINDOW_SIZE=WxH (points,
+ * default 960x720), PORT_FULLSCREEN=1 (borderless desktop fullscreen, no macOS Space; F11 / Cmd+Ctrl+F toggle it,
+ * port_hal_sdl3_key), PORT_ASPECT=4:3|stretch, PORT_SCALE=fit|integer (whole multiples of the 448 lines, else fit),
+ * PORT_FILTER=linear|nearest (the scale-up), PORT_VSYNC=1|0 (swapchain present mode; the game paces itself either
+ * way), PORT_HIDPI=1|0 (draw at the display's pixel density). Presentation only: the render target, its readback
+ * and the state trace come before it. */
+static int vo_aspect43 = 1, vo_integer, vo_linear = 1, vo_fs, vo_win_w, vo_win_h;
+static int env_is(const char *name, const char *value, int dflt) {
+    const char *e = getenv(name);
+    return e && *e ? !strcmp(e, value) : dflt;
+}
+static bool open_window(const char *title) {
+    int ww = 960, wh = 720, vsync = !env_is("PORT_VSYNC", "0", 0);
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+    const char *size = getenv("PORT_WINDOW_SIZE");
+    if (size && *size) {
+        int sw = 0, sh = 0;
+        if (sscanf(size, "%dx%d", &sw, &sh) == 2 && sw >= 320 && sh >= 240 && sw <= 7680 && sh <= 4320) ww = sw, wh = sh;
+        else fprintf(stderr, "[video] ignoring PORT_WINDOW_SIZE=%s (WxH, 320x240 to 7680x4320)\n", size);
+    }
+    vo_fs = env_is("PORT_FULLSCREEN", "1", 0);
+    vo_aspect43 = !env_is("PORT_ASPECT", "stretch", 0);
+    vo_integer = env_is("PORT_SCALE", "integer", 0);
+    vo_linear = !env_is("PORT_FILTER", "nearest", 0);
+    if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    if (vo_fs) flags |= SDL_WINDOW_FULLSCREEN;
+    SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
+    win = SDL_CreateWindow(title, ww, wh, flags);
+    if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
+    vo_win_w = ww; vo_win_h = wh;
+    if (!vsync) {
+        SDL_GPUPresentMode m = SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
+                             : SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_MAILBOX) ? SDL_GPU_PRESENTMODE_MAILBOX
+                             : SDL_GPU_PRESENTMODE_VSYNC;
+        if (m == SDL_GPU_PRESENTMODE_VSYNC || !SDL_SetGPUSwapchainParameters(dev, win, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, m)) {
+            fprintf(stderr, "[video] vsync off not supported here, keeping vsync\n");
+            vsync = 1;
+        }
+    }
+    fprintf(stderr, "[video] window %dx%d%s aspect=%s scale=%s filter=%s vsync=%s hidpi=%s density=%.2f\n", ww, wh,
+            vo_fs ? " fullscreen" : "", vo_aspect43 ? "4:3" : "stretch", vo_integer ? "integer" : "fit",
+            vo_linear ? "linear" : "nearest", vsync ? "on" : "off", (flags & SDL_WINDOW_HIGH_PIXEL_DENSITY) ? "on" : "off",
+            (double)SDL_GetWindowPixelDensity(win));
+    return true;
+}
+/* The host's event loop hands each key-down here: F11 or Cmd+Ctrl+F toggles fullscreen (Enter is Start, so not
+ * Alt+Enter). Returns 1 when the key was taken. */
+int port_hal_sdl3_key(int key, int mod, int repeat) {
+    if (!win || repeat) return 0;
+    if (!(key == SDLK_F11 || (key == SDLK_F && (mod & SDL_KMOD_GUI) && (mod & SDL_KMOD_CTRL)))) return 0;
+    if (!SDL_SetWindowFullscreen(win, !vo_fs)) { fprintf(stderr, "[video] fullscreen: %s\n", SDL_GetError()); return 1; }
+    vo_fs = !vo_fs;
+    SDL_SyncWindow(win);
+    fprintf(stderr, "[video] fullscreen %s\n", vo_fs ? "on" : "off");
+    return 1;
+}
+/* After each frame's events: the windowed size (points) while not fullscreen, and the fullscreen state (also the
+ * green button). */
+static void track_window(void) {
+    if (!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) {
+        int w = 0, h = 0;
+        if (SDL_GetWindowSize(win, &w, &h) && w > 0 && h > 0) { vo_win_w = w; vo_win_h = h; }
+        vo_fs = 0;
+    } else vo_fs = 1;
+}
+/* Saved on exit by the player: windowed size in points (the last one while fullscreen) and fullscreen. 0: no window. */
+int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen) {
+    if (!win || vo_win_w <= 0) return 0;
+    *w = vo_win_w; *h = vo_win_h; *fullscreen = vo_fs;
+    return 1;
+}
+
 static bool s_create(const PortHalTargetDesc *d) {
     vw = d->width; vh = d->height;
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
@@ -107,10 +181,7 @@ static bool s_create(const PortHalTargetDesc *d) {
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
     dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("CVS2_HAL_DEBUG") != NULL, NULL);
     if (!dev) { fprintf(stderr, "[hal-sdl3] device: %s\n", SDL_GetError()); return false; }
-    if (!headless) {
-        win = SDL_CreateWindow(d->window_title ? d->window_title : "CVS2", tw_, th_, 0);
-        if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
-    }
+    if (!headless && !open_window(d->window_title ? d->window_title : "CVS2")) return false;
     SDL_GPUTextureCreateInfo tci = {0};
     tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
     tci.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
@@ -803,12 +874,18 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
     }
     if (win) {
         SDL_GPUTexture *sw = NULL; Uint32 sw_w, sw_h;
+        track_window();
         if (SDL_WaitAndAcquireGPUSwapchainTexture(cmd, win, &sw, &sw_w, &sw_h) && sw) {
             SDL_GPUBlitInfo bi = {0};
+            int r[4];
+            port_gfx_fit_rect((int)sw_w, (int)sw_h, vw, vh, vo_aspect43, vo_integer, r);   /* P205: in 448-line units */
             bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
-            bi.destination.texture = sw; bi.destination.w = sw_w; bi.destination.h = sw_h;
-            bi.filter = SDL_GPU_FILTER_NEAREST;
-            SDL_BlitGPUTexture(cmd, &bi);
+            bi.destination.texture = sw; bi.destination.x = (Uint32)r[0]; bi.destination.y = (Uint32)r[1];
+            bi.destination.w = (Uint32)r[2]; bi.destination.h = (Uint32)r[3];
+            bi.load_op = SDL_GPU_LOADOP_CLEAR;   /* black bars */
+            bi.clear_color.a = 1.0f;
+            bi.filter = vo_linear ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST;
+            if (r[2] > 0 && r[3] > 0) SDL_BlitGPUTexture(cmd, &bi);
         }
     }
     if (!out) {   /* P143: nothing to read back, so the CPU does not wait for the GPU */
