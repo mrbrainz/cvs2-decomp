@@ -1174,25 +1174,6 @@
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
-    "id": "P209",
-    "order": 78.79,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/boot_slice.c (PORT_BOOT_PAD syntax)",
-     "port/tools/wasm_host_pad.c",
-     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD (git show d4da66e3)"
-    ],
-    "title": "Record live pad input as a PORT_BOOT_PAD script",
-    "description": "The recomp recorded live keyboard and gamepad input as a pad script (CVS2_PROBE_PAD_RECORD, flip:buttons:frames:port); the native game can replay PORT_BOOT_PAD scripts but cannot record one. Add PORT_PAD_RECORD=file to the native player: every run since frame 0, both ports, written on exit and readable by PORT_BOOT_PAD. Needed by P106 playtest sessions and P208 reports.",
-    "done_when": "A windowed session recorded with PORT_PAD_RECORD replays headless to the same state-hash trace (PORT_BOOT_STATE_HASH) as the recorded run; a unit test round-trips the syntax.",
-    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P208",
     "order": 78.78,
     "phase": "Q11",
@@ -1313,6 +1294,7 @@
    "P204",
    "P206",
    "P207",
+   "P209",
    "P211",
    "P212",
    "P23",
