@@ -2671,6 +2671,26 @@
   "origin": "P155 split (2026-12-04)"
  },
  {
+  "id": "P201",
+  "order": 78.71,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/recomp/README.md",
+   "docs/plugins.md",
+   "docs/native-port.md section 4 (PS2Recomp services and their native replacements)",
+   "CONTEXT.md Status (Port runtime, Port native)"
+  ],
+  "title": "Audit what the recomp does that the native port does not",
+  "description": "Before the recomp goes (P202; the user decided 2026-12-05 to remove the recomp: the project is a decomp with a native port), list everything players or developers get only from it: player features (modes at full speed, video options such as fullscreen, aspect, scale and vsync, render scale, HD packs, plugin listing, card saves), developer tools (probes, PNG and RAM dumps, pad capture and replay, PCSX2-aligned traces, build_game.py --iso) and anything tests use besides the P200 baselines. For each: native has it, a ticket exists (P198, P199, ...), a new ticket is needed, or it is dropped; the user decides drops and which gaps must close before P202.",
+  "done_when": "The list is in this ticket's note with a decision per item; every gap the user keeps has a ticket; the gaps that must close before removal are dependencies of P202.",
+  "note": "2026-12-06: audit checked in code; the user accepted every proposal (2026-12-06). Must close before P202: P204 only (added to P202's depends). Player: A1 full speed in all modes: native has it (P157, P197). A2 window options (P99 window size, fullscreen F11, aspect, integer scale, filter, vsync, HiDPI): missing (host_gpu_sdl3.c fixed window, flags 0; wasm_host_player.c reads only disc= and save=): new P205. A3 deinterlace: dropped (native 448 progressive). A4 render scale 2-5/fit: P199 (natively only PORT_GPU_SCALE). A5 texture filters: P199. A6 HD texture packs: P198. A7 plugin listing: native has it (launcher; gameplay plugins P188), render kind retired in P199. A8 card saves: P191 desktop saves. A9 game.ini input=: folded into P100; audio=on|off dropped. A10 retail ELF SHA-256 / Redump recognition: missing (launcher checks only the SLUS_202.46 name): new P206 (P131 builds on it). A11 port credit in the staff roll (P140): missing: new P207. A12 reports with pad input, start cards, last frame and a replay tool (P102): native P160 reports lack them: new P208 (needs P209). A13 one-command build from the ISO (build_game.py --iso builds only the recomp): new P204, blocks P202. Developer: B1 state-hash trace, frames, RAM dumps by frame, pad scripts, sound log/capture, one/full HP, forced failures: native has them (boot_slice.c PORT_BOOT_STATE_HASH, SHOTS, RAMDUMP[_FRAMES], PAD, ONE_HP/FULL_HP; host_snd.c; PORT_FORCE_FAIL). B2 live pad recording (CVS2_PROBE_PAD_RECORD): new P209. B3 determinism.py records only with the recomp probe: new P210. B4 PCSX2-aligned frames (pcsx2_frames.py) and state_diff.py: rescope P04 in P203. B5 GS capture, VU1 trace/replay, GS GPU dumps, title_compare.py: dropped (hal_replay keeps existing captures). B6 recomp_boot_coverage and the other recomp_* tools: dropped. B7 the PCSX2 MCP ps2recomp_* tools: dropped here (external repo). B8 hd_pack_index.py / hd_test_pack.py on the recomp hash: added to P198. Test inputs under port/recomp: C1 modes/*.pad, p68_fight.pad, sweep/*.pad; C2 local mc0/mc1; C3 fpu_cases.txt; C4 stb_image_write.h; C5 test_ee_float against ee_fpu.h and ps2recomp headers (freeze as fixture); C6 test_plugins/test_texpack (with P198): all moved first in P202 (added to its description). Read refs of the new tickets cite port/recomp files at 4c8de3b9 for after P202.",
+  "origin": "User 2026-12-05: remove the recomp."
+ },
+ {
   "id": "P190",
   "order": 78.72,
   "phase": "Q11",
