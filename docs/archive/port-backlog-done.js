@@ -3170,5 +3170,95 @@
   "done_when": "[mem] and [hwm] logs record PRX image, flFMS bottom/top peaks, handle-byte peak and largest free block across arcade + 3v3 fights in PPSSPP (MEMSIZE=1), with 0 OOMs and >= 6 MB contiguous free headroom.",
   "note": "2026-12-06: Done (commit 12068ff6, port/psp/README.md). Replaced static FLClay[0x400] with on-demand psp_clay.c and excluded host_hal_batch/unused desktop shims (no --gc-sections): PRX .bss trimmed 0x522148 (5.13 MB) -> 0x232198 (2.20 MB), loaded PRX 4,917 KB (.text 2,518 KB, .rodata 145 KB, .data 4 KB, .bss 2,248 KB). Right-sized flFMS 23 MB -> 12 MB (12,288 KB) and TmpBuff 2x 512 KB -> 2x 64 KB (128 KB). Verified in PPSSPP (MEMSIZE=1, 0 OOMs across all runs): Title (701f) flFMS 9,747 KB, handles 120 (1,473 KB), min free 35,520 KB; P68 3v3 (2,600f) flFMS 9,762 KB (written 7,328 KB), handles 686 (5,338 KB), clay 480 (1,314 KB), min free 29,888 KB; VS 3v3 (14,400f) flFMS 9,785 KB (written 7,908 KB), handles 606 (5,335 KB), min free 30,080 KB; Arcade (10,000f multi-fight) flFMS 9,813 KB (written 9,000 KB), handles 684 (5,653 KB), tex 133/pal 67, min free 29,440 KB (28.8 MB >= 6 MB target). Live arena floor = 16,780 KB (total malloc in use 21,641 KB), exceeding PSP-1000's ~15.7 MB free user heap.",
   "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P15",
+  "order": 81,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P13",
+   "P07",
+   "P156"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "docs/native-port.md EE float behaviour (P156)",
+   "port/FLIB.md Math conventions",
+   "port/shims/host_math.c"
+  ],
+  "title": "PSP: Native Allegrex FPU rounding, strict-FP IR pass, o32 libm and VFPU math",
+  "description": "Run guest float arithmetic directly on the Allegrex hardware FPU instead of ee_float_ir.py double soft-float helpers (which cost 6-38 ms/frame on PSP): configure FCSR RM=1 (round toward zero) + FS=1 (flush denormals) and clear FPU exception trap enables (0x1F80 | 0x3F000) on every thread via psp_fpu_init() (PSP threads start with traps enabled and freeze real hardware). Reuse ~/Sites/mvc2-psp/port/psp/cmake/psp-fp-cc.pl (C_COMPILER_LAUNCHER converting float ops to constrained round.dynamic strictfp LLVM IR so clang -O2 never constant-folds toward-zero expressions to nearest) and psp_fpu.c's __wrap___truncdfsf2. Compile port/third_party/newlib float libm (tanf, atanf, sinf, cosf, powf, sqrtf, _XOPEN_MODE) as o32 + host_impl.c fptosi/fptoui (avoiding EABI $f13/$f14 ABI mismatches and PSPSDK newlib's broken powf(10, -x) -> NaN). Reuse ~/Sites/mvc2-psp/port/psp/host/psp_vfpu.S (assembled via psp-gcc) for flmat*/flvec* row-major matrix and bounding/clip math.",
+  "done_when": "fputest (all 13 port/tests/fpu_cases.txt checks) and test_host_math pass on PPSSPP matching PS2/wasm32 bit-for-bit, powf(10.0f, -0.355f) is finite, and VFPU vs C flmat* checks report 0 disagreements.",
+  "note": "2026-12-06: Done (commit 3f17dbb0, wired into unified EBOOT in 546fbe6f). Added port/psp/cmake/psp-fp-cc.pl (updated for clang 23 LLVM IR), psp_fpu.{h,c} (FCSR 0x01000001 RM=1 FS=1 traps=0, __wrap___truncdfsf2, psp_fptosi/psp_fptoui), psp_vfpu.sx (assembled via psp-gcc -x assembler-with-cpp), psp_math_vfpu.{h,c}, and port/psp/tests/fputest/. PPSSPP fputest: [fpu_cases] 0 bad, [test_host_math] 0 fails, [vfpu] 0 disagreements, powf(10.0f, -0.355f) = 0.441570 (0x3ee21586) finite=1, === P15 PASS (total_fails=0) ===.",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P16",
+  "order": 82,
+  "phase": "Q7",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P13",
+   "P97"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/README.md host_file/host_iso",
+   "port/shims/host_iso.c",
+   "port/shims/host_file.c"
+  ],
+  "title": "PSP: sceIo disc intake from EBOOT DATA.PSAR, Memory Stick ISO and host0:",
+  "description": "Savedata split to P178. Reuse ~/Sites/mvc2-psp/port/psp/host/psp_disc.c and psp_disc_io.c (EABI sceIoOpen/sceIoLseek/sceIoRead shim for 64-bit SceOff offsets) beneath host_iso.c / host_file.c (ADXF_* 2048-byte sector reads over /PS2/AFS00..AFS03.AFS and /SLUS_202.46). Probe sources in order: DISC= in env.txt (host0: over PSPLink), minimal ISO9660 packed inside the running EBOOT.PBP's DATA.PSAR section (pbp_psar), <game_dir>/cvs2.iso, and ms0:/ISO/cvs2.iso, validating SLUS-20246 before mounting and logging [disc] KB/s throughput.",
+  "done_when": "AFS00..AFS03 and /SLUS_202.46 open and read identically from both a standalone .iso and a DATA.PSAR-packed EBOOT.PBP in PPSSPP (test_host_iso / test_host_io AFS checks pass).",
+  "note": "2026-12-06: Done (commit 6be16aa3, wired in 546fbe6f). Added psp_disc_io.{h,c} (EABI32 64-bit sceIo bridge), psp_disc.{h,c} (replaces host_iso.c, probes DISC= -> EBOOT DATA.PSAR -> <game_dir>/cvs2.iso -> ms0:/ISO/cvs2.iso), tools/pack_psar.py + test_pack_psar.py (3/3 pass), and tests/disctest/. PPSSPP disctest: 61/61 checks PASS on both standalone cvs2.iso (16,771 KB/s) and DATA.PSAR-packed EBOOT.PBP (16,795 KB/s).",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P17",
+  "order": 83,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P13"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/FLIB.md Pad decode",
+   "src/cs_13B5A0.c",
+   "port/README.md host_pad/host_time"
+  ],
+  "title": "PSP: Platform lifecycle (333 MHz, HOME/sleep, vblank frame-skip) and 6-button sceCtrl",
+  "description": "Reuse ~/Sites/mvc2-psp/port/platform/platform_psp.c and psp_entry.c for the PSP shell: scePowerSetClockFrequency(333, 333, 166), HOME -> Exit callback, power_cb suspend/resume (PSP_POWER_CB_SUSPENDING / RESUME_COMPLETE), env.txt test runner (FRAMES=N, QUIT_AFTER=N, PAD=, PROFILE=1), sceRtc/sceKernelGetSystemTime RTC, and 59.94 Hz sceDisplayWaitVblankStart pacing that advances missed logic steps (VBlankInIrq) while discarding overrun render frames so fights never run in slow motion (mvc2-psp P100). Feed tarpad_root / flpad_root (CS_IORead 0x13B5A0) from sceCtrlReadBufferPositive: D-pad + analog nub -> movement; map PSP Square/Triangle/R/Cross/Circle/L to PS2 Square/Triangle/R1/Cross/Circle/R2 (0x100/0x200/0x400/0x10/0x20/0x40) so stock option_init_tbl (0x39A5B0) puts all 6 attacks (LP/MP/HP/LK/MK/HK) on physical buttons out of the box, with CvS2 Key Config + optional settings.txt 3P/3K macro presets and L+R+Select reserved for live stretch/fit toggle (without triggering Select+Start CS_SoftResetCheck).",
+  "done_when": "test_host_pad passes, all 6 attacks (LP/MP/HP/LK/MK/HK) trigger from default buttons in Training mode, QUIT_AFTER exits cleanly, and vblank frame-skip holds 59.94 logic steps/s under forced render load.",
+  "note": "2026-12-06: Done (commit fd5e0154, wired in 546fbe6f). Added psp_platform.{h,c} (333 MHz, HOME exit, power_cb suspend/resume, sceCtrl analog, RTC/sys time, vblank), psp_pad.{h,c} (6-button LP/MP/HP/LK/MK/HK mapping, L+R+Select Select-masked stretch/fit toggle, 3P/3K macros), psp_vblank.{h,c} (59.94 Hz frame-skip, QUIT_AFTER, PROFILE), and tests/padtest/. PPSSPP padtest: [padtest] ALL PASSED (fails=0), vblank_frame_skip_59_94hz PASS (logic=59.94 fps, render=20.98 fps, drop=39).",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P19",
+  "order": 84,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P14",
+   "P23",
+   "P164",
+   "P170"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "docs/native-port.md Native textures (P164)",
+   "port/shims/host_tex.c",
+   "port/shims/host_ss.c"
+  ],
+  "title": "PSP: GE swizzled textures, CSM1 CLUT upload and epoch-based 2 MB EDRAM cache",
+  "description": "Keep Q11's matched TIM2/PIC/BMP loaders (src/esel.c, host_image.c, P164) and host_ss.c (SeqSpHandle 48x 128x128 T4 sprite-set cache) and implement PSP GE texture/CLUT backing (reusing ~/Sites/mvc2-psp/port/render/r_gu.c P85/P87/P88/P108/P109). Store GU_PSM_T4, GU_PSM_T8, GU_PSM_5551 and GU_PSM_8888 textures in GE 16x8-byte swizzled layout (sceKernelDcacheWritebackRange), upload 16-byte-aligned CLUTs via sceGuClutLoad with T8 CSM1 bit-3/4 index swap (P170) and PS2 0x00..0x80 -> 0x00..0xFF alpha expansion, and key dirty checks off host_tex.c's port_tex_epoch (P167, never per-draw byte hashing). Partition the 2 MB GE EDRAM into 512x272 draw/display buffers (8888 or 5650 color=16) + 16-bit Z buffer + top-of-VRAM static mesh vertex/index pool (~256 KB) + epoch-retained texture cache (~430-980 KB, kept across frames while >=50% used so fights never recopy 690 KB/frame).",
+  "done_when": "UI TIM2s, stage textures, fighter T4 sprite-set tiles and live palette edits (Color Edit / cpChangePaletteFromMemory) render without corruption or per-frame EDRAM cache thrashing (DRAWLOG counters verified).",
+  "note": "2026-12-06: Done (commit 546fbe6f). Added psp_gu_shim.{h,c} (EABI32 sceGu*/dcache wrappers) + psp_tex_ge.{h,c} (16x8 GE swizzle T4/T8/5551/8888, CSM1 T8 CLUT swap + PS2 0x00..0x80->0x00..0xFF alpha expansion, port_tex_epoch dirty tracking, 2 MB EDRAM partition color=32 432 KB / color=16 976 KB + 256 KB mesh pool, >=50% epoch cache retention, DRAWLOG) + tests/textest/. PPSSPP textest: [textest] ALL CHECKS PASSED (DRAWLOG hits=25 misses=8 evictions=6 bytes_uploaded=393216). Unified EBOOT.PBP Title (701f) + P68 3v3 fight (2,600f): 0 holes, 0 OOMs, 29,888 KB free.",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
  }
 ];
