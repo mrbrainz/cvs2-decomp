@@ -3089,6 +3089,27 @@
   "note": "2026-12-06 Done: the hang was a dropped argument, not landing. live_args.py missed K&R bodies, so pl15 sp8_rate_sub kept a bare pl_jump_sub() and wasm_link routed all 11 pl15 calls through pl_jump_sub__as__i32(void) -> pl_jump_sub(0); Kim's physics ran on address 0 (RAM dumps: vel_y 0x30000, pos_y 0 frozen). bodies() now reads K&R definitions: 4 new sites, each checked in the PS2 object. Kim re-measured: 43 hit / 27 block, all with a total, none worse; P68 parity fight passes. The \"round start\" hang was 214K played first. docs/native-port.md, docs/chardata.md."
  },
  {
+  "id": "P13",
+  "order": 79,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P161"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "docs/native-port.md sections 1-2",
+   "port/README.md",
+   "port/tools/guest_image.py"
+  ],
+  "title": "PSP: clang o32 + PSPSDK PRX toolchain, o32/EABI32 bridge and headless boot",
+  "description": "Compile the native game TUs (tools/game_tus.py, plus P162 mixed-TU game functions) and port/shims/ with LLVM clang (--target=mipsel-unknown-elf, o32 ABI: -O2 -mips2 -mfp32 -msingle-float -mhard-float -G0 -mno-gpopt -mno-abicalls -fno-pic -mno-check-zero-division, reusing Q11's live_args.py + wasm_fix.py + wasm_sig.py adapters; -mno-check-zero-division avoids clang teq traps that freeze real PSP hardware). Link as a relocatable PRX via psp-gcc (-Wl,--no-warn-mismatch -fno-use-linker-plugin -G0 -specs=prxspecs, psp-fixup-imports, psp-prxgen, mksfoex -d MEMSIZE=1, PSP_HEAP_SIZE_KB(-1024); static ELF at 0x08804000 fails with 800200D9 on PSP-2000+ CFW). Reuse MIT ~/Sites/mvc2-psp (port/cmake/psp-clang.cmake, port/psp/abi_test/, port/psp/host/psp_entry.c, libc_o32.c) for the o32/EABI32 call boundary. Link the EE data block (0x37C780-0x56B300, 1.93 MB) zero-initialised with symbol aliases (0 disc bytes in base EBOOT.PBP), fill it at boot from /SLUS_202.46, and relocate both function pointers and R_MIPS_32 data words (excluding guest_image.NOT_POINTERS) to the PRX load address.",
+  "done_when": "abi_test passes; PSP CMake/Ninja build produces a relocatable PRX EBOOT.PBP (0 disc bytes in base binary) that fills EE data from /SLUS_202.46, relocates 0x37C780-0x56B300, and reaches demo_wait00 (frame 701) in headless PPSSPP (FRAMES=705 in env.txt).",
+  "note": "2026-12-06: Done (d9c2e312). abi_test passes 5/5 (unshimmed 6-arg fails as expected) in PPSSPP. PRX EBOOT.PBP (3.68 MB, 0xFFA0 PRX, MEMSIZE=1, NOBITS .bss, 0 disc bytes verified) compiles all 316 game TUs + shims + newlib libm with 714 LLVM-IR signature adapters, loads 481,152 B EE data from SLUS_202.46, relocates 6,084 data pointers + 10,195 function pointers, and reaches demo_wait00 at frame 701 in 4s in headless PPSSPP (Sys a54133cfa98e6e4d, Psw d4657e379f640e15; 1 hole flPS2SendRenderState_SCISSOR). test_psp_build.py 5/5.",
+  "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
   "id": "P212",
   "order": 79.1,
   "phase": "Q11",

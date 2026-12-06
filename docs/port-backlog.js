@@ -739,27 +739,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P13",
-    "order": 79,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P161"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md sections 1-2",
-     "port/README.md",
-     "port/tools/guest_image.py"
-    ],
-    "title": "PSP: clang o32 + PSPSDK PRX toolchain, o32/EABI32 bridge and headless boot",
-    "description": "Compile the native game TUs (tools/game_tus.py, plus P162 mixed-TU game functions) and port/shims/ with LLVM clang (--target=mipsel-unknown-elf, o32 ABI: -O2 -mips2 -mfp32 -msingle-float -mhard-float -G0 -mno-gpopt -mno-abicalls -fno-pic -mno-check-zero-division, reusing Q11's live_args.py + wasm_fix.py + wasm_sig.py adapters; -mno-check-zero-division avoids clang teq traps that freeze real PSP hardware). Link as a relocatable PRX via psp-gcc (-Wl,--no-warn-mismatch -fno-use-linker-plugin -G0 -specs=prxspecs, psp-fixup-imports, psp-prxgen, mksfoex -d MEMSIZE=1, PSP_HEAP_SIZE_KB(-1024); static ELF at 0x08804000 fails with 800200D9 on PSP-2000+ CFW). Reuse MIT ~/Sites/mvc2-psp (port/cmake/psp-clang.cmake, port/psp/abi_test/, port/psp/host/psp_entry.c, libc_o32.c) for the o32/EABI32 call boundary. Link the EE data block (0x37C780-0x56B300, 1.93 MB) zero-initialised with symbol aliases (0 disc bytes in base EBOOT.PBP), fill it at boot from /SLUS_202.46, and relocate both function pointers and R_MIPS_32 data words (excluding guest_image.NOT_POINTERS) to the PRX load address.",
-    "done_when": "abi_test passes; PSP CMake/Ninja build produces a relocatable PRX EBOOT.PBP (0 disc bytes in base binary) that fills EE data from /SLUS_202.46, relocates 0x37C780-0x56B300, and reaches demo_wait00 (frame 701) in headless PPSSPP (FRAMES=705 in env.txt).",
-    "note": "2026-12-02: updated against Q11 (100% game decomp, P152/P161) and mvc2-psp hardware lessons (P01/P02/P05/P82: clang o32 + psp-gcc EABI32 PRX, -mno-check-zero-division, EE data relocation).",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P14",
     "order": 80,
     "phase": "Q7",
@@ -1240,6 +1219,7 @@
    "P126",
    "P127",
    "P128",
+   "P13",
    "P130",
    "P132",
    "P134",
