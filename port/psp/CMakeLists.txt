@@ -57,6 +57,16 @@ add_custom_command(
           "${PSP_DIR}/host/psp_tex_ge.c"
           "${PSP_DIR}/host/psp_tex_ge.h"
           "${PSP_DIR}/host/psp_gu_shim.h"
+          "${PSP_DIR}/host/psp_gu_2d.c"
+          "${PSP_DIR}/host/psp_gu_2d.h"
+          "${PSP_DIR}/host/psp_gu_2d_eabi.h"
+          "${PSP_DIR}/host/psp_audio_hw.h"
+          "${PSP_DIR}/host/psp_adx_stream.c"
+          "${PSP_DIR}/host/psp_adx_stream.h"
+          "${PSP_DIR}/host/psp_vag_mix.c"
+          "${PSP_DIR}/host/psp_vag_mix.h"
+          "${PSP_DIR}/host/psp_snd.c"
+          "${PSP_DIR}/host/psp_snd.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
@@ -90,6 +100,18 @@ add_custom_command(
   COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_gu_shim.c" -o "${PSP_GU_SHIM_OBJ}"
   DEPENDS "${PSP_DIR}/host/psp_gu_shim.c" "${PSP_DIR}/host/psp_gu_shim.h")
 
+set(PSP_GU_2D_EABI_OBJ "${CMAKE_BINARY_DIR}/psp_gu_2d_eabi.o")
+add_custom_command(
+  OUTPUT "${PSP_GU_2D_EABI_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_gu_2d_eabi.c" -o "${PSP_GU_2D_EABI_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_gu_2d_eabi.c" "${PSP_DIR}/host/psp_gu_2d_eabi.h")
+
+set(PSP_AUDIO_HW_OBJ "${CMAKE_BINARY_DIR}/psp_audio_hw.o")
+add_custom_command(
+  OUTPUT "${PSP_AUDIO_HW_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_audio_hw.c" -o "${PSP_AUDIO_HW_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_audio_hw.c" "${PSP_DIR}/host/psp_audio_hw.h" "${PSP_DIR}/host/psp_fpu.h")
+
 set(PSP_VFPU_OBJ "${CMAKE_BINARY_DIR}/psp_vfpu.o")
 add_custom_command(
   OUTPUT "${PSP_VFPU_OBJ}"
@@ -107,6 +129,8 @@ add_custom_command(
           "${PSP_DISC_IO_OBJ}"
           "${PSP_PLATFORM_OBJ}"
           "${PSP_GU_SHIM_OBJ}"
+          "${PSP_GU_2D_EABI_OBJ}"
+          "${PSP_AUDIO_HW_OBJ}"
           "${PSP_VFPU_OBJ}"
           "${PSP_OUT}/guest_image.o"
           "${PSP_OUT}/guest_fixups.o"
@@ -128,9 +152,9 @@ add_custom_command(
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
           ${PSP_HEAPMAP_WRAPS}
-          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpspctrl -lpsprtc -lpsppower -lm
+          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
-  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_VFPU_OBJ}"
+  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"
   COMMENT "Linking cvs2_psp relocatable PRX")
 
 add_custom_command(
