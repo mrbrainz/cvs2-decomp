@@ -115,7 +115,7 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
                 bss_size = sh_size
                 self.assertEqual(sh_type, 8)  # SHT_NOBITS
         self.assertIsNotNone(bss_size)
-        self.assertLess(bss_size, 2_500_000)
+        self.assertLess(bss_size, 2_800_000)
 
 
 if __name__ == '__main__':

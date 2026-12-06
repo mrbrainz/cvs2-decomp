@@ -67,14 +67,28 @@ add_custom_command(
           "${PSP_DIR}/host/psp_vag_mix.h"
           "${PSP_DIR}/host/psp_snd.c"
           "${PSP_DIR}/host/psp_snd.h"
+          "${PSP_DIR}/host/psp_gu_mesh.c"
+          "${PSP_DIR}/host/psp_gu_mesh.h"
+          "${PSP_DIR}/host/psp_gu_3d_eabi.h"
+          "${PSP_DIR}/host/psp_saveui.c"
+          "${PSP_DIR}/host/psp_saveui.h"
+          "${PSP_DIR}/host/psp_save.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
   WORKING_DIRECTORY "${CVS2_ROOT}"
   COMMENT "psp_build.py: building o32 game, shims, libm, BSS guest image and adapters")
 
+# Fallback savedata ICON0.PNG C header
+set(PSP_ICON0_H "${CMAKE_BINARY_DIR}/psp_icon0.h")
+add_custom_command(
+  OUTPUT "${PSP_ICON0_H}"
+  COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/make_icon0.py" "${PSP_ICON0_H}"
+  DEPENDS "${PSP_DIR}/tools/make_icon0.py"
+  COMMENT "Generating fallback psp_icon0.h")
+
 # EABI32 entry & SDK bridges compiled / assembled with psp-gcc
-set(PSP_GCC_FLAGS -O2 -G0 -Wall -I"${PSPDEV}/psp/sdk/include" -I"${PSP_DIR}/host" -D_PSP_FW_VERSION=600)
+set(PSP_GCC_FLAGS -O2 -G0 -Wall -I "${PSPDEV}/psp/sdk/include" -I "${PSP_DIR}/host" -I "${CMAKE_BINARY_DIR}" -D_PSP_FW_VERSION=600)
 
 set(PSP_ENTRY_OBJ "${CMAKE_BINARY_DIR}/psp_entry.o")
 add_custom_command(
@@ -106,6 +120,18 @@ add_custom_command(
   COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_gu_2d_eabi.c" -o "${PSP_GU_2D_EABI_OBJ}"
   DEPENDS "${PSP_DIR}/host/psp_gu_2d_eabi.c" "${PSP_DIR}/host/psp_gu_2d_eabi.h")
 
+set(PSP_GU_3D_EABI_OBJ "${CMAKE_BINARY_DIR}/psp_gu_3d_eabi.o")
+add_custom_command(
+  OUTPUT "${PSP_GU_3D_EABI_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_gu_3d_eabi.c" -o "${PSP_GU_3D_EABI_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_gu_3d_eabi.c" "${PSP_DIR}/host/psp_gu_3d_eabi.h")
+
+set(PSP_SAVE_OBJ "${CMAKE_BINARY_DIR}/psp_save.o")
+add_custom_command(
+  OUTPUT "${PSP_SAVE_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_save.c" -o "${PSP_SAVE_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_save.c" "${PSP_DIR}/host/psp_save.h" "${PSP_DIR}/host/psp_entry.h" "${PSP_ICON0_H}")
+
 set(PSP_AUDIO_HW_OBJ "${CMAKE_BINARY_DIR}/psp_audio_hw.o")
 add_custom_command(
   OUTPUT "${PSP_AUDIO_HW_OBJ}"
@@ -130,6 +156,8 @@ add_custom_command(
           "${PSP_PLATFORM_OBJ}"
           "${PSP_GU_SHIM_OBJ}"
           "${PSP_GU_2D_EABI_OBJ}"
+          "${PSP_GU_3D_EABI_OBJ}"
+          "${PSP_SAVE_OBJ}"
           "${PSP_AUDIO_HW_OBJ}"
           "${PSP_VFPU_OBJ}"
           "${PSP_OUT}/guest_image.o"
@@ -152,9 +180,9 @@ add_custom_command(
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
           ${PSP_HEAPMAP_WRAPS}
-          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
+          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
-  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"
+  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_GU_3D_EABI_OBJ}" "${PSP_SAVE_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"
   COMMENT "Linking cvs2_psp relocatable PRX")
 
 add_custom_command(
