@@ -50,7 +50,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus/D79 2026-12-06 | claimed |
 | Port | Disc, files and plugins | docs/plugins.md, host_iso/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
