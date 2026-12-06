@@ -234,6 +234,26 @@
     "description": "Found while closing P185 (2026-12-04): with the native slice running Dhalsim, 22 of his moves never start on the harness. pl05_sit_p00 (0x1D1B70) gives the crouching normals 3/12-3/14 only while lever_act & 8 (back) is held and 3/30-3/32 otherwise; pl05_sit_k00 the same for 3/15-3/17 against the 3/33-3/35 slides; the standing kick handler above pl05_sit_p00 picks 3/6 or 3/7 (3/8-9, 3/10-11) by PLW+0x206 & 8, and close normals 3/0, 3/2, 3/4 never start either (UNVERIFIED: same rule). The export labels 3/12 \"crouch LP\" with input 2LP and 3/30 \"db+LP\" with 1LP, so the harness presses the wrong direction. Fix the input decoding in framedata.py (and the labels), then re-measure Dhalsim (framedata_measure.py --chars 5).",
     "done_when": "framedata.py export gives Dhalsim's back-held normals 1/4-direction inputs and the plain-direction ones their own labels; framedata_measure.py --chars 5 starts every move that has a decoded input (no move-never-set for normals); tests cover the pl05 case.",
     "origin": "P185 close (2026-12-04)"
+   },
+   {
+    "id": "D82",
+    "order": 226.4,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D80"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Follow-ups, Deadly Raves and air supers measured (D80))",
+     "tools/framedata_measure.py (NEVER_SET)",
+     "port/tools/fd_harness.py (run_moves)"
+    ],
+    "title": "Frame data: P2-attacks harness mode for guard cancels and counters",
+    "description": "D80 left only sides that need the opponent to attack: guard cancels 6PK (P1 must be in blockstun: 5/2/46, 10/2/57-58, 11/2/0, 14/2/49, 19/2/94, 26/2/79, 27/2/59, 29/2/79-80, 35/2/41, 39/2/37, 47/2/44) and counters (Geese atemi 22/2/8 pl16_sp13, Todoh catch 40/2/28-30 pl28_sp54/sp56 after the pl28_sp52 wait). Add a harness mode where P2 attacks (training dummy action Sys+0x12D = 4 HUMAN and a P2 pad script, or Sys+0x12C[slot] = 3 CPU; settings from pause menu 07, p07_str 0x39E2F0) and a FOLLOWUP-style plan that presses P1's input when P1 enters blockstun or while P2's attack is active, then --redo those characters. Also try Shin Akuma 2/55 (pl2d_sp0e step 2 after the 22KK teleport, UNVERIFIED what sets it: possibly a counter too). The C harness side (port/tools/fd_harness.c, boot_slice) needs the Port / Game slice / build row.",
+    "done_when": "Each guard cancel and counter in NEVER_SET is measured or has a confirmed reason with an address; Shin Akuma 2/55 measured or its cause confirmed; no measured side gets worse (try/scratch/d77/worse.py).",
+    "origin": "D80 close (2026-12-06)."
    }
   ],
   "completed_ids": [
