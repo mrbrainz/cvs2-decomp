@@ -1192,6 +1192,27 @@
   "note": "2026-12-06 part 1 (391ad04f, 0f4568e0, 98696861): every difference classified in docs/chardata.md (Harness vs export triage (D73)). Fixed: runner active span net of only the freeze inside it (framedata_measure.span_freeze; --rescore re-derives from the kept logs), same-frame exit for 47 moves whose handler steps before testing frm_flags (fd_timing.SAME_FRAME_EXIT: total -1, adv +1), jump normals play their 0x80 record (14 changed, 12 Cammy/Dan jump normals newly exported, 2,804 -> 2,816). Rescored: hit timing 1,341 -> 1,469, adv 807 -> 832 of 1,106; block timing 841 -> 956, adv 919 -> 962 of 1,164. Open export errors (sides hit/block): chained animations 159/160, trip knockdown ATKBOX+0x0D 14 (pl_dm1x) 56 hit, other launch/knockdown reactions (0x0D 12/13/16/21/26/30) 37 hit, code-driven own-animation specials 39/37 and super-freeze ones 11/11 (UNVERIFIED which side), multi-hit 10/4, single-hit 5/3. Artefacts left: 200-flip record 72/33 (needs a longer record and a run), jump normals on hit at the harness arc point 31. The 12 new jump normals are not measured yet. 2026-12-06: closed by splitting the open classes (user): D75 chained animations, D76 trip knockdown, D77 other launch/knockdown reactions, D78 per-move residue; the 200-flip record and the 12 new jump normals go to D72; jump normals on hit at the harness arc point are a definition, no ticket."
  },
  {
+  "id": "D75",
+  "order": 228,
+  "phase": "T3",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "D73"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Harness vs export triage (D73))",
+   "tools/fd_timing.py (CODE_DRIVEN, _code_driven)",
+   "tools/fd_export.py"
+  ],
+  "title": "Time moves that continue into other animations",
+  "description": "The export times only a move's first animation; 159 hit / 160 block harness sides run on into others and differ (D73 class 'chained animations'): Ryu Shinkuu Tatsumaki 2/25 -> 2/28, Ken Shippu (2/38-40), Ken/Akuma Tatsumaki and Morrigan specials into landing 0/17, Ryu/Evil Ryu 6MK -> 3/32, Yuri f+MK, Joe close/far MK. Group them by the handler that sets the next animation (pl_char_set from the step handlers) and model each group like the CODE_DRIVEN sims, or take the timing from the harness where a static model is not practical (agree that with D66). Every changed move needs the handler address as evidence; check with framedata_diff and `framedata_measure.py --rescore`.",
+  "done_when": "Each chained-animation difference is fixed in the export (rescore equal) or recorded in docs/chardata.md with the reason it stays; framedata_diff shows only the intended moves; tests pass.",
+  "origin": "D73 split, user 2026-12-06.",
+  "note": "2026-12-06 (556616f2): user chose harness timings (over per-handler sims or a MIPS attacker interpreter). framedata_measure records each side's chain; framedata.py export --harness MEASURED (tools/fd_harness_timing.py) takes hit/block startup/active/recovery/total and advantage from the harness where a side chains, has a total, no reason flag and differs from the disc numbers: 175 moves, 159 hit / 160 block sides; disc numbers kept under disc; harness.handlers gives every chained animation's pl_char_set functions with addresses (charset_calls on the original asm, 452/452). Check compares each side with its own numbers. Hit timing 1,469 -> 1,628, block 956 -> 1,116, advantage hit 917 -> 1,024, block 962 -> 1,119 (by construction), none worse; try/framedata.json now built with --harness try/framedata_measured.json, the plain export is unchanged. Limits in docs/chardata.md: Kyo-only advantages, unmeasured chained moves keep first-animation numbers (UNVERIFIED), box fields stay disc-derived."
+ },
+ {
   "id": "D76",
   "order": 229,
   "phase": "T3",
