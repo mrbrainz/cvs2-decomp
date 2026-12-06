@@ -1,0 +1,703 @@
+/* PSP sceGu 2D backend (clang o32, P18). */
+#include <math.h>
+#include <string.h>
+#include "psp_gu_2d.h"
+#include "psp_gu_2d_eabi.h"
+#include "psp_gu_shim.h"
+#include "psp_tex_ge.h"
+
+#define LIST_BYTES (1u << 19) /* 512 KB uncached GU_DIRECT display list */
+#define MAX_VERTS  2048
+
+typedef struct {
+    float    u, v;
+    uint32_t c;
+    float    x, y, z;
+} Gu2dVtx;
+
+#define GU_2D_VTYPE (GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D)
+
+static unsigned int __attribute__((aligned(16))) gu2d_list[LIST_BYTES / 4];
+
+static struct {
+    int           inited;
+    int           color16;
+    int           list_open;
+    int           screen_mode;
+    PspGu2dMapping map;
+    int           scissor[4];
+
+    /* Batch state */
+    Gu2dVtx       verts[MAX_VERTS];
+    int           nverts;
+    int           textured;
+    int           tex_slot;
+    int           pal_slot;
+    const void   *tex_ptr;
+    int           tex_w, tex_h, tex_psm, tex_swz;
+    const uint32_t *clut_ptr;
+    int           clut_ncolors;
+    int           linear;
+    int           clamp_u, clamp_v;
+
+    PspGu2dBlend  blend;
+    PspGu2dTest   test;
+    PspGu2dStats  stats;
+} G;
+
+static unsigned int *list_ptr(void)
+{
+    static int dcache_dropped;
+    if (!dcache_dropped) {
+        psp_dcache_writeback_invalidate_range(gu2d_list, sizeof(gu2d_list));
+        dcache_dropped = 1;
+    }
+    return (unsigned int *)((uintptr_t)gu2d_list | 0x40000000u);
+}
+
+static uint32_t argb_to_abgr(uint32_t argb)
+{
+    return (argb & 0xFF00FF00u) | ((argb & 0xFFu) << 16) | ((argb >> 16) & 0xFFu);
+}
+
+static float clamp_z(float z)
+{
+    if (z < 0.0f) return 0.0f;
+    if (z > 65535.0f) return 65535.0f;
+    return z;
+}
+
+static void update_mapping(void)
+{
+    G.map.mode = G.screen_mode;
+    if (G.screen_mode == PSP_GU_2D_SCREEN_FIT) {
+        G.map.x_off = 59;
+        G.map.y_off = 0;
+        G.map.out_w = 362;
+        G.map.out_h = PSP_GU_2D_SCR_H;
+    } else {
+        G.map.x_off = 0;
+        G.map.y_off = 0;
+        G.map.out_w = PSP_GU_2D_SCR_W;
+        G.map.out_h = PSP_GU_2D_SCR_H;
+    }
+    G.map.sx = (float)G.map.out_w / (float)PSP_GU_2D_VIRT_W;
+    G.map.sy = (float)G.map.out_h / (float)PSP_GU_2D_VIRT_H;
+}
+
+static void apply_scissor_hw(void)
+{
+    int x0, y0, x1, y1;
+    if (!G.list_open) return;
+    x0 = (int)floorf((float)G.scissor[0] * G.map.sx + (float)G.map.x_off);
+    y0 = (int)floorf((float)G.scissor[1] * G.map.sy + (float)G.map.y_off);
+    x1 = (int)ceilf((float)(G.scissor[0] + G.scissor[2]) * G.map.sx + (float)G.map.x_off);
+    y1 = (int)ceilf((float)(G.scissor[1] + G.scissor[3]) * G.map.sy + (float)G.map.y_off);
+    if (x0 < G.map.x_off) x0 = G.map.x_off;
+    if (y0 < G.map.y_off) y0 = G.map.y_off;
+    if (x1 > G.map.x_off + G.map.out_w) x1 = G.map.x_off + G.map.out_w;
+    if (y1 > G.map.y_off + G.map.out_h) y1 = G.map.y_off + G.map.out_h;
+    if (x1 < x0) x1 = x0;
+    if (y1 < y0) y1 = y0;
+    psp_gu_scissor(x0, y0, x1 - x0, y1 - y0);
+}
+
+static void list_open(void)
+{
+    if (G.list_open) return;
+    psp_gu_start(GU_DIRECT, list_ptr());
+    G.list_open = 1;
+    psp_gu_enable(GU_SCISSOR_TEST);
+    apply_scissor_hw();
+}
+
+static void list_close(void)
+{
+    if (!G.list_open) return;
+    psp_gu_2d_flush();
+    psp_gu_finish();
+    psp_gu_sync(0, 0);
+    G.list_open = 0;
+}
+
+static void apply_blend_test_hw(void)
+{
+    if (G.blend.enable) {
+        GuBlendArgs b = { G.blend.op, G.blend.src, G.blend.dst, G.blend.srcfix, G.blend.dstfix };
+        psp_gu_enable(GU_BLEND);
+        gu_blend(&b);
+    } else {
+        psp_gu_disable(GU_BLEND);
+    }
+
+    if (G.test.alpha_enable) {
+        psp_gu_enable(GU_ALPHA_TEST);
+        psp_gu_alpha_func(G.test.alpha_func, G.test.alpha_ref, 0xFF);
+    } else {
+        psp_gu_disable(GU_ALPHA_TEST);
+    }
+
+    if (G.test.depth_enable) {
+        psp_gu_enable(GU_DEPTH_TEST);
+        psp_gu_depth_func(G.test.depth_func);
+    } else {
+        psp_gu_disable(GU_DEPTH_TEST);
+    }
+    psp_gu_depth_mask(G.test.depth_write ? GU_FALSE : GU_TRUE);
+}
+
+static void apply_tex_hw(void)
+{
+    GuTexImageArgs ti;
+    if (!G.textured || !G.tex_ptr) {
+        psp_gu_disable(GU_TEXTURE_2D);
+        return;
+    }
+    psp_gu_enable(GU_TEXTURE_2D);
+    if ((G.tex_psm == GU_PSM_T4 || G.tex_psm == GU_PSM_T8) && G.clut_ptr) {
+        int nblocks = (G.clut_ncolors + 7) / 8;
+        unsigned int mask = (G.tex_psm == GU_PSM_T4) ? 0x0Fu : 0xFFu;
+        if (nblocks < 1) nblocks = 1;
+        psp_gu_clut_mode(GU_PSM_8888, 0, mask, 0);
+        psp_gu_clut_load(nblocks, G.clut_ptr);
+    }
+    psp_gu_tex_mode(G.tex_psm, 0, 0, G.tex_swz);
+    ti.mipmap = 0;
+    ti.width  = G.tex_w;
+    ti.height = G.tex_h;
+    ti.tbw    = G.tex_w;
+    ti.tbp    = G.tex_ptr;
+    gu_teximage(&ti);
+    psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
+    psp_gu_tex_filter(G.linear ? GU_LINEAR : GU_NEAREST, G.linear ? GU_LINEAR : GU_NEAREST);
+    psp_gu_tex_wrap(G.clamp_u ? GU_CLAMP : GU_REPEAT, G.clamp_v ? GU_CLAMP : GU_REPEAT);
+    psp_gu_tex_flush();
+}
+
+int psp_gu_2d_init(int color16)
+{
+    memset(&G, 0, sizeof(G));
+    G.color16 = color16 ? 1 : 0;
+    G.screen_mode = PSP_GU_2D_SCREEN_STRETCH;
+    update_mapping();
+    G.scissor[0] = 0;
+    G.scissor[1] = 0;
+    G.scissor[2] = PSP_GU_2D_VIRT_W;
+    G.scissor[3] = PSP_GU_2D_VIRT_H;
+
+    /* Default GS state: standard alpha 0x44, ATST NOTEQUAL 0 + ZTST GEQUAL */
+    psp_gu_2d_decode_gs_alpha(0x44u, 1, &G.blend);
+    psp_gu_2d_decode_gs_test(0x5000Fu, &G.test);
+    G.test.depth_write = 1;
+
+    psp_tex_ge_init(G.color16, 256);
+    psp_gu_init();
+    psp_gu_start(GU_DIRECT, list_ptr());
+    G.list_open = 1;
+
+    psp_tex_ge_configure_buffers();
+    if (G.color16) {
+        psp_gu_set_dither_default();
+        psp_gu_enable(GU_DITHER);
+    } else {
+        psp_gu_disable(GU_DITHER);
+    }
+
+    psp_gu_offset(2048 - PSP_GU_2D_SCR_W / 2, 2048 - PSP_GU_2D_SCR_H / 2);
+    psp_gu_viewport(2048, 2048, PSP_GU_2D_SCR_W, PSP_GU_2D_SCR_H);
+    psp_gu_depth_range(0, 65535);
+    psp_gu_scissor(0, 0, PSP_GU_2D_SCR_W, PSP_GU_2D_SCR_H);
+    psp_gu_enable(GU_SCISSOR_TEST);
+    psp_gu_disable(GU_CULL_FACE);
+    psp_gu_front_face(GU_CW);
+    psp_gu_shade_model(GU_SMOOTH);
+    psp_gu_ambient_color(0xFFFFFFFFu);
+    apply_blend_test_hw();
+
+    psp_gu_clear_color(0xFF000000u);
+    psp_gu_clear_depth(0);
+    psp_gu_clear(GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT);
+
+    psp_gu_finish();
+    psp_gu_sync(0, 0);
+    G.list_open = 0;
+    psp_gu_wait_vblank();
+    psp_gu_display(GU_TRUE);
+
+    G.inited = 1;
+    return 0;
+}
+
+void psp_gu_2d_shutdown(void)
+{
+    if (!G.inited) return;
+    list_close();
+    psp_gu_display(GU_FALSE);
+    psp_gu_term();
+    psp_tex_ge_shutdown();
+    G.inited = 0;
+}
+
+void psp_gu_2d_set_screen_mode(int mode)
+{
+    int next = (mode == PSP_GU_2D_SCREEN_FIT) ? PSP_GU_2D_SCREEN_FIT : PSP_GU_2D_SCREEN_STRETCH;
+    if (next == G.screen_mode) return;
+    psp_gu_2d_flush();
+    G.screen_mode = next;
+    update_mapping();
+    apply_scissor_hw();
+}
+
+int psp_gu_2d_get_screen_mode(void)
+{
+    return G.screen_mode;
+}
+
+void psp_gu_2d_get_mapping(PspGu2dMapping *out)
+{
+    if (out) *out = G.map;
+}
+
+void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy)
+{
+    if (ox) *ox = vx * G.map.sx + (float)G.map.x_off;
+    if (oy) *oy = vy * G.map.sy + (float)G.map.y_off;
+}
+
+void psp_gu_2d_begin_frame(void)
+{
+    if (!G.inited) return;
+    list_open();
+    G.stats.frames++;
+}
+
+void psp_gu_2d_end_frame(void)
+{
+    if (!G.inited) return;
+    list_close();
+    psp_tex_ge_frame_end(0);
+    psp_gu_swap_buffers();
+}
+
+void psp_gu_2d_clear(int mode, uint32_t argb)
+{
+    int flags = 0;
+    if (!G.inited) return;
+    if (mode != 0 && mode != 1) return;
+
+    psp_gu_2d_flush();
+    list_open();
+
+    psp_gu_scissor(0, 0, PSP_GU_2D_SCR_W, PSP_GU_2D_SCR_H);
+    psp_gu_depth_mask(GU_FALSE);
+    psp_gu_clear_depth(0);
+
+    if (mode == 0) {
+        flags = GU_DEPTH_BUFFER_BIT;
+        G.stats.clears_z++;
+    } else {
+        psp_gu_clear_color(argb_to_abgr(argb));
+        flags = GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT;
+        G.stats.clears_cz++;
+    }
+    psp_gu_clear(flags);
+    apply_scissor_hw();
+    psp_gu_depth_mask(G.test.depth_write ? GU_FALSE : GU_TRUE);
+}
+
+void psp_gu_2d_decode_gs_alpha(uint64_t gs_alpha, int abe, PspGu2dBlend *out)
+{
+    unsigned a, b, c, d, fix, fix_u8, fix_rgb, inv_fix_rgb;
+    if (!out) return;
+    memset(out, 0, sizeof(*out));
+    if (!abe) {
+        out->enable = 0;
+        return;
+    }
+    out->enable = 1;
+    out->op = GU_ADD;
+
+    a   = (unsigned)(gs_alpha & 3u);
+    b   = (unsigned)((gs_alpha >> 2) & 3u);
+    c   = (unsigned)((gs_alpha >> 4) & 3u);
+    d   = (unsigned)((gs_alpha >> 6) & 3u);
+    fix = (unsigned)((gs_alpha >> 32) & 0xFFu);
+
+    fix_u8      = (fix >= 0x80u) ? 0xFFu : ((fix * 255u + 64u) / 128u);
+    fix_rgb     = fix_u8 * 0x010101u;
+    inv_fix_rgb = (255u - fix_u8) * 0x010101u;
+
+    /* ((A - B) * C >> 7) + D */
+    if (a == 0 && b == 1 && c == 0 && d == 1) {
+        /* 0x44: Cs*As + Cd*(1-As) */
+        out->src = GU_SRC_ALPHA;
+        out->dst = GU_ONE_MINUS_SRC_ALPHA;
+    } else if (a == 0 && b == 2 && c == 0 && d == 1) {
+        /* 0x48: Cs*As + Cd */
+        out->src = GU_SRC_ALPHA;
+        out->dst = GU_FIX;
+        out->dstfix = 0xFFFFFFu;
+    } else if (a == 1 && b == 2 && c == 2 && d == 0) {
+        /* 0x29: Cd*FIX + Cs (additive when FIX=0x80) */
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = 0xFFFFFFu;
+        out->dstfix = fix_rgb;
+    } else if (a == 0 && b == 1 && c == 2 && d == 1) {
+        /* 0x64: Cs*FIX + Cd*(1-FIX) */
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = fix_rgb;
+        out->dstfix = inv_fix_rgb;
+    } else if (a == 0 && b == 2 && c == 2 && d == 1) {
+        /* 0x68: Cs*FIX + Cd */
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = fix_rgb;
+        out->dstfix = 0xFFFFFFu;
+    } else if (a == 0 && b == 2 && c == 0 && d == 2) {
+        /* 0x88: Cs*As */
+        out->src = GU_SRC_ALPHA;
+        out->dst = GU_FIX;
+        out->dstfix = 0u;
+    } else if (a == 0 && b == 1 && c == 1 && d == 1) {
+        /* 0x54: Cs*Ad + Cd*(1-Ad) */
+        out->src = GU_DST_ALPHA;
+        out->dst = GU_ONE_MINUS_DST_ALPHA;
+    } else if (a == 0 && b == 2 && c == 1 && d == 1) {
+        /* 0x58: Cs*Ad + Cd */
+        out->src = GU_DST_ALPHA;
+        out->dst = GU_FIX;
+        out->dstfix = 0xFFFFFFu;
+    } else if (a == 2 && b == 0 && c == 0 && d == 1) {
+        /* 0x46: Cd - Cs*As */
+        out->op  = GU_REVERSE_SUBTRACT;
+        out->src = GU_SRC_ALPHA;
+        out->dst = GU_FIX;
+        out->dstfix = 0xFFFFFFu;
+    } else if (a == 0 && b == 2 && c == 2 && d == 2) {
+        /* 0xA8: Cs*FIX */
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = fix_rgb;
+        out->dstfix = 0u;
+    } else if (a == 2 && b == 2 && d == 2) {
+        /* 0xAA: 0 */
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = 0u;
+        out->dstfix = 0u;
+    } else if (c == 2) {
+        out->src = GU_FIX;
+        out->dst = GU_FIX;
+        out->srcfix = (d == 0) ? 0xFFFFFFu : fix_rgb;
+        out->dstfix = (d == 1) ? 0xFFFFFFu : (d == 2 ? 0u : fix_rgb);
+    } else {
+        out->src = GU_SRC_ALPHA;
+        out->dst = GU_ONE_MINUS_SRC_ALPHA;
+    }
+}
+
+void psp_gu_2d_decode_gs_test(uint32_t gs_test, PspGu2dTest *out)
+{
+    static const int atst_map[8] = {
+        GU_NEVER, GU_ALWAYS, GU_LESS, GU_LEQUAL,
+        GU_EQUAL, GU_GEQUAL, GU_GREATER, GU_NOTEQUAL
+    };
+    static const int ztst_map[4] = {
+        GU_NEVER, GU_ALWAYS, GU_GEQUAL, GU_GREATER
+    };
+    unsigned aref;
+    if (!out) return;
+    out->alpha_enable = (gs_test & 1u) != 0u;
+    out->alpha_func   = atst_map[(gs_test >> 1) & 7u];
+    aref              = (gs_test >> 4) & 0xFFu;
+    out->alpha_ref    = (aref == 0u) ? 0 : (aref >= 0x80u ? 0xFF : (int)((aref * 255u + 64u) / 128u));
+    out->depth_enable = (gs_test & 0x10000u) != 0u;
+    out->depth_func   = ztst_map[(gs_test >> 17) & 3u];
+    out->depth_write  = 1;
+}
+
+void psp_gu_2d_set_gs_alpha(uint64_t gs_alpha, int abe)
+{
+    PspGu2dBlend next;
+    psp_gu_2d_decode_gs_alpha(gs_alpha, abe, &next);
+    if (memcmp(&next, &G.blend, sizeof(next)) != 0) {
+        psp_gu_2d_flush();
+        G.blend = next;
+    }
+}
+
+void psp_gu_2d_set_gs_test(uint32_t gs_test, int depth_write)
+{
+    PspGu2dTest next;
+    psp_gu_2d_decode_gs_test(gs_test, &next);
+    next.depth_write = depth_write ? 1 : 0;
+    if (memcmp(&next, &G.test, sizeof(next)) != 0) {
+        psp_gu_2d_flush();
+        G.test = next;
+    }
+}
+
+void psp_gu_2d_set_scissor(int vx, int vy, int vw, int vh)
+{
+    psp_gu_2d_flush();
+    G.scissor[0] = vx;
+    G.scissor[1] = vy;
+    G.scissor[2] = vw;
+    G.scissor[3] = vh;
+    apply_scissor_hw();
+}
+
+void psp_gu_2d_set_filter(int linear)
+{
+    int next = linear ? 1 : 0;
+    if (next != G.linear) {
+        psp_gu_2d_flush();
+        G.linear = next;
+    }
+}
+
+void psp_gu_2d_set_wrap(int clamp_u, int clamp_v)
+{
+    int cu = clamp_u ? 1 : 0;
+    int cv = clamp_v ? 1 : 0;
+    if (cu != G.clamp_u || cv != G.clamp_v) {
+        psp_gu_2d_flush();
+        G.clamp_u = cu;
+        G.clamp_v = cv;
+    }
+}
+
+void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm, int dirty,
+                        int pal_slot, const uint32_t *src_clut, int ncolors, int pal_dirty)
+{
+    const void *tptr = NULL;
+    const uint32_t *cptr = NULL;
+    int swz = 0;
+
+    psp_gu_2d_flush();
+    if (!src_pix || w <= 0 || h <= 0) {
+        G.textured = 0;
+        G.tex_ptr = NULL;
+        return;
+    }
+
+    if (tex_slot >= 0) {
+        tptr = psp_tex_ge_bind_tex(tex_slot, src_pix, w, h, psm, dirty, 1, &swz);
+    } else {
+        tptr = src_pix;
+        swz = 0;
+    }
+
+    if (psm == GU_PSM_T4 || psm == GU_PSM_T8) {
+        if (pal_slot >= 0 && src_clut) {
+            cptr = psp_tex_ge_bind_pal(pal_slot, src_clut, ncolors, psm == GU_PSM_T8, pal_dirty, 0);
+        } else {
+            cptr = src_clut;
+        }
+    }
+
+    G.textured     = (tptr != NULL);
+    G.tex_slot     = tex_slot;
+    G.pal_slot     = pal_slot;
+    G.tex_ptr      = tptr;
+    G.tex_w        = w;
+    G.tex_h        = h;
+    G.tex_psm      = psm;
+    G.tex_swz      = swz;
+    G.clut_ptr     = cptr;
+    G.clut_ncolors = ncolors;
+}
+
+void psp_gu_2d_unbind_tex(void)
+{
+    if (G.textured) {
+        psp_gu_2d_flush();
+        G.textured = 0;
+        G.tex_ptr = NULL;
+    }
+}
+
+void psp_gu_2d_region_clamp_uv(int u0, int v0, int tile_w, int tile_h, int linear,
+                               float *out_u0, float *out_v0, float *out_u1, float *out_v1)
+{
+    if (linear) {
+        float fu0 = (float)u0 + 0.5f;
+        float fv0 = (float)v0 + 0.5f;
+        float fu1 = (float)(u0 + tile_w) - 0.5f;
+        float fv1 = (float)(v0 + tile_h) - 0.5f;
+        if (fu1 < fu0) fu1 = fu0;
+        if (fv1 < fv0) fv1 = fv0;
+        if (out_u0) *out_u0 = fu0;
+        if (out_v0) *out_v0 = fv0;
+        if (out_u1) *out_u1 = fu1;
+        if (out_v1) *out_v1 = fv1;
+    } else {
+        if (out_u0) *out_u0 = (float)u0;
+        if (out_v0) *out_v0 = (float)v0;
+        if (out_u1) *out_u1 = (float)(u0 + tile_w);
+        if (out_v1) *out_v1 = (float)(v0 + tile_h);
+    }
+}
+
+static Gu2dVtx *alloc_verts(int n)
+{
+    Gu2dVtx *v;
+    if (G.nverts + n > MAX_VERTS) {
+        psp_gu_2d_flush();
+    }
+    v = &G.verts[G.nverts];
+    G.nverts += n;
+    return v;
+}
+
+void psp_gu_2d_flush(void)
+{
+    Gu2dVtx *dst;
+    GuDrawArgs da;
+    if (!G.nverts || !G.inited) {
+        G.nverts = 0;
+        return;
+    }
+    list_open();
+    if ((unsigned)psp_gu_check_list() > LIST_BYTES - (unsigned)sizeof(G.verts) - 4096u) {
+        psp_gu_finish();
+        psp_gu_sync(0, 0);
+        G.list_open = 0;
+        G.stats.list_restarts++;
+        list_open();
+    }
+
+    apply_tex_hw();
+    apply_blend_test_hw();
+
+    dst = (Gu2dVtx *)psp_gu_get_memory((int)(sizeof(Gu2dVtx) * (size_t)G.nverts));
+    memcpy(dst, G.verts, sizeof(Gu2dVtx) * (size_t)G.nverts);
+    da.prim     = GU_TRIANGLES;
+    da.vtype    = GU_2D_VTYPE;
+    da.count    = G.nverts;
+    da.indices  = NULL;
+    da.vertices = dst;
+    gu_draw(&da);
+
+    G.stats.draws++;
+    G.stats.vertices += (uint32_t)G.nverts;
+    G.stats.flushes++;
+    G.nverts = 0;
+}
+
+void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr)
+{
+    static const int cx[6] = { 0, 1, 1, 0, 1, 0 };
+    static const int cy[6] = { 0, 0, 1, 0, 1, 1 };
+    Gu2dVtx *v;
+    uint32_t c;
+    float x[2], y[2], u[2], t[2], z;
+    int i;
+    if (!spr || !G.inited) return;
+
+    psp_gu_2d_map_xy(spr->x0, spr->y0, &x[0], &y[0]);
+    psp_gu_2d_map_xy(spr->x1, spr->y1, &x[1], &y[1]);
+    u[0] = spr->u0; u[1] = spr->u1;
+    t[0] = spr->v0; t[1] = spr->v1;
+    z    = clamp_z(spr->z);
+    c    = argb_to_abgr(spr->argb);
+
+    v = alloc_verts(6);
+    for (i = 0; i < 6; i++) {
+        v[i].x = x[cx[i]];
+        v[i].y = y[cy[i]];
+        v[i].z = z;
+        v[i].u = u[cx[i]];
+        v[i].v = t[cy[i]];
+        v[i].c = c;
+    }
+}
+
+void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr)
+{
+    static const int cx[6] = { 0, 1, 1, 0, 1, 0 };
+    static const int cy[6] = { 0, 0, 1, 0, 1, 1 };
+    Gu2dVtx *v;
+    uint32_t c;
+    float x[2], y[2], z;
+    int i;
+    if (!spr || !G.inited) return;
+
+    psp_gu_2d_unbind_tex();
+    psp_gu_2d_map_xy(spr->x0, spr->y0, &x[0], &y[0]);
+    psp_gu_2d_map_xy(spr->x1, spr->y1, &x[1], &y[1]);
+    z = clamp_z(spr->z);
+    c = argb_to_abgr(spr->argb);
+
+    v = alloc_verts(6);
+    for (i = 0; i < 6; i++) {
+        v[i].x = x[cx[i]];
+        v[i].y = y[cy[i]];
+        v[i].z = z;
+        v[i].u = 0.0f;
+        v[i].v = 0.0f;
+        v[i].c = c;
+    }
+}
+
+void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri)
+{
+    Gu2dVtx *v;
+    int i;
+    if (!tri || !G.inited) return;
+
+    v = alloc_verts(3);
+    for (i = 0; i < 3; i++) {
+        psp_gu_2d_map_xy(tri->x[i], tri->y[i], &v[i].x, &v[i].y);
+        v[i].z = clamp_z(tri->z[i]);
+        v[i].u = tri->u[i];
+        v[i].v = tri->v[i];
+        v[i].c = argb_to_abgr(tri->argb[i]);
+    }
+}
+
+void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile)
+{
+    PspGu2dSprT spr;
+    float u0, v0, u1, v1, tmp;
+    int tw, th;
+    if (!tile || !G.inited) return;
+
+    tw = tile->tex_w > 0 ? tile->tex_w : 128;
+    th = tile->tex_h > 0 ? tile->tex_h : 128;
+
+    psp_gu_2d_set_filter(tile->linear);
+    psp_gu_2d_set_wrap(1, 1);
+    psp_gu_2d_bind_tex(tile->tex_slot, tile->src_pix, tw, th, GU_PSM_T4, tile->dirty,
+                       tile->pal_slot, tile->src_clut, 16, tile->dirty);
+
+    psp_gu_2d_region_clamp_uv(tile->u0, tile->v0, tile->tile_w, tile->tile_h, tile->linear,
+                              &u0, &v0, &u1, &v1);
+    if (tile->flip_h) { tmp = u0; u0 = u1; u1 = tmp; }
+    if (tile->flip_v) { tmp = v0; v0 = v1; v1 = tmp; }
+
+    spr.x0   = tile->x0;
+    spr.y0   = tile->y0;
+    spr.x1   = tile->x1;
+    spr.y1   = tile->y1;
+    spr.z    = tile->z;
+    spr.u0   = u0;
+    spr.v0   = v0;
+    spr.u1   = u1;
+    spr.v1   = v1;
+    spr.argb = tile->argb;
+    psp_gu_2d_draw_spr_t(&spr);
+    G.stats.ss_tiles++;
+}
+
+void psp_gu_2d_stats(PspGu2dStats *out)
+{
+    if (out) *out = G.stats;
+}
+
+void psp_gu_2d_reset_stats(void)
+{
+    memset(&G.stats, 0, sizeof(G.stats));
+}
