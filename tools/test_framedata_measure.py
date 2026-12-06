@@ -1,5 +1,5 @@
 import unittest
-from framedata_measure import measured, plan, redo_keys, tokens
+from framedata_measure import measured, plan, redo_keys, span_freeze, tokens
 
 
 def move(**kw):
@@ -38,6 +38,24 @@ class Plan(unittest.TestCase):
         r = measured(s, 3, 5)
         self.assertEqual((r['startup'], r['active'], r['recovery'], r['total'], r['advantage']), (8, 10, 20, 37, 0))
         self.assertIsNone(measured({'error': 'x'}, 3, 5))
+
+    def test_active_net_of_span_freeze(self):
+        # Iori close MP on hit (try/fd_measure 17_hit_0, D73): box on frames 8-10, hitstop 12 from frame 8; the record
+        # steps to a boxless one at 11 and holds there for 9 frames. Those frames are after the span: active stays 3.
+        def row(f, atk, hs, off, tm):
+            return {'flip': f, 'p1': {'atk': atk, 'hs': hs, 'off': off, 'tm': tm}}
+        rows = [row(f, 0, 0, 1, 8 - f) for f in range(1, 8)] + [row(8, 7, 12, 2, 3), row(9, 7, 11, 2, 2),
+                row(10, 7, 10, 2, 1)] + [row(f, 0, 20 - f, 3, 5) for f in range(11, 21)] + \
+               [row(f, 0, 0, 3, 41 - f) for f in range(21, 41)]
+        s = {'f0_flip': 1, 'startup': 8, 'active': 3, 'total': 44, 'freeze': 9, 'contact': None}
+        self.assertEqual(span_freeze(rows, s), 0)
+        r = measured(s, 3, 2, rows)
+        self.assertEqual((r['active'], r['total']), (3, 35))
+        # a freeze inside the span (box held through hitstop) still comes off
+        rows2 = [row(1, 7, 3, 1, 2), row(2, 7, 2, 1, 2), row(3, 7, 1, 1, 2), row(4, 7, 0, 1, 2), row(5, 7, 0, 1, 1),
+                 row(6, 0, 0, 2, 1)]
+        s2 = {'f0_flip': 1, 'startup': 1, 'active': 5, 'total': 7, 'freeze': 3, 'contact': None}
+        self.assertEqual(span_freeze(rows2, s2), 3)
 
 
 class Check(unittest.TestCase):
