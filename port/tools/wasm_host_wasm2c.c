@@ -68,6 +68,7 @@ void w2c_env_0x5F_handle_stack_overflow(struct w2c_env *i, u32 a0) { (void)i; nh
 u32 w2c_env_port_snd_host_push(struct w2c_env *i, u32 p, u32 n) { (void)i; return (u32)nh_snd_push(p, n); }
 /* P160: frame import (reports) */
 void w2c_env_port_host_frame(struct w2c_env *i, u32 f) { (void)i; nh_frame(f); }
+void w2c_env_port_host_present(struct w2c_env *i, u32 p, u32 w, u32 h) { (void)i; nh_present(p, w, h); }   /* P208 */
 /* P190: pad import */
 u32 w2c_env_port_pad_host_read(struct w2c_env *i, u32 p) { (void)i; return (u32)nh_pad_read(p); }
 /* P165: renderer HAL imports */

@@ -60,6 +60,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_hal_rtz
 	./$(BUILD)/test_pad_script
 	$(PY) tools/test_rule_hooks.py
+	$(PY) tools/test_report_replay.py
 	$(MAKE) wasmtest
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
@@ -422,7 +423,8 @@ savetest:
 padrecordtest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/pad_record_test.sh
 
-# P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless
+# P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless; P208: the
+# reports replay to the same failure (tools/report_replay.py)
 playertest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/player_test.sh
 

@@ -436,6 +436,10 @@ static void log_sd_stream(int n) { printf("[snd] bgm start %d flip %u\n", n, fra
 /* P160: the frame count goes to the host after each frame (no-op under node, tools/wasm_sleep.js). Test aid for the
    host's reports: PORT_FORCE_FAIL=trap@N executes a wasm trap at frame N; freeze@N stops returning frames there. */
 __attribute__((import_module("env"), import_name("port_host_frame"))) void port_host_frame(unsigned frame);
+/* P208: the CPU raster's finished frame, before the flip clears it (a report's last_frame.png; the GPU keeps its own) */
+__attribute__((import_module("env"), import_name("port_host_present"))) void port_host_present(const void *rgba, int w, int h);
+int port_gpu_active(void);
+uint32_t *port_framebuffer_raw(void);
 void port_host_sleep(double ms);                 /* include/port_os.h */
 static void force_fail(void) {
     static int kind = -1;
@@ -457,6 +461,9 @@ void port_on_flip(void) {
     fd_on_flip();
     parity_on_flip();
     screenshot();
+#ifdef __EMSCRIPTEN__
+    if (!port_gpu_active()) port_host_present(port_framebuffer_raw(), flWidth, flHeight);
+#endif
     if (timing && frame > timing_from && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
 }
 

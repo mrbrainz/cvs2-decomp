@@ -24,14 +24,20 @@
    Reports: a wasm trap, a guest abort or stack overflow, a host crash signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; best
    effort, the writer is not signal-safe) or a freeze (no frame for PORT_STALL_SECONDS, default 10, 0 = off, once
    the first frame is out) writes <save>/reports/<YYYYMMDD-HHMMSS>-<kind>/report.txt (kind, message, frame, build,
-   translator, disc, save, PORT_* settings) and a copy of game.ini. The guest reports each frame through the import
+   translator, disc, save, PORT_* settings) and a copy of game.ini. A player's report also holds what a replay needs
+   (P208, tools/report_replay.py): pad.txt and sticks.txt (the input since boot, wasm_host_pad.c), saves/ (the *.sav
+   files and plugins.json as they were at start, kept in memory) and last_frame.png (the last frame shown: the CPU
+   raster's copy, or one GPU readback made for the report, given up after 5 s); and game.log.tail, the last 256 KiB
+   of the log when stderr goes to a file. The guest reports each frame through the import
    port_host_frame (port/tools/boot_slice.c). PORT_NO_REPORTS=1 turns reports off; a dialog names the folder in
    player mode unless PORT_HEADLESS or PORT_NO_DIALOG is set (never for a freeze: the main thread is stuck).
    Test aid (in the guest): PORT_FORCE_FAIL=trap@N or freeze@N at frame N. */
 #include "wasm_host.h"
 #include "port_iso.h"
 
+#include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -41,6 +47,10 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_STATIC
+#include "../third_party/stb_image_write.h"
 
 #ifndef NH_BUILD
 #define NH_BUILD "unknown"
@@ -57,6 +67,7 @@ static volatile uint32_t cur_frame;
 static volatile int frames_seen;
 
 int nh_player_mode(void) { return player; }
+int nh_reports_on(void) { const char *e = getenv("PORT_NO_REPORTS"); return !(e && *e && *e != '0'); }
 uint32_t nh_current_frame(void) { return cur_frame; }   /* P209: frames the guest has reported */
 
 /* ---- folders ------------------------------------------------------------------------------------------- */
@@ -297,6 +308,35 @@ static void save_window_state(void) {
     fprintf(stderr, "[host] saved window=%s fullscreen=%s\n", size, fs ? "on" : "off");
 }
 
+/* ---- the saves at start (P208) ------------------------------------------------------------------------- */
+
+#define MAX_START_SAVES 64
+static struct { char name[64]; unsigned char *data; size_t size; } start_saves[MAX_START_SAVES];
+static int n_start_saves;
+
+static void snapshot_saves(const char *dir) {
+    DIR *d = opendir(dir);
+    struct dirent *e;
+    while (d && (e = readdir(d)) && n_start_saves < MAX_START_SAVES) {
+        size_t n = strlen(e->d_name);
+        char path[1400];
+        struct stat st;
+        FILE *f;
+        int i = n_start_saves;
+        if (n >= sizeof start_saves[i].name) continue;
+        if (strcmp(e->d_name, "plugins.json") && (n < 5 || strcmp(e->d_name + n - 4, ".sav"))) continue;
+        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+        if (stat(path, &st) || !S_ISREG(st.st_mode) || st.st_size > 1 << 24 || !(f = fopen(path, "rb"))) continue;
+        if ((start_saves[i].data = malloc((size_t)st.st_size + 1))) {
+            start_saves[i].size = fread(start_saves[i].data, 1, (size_t)st.st_size, f);
+            strcpy(start_saves[i].name, e->d_name);
+            n_start_saves++;
+        }
+        fclose(f);
+    }
+    if (d) closedir(d);
+}
+
 /* ---- start-up ------------------------------------------------------------------------------------------ */
 
 static int any_port_var(void) {
@@ -386,6 +426,7 @@ void nh_player_init(int *argc, char **argv) {
     if (cli_disc || cli_save) ini_write();
     apply_video();
     atexit(save_window_state);
+    if (nh_reports_on()) snapshot_saves(getenv("PORT_SAVE_DIR"));
     setenv("PORT_BOOT_PAST_TITLE", "1", 0);
     setenv("PORT_BOOT_FRAMES", "4294967295", 0);
     setenv("PORT_GPU", "1", 0);
@@ -410,17 +451,108 @@ static void copy_file(const char *from, const char *to) {
     fclose(in);
 }
 
+static void report_saves(const char *dir) {
+    char path[1500];
+    FILE *f;
+    int i;
+    snprintf(path, sizeof path, "%s/saves", dir);
+    mkdir(path, 0755);
+    for (i = 0; i < n_start_saves; i++) {
+        snprintf(path, sizeof path, "%s/saves/%s", dir, start_saves[i].name);
+        if (!(f = fopen(path, "wb"))) continue;
+        fwrite(start_saves[i].data, 1, start_saves[i].size, f);
+        fclose(f);
+    }
+}
+
+/* the last 256 KiB of the file stderr goes to (the launcher's last-run.log, a redirect); nothing for a terminal */
+static void report_log_tail(const char *dir) {
+    char from[1100] = "", to[1500], buf[8192];
+    struct stat st;
+    size_t n;
+    FILE *in, *out;
+    if (fstat(STDERR_FILENO, &st) || !S_ISREG(st.st_mode)) return;
+#ifdef F_GETPATH
+    if (fcntl(STDERR_FILENO, F_GETPATH, from) < 0) return;
+#else
+    snprintf(from, sizeof from, "/proc/self/fd/%d", STDERR_FILENO);
+#endif
+    if (!(in = fopen(from, "rb"))) return;
+    if (st.st_size > 256 * 1024) fseeko(in, st.st_size - 256 * 1024, SEEK_SET);
+    snprintf(to, sizeof to, "%s/game.log.tail", dir);
+    if ((out = fopen(to, "wb"))) {
+        while ((n = fread(buf, 1, sizeof buf, in))) fwrite(buf, 1, n, out);
+        fclose(out);
+    }
+    fclose(in);
+}
+
+/* P208 last frame. The CPU raster's is copied at each flip (import port_host_present, player only). */
+static uint32_t *cpu_frame;
+static int cpu_w, cpu_h;
+
+void nh_present(uint32_t rgba, uint32_t w, uint32_t h) {
+    static int on = -1;
+    uint64_t bytes = (uint64_t)w * h * 4;
+    if (on < 0) on = player && nh_reports_on();
+    if (!on || !bytes || w > 4096 || h > 4096 || rgba + bytes > nh_mem_size()) return;
+    if ((int)w != cpu_w || (int)h != cpu_h) {
+        free(cpu_frame);
+        cpu_frame = malloc(bytes);
+        cpu_w = cpu_frame ? (int)w : 0; cpu_h = cpu_frame ? (int)h : 0;
+        if (!cpu_frame) return;
+    }
+    memcpy(cpu_frame, nh_mem() + rgba, bytes);
+}
+
+static pthread_mutex_t frame_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t frame_cond = PTHREAD_COND_INITIALIZER;
+static int frame_done;
+
+static void *write_frame(void *arg) {
+    int w = cpu_w, h = cpu_h, i;
+    uint32_t *px = nh_gpu_last_frame(&w, &h);
+    if (!px) { px = cpu_frame; w = cpu_w; h = cpu_h; }
+    if (px) {
+        for (i = 0; i < w * h; i++) px[i] |= 0xFF000000u;   /* GS alpha is not shown */
+        if (!stbi_write_png(arg, w, h, 4, px, w * 4)) fprintf(stderr, "[host] cannot write %s\n", (char *)arg);
+    }
+    pthread_mutex_lock(&frame_lock);
+    frame_done = 1;
+    pthread_cond_signal(&frame_cond);
+    pthread_mutex_unlock(&frame_lock);
+    return NULL;
+}
+
+/* On its own thread with a time limit: after a freeze or crash inside the GPU driver the readback may never return,
+   and the process still has to exit. */
+static void report_frame(const char *dir) {
+    static char path[1500];
+    struct timespec until;
+    pthread_t t;
+    int rc = 0;
+    snprintf(path, sizeof path, "%s/last_frame.png", dir);
+    clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_sec += 5;
+    if (pthread_create(&t, NULL, write_frame, path)) return;
+    pthread_detach(t);
+    pthread_mutex_lock(&frame_lock);
+    while (!frame_done && !rc) rc = pthread_cond_timedwait(&frame_cond, &frame_lock, &until);
+    pthread_mutex_unlock(&frame_lock);
+    if (rc) fprintf(stderr, "[host] no last frame: the readback did not finish\n");
+}
+
 /* Writes the report once; returns its folder (empty when off or failed). */
 const char *nh_report(const char *kind, const char *message) {
     static char dir[1300];
-    const char *e = getenv("PORT_NO_REPORTS"), *save = getenv("PORT_SAVE_DIR");
+    const char *save = getenv("PORT_SAVE_DIR");
     char stamp[32], path[1400], ini[1100];
     time_t now = time(NULL);
     struct tm tm;
     FILE *f;
     char **v;
     pthread_mutex_lock(&report_lock);
-    if (reported || (e && *e && *e != '0')) { pthread_mutex_unlock(&report_lock); return reported ? dir : ""; }
+    if (reported || !nh_reports_on()) { pthread_mutex_unlock(&report_lock); return reported ? dir : ""; }
     reported = 1;
     localtime_r(&now, &tm);
     strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", &tm);
@@ -449,6 +581,12 @@ const char *nh_report(const char *kind, const char *message) {
         snprintf(path, sizeof path, "%s/game.ini", dir);
         copy_file(ini, path);
     }
+    if (player) {   /* P208; the frame last, it can fail to return */
+        nh_pad_report(dir);
+        report_saves(dir);
+    }
+    report_log_tail(dir);
+    if (player) report_frame(dir);
     fprintf(stderr, "[host] %s report written to %s\n", kind, dir);
     pthread_mutex_unlock(&report_lock);
     return dir;

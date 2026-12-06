@@ -14,6 +14,11 @@
 #  9-13 P206 disc check: the image is logged as the Redump one (case 1) and the disc folder as retail (when ./disc is
 #    there); a zero-filled file, a copy of the image with one byte of SLUS_202.46 changed, and one whose AFS02 record
 #    is renamed exit 2 with the reason (copies are APFS clones in OUT, removed at the end)
+# 14-15 P208 reports that replay (tools/report_replay.py): training.pad as live
+#    input to trap@1400 (14) and, with the sticks moved too, freeze@1300 (15). The report holds pad.txt (and
+#    sticks.txt), saves/ byte-equal to the start saves, last_frame.png (640x448, not one colour) and game.log.tail; two
+#    replays give the same kind and frame, record the same input and end on the same picture. The sessions
+#    draw on the CPU and the replays on the GPU (when there is one), so both ways to the last frame are covered
 # Cases 1-3 end at the frame limit (boot_slice exits 1 there). Usage: port/tools/player_test.sh   env: BIN (default try/scratch/p151/wasm2c/boot_slice), OUT (default
 # try/scratch/p160/player), DISC_IMAGE (default <repo>/Capcom vs SNK 2 PS2.iso)
 R="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -66,6 +71,7 @@ rep=$(ls -d "$V/reports/"*-trap 2>/dev/null | head -1)
 for kv in PORT_WINDOW_SIZE=1280x720 PORT_FULLSCREEN=1 PORT_ASPECT=stretch PORT_VSYNC=0 PORT_HIDPI=0; do
     grep -qx "  $kv" "$rep/report.txt" || fail "case 7: report lacks $kv"
 done
+[ -s "$V/system.sav" ] && [ -d "$rep/saves" ] && [ ! -e "$rep/saves/system.sav" ] || fail "case 7: saves/ is not the (empty) folder at start"   # P208
 grep -q "PORT_FILTER" "$rep/report.txt" && fail "case 7: the bad filter value reached PORT_FILTER"
 grep -q "game.ini filter=bogus ignored" "$OUT/r7.log" || fail "case 7: no message for filter=bogus"
 for l in "# kept comment" "foo=bar" "fullscreen=on" "filter=bogus" "window=1280x720" "aspect=stretch" "vsync=off" "hidpi=on"; do
@@ -110,4 +116,58 @@ rc=$(run r13.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/afs.iso")
 [ "$rc" = 2 ] && grep -q "has no PS2/AFS02.AFS" "$OUT/r13.log" || fail "case 13 exit $rc"
 [ -f "$OUT/bad/game.ini" ] && grep -q "^disc=" "$OUT/bad/game.ini" && fail "cases 11-13: a refused disc was saved in game.ini"
 rm -f "$OUT/zero.iso" "$OUT/elf.iso" "$OUT/afs.iso"
-echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window keys, disc check: $(grep '^build' "$rep/report.txt"))"
+PAD="$(tr -d '\n' < "$R/port/tests/pads/modes/training.pad")"; S="$OUT/p208"; PY=${PYTHON:-python3}
+png() {  # png <file>: 640x448 and more than one colour; prints the pixels' hash
+    $PY - "$1" <<'PY'
+import hashlib, struct, sys, zlib
+d = open(sys.argv[1], "rb").read(); at = 8; z = b""
+assert d[:8] == b"\x89PNG\r\n\x1a\n"
+while at < len(d):
+    n, t = struct.unpack(">I4s", d[at:at + 8]); body = d[at + 8:at + 8 + n]; at += 12 + n
+    if t == b"IHDR": w, h = struct.unpack(">II", body[:8])
+    if t == b"IDAT": z += body
+raw = zlib.decompress(z); st = w * 4; prev = bytearray(st); px = bytearray()
+for y in range(h):
+    f = raw[y * (st + 1)]; row = bytearray(raw[y * (st + 1) + 1:(y + 1) * (st + 1)])
+    for i in range(st):
+        a = row[i - 4] if i > 3 else 0; b = prev[i]; c = prev[i - 4] if i > 3 else 0
+        p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+        row[i] = (row[i] + (0, a, b, (a + b) // 2, a if pa <= pb and pa <= pc else b if pb <= pc else c)[f]) & 255
+    px += row; prev = row
+assert (w, h) == (640, 448), (w, h)
+assert len({bytes(px[i:i + 4]) for i in range(0, len(px), 4)}) > 16, "blank frame"
+print(hashlib.sha256(px).hexdigest())
+PY
+}
+# session <dir> <exit> <env...>: a player session on a copy of case 1's saves; the report's folder in $rep
+session() {
+    local d="$S/$1" want=$2; shift 2
+    mkdir -p "$d"; cp "$U/system.sav" "$d/"; echo start > "$d/replay3.sav"; cp "$d/"*.sav "$S/start/"
+    rc=$(run "p208-${d:t}.log" 4000 PORT_SAVE_DIR="$d" PORT_STALL_SECONDS=2 "$@" -- --play --disc "$ISO")
+    [ "$rc" = "$want" ] || fail "${d:t}: exit $rc ($OUT/p208-${d:t}.log)"
+    rep=$(ls -d "$d/reports/"*-* 2>/dev/null | head -1); [ -n "$rep" ] || fail "${d:t}: no report"
+    for f in system.sav replay3.sav; do cmp -s "$S/start/$f" "$rep/saves/$f" || fail "${d:t}: saves/$f is not the start save"; done
+    grep -q "^\[host\] player:" "$rep/game.log.tail" || fail "${d:t}: no game.log.tail"
+    [ -f "$rep/pad.txt" ] || fail "${d:t}: no pad.txt"
+    png "$rep/last_frame.png" > "$S/${d:t}.hash" || fail "${d:t}: last_frame.png"
+}
+replay() {  # replay <name>: $rep twice, the same failure from the same input
+    $PY "$R/port/tools/report_replay.py" "$rep" --bin "$BIN" --out "$S/$1-replay" --stall 2 --runs 2 || fail "$1: the replay differs"
+    for n in 1 2; do
+        local again=$(ls -d "$S/$1-replay/run$n/save/reports/"*-* | head -1)
+        cmp -s "$rep/pad.txt" "$again/pad.txt" || fail "$1: replay $n recorded other buttons"
+        [ ! -f "$rep/sticks.txt" ] || cmp -s "$rep/sticks.txt" "$again/sticks.txt" || fail "$1: replay $n recorded other sticks"
+        [ "$(png "$again/last_frame.png")" = "$(cat "$S/$1.hash")" ] || fail "$1: replay $n ended on another frame"
+    done
+}
+mkdir -p "$S/start" "$S/in"
+session trap 134 PORT_NO_PACE=1 PORT_PAD_RECORD_TEST="$PAD" PORT_FORCE_FAIL=trap@1400
+grep -q "^596:8:2,622:8:1,700:40:2:0," "$rep/pad.txt" || fail "case 14: pad.txt is not the session's input"
+[ -f "$rep/sticks.txt" ] && fail "case 14: sticks.txt without stick input"
+replay trap
+printf '%s\n' "$PAD" > "$S/in/pad.txt"
+printf '640:0:20:8080ff80\n1200:0:40:80800080\n1210:1:7:10f08181\n' > "$S/in/sticks.txt"
+session freeze 3 PORT_NO_PACE=1 PORT_PAD_REPLAY="$S/in/pad.txt" PORT_FORCE_FAIL=freeze@1300
+grep -qx "1200:0:10:80800080" "$rep/sticks.txt" && grep -qx "1210:1:7:10f08181" "$rep/sticks.txt" || fail "case 15: sticks.txt is not the session's input"
+replay freeze
+echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window keys, disc check, reports replay twice: $(grep '^build' "$rep/report.txt"))"
