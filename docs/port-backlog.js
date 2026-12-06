@@ -1235,26 +1235,6 @@
     "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
     "category": "Testing",
     "origin": "P155 split (2026-12-04)"
-   },
-   {
-    "id": "P193",
-    "order": 78.75,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P155"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md (Native sound, Every mode)",
-     "port/tools/mode_sweep.sh"
-    ],
-    "title": "Native sound over the mode sweep: request and BGM logs equal to the recomp",
-    "description": "P155 compared sound only on the P68 script (training). Run port/tools/mode_sweep.sh with PORT_SOUND_LOG=1 and PORT_SND_PCM_OUT on the native slice and CVS2_SOUND_LOG=1 with CVS2_SND_CAPTURE on the recomp, and compare the sdRequestN sequences and BGM starts (sdStreamStartN; add a native log line for it) per mode, allowing the known load-latency offsets (P183). Fix any request, voice-load or stream difference in host_snd.c / the native glue.",
-    "done_when": "For every mode in the sweep the native and recomp sound request and BGM start sequences are equal (or offset only where the state trace is, explained), and each mode capture is non-silent where the recomp capture is; a script compares them.",
-    "category": "Testing",
-    "origin": "P155 close (2026-12-04)"
    }
   ],
   "completed_ids": [
@@ -1324,6 +1304,7 @@
    "P188",
    "P189",
    "P190",
+   "P193",
    "P195",
    "P196",
    "P197",

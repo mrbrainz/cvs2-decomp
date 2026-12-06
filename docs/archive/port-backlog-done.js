@@ -2747,6 +2747,27 @@
   "origin": "User playtest of P190 (2026-12-04)."
  },
  {
+  "id": "P193",
+  "order": 78.75,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P155"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md (Native sound, Every mode)",
+   "port/tools/mode_sweep.sh"
+  ],
+  "title": "Native sound over the mode sweep: request and BGM logs equal to the recomp",
+  "description": "P155 compared sound only on the P68 script (training). Run port/tools/mode_sweep.sh with PORT_SOUND_LOG=1 and PORT_SND_PCM_OUT on the native slice and CVS2_SOUND_LOG=1 with CVS2_SND_CAPTURE on the recomp, and compare the sdRequestN sequences and BGM starts (sdStreamStartN; add a native log line for it) per mode, allowing the known load-latency offsets (P183). Fix any request, voice-load or stream difference in host_snd.c / the native glue.",
+  "done_when": "For every mode in the sweep the native and recomp sound request and BGM start sequences are equal (or offset only where the state trace is, explained), and each mode capture is non-silent where the recomp capture is; a script compares them.",
+  "category": "Testing",
+  "note": "2026-12-06: native PORT_SOUND_LOG prints BGM starts (host_snd.c port_sd_stream_hook, boot_slice.c); parity.py sound aligns the request and BGM sequences (events one side lacks, events at another flip; allow rules per event) and compares PCM RMS per 200 flips; mode_sweep.sh runs it against the P200 baselines. Strict sweep passes in all 10 modes: requests and BGM starts equal in training, color_edit, vs, replay; arcade/groove_edit/survival equal up to the load-latency point where the trace parts (P183, allow-listed); no capture silent where the recomp's is, except one arcade window after that point. The other differences were the recomp's: CpSnd_cm_sd_Req2 ends in `j sdRequestN` (0x2BD71C), which the recomp's sdRequestN override never sees, so the sound-option menu SEs are lost there (option, option_then_vs; native plays them); vs_replay_save 5080 differs between recomp runs (card I/O in wall-clock time), state equal. No native sound fix needed.",
+  "origin": "P155 close (2026-12-04)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
