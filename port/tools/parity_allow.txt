@@ -51,3 +51,7 @@ modes/groove_edit     sound  *@17134-     as arcade (P183)
 modes/survival        trace  *@1103-      SurvivalDemoMain state 2 leaves once LoadBusyCheck() is 0: about 24 flips earlier natively at every fight (P183)
 modes/survival        sound  *@1103-      as the survival trace (P183)
 modes/vs_replay_save  trace  sys_hash@5639-5646  replay_save_move state 9 completes the card save in 1 flip natively, 8 on the recomp (P157)
+
+# Sound (P193)
+modes/option*         sound  req@1864-1924  sound option menu SEs via CpSnd_cm_sd_Req2, which ends in `j sdRequestN` (0x2BD71C); the recomp's sdRequestN override sees only calls, so the recomp loses every Req2 request (op_1A97D0.c). Native plays them, as the PS2 does
+modes/vs_replay_save  sound  req@5080-5080  the recomp's own runs differ here: the baseline run has no 0x92 at 5080, a rerun with RAM dumps (try/scratch/p193/r5080) plays it as native does; state equal (card I/O on the recomp runs in wall-clock time)

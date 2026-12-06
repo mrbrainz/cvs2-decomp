@@ -14,7 +14,8 @@ data (anything else: a real difference). Data words are what needs a cause.
 
 P200: the reference is a frozen baseline (port/tools/parity_baseline.py, try/parity_baseline/<entry>/), recorded from
 the recomp or re-recorded from the native build. Also:
-  sound NATIVE.log BASE.log        sdRequestN sequences (code, id, pan, prio, flip) and BGM starts, with PCM RMS per
+  sound NATIVE.log BASE.log        sdRequestN sequences (code, id, pan, prio, flip) and BGM starts, aligned (events one
+                                   side lacks, events at another flip; allow rules per event flip), with PCM RMS per
                                    200-flip window when --pcm NATIVE.pcm BASE.pcm are given
   frame NATIVE.ppm BASE.png|ppm    pixels differing by more than --tol in any channel
 --allow FILE --entry NAME (every command): differences the allow list accepts for that baseline entry are counted
@@ -22,7 +23,7 @@ apart; --strict exits 1 when any other difference remains. Allow list lines (por
   ENTRY CHECK SELECTOR REASON...   CHECK trace: FIELD|*@FROM-[TO]; ram: SYMBOL; sound: req|bgm|rms|*@FROM-[TO];
                                    frame: FLIP|last<=PIXELS. ENTRY may end in * (modes/*). REASON is required.
 """
-import argparse, bisect, csv, fnmatch, math, re, struct, subprocess, sys, zlib
+import argparse, bisect, csv, difflib, fnmatch, math, re, struct, subprocess, sys, zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -311,21 +312,38 @@ def sound(args):
     allow, open_diffs, allowed = allow_of(args), 0, 0
 
     def compare(kind, nat, rec, flip_of, show):
+        """Align the two sequences on the event without its flip (difflib), then list events only one side has and
+        matched events at another flip; each is allowed or not by its flip (the baseline's, or the native's when only
+        the native run has it)."""
         nonlocal open_diffs, allowed
-        first = next((i for i in range(min(len(nat), len(rec))) if nat[i] != rec[i]), None)
-        if first is None and len(nat) == len(rec):
+        key = lambda e: e[:-1]
+        sm = difflib.SequenceMatcher(None, nat, rec, autojunk=False)
+        diffs = []                                  # (flip, what)
+        for op, a0, a1, b0, b1 in sm.get_opcodes():
+            if op == "equal":
+                continue
+            left = list(range(b0, b1))
+            for a in range(a0, a1):                 # the same event at another flip, in order, inside this block
+                b = next((b for b in left if key(rec[b]) == key(nat[a])), None)
+                if b is None:
+                    diffs.append((flip_of(nat[a]), "native only: %s" % show(nat[a])))
+                else:
+                    left.remove(b)
+                    diffs.append((flip_of(rec[b]), "at another flip: native %s, baseline %s" % (show(nat[a]), show(rec[b]))))
+            for b in left:
+                diffs.append((flip_of(rec[b]), "baseline only: %s" % show(rec[b])))
+        if not diffs:
             print("  %-4s %d events, equal" % (kind, len(rec)))
             return
-        at = first if first is not None else min(len(nat), len(rec))
-        flip = flip_of((rec + nat)[at] if at >= len(rec) else rec[at])
-        reason = allow.flips("sound", kind, flip)
-        print("  %-4s native %d, baseline %d events; first difference at event %d (flip %d): native %s, baseline %s%s"
-              % (kind, len(nat), len(rec), at, flip, show(nat[at]) if at < len(nat) else "-",
-                 show(rec[at]) if at < len(rec) else "-", "  [allowed: %s]" % reason if reason else ""))
-        if reason:
-            allowed += 1
-        else:
-            open_diffs += 1
+        diffs.sort()
+        ok = [(f, w, allow.flips("sound", kind, f)) for f, w in diffs]
+        bad = [d for d in ok if not d[2]]
+        print("  %-4s native %d, baseline %d events; %d differ (first at flip %d), %d allowed"
+              % (kind, len(nat), len(rec), len(diffs), diffs[0][0], len(diffs) - len(bad)))
+        for f, w, reason in (bad or ok)[:args.show]:
+            print("       %s%s" % (w, "  [allowed: %s]" % reason if reason else ""))
+        allowed += len(diffs) - len(bad)
+        open_diffs += len(bad)
     print("%s against %s" % (Path(args.native).name, args.recomp))
     compare("req", nr, rr, lambda e: e[4], lambda e: "code %s id %s pan %d prio %d flip %d" % e)
     if nb or not rb:
@@ -570,6 +588,7 @@ def main():
     so.add_argument("--window", type=int, default=200, help="flips per RMS window")
     so.add_argument("--silence", type=float, default=16.0, help="RMS at or below this is silent")
     so.add_argument("--rms-tol", type=float, default=0.25)
+    so.add_argument("--show", type=int, default=6, help="differing events listed")
     so.set_defaults(fn=sound)
     fr = sub.add_parser("frame", help="a native shot (PPM) against a baseline frame (PNG or PPM)")
     fr.add_argument("native")

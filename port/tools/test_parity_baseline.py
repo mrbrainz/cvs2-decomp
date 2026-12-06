@@ -90,7 +90,7 @@ class Sound(unittest.TestCase):
             (d / "b.log").write_text(base)
             (d / "n.log").write_text("[boot] x\n[snd] req code 0x1 id 0x2 pan 0 prio 3 flip 10\n")
             args = SimpleNamespace(native=str(d / "n.log"), recomp=str(d / "b.log"), pcm=None, allow=None,
-                                   entry=None, strict=True)
+                                   entry=None, strict=True, show=6)
             rc, text = run(parity.sound, args)
             self.assertEqual(rc, 0, text)
             self.assertIn("req  1 events, equal", text)
@@ -98,8 +98,23 @@ class Sound(unittest.TestCase):
             (d / "n.log").write_text("[snd] req code 0x1 id 0x3 pan 0 prio 3 flip 11\n[snd] bgm start 25 flip 457\n")
             rc, text = run(parity.sound, args)
             self.assertEqual(rc, 1)
-            self.assertIn("first difference at event 0 (flip 10)", text)
+            self.assertIn("2 differ (first at flip 10)", text)
+            self.assertIn("native only: code 0x1 id 0x3", text)
             self.assertIn("bgm  1 events, equal", text)
+
+    def test_alignment_and_allow(self):
+        req = "[snd] req code 0x11 id 0x%x pan 8 prio 0 flip %d\n"
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "b.log").write_text(req % (0x90, 100) + req % (0x92, 200) + req % (0x90, 300))
+            (d / "n.log").write_text(req % (0x90, 100) + req % (0x93, 150) + req % (0x92, 200) + req % (0x90, 290))
+            (d / "a.txt").write_text("modes/x sound req@150-150 menu SE the recomp loses (test)\n")
+            args = SimpleNamespace(native=str(d / "n.log"), recomp=str(d / "b.log"), pcm=None, allow=str(d / "a.txt"),
+                                   entry="modes/x", strict=True, show=6)
+            rc, text = run(parity.sound, args)
+        self.assertEqual(rc, 1)
+        self.assertIn("2 differ (first at flip 150), 1 allowed", text)
+        self.assertIn("at another flip: native code 0x11 id 0x90 pan 8 prio 0 flip 290", text)
 
     def test_rms_windows(self):
         with tempfile.TemporaryDirectory() as d:
@@ -112,7 +127,7 @@ class Sound(unittest.TestCase):
             (d / "x.log").write_text("")
             args = SimpleNamespace(native=str(d / "x.log"), recomp=str(d / "x.log"), pcm=[str(d / "n.pcm"),
                                    str(d / "b.pcm")], window=2, silence=16.0, rms_tol=0.25, allow=None,
-                                   entry=None, strict=True)
+                                   entry=None, strict=True, show=6)
             rc, text = run(parity.sound, args)
             self.assertEqual(rc, 1)
             self.assertIn("silent where the baseline is not: 1", text)
