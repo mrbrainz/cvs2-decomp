@@ -457,9 +457,7 @@ mode sweep gives the table in "Every mode" below, with the load-latency rows all
   are now hashed as numbers (`boot_slice.c` `sys_numbers`).
 - **Lost trace rows.** The last ~10 rows of a frame-limited run were not flushed (the wasm runtime's `exit`); now
   flushed in `finish()`.
-- **Sound (for P193).** option and option_then_vs play request `0x11/0x90` at flip 1864 natively, 2024 on the recomp,
-  with every state hash equal (36 vs 34 requests); vs_replay_save plays `0x11/0x92` at 5080 vs 5160. Not allowed
-  (no cause yet). BGM starts are not compared until the native log prints them (P193).
+- **Sound.** The sweep's request differences were the recomp's, not native ones (P193, "Native sound").
 - **Frames.** The recomp PNG of a flip often shows another phase of the screen (title 457: the CRI logo fading; the
   P68 wipe at 1800) while the state is equal: capture timing, UNVERIFIED; allow-listed by pixel count (P154).
 
@@ -721,6 +719,18 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   starting with isolated single samples where a resampled SE voice steps to its next source sample. A last-bit
   difference in the step or position arithmetic is the likely cause (UNVERIFIED: the arm64 recomp build may contract
   float operations that the wasm build keeps separate).
+- **Every mode (P193, 2026-12-06).** `PORT_SOUND_LOG=1` also prints each BGM start (`[snd] bgm start N flip F`,
+  `host_snd.c` `port_sd_stream_hook`), as the recomp's note does. `parity.py sound` aligns the two sequences and lists
+  every event one side lacks or plays at another flip. Strict sweep against the P200 baselines: requests and BGM
+  starts equal in training, color_edit, vs and replay; arcade, groove_edit and survival equal up to the load-latency
+  point the state trace parts at (17134, 1103: P183, allow-listed), the captures never silent where the recomp's is
+  (one arcade window after that point). The rest were recomp faults:
+  - option, option_then_vs: the sound-option menu's SEs (`0x11/0x90`, `0x92` at 1864, 1924) go through
+    `CpSnd_cm_sd_Req2`, which ends in `j sdRequestN` (0x2BD71C; `CpSnd_cm_sd_Req` uses `jal`). The recomp's HLE
+    override of `sdRequestN` sees only calls, so every Req2 request is lost there; the state (cursor `Sys+0xC`) is
+    equal on both. Native plays them. No other code tail-jumps to `sdRequestN` or `sdStreamStartN` (ELF scan).
+  - vs_replay_save 5080 (`0x92`): the recomp's own runs differ; a rerun with RAM dumps plays it as native does, state
+    equal (`try/scratch/p193/r5080`).
 - Not yet done: listening in a native window (the device path is exercised only by `test_wasm_native.py`), and
   `ADXT`/`ADXF` paths outside the P68 script (BGM changes in other modes).
 
