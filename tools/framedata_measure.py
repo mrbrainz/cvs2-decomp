@@ -35,7 +35,7 @@ JUMP_DELAY = 10        # frames from the jump input to the button (airborne afte
 RETRIES = 2            # extra boots for moves skipped, not connected or not guarded
 MAX_BOOTS = 8          # D72: boots per side at most when a move holds the boot (each hang costs one more)
 FRAMES = 600           # D72: flips recorded after a move's last input (was 200: long supers and throws had no total)
-GAPS = {'far': [90, 70, 60], 'near': [90], 'close': [40, 80, 120]}   # gap per try after 'no contact'
+GAPS = {'far': [90, 70, 60], 'near': [90, 80], 'close': [40, 80, 120]}   # gap per try after 'no contact'
 DUMMY = 'KYO'          # P2 in the P68 prefix (docs/chardata.md D68)
 
 

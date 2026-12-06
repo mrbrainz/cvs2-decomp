@@ -219,23 +219,6 @@
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    },
    {
-    "id": "D74",
-    "order": 219.5,
-    "phase": "T3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Every exported move on the harness (D64))",
-     "src/pl05.c pl05_sit_p00, pl05_sit_k00 and the standing normal handler"
-    ],
-    "title": "Dhalsim normals: the export decodes held-back inputs the wrong way round",
-    "description": "Found while closing P185 (2026-12-04): with the native slice running Dhalsim, 22 of his moves never start on the harness. pl05_sit_p00 (0x1D1B70) gives the crouching normals 3/12-3/14 only while lever_act & 8 (back) is held and 3/30-3/32 otherwise; pl05_sit_k00 the same for 3/15-3/17 against the 3/33-3/35 slides; the standing kick handler above pl05_sit_p00 picks 3/6 or 3/7 (3/8-9, 3/10-11) by PLW+0x206 & 8, and close normals 3/0, 3/2, 3/4 never start either (UNVERIFIED: same rule). The export labels 3/12 \"crouch LP\" with input 2LP and 3/30 \"db+LP\" with 1LP, so the harness presses the wrong direction. Fix the input decoding in framedata.py (and the labels), then re-measure Dhalsim (framedata_measure.py --chars 5).",
-    "done_when": "framedata.py export gives Dhalsim's back-held normals 1/4-direction inputs and the plain-direction ones their own labels; framedata_measure.py --chars 5 starts every move that has a decoded input (no move-never-set for normals); tests cover the pl05 case.",
-    "origin": "P185 close (2026-12-04)"
-   },
-   {
     "id": "D82",
     "order": 226.4,
     "phase": "T3",
@@ -321,6 +304,7 @@
    "D71",
    "D72",
    "D73",
+   "D74",
    "D75",
    "D76",
    "D77",
