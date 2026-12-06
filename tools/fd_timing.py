@@ -574,9 +574,30 @@ def kyo_path(first=None, second=None):
     raise RuntimeError("Kyo path did not finish in 300 frames")
 
 
-KNOCKDOWN_187 = {0x12: 18, 0x18: 24, 0x0E: 14}  # grounded dm_set_nml_jmp__536: dkihon -> dm_down, pdown -> dm_dpsy;
-# 0x0E dm_set_ashi (sweeps): def+0x187 = 14, pl_dm_init0_jmp__2264[14] = dm_ashi 0x26D0C0 -> dm_down 0x26D0D0 (186 = 4,
-# dm_down_init): the same pl_dm40..45 path, first anim damage_tbl[14] (D76)
+KNOCKDOWN_187 = {0x0C: 12, 0x0D: 13, 0x0E: 14, 0x12: 18, 0x15: 21, 0x18: 24, 0x1A: 26, 0x1E: 30}
+# ATKBOX+0x0D -> def+0x187 for a grounded defender (dm_set_nml_jmp__536 0x3814E0) and its pl_dm_init0_jmp__2264
+# 0x3922E0 entry. 0x186 = 4 (pl_dm40..45), only the first anim differs: 0x12 dm_set_dkihon -> 18 dm_down;
+# 0x18 dm_set_pdown -> 24 dm_dpsy; 0x0E dm_set_ashi -> 14 dm_ashi -> dm_down (D76); 0x0D dm_set_down -> 13 dm_down0
+# (anim dm_down0_tbl[def+0x18B] while 0x18B <= 0xF, else damage_tbl[13]); 0x15 dm_set_fdown -> 21 dm_dfire
+# (fire_set: elem_kind + effect only); 0x1A dm_set_guru -> 26 dm_guru (D77). 0x0C dm_set_tobi: ATKBOX+0x13 != 0
+# -> dm_set_down (13, see knockdown_kind), else 12 dm_tobi (0x186 = 3, pl_dm30/31: fall, exit on landing).
+# 0x1E dm_set_sleep -> 30 dm_sleep (0x186 = 7, pl_dm70/71: 0x1E ticks, then pl_dm44/45 with down_timer + 8).
+DM_DOWN0_TBL = 0x3CFF30  # u8[16] by def+0x18B: dm_down0's first anim
+
+
+def knockdown_kind(a):
+    """def+0x187 for ATKBOX a on a grounded defender, or None (no knockdown/launch model). dm_set_tobi 0x147F30
+    goes to dm_set_down when ATKBOX+0x13 (kind) != 0 (fresh defender: no dizzy, vital >= 0, down_flag 0)."""
+    kind = KNOCKDOWN_187.get(a[0x0D])
+    return 13 if kind == 12 and a[0x13] else kind
+
+
+def s8(v):
+    return (v + 0x80 & 0xFF) - 0x80
+
+
+def _u8_tbl(base, i):
+    return elf_u32(base + (i & ~3)) >> 8 * (i & 3) & 0xFF
 
 
 def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
@@ -590,15 +611,39 @@ def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
     quick_rise (training menu SAFE FALL): down_esc_ck fires on the first pl_dm42 dispatch
     (the earliest two-punch input, def +0x1E6 == 1); down_esc_set -> routine (0, 0xC): pl_mv0C0 lands and sets anim (0, 0x3E),
     pl_mv0C1 plays it until frm_flags < 0, pl_mv0C2 counts 0x1C = 6 and calls move1_exit_set.
-    The pl_dm43 +15 option (TACTICAL RECOVERY) is ground_time + 15. Both checked by try/session52_quickrise.py."""
+    The pl_dm43 +15 option (TACTICAL RECOVERY) is ground_time + 15. Both checked by try/session52_quickrise.py.
+    D77: kind 13 starts with dm_down0_tbl[launch] (launch <= 0xF). Kind 12 (dm_tobi, damage3): pl_dm30 sets
+    frm_time 1 and dm_rate_set 0, pl_dm30/31 fall (pl_char_move only while vel_y < 0) and call move1_exit_set on
+    the dispatch that lands with vel_y < 0. Kind 30 (dm_sleep, damage7): pl_dm70 sets timer 0x1E, pl_dm71 counts it
+    and on 0 sets 0x186 = 4, step 4, down_timer + 8, then pl_dm44/45 as above. Neither runs pl_dm42/43, so
+    quick_rise and the +15 option do not apply (knockdown_numbers gives the plain value)."""
     def vec(i):
         o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
         return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
-    anim = elf_u32(DAMAGE_TBL + (kind & ~3)) >> 8 * (kind & 3) & 0xFF
+    if kind == 13 and launch <= 0xF:
+        anim = _u8_tbl(DM_DOWN0_TBL, launch)
+    else:
+        anim = _u8_tbl(DAMAGE_TBL, kind)
     a = _Anim(dch, 1, anim)
     lands = lambda: (y >> 16) + struct.unpack("b", a.anim[a.cur + 11:a.cur + 12])[0] < 0
-    y, (vy, ay), step, t, g = 0, vec(0), 1, 0, ground_time
-    for f in range(1, 400):
+    y, (vy, ay), step, t, g = 0, vec(0), 1, 0, s8(ground_time)
+    if kind == 12:  # pl_dm30 + pl_dm31
+        a.b2 = 1
+        for f in range(1, 400):
+            y += vy
+            vy += ay
+            if lands() and vy < 0:
+                return f
+            if vy < 0:
+                a.move()
+        raise AssertionError("tobi did not land")
+    if kind == 30:  # pl_dm70 (dispatch 1), pl_dm71 x 0x1E; the last sets step 4
+        step, g = 4, s8(g + 8)
+        a.set(0x1B)
+        f0 = 1 + 0x1E
+    else:
+        f0 = 0
+    for f in range(f0 + 1, 400):
         if step in (1, 3):
             y += vy
             vy += ay
@@ -608,7 +653,7 @@ def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
                     step, t = 2, 6
                     a.set(0x14)
                 else:
-                    step, g = 4, g + 8
+                    step, g = 4, s8(g + 8)  # down_timer is s8: 126 + 8 wraps negative, get-up at once (D77)
                     a.set(0x16)
             a.move()
         elif step == 2:
@@ -757,7 +802,7 @@ def knockdown_numbers(n, box, ch):
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
     atk = u32(hit, u32(hit, 8) + 16)
     a = hit[atk + 32 * box["atk"]:atk + 32 * (box["atk"] + 1)]
-    kind = KNOCKDOWN_187.get(a[0x0D])
+    kind = knockdown_kind(a)
     if kind is None or n.get("total") is None:
         return None
     rem = n["total"] - box["frame"] - END_FRAMES - (box.get("hitstop_played") or {}).get("hit", 0)
@@ -765,8 +810,11 @@ def knockdown_numbers(n, box, ch):
     qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 2 - rem
           for d in range(len(NAMES))}
     ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 2 - rem for d in range(len(NAMES))}
-    return {"reaction": {14: "dm_ashi", 18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
-            "launch": a[0x0A], "ground_time": a[0x1C] + 8,
+    if kind in (12, 30):  # no pl_dm42 (quick rise) or pl_dm43 (+15) on these paths
+        qr = ext = by
+    return {"reaction": {12: "dm_tobi", 13: "dm_down0", 14: "dm_ashi", 18: "dm_down", 21: "dm_dfire",
+                         24: "dm_dpsy", 26: "dm_guru", 30: "dm_sleep"}[kind], "def_0x187": kind,
+            "launch": a[0x0A], "ground_time": s8(a[0x1C]) + 8,
             "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
             "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
                           "grooves": "A N K (def +0x1E6)",
