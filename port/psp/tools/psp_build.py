@@ -445,7 +445,8 @@ def build_all(args):
     psp_host_srcs = [
         'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c',
         'psp_memprofile.c', 'psp_mem.c',
-        'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c', 'psp_tex_ge.c',
+        'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
+        'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):
         psp_host_srcs.append('psp_heapmap.c')
@@ -563,6 +564,7 @@ def build_all(args):
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpspctrl.a',
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpsprtc.a',
         pspdev / 'psp' / 'sdk' / 'lib' / 'libpsppower.a',
+        pspdev / 'psp' / 'sdk' / 'lib' / 'libpspaudio.a',
     ]
     libgcc = subprocess.run([str(pspdev / 'bin' / 'psp-gcc'), '-print-libgcc-file-name'],
                             capture_output=True, text=True, check=True).stdout.strip()
@@ -594,6 +596,13 @@ def build_all(args):
         'psp_gu_alpha_func', 'psp_gu_depth_func', 'psp_gu_depth_mask',
         'psp_gu_enable', 'psp_gu_disable', 'psp_gu_get_memory',
         'psp_dcache_writeback_range', 'psp_dcache_writeback_invalidate_range',
+        'psp_gu_offset', 'psp_gu_viewport', 'psp_gu_scissor', 'psp_gu_clear_color',
+        'psp_gu_clear_depth', 'psp_gu_clear', 'psp_gu_color', 'psp_gu_shade_model',
+        'psp_gu_depth_range', 'psp_gu_front_face', 'psp_gu_ambient_color',
+        'psp_gu_set_dither_default', 'psp_gu_check_list', 'psp_gu_wait_vblank',
+        'psp_audio_hw_start', 'psp_audio_hw_stop', 'psp_audio_hw_pause',
+        'psp_audio_hw_is_paused', 'psp_audio_hw_lock', 'psp_audio_hw_unlock',
+        'psp_audio_hw_set_volume', 'psp_audio_hw_get_stats', 'psp_audio_hw_report',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
