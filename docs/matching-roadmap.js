@@ -143,7 +143,8 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "R162"
+     "R162",
+     "D51"
     ],
     "row": "Live dashboard",
     "read": [
@@ -158,7 +159,7 @@
     "title": "Structs, Symbols & Data Workspace (PLW.txt offset editor, ASM width validator, symbol_addrs.txt renamer)",
     "description": "Add View 4 (Structs, Symbols & Data in docs/workbench-wireframes.html) to the Tauri Workbench so struct and symbol work no longer requires manual CLI scripts. Include: (1) interactive PLW.txt offset map table showing ASM access instructions (lb/lh/lw/lwc1) and highlighting width conflicts across all TUs, (2) 1-click header regeneration (gen_struct.py -> include/plw.h) and field rewrites (plw_fields.py / plw_type.py), and (3) global symbol browser and renamer synced to config/symbol_addrs.txt.",
     "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification.",
-    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-06: frame-data labels embed game function names from config/symbol_addrs.txt via tools/fd_labels.py (e.g. 'special N ... [pl01_sp20]'; 304 names in the export that day), and the export is what external frame-data consumers read. Renaming a pl* (or other label-bearing) function changes that label text: before and after any rename run `python3 tools/framedata.py export --json OUT.json` (to two files) and compare them with `python3 tools/framedata_diff.py BEFORE.json AFTER.json`; only the expected label changes may appear, and record them in the commit. D51 (versioned frame-data schema) would make such changes a version bump."
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-06: frame-data labels embed game function names from config/symbol_addrs.txt via tools/fd_labels.py (e.g. 'special N ... [pl01_sp20]'; 304 names in the export that day), and the export is what external frame-data consumers read. Renaming a pl* (or other label-bearing) function changes that label text: before and after any rename run `python3 tools/framedata.py export --json OUT.json` (to two files) and compare them with `python3 tools/framedata_diff.py BEFORE.json AFTER.json`; only the expected label changes may appear, and record them in the commit. D51 (versioned frame-data schema) is a dependency (user 2026-12-06), so such changes become a schema version bump."
    },
    {
     "id": "R166",
