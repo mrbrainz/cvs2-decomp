@@ -71,6 +71,26 @@ class Check(unittest.TestCase):
         self.assertEqual(check(m, dict(r, total=41), 'block', False)['timing'], False)
         self.assertEqual(check(m, dict(r, total=None), 'hit', True)['timing'], True)       # jump: no total
 
+    def test_harness_side(self):  # D75: a harness side is checked against itself, the other against the disc numbers
+        from framedata_measure import check
+        m = dict(startup=5, active=1, total=92, adv_hit=46, adv_block=0,
+                 disc=dict(startup=5, active=4, total=28, adv_hit=0, adv_block=0),
+                 harness={'sides': ['hit'], 'hit': dict(startup=5, active=1, total=92, advantage=46)})
+        self.assertEqual(check(m, dict(startup=5, active=1, total=92, advantage=46), 'hit', False),
+                         {'timing': True, 'harness': True, 'advantage': True, 'export_advantage': [46]})
+        c = check(m, dict(startup=5, active=4, total=28, advantage=0), 'block', False)
+        self.assertEqual((c['timing'], c['harness'], c['advantage']), (True, False, True))
+
+
+class Chain(unittest.TestCase):
+    def test_chain(self):  # D75: other P1 animations before the first neutral frame, in order
+        from framedata_measure import chain
+        rows = [{'flip': f, 'p1': {'kind': k, 'no': n}} for f, k, n in
+                ((9, 0, 0), (10, 2, 34), (11, 2, 34), (12, 2, 40), (13, 2, 37), (14, 2, 40), (15, 0, 0))]
+        self.assertEqual(chain(rows, {'f0_flip': 10, 'total': 6}, 2, 34), [[2, 40], [2, 37]])
+        self.assertEqual(chain(rows, {'f0_flip': 10, 'total': 4}, 2, 34), [[2, 40]])
+        self.assertEqual(chain(rows, {'f0_flip': 10, 'total': None}, 2, 34), [[2, 40], [2, 37], [0, 0]])
+
 
 class Boot(unittest.TestCase):
     def test_boot_problem(self):

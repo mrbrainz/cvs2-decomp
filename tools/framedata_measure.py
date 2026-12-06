@@ -118,9 +118,25 @@ def measured(s, kind, no, rows=None):
     tot = s['total'] - fz if s.get('total') is not None else None
     rec = tot - s['startup'] - act + 1 if tot is not None and act is not None else None
     c = s.get('contact')
-    return {'startup': s['startup'], 'active': act, 'recovery': rec, 'total': tot, 'freeze': fz,
-            'contact': bool(c), 'guarded': c['guarded'] if c else None, 'advantage': c['advantage'] if c else None,
-            'f0_flip': s['f0_flip']}
+    out = {'startup': s['startup'], 'active': act, 'recovery': rec, 'total': tot, 'freeze': fz,
+           'contact': bool(c), 'guarded': c['guarded'] if c else None, 'advantage': c['advantage'] if c else None,
+           'f0_flip': s['f0_flip']}
+    if rows:
+        out['chain'] = chain(rows, s, kind, no)
+    return out
+
+
+def chain(rows, s, kind, no):
+    """D75: the other P1 animations [kind, no] the move runs through before its first neutral frame, in order of first
+    appearance (empty: the move stays in its own animation). Up to the 200-flip record's end when there is no total."""
+    f0 = s['f0_flip']
+    end = f0 + s['total'] - 1 if s.get('total') else None
+    out = []
+    for r in rows:
+        k = [r['p1'].get('kind'), r['p1'].get('no')]
+        if None not in k and r['flip'] >= f0 and (end is None or r['flip'] < end) and k != [kind, no] and k not in out:
+            out.append(k)
+    return out
 
 
 def boot_problem(text, cid):
@@ -210,9 +226,17 @@ def check(m, r, side, jump):
     if not r or 'startup' not in r:
         return None
     keys = ('startup', 'active') if jump else ('startup', 'active', 'total')
-    out = {'timing': all(r.get(k) == m.get(k) for k in keys)}
+    h = m.get('harness')
+    if h:  # D75: a side taken from the harness is checked against that side, the other against the disc numbers
+        t = h[side] if side in h['sides'] else m['disc']
+        out = {'timing': all(r.get(k) == t.get(k) for k in keys), 'harness': side in h['sides']}
+    else:
+        out = {'timing': all(r.get(k) == m.get(k) for k in keys)}
     if r.get('advantage') is not None:
         cand = {m.get('adv_' + side), m.get('adv_%s_last' % side)}
+        if h and side not in h['sides']:
+            cand.discard(m.get('adv_' + side))
+            cand.add(m['disc'].get('adv_' + side))
         cand |= {b.get('adv_' + side) for b in m.get('boxes') or []}
         if side == 'hit':
             cand |= set(kyo_values(m.get('knockdown')))

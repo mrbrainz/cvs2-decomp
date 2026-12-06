@@ -61,6 +61,8 @@ def parser():
     e = sub.add_parser("export", help="all characters to one JSON file")
     e.add_argument("--json", action="store_true", help="JSON output (the only format)")
     e.add_argument("out", nargs="?", default="try/framedata.json")
+    e.add_argument("--harness", metavar="MEASURED", help="framedata_measure.py result: chained moves take their "
+                   "measured hit/block timing (D75, fd_harness_timing)")
     u = sub.add_parser("unlabelled", help="why each unlabelled kind-2 animation has no label (D67)")
     u.add_argument("export", nargs="?", help="an export JSON (default: build one)")
     k = sub.add_parser("kyo-paths", help="Kyo 2/0xF with explicit accepted-input frames (JSON stdout)")
@@ -84,7 +86,19 @@ def main(argv=None):
         print(json.dumps(fd_timing.kyo_path(args.first, args.second), indent=2))
         return
     fd_timing.CODE_DRIVEN.update(fd_timing._code_driven())  # not needed for kyo-paths
-    if args.cmd == "export":
+    if args.cmd == "export" and args.harness:
+        import fd_harness_timing
+        doc = fd_export.export_doc()
+        n = fd_harness_timing.apply(doc, json.load(open(args.harness)))
+        doc["meta"]["harness"] = {"file": args.harness, "moves": n, "source": fd_harness_timing.SOURCE}
+        doc["meta"]["notes"].append(
+            "timing_source harness (D75): the move chains into other animations (harness.chain per side, "
+            "harness.handlers = the functions that pl_char_set each one, original asm); startup/active/recovery/total "
+            "and the advantages of the sides in harness.sides come from the native harness against Kyo, the disc "
+            "numbers (first animation only) stay under disc; top-level timing is the first listed side's")
+        fd_export._write(args.out, doc)
+        print(f"{args.out}: {sum(len(c['moves']) for c in doc['characters'])} moves, {n} with harness timing")
+    elif args.cmd == "export":
         fd_export.export_json(args.out)
     elif args.cmd == "unlabelled":
         doc = json.load(open(args.export)) if args.export else fd_export.export_doc()

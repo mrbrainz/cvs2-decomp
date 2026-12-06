@@ -348,8 +348,11 @@ try/framedata_measured.json from those logs with the current definitions and re-
 
 | | timing = export | advantage = export |
 |---|---|---|
-| hit | 1,341 → **1,469** | 807 → **832** of 1,106 (D76 888, D77 **917**) |
-| block | 841 → **956** | 919 → **962** of 1,164 |
+| hit | 1,341 → **1,469** (D75 **1,628**) | 807 → **832** of 1,106 (D76 888, D77 917, D75 **1,024**) |
+| block | 841 → **956** (D75 **1,116**) | 919 → **962** of 1,164 (D75 **1,119**) |
+
+D75's gains are the 159 hit / 160 block sides the export now takes from the harness: equal by construction, not a
+model confirmed (the rescore's `check.harness` marks them).
 
 **Fixed**
 - **A: active span net of the whole freeze** (runner). D64 subtracted every frame hitstop froze from the active span,
@@ -401,12 +404,29 @@ try/framedata_measured.json from those logs with the current definitions and re-
   Dan Koryuken, Honda f_zutuki M, Cammy asn, Maki and Chang specials, Geese f+HP, Hibiki far MK, Yun close MK and far HK), none worse (hit advantage 888 → 917 of 1,106);
   432 exported moves change (advantage, knockdown and adv_counter fields only; adv_counter goes null on a first
   knockdown box as in D68).
+- **E: chained animations → harness timings** (export, D75; user chose harness timings over per-handler sims or a MIPS
+  attacker interpreter, 2026-12-06). A move whose step handlers `pl_char_set` into other animations (rekkas,
+  landings, hit/block branches) runs past its own animation, which is all the disc export times.
+  `framedata_measure.measured` now records each side's `chain` (the other P1 animations before the first neutral
+  frame, in order), and `framedata.py export --harness MEASURED` (tools/fd_harness_timing.py) takes a side's
+  startup/active/recovery/total and advantage from the harness where that side has a chain, a total, no `reason`
+  flag and timing that differs from the disc numbers: 175 moves, 159 hit / 160 block sides. The disc numbers stay
+  under `disc`; `harness` holds both sides, `harness.sides` the ones used, and `harness.handlers` the evidence: for
+  every chained animation the functions in the character's own TU that call `pl_char_set` with it, resolved by
+  `charset_calls` over the original asm (all 452 chained animations resolve, every function has an address; e.g. Kyo
+  kototuki 2/34 goes 2/40 on hit and 2/37 on block, both from `pl10_sp44` 0x1FC9C0, total 92 / 47 vs 28 from the
+  disc). Hit and block often differ, so the top-level timing is the first listed side's (hit when both) and the
+  check compares each side with its own numbers (the disc ones when only the other side was taken). Limits:
+  advantages from the harness are against Kyo (P2) only; moves the harness did not measure (no decoded input, ran
+  past the 200-flip record) keep the first-animation numbers, UNVERIFIED where they chain; box-level fields stay
+  disc-derived. The plain `framedata.py export --json` is unchanged (disc only); try/framedata.json is built with
+  `--harness try/framedata_measured.json`. None of the 2,947 measured sides got worse; framedata_diff: only the 175
+  moves (timing, advantage, `disc`, `harness`, `timing_source`).
 
 **Open** (after the fixes; sides)
 
 | class | hit | block | what is needed |
 |---|---|---|---|
-| E chained animations: the move continues into other animations (Ryu Shinkuu Tatsumaki 2/25 → 2/28, Ken Shippu, Ken/Akuma Tatsumaki into landing 0/17, Ryu/Evil Ryu 6MK → 3/32); the export times only the first | 159 | 160 | follow the handler's next animation (sims like CODE_DRIVEN, or harness timings, D66) |
 | A ran past the 200-flip record (long supers, throws): no measured total | 72 | 33 | a longer record for those moves |
 | E? own animation, code-driven specials (Balrog dash punches startup 15/23/27 vs 8, Honda f_zutuki active 16 vs 5, Cammy asn and fgc, Yun zetu) | 39 | 37 | per-handler trace; UNVERIFIED which side is wrong |
 | E? super-freeze moves in their own animation (Sakura and Dan supers +20 to +30 total) | 11 | 11 | how the runner's freeze count meets super freeze; UNVERIFIED |
