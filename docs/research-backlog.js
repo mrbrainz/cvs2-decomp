@@ -252,6 +252,27 @@
     "done_when": "Each NEVER_SET entry is measured or its reason is confirmed (no UNVERIFIED left in the table); no measured side gets worse.",
     "note": "2026-12-06 (P211): also Kim tenbu 2363214K (2/53-57): the harness input plays hangetu 2/10, the super checker misses it (UNVERIFIED why).",
     "origin": "D72 (2026-12-06)."
+   },
+   {
+    "id": "D81",
+    "order": 226.3,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D79"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Shin Akuma and God Rugal unlocked on the harness (D79))",
+     "tools/framedata_measure.py (NEVER_SET)",
+     "src/pl2d.c (pl2d_sp0e*)",
+     "src/pl2e.c (pl2e_sp31, pl2e_sp60)"
+    ],
+    "title": "Frame data: God Rugal animations the export misses and the 22 motion's neutral tap",
+    "description": "D79 found two likely export errors. (1) God Rugal (46): the harness 236P plays 2/0-2/2 and 623K plays 2/14, 2/17, 2/20, none of them export moves, while the export gives 236P to special 6 pl2e_sp60 (2/30-32) and 623K to special 3 pl2e_sp31 (2/77), which those inputs never set; Rugal (25) has the same 236P / pl19_sp60 pattern. Find which checkers and special ids start 2/0-2/2 and 2/14-20, label and export them, and correct the inputs of special 6 / 3 (or record why they are unreachable). (2) Shin Akuma (45) special 14 (Tenma Shurettou D, cmd_utusemi_d_ck): the decoded 22KK plays crouch MK unless a neutral frame separates the downs (2,5,2+KK starts 2/53); the input decoder or framedata_measure plan() should insert the neutral for 22 motions (check every character's 22 inputs), and find why step 1 pl_suki_move ends the move before the drop pl2d_sp0e2 (2/54-55). Then re-measure the affected characters (framedata_measure --redo --chars 25,45,46) and rebuild the export with --harness.",
+    "done_when": "God Rugal 2/0-2/2 and 2/14-20 are export moves with harness timing (or a recorded reason), special 6 / 3 carry the right input or a specific reason with evidence, 22 motions play with a neutral tap, and NEVER_SET loses the entries this resolves; no measured side gets worse.",
+    "origin": "D79 (2026-12-06)."
    }
   ],
   "completed_ids": [
