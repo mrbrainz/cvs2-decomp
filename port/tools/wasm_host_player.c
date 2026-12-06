@@ -57,6 +57,7 @@ static volatile uint32_t cur_frame;
 static volatile int frames_seen;
 
 int nh_player_mode(void) { return player; }
+uint32_t nh_current_frame(void) { return cur_frame; }   /* P209: frames the guest has reported */
 
 /* ---- folders ------------------------------------------------------------------------------------------- */
 

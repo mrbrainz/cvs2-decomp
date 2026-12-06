@@ -22,7 +22,8 @@ CF+=(-DNH_BUILD="\"$build\"" -DNH_TRANSLATOR="\"$TOOL\"" -pthread)
 HAL=("$here/wasm_host_hal.c" "$here/wasm_host_audio.c" "$here/../shims/host_hal_batch.c"   # P155: audio import
      "$here/wasm_host_player.c"                                                              # P160: settings, reports
      "$here/../shims/host_iso.c" "$here/../shims/host_disc_check.c"                          # P206: disc check
-     "$here/wasm_host_pad.c" "$here/../shims/host_pad_sdl.c")                                # P190: pad import
+     "$here/wasm_host_pad.c" "$here/../shims/host_pad_sdl.c"                                 # P190: pad import
+     "$here/../shims/host_padscript.c")                                                      # P209: pad recording
 HALF=(-I"$here/../include" -I"$here/../shims")
 HALL=()
 if [ "${NATIVE_HAL:-1}" != 0 ] && pkg-config --exists sdl3 2>/dev/null; then

@@ -817,6 +817,30 @@ player would refuse.
   config and reports"). Before P160: `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1
   PORT_BOOT_FRAMES=4294967295 <wasm2c>/boot_slice`.
 
+### Recording live input as a pad script (P209, 2026-12-06)
+
+`PORT_PAD_RECORD=<file>` makes the native executable write the run's live keyboard and gamepad input as a
+`PORT_BOOT_PAD` script, both ports, from the first frame, on exit (window close, Escape, frame limit, a player
+error; not after a crash signal or a freeze). The syntax is the recomp probe's `flip:mask:frames[:port]` (no port =
+both pads), now in one place: port/shims/host_padscript.c (port/include/port_padscript.h) holds the parser the boot
+program replays with (boot_slice.c `scripted_pad`) and the writer, and tests/test_pad_script.c round-trips random
+recordings through both (`make -C port test`).
+- **Exact replay.** The recorder is in the host (port/tools/wasm_host_pad.c). While recording it reads the devices
+  once a frame and gives that word to every pad read of the frame, as a replayed script does (the script is applied
+  once a frame in `port_on_input`); the buttons read in the frame the host counts as C (after C `port_host_frame`
+  calls) are written at flip C. Sticks read as centred while recording: a script carries no stick bytes. Unchanged
+  buttons extend the current entry, so the file is run-length (the P68 fight: 58 entries).
+- **Replaying.** A pad script switches the save flow to the card screens (P191) and the staff credit off (P207), so
+  replay a player recording with the player's defaults: `PORT_SAVE_FLOW=desktop PORT_STAFF_CREDIT=1
+  PORT_BOOT_PAD="$(cat file)"`, from the saves the session started with. `PORT_PAD_RECORD` is ignored (with a log line)
+  when `PORT_BOOT_PAD` is set.
+- **Test.** `make -C port padrecordtest` (port/tools/pad_record_test.sh): the P68 fight script goes in through the live
+  path (`PORT_PAD_RECORD_TEST=<script>`, a test aid standing in for the devices, also headless) while recording; the
+  recording replays to a state-hash trace byte-equal to the recorded run's, and both equal the plain scripted run
+  (2,601 lines, card flow, tests/cards). `WINDOWED=1` records in a window on the GPU and replays headless: equal
+  too (2026-12-06). paritytest and parityfight are unchanged by the shared parser. Not yet done with a person at the
+  controls: the device read is the same `port_pad_sdl_read` the live game uses.
+
 ### Native sprites at the screen edge (P195, 2026-12-04)
 
 A fighter walked to the left wall broke up in the native fight. flTransSS adds the GS drawing offset (flPs2State+0x384 and +0x388) to every tile corner, and `draw_tile` in port/shims/host_ss.c culls a tile whose sum leaves 0..0xFFFF. Retail `flInitialize` sets the offset to 0x800 - width/2 and 0x800 - height/2 (0x1350D8/0x1350E4); the port's `flInitialize` (port/shims/host_render.c) left it 0, so every tile crossing the left or top edge vanished. It now sets both, and port/tests/test_host_ss.c draws a sprite across the left edge (fails without the fix). The P68 trace and paritytest are unchanged; the user confirmed the wall in a windowed run. Native and recomp fight frames still differ along sprite edges everywhere (about 34k pixels, present before the wall; tracked on P154).

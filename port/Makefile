@@ -44,7 +44,7 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz $(BUILD)/test_pad_script
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
@@ -58,6 +58,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_host_parse
 	./$(BUILD)/test_host_iso
 	./$(BUILD)/test_hal_rtz
+	./$(BUILD)/test_pad_script
 	$(PY) tools/test_rule_hooks.py
 	$(MAKE) wasmtest
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
@@ -98,6 +99,10 @@ parsetest: $(BUILD)/test_host_parse
 	./$(BUILD)/test_host_parse
 
 $(BUILD)/test_host_parse: tests/test_host_parse.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# P209: pad script writer and parser round trip
+$(BUILD)/test_pad_script: tests/test_pad_script.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 $(BUILD)/test_host_pad: tests/test_host_pad.c $(BUILD)/libport_shims.a
@@ -216,7 +221,7 @@ clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs savetest playertest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs savetest playertest padrecordtest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -411,6 +416,11 @@ parityfight: bootslice-native
 # (tools/save_roundtrip.sh; needs the disc image and a built $(NATIVE_BOOT)/boot_slice).
 savetest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/save_roundtrip.sh
+
+# P209: PORT_PAD_RECORD: the P68 script recorded through the live input path replays to the same state trace
+# (tools/pad_record_test.sh; WINDOWED=1 records in a window). Needs the disc folder and a built $(NATIVE_BOOT)/boot_slice.
+padrecordtest:
+	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/pad_record_test.sh
 
 # P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless
 playertest:
