@@ -31,14 +31,28 @@ class Apply(unittest.TestCase):
         self.assertEqual(m["harness"]["handlers"], {"2/40": [{"fn": "pl10_sp44", "addr": "0x1fc9c0"}],
                                                     "2/37": [{"fn": "pl10_sp44", "addr": "0x1fc9c0"}]})
 
-    def test_unchained_or_flagged_side_kept(self):
+    def test_own_animation_and_kept_sides(self):  # D78: no chain but other timing = own animation, code-driven
         d = self.doc()
         H.apply(d, self.measured(chain=[]))
         m = d["characters"][0]["moves"][0]
+        self.assertEqual(m["harness"]["why"], {"hit": "chain", "block": "own animation"})
+        d = self.doc()
+        H.apply(d, self.measured(chain=[], startup=5, active=4, total=28))   # block equals the disc numbers
+        m = d["characters"][0]["moves"][0]
         self.assertEqual((m["harness"]["sides"], m["adv_block"]), (["hit"], 0))
         d = self.doc()
+        H.apply(d, self.measured(chain=None))   # no log: nothing to say about that side
+        self.assertEqual(d["characters"][0]["moves"][0]["harness"]["sides"], ["hit"])
+
+    def test_advantage_only(self):  # timing equal, advantage outside the export's set -> adv_<side>_harness
+        d = self.doc()
+        meas = self.measured(startup=5, active=4, total=28, advantage=-3, chain=[])
+        meas["characters"][0]["moves"][0]["hit"] = {"reason": "not started"}
+        self.assertEqual(H.apply(d, meas, lambda m, side: {m["adv_" + side]}), 0)
+        self.assertEqual(d["characters"][0]["moves"][0]["adv_block_harness"], -3)
+        d = self.doc()
         meas = self.measured(reason="not guarded")
-        meas["characters"][0]["moves"][0]["hit"]["chain"] = []
+        meas["characters"][0]["moves"][0]["hit"]["chain"] = None   # no log
         self.assertEqual(H.apply(d, meas), 0)
         self.assertNotIn("harness", d["characters"][0]["moves"][0])
 
