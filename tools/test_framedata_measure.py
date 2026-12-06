@@ -110,13 +110,18 @@ class ChainReasons(unittest.TestCase):
         self.assertEqual(m[1]['block']['reason'], 'played inside 2/34 (its chain on hit; measured there)')
         self.assertEqual(m[2]['hit']['reason'], 'move never set')
 
+    def test_p2_attacks(self):  # D82: guard cancel (forward + MP+MK in blockstun) and counters
+        gc = plan({'kind': 2, 'no': 57, 'input': '6PK'}, 10)
+        self.assertEqual(gc, ('4*w,4*13,6+MP+MK|5*4,5+LP', 'close', False))
+        self.assertEqual(plan({'kind': 2, 'no': 55, 'input': '22KK'}, 45)[0], '2*2,5*2,2+LK+MK|5*6,2+LK')
+
     def test_never_set(self):  # D72: the table's reason, else the measured move the same input plays
         from framedata_measure import chain_reasons
-        r = {'id': 10, 'moves': [{'kind': 2, 'no': 57, 'input': '6PK', 'hit': {'reason': 'move never set'}},
+        r = {'id': 44, 'moves': [{'kind': 2, 'no': 35, 'input': 'j.214214K', 'hit': {'reason': 'move never set'}},
                                  {'kind': 2, 'no': 90, 'input': '214P', 'hit': {'reason': 'move never set'}},
                                  {'kind': 2, 'no': 91, 'input': '214P', 'hit': {'startup': 9}}]}
         m = chain_reasons(r)['moves']
-        self.assertTrue(m[0]['hit']['reason'].startswith('move never set: guard cancel'))
+        self.assertTrue(m[0]['hit']['reason'].startswith('move never set: ranbu catch'))
         self.assertEqual(m[1]['hit']['reason'], 'move never set: 214P plays 2/91 here (another branch of its handler)')
 
 

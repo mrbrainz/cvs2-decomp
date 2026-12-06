@@ -91,7 +91,9 @@ def tokens(inp, st):
 # D80: moves set by a press after their parent's input starts: (char id, kind, no) -> (parent input, its strength,
 # follow-up tokens appended to the parent's, gap). Probed on the harness (try/scratch/d80 probe.py).
 _RAVE_CYCLE = ''.join(',5*2,5+' + b for _ in range(14) for b in ('LP', 'LK', 'MP', 'MK', 'HP', 'HK'))
-# (input, strength, follow-up tokens, gap[, tokens before the input])
+_GC = [(5, 46), (10, 57), (10, 58), (11, 0), (14, 49), (19, 94), (26, 79), (27, 59), (29, 79), (29, 80), (35, 41),
+       (39, 37), (47, 44)]
+# (input ('' = none), strength, follow-up tokens, gap[, tokens before the input])
 FOLLOWUP = {
     # Vega Red Impact ([4]646P): the [4] charge walks P1 back (x 310 -> 122) and the grab whiffs from ~230; charged
     # in down-back it grabs at every gap and plays 2/39 (pl08_sp93, hit_flag > 0)
@@ -115,6 +117,15 @@ FOLLOWUP = {
     # cycling all six buttons every 3 frames plays all eight parts (2/32-39, 2/69-76)
     **{(c, 2, n): ('632146LK', 0, _RAVE_CYCLE, 'close') for c, r in ((22, range(32, 40)), (41, range(69, 77)))
        for n in r},
+    # D82, P2 attacks ('|' = P2's pad, fd_harness.c). Guard cancels: cmd_gc_check needs forward + a fresh MP+MK (BTN_MM)
+    # in blockstun. P1 holds back until it guards P2's LP, then cancels 13 flips on: P2 is neutral again, so the cancel
+    # is no counter hit and P2 can guard it
+    **{(c, 2, n): ('', 0, '4*w,4*13,6+MP+MK|5*4,5+LP', 'close') for c, n in _GC},
+    # Counters (src/dm.c, DEF_ATTR_CNTR_*): Geese's low atemi and Shin Akuma's 22KK (2/53, attribute 18: the caught
+    # attack's step++ starts the drop 2/54, 2/55) catch a low LK; Todoh's singan catches an LP after its super freeze
+    (22, 2, 8): ('63214P', 2, '|5*14,2+LK', 'close'),
+    (45, 2, 55): ('22KK', 0, '|5*6,2+LK', 'close'),
+    **{(40, 2, 28 + s): ('2363214P', s, '|5*80,5+LP', 'close') for s in range(3)},
 }
 
 
@@ -122,7 +133,7 @@ def plan(m, cid=None):
     """(input, dist, jump) for a move the harness can start, or a reason string. cid: the character (FOLLOWUP)."""
     f = FOLLOWUP.get((cid, m['kind'], m['no']))
     if f:
-        return (f[4] if len(f) > 4 else '') + tokens(f[0], f[1]) + f[2], f[3], False
+        return (f[4] if len(f) > 4 else '') + (tokens(f[0], f[1]) if f[0] else '') + f[2], f[3], False
     if m.get('alias_of') is not None:
         return 'alias of %s (same frame data)' % m['alias_of']
     if m['kind'] == 'proj':
@@ -454,25 +465,11 @@ def rescore(prev, chars, work):
 
 
 # D72: why each move with no measured sibling of its input is never set in the harness (all single-motion presses
-# from neutral against a standing dummy). Evidence is the handler in src/plNN*.c; UNVERIFIED where the condition
-# is read but not confirmed as the cause.
-_GC = 'guard cancel: 6PK only works in blockstun, the harness starts every move from neutral'
+# from neutral against a standing dummy). Evidence is the handler in src/plNN*.c.
 NEVER_SET = {
-    **{k: _GC for k in [(5, 2, 46), (10, 2, 57), (10, 2, 58), (11, 2, 0), (14, 2, 49), (19, 2, 94), (26, 2, 79),
-                        (27, 2, 59), (29, 2, 79), (29, 2, 80), (35, 2, 41), (39, 2, 37), (47, 2, 44)]},
-    (22, 2, 8): 'atemi (counter, pl16_sp13): only set when P2 attacks into it; the dummy does not attack',
-    # D80: Todoh's singan is a counter: pl28_sp52 waits frm_time 20/30/40 by strength, sp53 returns to neutral;
-    # the catch (sp54, sp56 after ef_sp_gr_hit_set) only runs when P2 attacks into the wait
-    **{(40, 2, n): 'counter catch (pl28_sp54 / sp56 after ef_sp_gr_hit_set): only set when P2 attacks into '
-                   'the pl28_sp52 wait; the dummy does not attack' for n in (28, 29, 30)},
     # D80: ranbu is an air super (j.214214K); measured on hit
     (44, 2, 35): 'ranbu catch (pl2c_sp93, hit_flag == 1 -> ok_catch): hit only; on block (hit_flag < 0) it '
                  'bounces off as 2/33',
-    # D79 (Shin Akuma: harness unlock PORT_FD_UNLOCK); D81 found the cause
-    (45, 2, 55): 'Tenma Shurettou drop landing (pl2d_sp0e3; table pl2d_sp0e_tbl 0x391AB0: sp0e0, pl_suki_move, '
-                 'sp0e2, sp0e3, pl_suki_move): 22KK (cmd_22k_check + cmd_KKK_check, special 0xE) plays the teleport '
-                 '2/53; pl_suki_move only returns to neutral, so step 2 (the drop 2/54, then 2/55) needs a write no '
-                 'code on this path makes (UNVERIFIED what sets it)',
 }
 
 

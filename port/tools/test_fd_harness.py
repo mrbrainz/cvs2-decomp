@@ -26,6 +26,7 @@ class Encode(unittest.TestCase):
         self.assertEqual(fd.encode('5+HP'), '800')
         self.assertEqual(fd.encode('6*3,5+0x8000'), '20x3,8000')
         self.assertEqual(fd.encode('5*35,5+LP'), '00x35,8000')   # not '0x35' (strtoul base 16 reads it as 0x35)
+        self.assertEqual(fd.encode('4*w,6+MP+MK|5*4,5+LP'), '80xw,3020|00x4,8000')   # D82: until hit, P2's pad
 
 
 class Select(unittest.TestCase):
