@@ -1211,5 +1211,25 @@
   "done_when": "All 56 trip sides equal the export against Kyo after --rescore; the model covers all 48 defenders with its code evidence in docs/chardata.md; tests pass.",
   "origin": "D73 split, user 2026-12-06.",
   "note": "2026-12-06 (6a8e216f, 14c4bf98): the trip is not a separate routine: dm_ashi 0x26D0C0 calls dm_down 0x26D0D0, the pl_dm40..45 chain knockdown_exit already models (the pl_dm1x reading came from routine bytes 1/1/1 = pl_move1_move, not damage1); only the first anim (damage_tbl[14]) differs. KNOCKDOWN_187 gains 0x0E: all 56 trip sides equal (hit adv 832 -> 888 of 1,106, none worse), 121 moves change; original MIPS agrees for 5 launch values x 48 defenders (240/240, try/scratch/d76/trip_check.py)."
+ },
+ {
+  "id": "D77",
+  "order": 230,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D76"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Harness vs export triage (D73))",
+   "src/dm.c dm_set_tobi, dm_set_down, dm_set_hbokki, dm_set_fdown, dm_set_guru, dm_set_sleep"
+  ],
+  "title": "Advantage after the other launch and knockdown reactions (ATKBOX+0x0D 12/13/16/21/26/30)",
+  "description": "37 hit sides differ because the export has no model for these reactions and gives a hitstun advantage: 0x0D 12 dm_set_tobi, 13 dm_set_down (Honda f+HK, Vega f+HK, Kyo f+HP and other command normals), 16 dm_set_hbokki, 21 dm_set_fdown (Mai Ryuuenbu, Kagerou), 26 dm_set_guru, 30 dm_set_sleep (Yamazaki). Trace each reaction's defender routine and add exit models, reusing D76's approach (D76: check pl_dm_init0_jmp__2264[kind] first; dm_ashi turned out to be dm_down, so the existing knockdown_exit applied; dm_down0 also sets 0x186 = 4, dm_tobi sets 3 before dm_down_init). Multi-hit Shoryuken-type moves whose later hit knocks down (Akuma, Evil Ryu, Ken, Sagat, Rugal) may resolve here too; re-check them after.",
+  "done_when": "Each reaction kind has a model with code evidence or a recorded reason it stays unmodelled; the 37 sides equal the export after --rescore or are explained in docs/chardata.md; tests pass.",
+  "origin": "D73 split, user 2026-12-06.",
+  "note": "2026-12-06 (8634bdf9): pl_dm_init0_jmp__2264 by def+0x187: 13 dm_down0 (first anim dm_down0_tbl[launch] while launch <= 0xF), 21 dm_dfire, 26 dm_guru run the pl_dm40..45 chain (KNOCKDOWN_187 entries); 12 dm_set_tobi goes to dm_set_down when ATKBOX+0x13 != 0 (all measured cases), else dm_tobi (0x186 = 3, pl_dm30/31: lands on its feet, 4 boxes); 30 dm_sleep (pl_dm70/71 then pl_dm44/45; no quick rise or +15); down_timer wraps as s8 (ground time 126). 16/17 hbokki/bbokki are hitstun and need no model (reason in docs/chardata.md). Original MIPS: 5,376/5,376 (kind, launch, ground time) x 48 defenders plus tobi 2,928/2,928 (try/scratch/d77/react_check.py). 29 hit sides now equal, none worse: hit advantage 888 -> 917 of 1,106; 432 moves change advantage/knockdown fields only. Left: 2 sides where a later box connected (check offers only the first knockdown box against Kyo) and 11 multi-hit knockdowns whose later hits land on an airborne defender (Ken, Sagat, Rugal, Ryo, Mai Kagerou H, Athena f+MK, Orochi Iori super, Terry Crack Shoot H): added to D78."
  }
 ];
