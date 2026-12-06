@@ -204,7 +204,21 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   the PS2 object (`$a0` is the first parameter at the call): `pl15` `sp8_rate_sub` -> `pl_jump_sub`, `pl_266FC0`
   `dm_kuzure` -> `dm_chr_dir_set`, `exbs` `exbs_set_move07` -> `comn_dead_ck`, `Push_work`. The same IR scan
   (calls passing more arguments than their adapter takes) leaves only callees that take fewer, plus `sprintf` in
-  `Replay_record` / `Dc13_result_set` (variadic: arguments past the third are dropped; not fixed here).
+  `Replay_record` / `Dc13_result_set` (variadic: arguments past the third are dropped; P212, next).
+- **Undeclared variadic calls (P212, 2026-12-06).** Under wasm32 a variadic call passes its fixed arguments and one
+  pointer to a buffer of the rest, so an adapter for a *declared* variadic call loses nothing: svm.c
+  `Dc13_result_set` declares `void sprintf(s8 *, const char *, ...)`, and `sprintf__as_i32i32i32_void` forwards the
+  buffer pointer (only the return type is adapted). replay.c `Replay_record` calls sprintf undeclared: its 4 calls
+  passed 6-9 arguments directly and `sprintf__as_i32i32i32i32i32i32_i32` forwarded three. `live_args.py`
+  `variadic_protos()` now prepends the libc prototype (`HOST_VARIADIC`: sprintf, printf) to a TU that calls one
+  without declaring it (before `#line`, so line numbers stay). `port/tools/adapter_scan.py WASM_OUT` is the P211
+  scan, variadic-aware (a variadic call counts as fixed arguments + 1; exit 1 when a callee declared with `...`
+  anywhere in src/, or in `HOST_VARIADIC`, loses one): 495 calls drop arguments, none to a variadic callee. Replay
+  header in the native vs_replay_save card file equals the baseline's (`ULD=1000`, `RYURYUXXX011`, `KYOKYOXXX011`)
+  apart from the clock date and the 13th character of each team string: native `'1'`, baseline `0x02`. That
+  character is sprintf's 9th argument, an EABI 8-byte stack slot (replay.c.o +0x798 `lbu 0x28(ReplayWork)`, +0x84c
+  `sd $6, 0($sp)`); `b[0x28]` = `b[0x2B]` = 1 in both files, so `'1'` is the PS2 result and the baseline's byte is
+  the recomp's stack read (UNVERIFIED on PCSX2). The sweep does not hash ReplayWork, so it passes either way.
 - **Check against the recomp.** `PORT_TEX_DUMP=<prefix>` writes each entry created by the two calls above. Recomp
   probe RAM at flip 100 (`CVS2_PROBE_PNG_FLIP=100,600`, `CVS2_PROBE_RAMDUMP`): SysFont `0x3F25A8` = `0x10001`, a
   256x256 8-bit TIM2 (128-byte aligned) loaded by `CS_InitLoad` to `RAM_KEEP_WORK_START`, with a 256-colour CT32 CLUT.

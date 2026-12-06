@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_tus
 import hole_report
+import adapter_scan
 import live_args
 import wasm_fix
 import wasm_link
@@ -117,6 +118,23 @@ class Fix(unittest.TestCase):
         self.assertIn('pl_jump_sub(arg0);', out)
         self.assertIn('    g();', out)   # a float first parameter is in $f12, not $a0
         self.assertEqual([s[1] for s in sites], ['sp8_rate_sub'])
+
+    def test_undeclared_variadic_call_gets_a_prototype(self):  # P212: replay.c sprintf with 6 args, undeclared
+        src = 'void f(void) {\n    sprintf(buf, fmt, 1, 2, 3, 4);\n}\n'
+        self.assertIn('int sprintf(char *, const char *, ...);', live_args.variadic_protos(src))
+        self.assertEqual(live_args.variadic_protos('void sprintf(s8 *, const char *, ...);\n' + src), '')
+        out = live_args.native_copy(src, set(), 'replay', '/x/replay.c')
+        self.assertLess(out.index('int sprintf('), out.index('#line 1'))   # line numbers kept
+
+    def test_adapter_scan_flags_dropped_variadic_arguments(self):
+        fwd = adapter_scan.forwarded(
+            'int sprintf__as_i32i32i32i32_i32(int a0, int a1, int a2, int a3) { HIT("x"); return sprintf(a0, a1, a2); }\n'
+            'void sprintf__as_i32i32i32_void(int a0, int a1, int a2) { HIT("y"); sprintf(a0, a1, a2); }\n')
+        self.assertEqual(fwd['sprintf__as_i32i32i32i32_i32'], ('sprintf', 3))
+        ll = ('  %1 = call i32 @sprintf__as_i32i32i32i32_i32(ptr noundef @b, ptr noundef @f, i32 noundef %2, i32 1)\n'
+              '  call void (ptr, ptr, ...) @sprintf__as_i32i32i32_void(ptr noundef @b, ptr noundef @f, i32 1, i32 2)\n')
+        self.assertEqual(adapter_scan.scan([('replay.ee.ll', ll)], fwd),
+                         [('replay.ee.ll', 1, 'sprintf__as_i32i32i32i32_i32', 4, 3)])
 
     def test_block_declaration_is_not_a_call(self):
         src = 'void f(PLW *wk) {\n    extern s32 g();\n    g();\n}\n'

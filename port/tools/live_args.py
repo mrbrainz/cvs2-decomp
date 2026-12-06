@@ -406,6 +406,24 @@ def host_varargs(text):
         r'__builtin_va_start(*(__builtin_va_list *)&\1, \2);', text)
 
 
+# P212: variadic functions defined outside src/ (libc). Under wasm32 a variadic call passes its fixed arguments and
+# then one pointer to a buffer of the rest; an unprototyped call passes every argument directly, and wasm_link's
+# adapter for it forwarded only three (replay.c Replay_record called sprintf with 6, undeclared).
+HOST_VARIADIC = {
+    "sprintf": "int sprintf(char *, const char *, ...);",
+    "printf": "int printf(const char *, ...);",
+}
+
+
+def variadic_protos(text):
+    """Prototypes for the HOST_VARIADIC names this TU calls but never declares (prepended before #line)."""
+    out = []
+    for name, proto in HOST_VARIADIC.items():
+        if re.search(r'\b%s\s*\(' % name, text) and not any(m.group(1) == name for m in PROTO.finditer(text)):
+            out.append(proto + "  /* P212: undeclared variadic call */\n")
+    return "".join(out)
+
+
 HOST_PLW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "hostinc", "plw.h")
 
 
@@ -519,7 +537,8 @@ def native_copy(text, names, tu, path):
     text, _ = rewrite(trim_kr(text), names)
     text, _ = rewrite_indirect(text, header)
     text = pad_args(text, tu)
-    return (LIVE_DECL if "port_live_arg(" in text else "") + '#line 1 "%s"\n' % path + text
+    return ((LIVE_DECL if "port_live_arg(" in text else "") + variadic_protos(text)
+            + '#line 1 "%s"\n' % path + text)
 
 
 def main():
