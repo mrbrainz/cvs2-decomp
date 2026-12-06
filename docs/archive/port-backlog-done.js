@@ -2912,6 +2912,28 @@
   "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
  },
  {
+  "id": "P208",
+  "order": 78.78,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P209"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "git show d4da66e3:port/recomp/README.md \"Crash and freeze reports (P102)\"",
+   "git show d4da66e3:tools/recomp_report_replay.py",
+   "docs/native-port.md \"Native player config and reports (P160)\"",
+   "port/tools/wasm_host_player.c"
+  ],
+  "title": "Native crash reports carry pad input, start saves and last frame, with a replay tool",
+  "description": "P160 native reports hold report.txt and game.ini only. The recomp's also held the session's pad script from boot, the cards as they were at start and the last frame, and tools/recomp_report_replay.py replayed a report to the same failure. Add to native reports: the pad script (P209's recording), a copy of the save files at start, the last presented frame as PNG and a game.log tail; and a replay tool that boots the native game headless with them and compares kind and frame.",
+  "done_when": "PORT_FORCE_FAIL=trap@N and freeze@N with live input give reports holding pad.txt (sticks.txt when a stick moved), the start saves and last_frame.png; the replay tool reproduces kind and frame twice; playertest covers it.",
+  "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp). 2026-12-06: Done (28a1db0a). Input is always recorded in memory in player mode, sticks live and recorded; port/tools/report_replay.py replays through the live path (PORT_PAD_REPLAY), unpaced. playertest replays trap@1400 and freeze@1300 twice each to the same kind, frame, input and picture; windowed trap and freeze checked by hand. Limits: plugins are not copied into a report (plugins.json is; the tool reads the player's plugins folder or --plugins), nor the card folders of PORT_SAVE_FLOW=card.",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+ },
+ {
   "id": "P209",
   "order": 78.79,
   "phase": "Q11",
