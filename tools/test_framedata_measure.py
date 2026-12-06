@@ -32,6 +32,11 @@ class Plan(unittest.TestCase):
         self.assertIn('alias', plan(move(alias_of=3)))
         self.assertIn('projectile', plan(move(kind='proj')))
         self.assertIn('no decoded input', plan(move(input=None)))
+        # D80: a follow-up press after the parent's input (Bison devil reverse M); D81: 22 gets a neutral
+        self.assertEqual(plan(move(kind=2, no=25, label='devil M', input='[2]8P'), 10), ('2*60,8+MP,5*12,5+LP', 'close', False))
+        from framedata_measure import tokens
+        self.assertEqual(tokens('22KK', 0), '2*2,5*2,2+LK+MK')
+        self.assertEqual(tokens('j.236P', 0), '9,5*6,2*2,3*2,6+LP')
         self.assertIn('pause', plan(move(input='Start')))
 
     def test_measured_net_of_freeze(self):
@@ -107,11 +112,11 @@ class ChainReasons(unittest.TestCase):
 
     def test_never_set(self):  # D72: the table's reason, else the measured move the same input plays
         from framedata_measure import chain_reasons
-        r = {'id': 10, 'moves': [{'kind': 2, 'no': 24, 'input': '[2]8P', 'hit': {'reason': 'move never set'}},
+        r = {'id': 10, 'moves': [{'kind': 2, 'no': 57, 'input': '6PK', 'hit': {'reason': 'move never set'}},
                                  {'kind': 2, 'no': 90, 'input': '214P', 'hit': {'reason': 'move never set'}},
                                  {'kind': 2, 'no': 91, 'input': '214P', 'hit': {'startup': 9}}]}
         m = chain_reasons(r)['moves']
-        self.assertTrue(m[0]['hit']['reason'].startswith('move never set: devil reverse dive: pl0a_sp072'))
+        self.assertTrue(m[0]['hit']['reason'].startswith('move never set: guard cancel'))
         self.assertEqual(m[1]['hit']['reason'], 'move never set: 214P plays 2/91 here (another branch of its handler)')
 
 

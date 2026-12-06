@@ -573,6 +573,39 @@ export 1,914 → 1,926, adv = export 1,206/1,284 → 1,217/1,302; block measured
 Kim's Heavenly Phoenix Kick, Yuri 2/74 and God Rugal 2/77 take the harness length (Dark Smash: the dive and landing
 2/33 after the frame list's end).
 
+### Follow-ups, Deadly Raves and air supers measured (D80, 2026-12-06)
+**Follow-up inputs.** `FOLLOWUP` in tools/framedata_measure.py gives a move its own input: (input, strength,
+tokens pressed after it, gap[, tokens before it]); `plan(m, cid)` uses it before the export input. Each was found
+with a probe (try/scratch/d80/probe.py: the kind-2/3 animations P1 plays per candidate input):
+- Bison devil reverse 2/24-26: `[2]8P`, any punch 12 flips on (`pl0a_sp072`); the stomp keeps the dive's strength.
+- Akuma hyakki 2/63-65: `623K`, a punch while falling (`pl0d_sp0e3` -> `pl0d_sp0e_p_check`), window 26-38 flips.
+- Maki Tesshinhou 2/45, 2/48: `236236K`, a kick 60-80 flips on (`pl24_sp74` / `sp75`).
+- Rolento delta 2/28-30: `214P`, LP / MP / HP 8-14 flips on (`pl2f_sp7_atck_set`).
+- Nakoruru Mamahaha ride 2/28, 29, 31, 32: `214K`, then LP / MP / LK / MK 24-32 flips on (`pl1e_sp63`).
+  `com_tukamaru` (src/pl1e.c) also needs PLW+0x3C9 set, still clear at fight start, so these wait 120 flips first.
+  Their totals run until she is back to neutral (about 375 flips, ride included).
+- Vega Red Impact 2/38-39: charged in down-back (`[1]646P`); the `[4]` charge walks P1 back out of grab range.
+- Deadly Rave (Geese 2/32-39 `pl16_sp75`, Rock 2/69-76 `pl29_sp85`): `632146LK` (`lk_sp_ck`), and after the dash
+  hits (2/31, 2/68) each part needs a fresh press (`lever_trg ==`) of the next `dead_sw_t` 0x38ED20 /
+  `rave_sw_tbl` 0x391070 entry (LP LP LK LK MP MK HP HK) while the frame's `frm_02` is set (`com_dead_sw`).
+  Cycling all six buttons every 3 flips plays all eight parts. Each part's harness total runs to the end
+  of the rave (the last part, 2/39, equals the disc: 7/4/25).
+
+**Labels** (`tools/fd_labels.py`): a button-group check after `pl_special_set` only picks a variant, so the input
+ignores it (Yun tora 214P, not 214PP). `lk_sp_ck` / `hp_sp_ck` join `BTN_GROUP` (Deadly Rave 632146LK, finisher
+214HP). A checker that calls `pl_sp_ok_ck2` (0x297D80) or `super_ok_ck2` (0x297C50) and not their ground forms is
+air-only (Athena arrow j.214K and j.236236K, Yun ranbu j.214214K; Ken's senpu calls both, so it stays 214K).
+Dhalsim's even standing normals are `back X` (`pl05_nml_p00` / `k00` pick the even slot on +0x206 & 8).
+
+**Confirmed reasons left** (`NEVER_SET`): guard cancels (6PK only in blockstun) and counters (Geese atemi
+`pl16_sp13`, Todoh's catch `pl28_sp54` / `sp56` after the `pl28_sp52` wait) need P2 to attack, which the harness
+cannot do. Yun 2/35 on block: `pl2c_sp93` bounces off (hit_flag < 0, 2/33) and the catch runs only on hit.
+Shin Akuma 2/55 is still UNVERIFIED (step 2 of `pl2d_sp0e` is never written on the 22KK path).
+
+Results (`framedata_measure --redo --chars 5,8,10,13,22,30,36,38,41,44,47`, then `--redo --chars 30` for the
+wait; old and new rescored against the same `--harness` export): hit measured 1,938 -> 1,979, block 1,291 -> 1,329,
+none worse (try/scratch/d77/worse.py). The `--harness` export takes harness timing for 349 moves (was 315).
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.

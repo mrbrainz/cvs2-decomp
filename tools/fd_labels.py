@@ -90,6 +90,11 @@ def char_labels(ch):
                 # air-only checker: lb +0x157 then beqz to the fail path (com_jsenpu_ck, cmd_jdsmash_ck)
                 gate = re.search(r"\blbu?\s+\$(\w+), 0x157\(\$\w+\)\n(?:.*\n){0,2}?.*\b(beqz|bnez)\s+\$\1,", text)
                 air = bool(gate and gate.group(2) == "beqz")
+                # D80: super_ok_ck2 0x297C50 and pl_sp_ok_ck2 0x297D80 return 0 unless +0x157 is set (Yun
+                # cmd_sp_ranbu_ck, Athena cmd_sp_arrow_ck / cmd_arrow_ck, the air tatsus and air fireballs)
+                # air-only when it calls no ground check too (Ken cmd_senpu_ck calls both: 214K works standing)
+                fns = {re.sub(r"_[0-9A-F]{8}$", "", c) for c in re.findall(r"\bjal\s+(\w+)", text)}
+                air = air or (bool(fns & {"super_ok_ck2", "pl_sp_ok_ck2"}) and not fns & {"super_ok_ck", "pl_sp_ok_ck"})
                 sp_air[v] = air if v not in sp_air else (sp_air[v] and air)
     # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
     handler_ids = {}
@@ -266,7 +271,9 @@ SEQ_BTN = ((0x100, "LP"), (0x200, "MP"), (0x400, "HP"), (0x010, "LK"), (0x020, "
 
 # button groups in cmd.c: cmd_PP/PPP_check accept any two punches (0x300/0x500/0x600 on PLW+0x4FE),
 # cmd_KK/KKK_check any two kicks; PPP/KKK differ from PP/KK only in their work buffer
-BTN_GROUP = {"cmd_PP_check": "PP", "cmd_PPP_check": "PP", "cmd_KK_check": "KK", "cmd_KKK_check": "KK"}
+BTN_GROUP = {"cmd_PP_check": "PP", "cmd_PPP_check": "PP", "cmd_KK_check": "KK", "cmd_KKK_check": "KK",
+             # D80: one fixed button, +0x4FE & 0x10 / 0x400 (Geese com_dead / com_dead_sw, Rock cmd_sp_rave_ck / _ck2)
+             "lk_sp_ck": "LK", "hp_sp_ck": "HP"}
 
 
 FIXED_INPUT = {"cmd_start_check": ("", "Start"),        # PLW+0x504 & 0x8000 (taunt)
@@ -350,7 +357,12 @@ def checker_input(path):
     button-group check right after it replaces the motion's button (cmd_ashura_f_ck: 623 + PP)."""
     with open(path) as f:
         calls_ = [re.sub(r"_[0-9A-F]{8}$", "", c) for c in re.findall(r"\bjal\s+(\w+)", f.read())]
-    calls_ = [c for c in calls_ if c.endswith("_check")]
+    # D80: a button-group check after pl_special_set only picks a variant (Yun cmd_tora_ck: 214P sets timer 1,
+    # cmd_PP_check clears it to 0 when it fails, and pl2c_sp30 plays 2/0x12 + strength at timer 0, 2/0x15 at 1)
+    if "pl_special_set" in calls_:
+        i = calls_.index("pl_special_set")
+        calls_ = calls_[:i] + [c for c in calls_[i:] if c not in BTN_GROUP]
+    calls_ = [c for c in calls_ if c.endswith("_check") or c in BTN_GROUP]
     alts, k = [], 0
     while k < len(calls_):
         c = calls_[k]
@@ -700,8 +712,11 @@ NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j."
 # pl05_sit_p00 / pl05_sit_k00 pick NML_ANIM_CROUCH_* (12-17) only while lever_act & 8 (back) and otherwise 0x1E-0x23
 # (30-35; the kicks are slides that pl05_sit_k02 ends in 36-38); pl05_jatck_set picks 18-29 only with back held and
 # otherwise adds 0x15 (39-50). The harness saw it (try/fd_measure 05_hit_0: 1LP plays 3/12, 2LP 3/30, nj.LP 3/39).
+# D80: the standing normals too: pl05_nml_p00 / pl05_nml_k00 pick the even slot (0-10, NML's "close") only while
+# +0x206 & 8 (back held) and the odd one otherwise, at any range (no distance test), so 5MK never played 3/8.
 NML_CHAR = {5: {}}
 for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
+    NML_CHAR[5][2 * i] = (f"back {b} [pl05_nml_{b[1].lower()}00]", "4" + b)
     NML_CHAR[5][12 + i] = (f"back crouch {b} [pl05_sit_{b[1].lower()}00]", "1" + b)
     NML_CHAR[5][18 + i] = (f"neutral jump back+{b} [pl05_jatck_set]", "nj.4" + b)
     NML_CHAR[5][24 + i] = (f"diagonal jump back+{b} [pl05_jatck_set]", "j.4" + b)
