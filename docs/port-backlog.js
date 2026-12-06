@@ -760,53 +760,6 @@
     "origin": "Split from P16 after mvc2-psp comparison (2026-12-02)"
    },
    {
-    "id": "P18",
-    "order": 85,
-    "phase": "Q7",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P14",
-     "P15",
-     "P19",
-     "P23",
-     "P165"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/include/port_hal.h",
-     "docs/native-port.md Native frames on the host renderer (P165)",
-     "port/FLIB.md Render state, Draw path"
-    ],
-    "title": "PSP: sceGu 2D backend, 480x272 fit/stretch scaling, blend/Z rules and region-clamp tiles",
-    "description": "Implement the PSP sceGu renderer (PortHalGpu / r_gu.c from ~/Sites/mvc2-psp, calling >4-arg sceGu* entry points through psp_gu_shim.c EABI wrappers and writing an uncached GU_DIRECT display list). Scale virtual 640x448 coordinates directly into 480x272 (screen=stretch 480x272 default, screen=fit 4:3 362x272 pillarboxed, color=32|16 dithered GU_PSM_5650). Reproduce CvS2's exact flClear semantics (P165: mode 0 clears Z only, mode 1 clears colour+Z), 16-bit GS Z direction (0 far .. 65535 near, GU_GEQUAL), GS ALPHA modes (0x44 standard alpha, 0x48/0x29 additive, GU_FIX fixed alpha, ATST NOTEQUAL 0), and flTransSS sub-tile REGION_CLAMP (P167: half-texel UV inset or point sampling on 128x128 16-tile T4 pages so neighbouring fighter tiles never bleed under GU_LINEAR).",
-    "done_when": "test_host_gfx / test_host_hal 2D cases pass; CRI logo, memory-card box, FontPut/nfDisp_Sprite text, menus, HUD and 2D fighters render cleanly at 480x272 (stretch and fit) in PPSSPP with no tile-edge bleed or flClear overwrites.",
-    "note": "2026-12-02: updated with P165 flClear Z-only rule, P167 REGION_CLAMP tile seams, and mvc2-psp r_gu.c / psp_gu_shim.c direct 480x272 + color=16 architecture.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P21",
-    "order": 86,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P05",
-     "P16",
-     "P155"
-    ],
-    "row": "Port / Audio",
-    "read": [
-     "port/shims/host_snd.c",
-     "docs/native-port.md sections 4 and 5"
-    ],
-    "title": "PSP: Streaming ADX BGM, lazy-ADPCM VAG voice/SE mixer and sceAudio output",
-    "description": "Adapt host_snd.c + P155's C sd*N/ADXT_* bindings for PSP using ~/Sites/mvc2-psp's psp_audio_hw.c, audio_psp.c, mix_psp.c and vag_psp.c. Replace host_snd.c's whole-file port_adx_decode calloc (up to 14.8 MB PCM for a single AFS00 track) with streaming 18-byte ADX block decode from a small sector ring buffer, and replace upfront port_pack_vag PCM expansion (~3.5x RAM) with lazy in-place SPU2 VAG 16-byte block decoding inside a fixed-point linear-interpolating mixer on a dedicated sceAudioOutputPannedBlocking thread (calling psp_fpu_init() on thread start). Compute dB gains via expf / o32 libm (avoiding PSPSDK newlib's powf -> NaN hardware bug, mvc2-psp P124) and apply a -2.5 dBFS soft-knee limiter (mvc2-psp P125, verified via PCM_CAPTURE).",
-    "done_when": "sndtest and setest pass; BGM loops seamlessly without whole-track PCM allocation (<256 KB stream RAM), announcer/fighter VAG voices and SE play with 0 underruns and 0 clipped samples in PCM_CAPTURE during a 3v3 fight.",
-    "note": "2026-12-02: updated to fix host_snd.c's 14.8 MB whole-track ADX decode + 3.5x VAG PCM RAM blowups and incorporate mvc2-psp P53/P92/P124/P125 fixes.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P20",
     "order": 87,
     "phase": "Q7",
@@ -1127,6 +1080,7 @@
    "P175",
    "P176",
    "P177",
+   "P18",
    "P184",
    "P185",
    "P186",
@@ -1148,6 +1102,7 @@
    "P207",
    "P208",
    "P209",
+   "P21",
    "P211",
    "P212",
    "P23",
