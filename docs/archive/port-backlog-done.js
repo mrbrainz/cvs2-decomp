@@ -2691,6 +2691,27 @@
   "origin": "User 2026-12-05: remove the recomp."
  },
  {
+  "id": "P204",
+  "order": 78.715,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "tools/build_game.py",
+   "tools/test_build_game.py",
+   "port/Makefile (bootslice-native, app)",
+   "port/tools/make_app.sh",
+   "NOTES.md (build, splat)"
+  ],
+  "title": "Build the native game from the user's ISO in one command",
+  "description": "tools/build_game.py --iso builds only the recomp player (PS2Recomp regen + recomp_build.py); the native game needs disc/ extracted, splat, ninja, make -C port bootslice-native and make -C port app run by hand. Make build_game.py build the native game instead: vendor check (no PS2Recomp), extract the ISO with bsdtar as today, check the ELF hashes (move the expected SHA-256 out of port/recomp/disc_image.cpp into build_game.py or config/, since P202 deletes it), split, ninja, bootslice-native and the macOS app, printing the runnable path. Must close before P202 (user 2026-12-06): removing the recomp would otherwise leave players no one-command build.",
+  "done_when": "From a checkout with no disc/, asm/ or build/ and no PS2Recomp, python3 tools/build_game.py --iso PATH ends with a runnable native game (and CvS2.app on macOS) and a second run skips done steps; test_build_game.py covers the native steps; nothing reads port/recomp.",
+  "note": "2026-12-06: tools/build_game.py now builds the native game: setup check (venv/splat, submodules, MWCC + wibo, mipsel binutils, ninja, Emscripten, wabt, clang, SDL3, bsdtar, tauri-cli unless --no-app; no PS2Recomp), ISO extraction and ELF check (SHA-256 now ELF_SHA256 in the script, SHA-1 from config/cvs2.yaml; nothing reads port/recomp), configure.py + ninja (check OK), make -C port bootslice-native into port/build/game/{wasm,native}, then make -C port app on macOS. The native step is skipped while the game is newer than src/, include/, config/, port/{shims,tools,game,include} and the build map's content hash equals the stamp (configure.py rewrites the linker script, so ninja relinks every run). port/Makefile quotes the bootslice-wasm/-native paths (a path with a space split them). Verified from a fresh clone in a folder with a space, with only the compiler, wibo, venv and submodules added: ISO extracted 39 files, splat + ninja check OK in about 2.5 min, native game about 3 min, CvS2.app built; second run 3 s. That binary: make -C port playertest OK; strict P68 against try/parity_baseline/p68 13,000/13,000 fields, 74 sound requests and 5 BGM starts equal. test_build_game.py (14 tests incl. staleness) and make -C port test pass. Commit 6b130c99. Limits: parity_check.sh and other port/tools scripts still break on paths with spaces (only the build path was fixed); recomp_regen's hide_relocations test stays in test_build_game.py until P202 removes it.",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+ },
+ {
   "id": "P190",
   "order": 78.72,
   "phase": "Q11",
