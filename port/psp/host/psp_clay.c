@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port_gfx.h"
+#include "psp_gu_mesh.h"
+
+extern int port_psp_fast_boot;
 
 extern unsigned char flMATERIAL[32][0x4C];
 int flPS2GetSystemMemoryHandle(int size, int type);
@@ -169,6 +172,7 @@ unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
 int flReleaseClayHandle(unsigned h) {
     FLClay *c = port_clay(h);
     if (!c) return 0;
+    psp_gu_mesh_release(c);
     if (c->mem) flPS2ReleaseSystemMemory(c->mem);
     free(c);
     clay[h - 1] = 0;
@@ -192,7 +196,7 @@ int flExecuteClay(unsigned h) {
         clay_materials(c);
     }
     if (c->ntex) flReloadTexture(c->ntex, c->tex);
-    /* P14 headless: software 3D rasterisation is skipped; P20 adds PSP GU draw here. */
+    if (!port_psp_fast_boot) psp_gu_mesh_execute(c);
     flMATRIXFLAG = 0;
     return 1;
 }
