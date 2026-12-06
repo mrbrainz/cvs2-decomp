@@ -47,6 +47,9 @@ try/**/*.s
 # decomp-permuter debug mode writes ./debug_source.c (cwd = repo root, tools/permute.py)
 /debug_source.c
 
+# the native player's saves and game.ini when run from the repo root (port/tools/wasm_host_player.c)
+/save/
+
 # R148 Tauri dashboard build output
 tools/dashboard-tauri/target/
 tools/dashboard-tauri/app/icons/
