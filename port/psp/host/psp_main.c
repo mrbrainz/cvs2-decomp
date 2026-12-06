@@ -10,6 +10,8 @@
 #include "port_guest_main.h"
 #include "port_pad.h"
 #include "psp_entry.h"
+#include "psp_fpu.h"
+#include "psp_disc.h"
 #include "psp_mem.h"
 #include "psp_memprofile.h"
 
@@ -250,9 +252,10 @@ int cvs2_psp_run(void) {
     char def_elf[256], def_disc[256], def_save[256];
     const char *const *u;
 
-    init_fpu();
+    psp_fpu_init();
     atexit(on_atexit);
     load_env(gd);
+    psp_disc_open();
     load_pad_script();
     psp_mem_profile();
 

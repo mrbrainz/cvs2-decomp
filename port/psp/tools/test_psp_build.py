@@ -92,9 +92,9 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
         self.assertEqual(body, 'int foo__as_f64_i32(double a0) { foo(a0); return 0; }')
 
     def test_exclude_shims_keeps_required_and_trims_desktop(self):
-        for trimmed in ('host_mem', 'host_clay', 'host_hal', 'host_hal_batch', 'host_fit', 'host_asset', 'host_padscript'):
+        for trimmed in ('host_mem', 'host_clay', 'host_iso', 'host_hal', 'host_hal_batch', 'host_fit', 'host_asset', 'host_padscript'):
             self.assertIn(trimmed, psp_build.EXCLUDE_SHIMS)
-        for kept in ('host_iso', 'host_image', 'host_file', 'host_draw', 'host_render', 'host_tex', 'host_ss'):
+        for kept in ('host_image', 'host_file', 'host_draw', 'host_render', 'host_tex', 'host_ss'):
             self.assertNotIn(kept, psp_build.EXCLUDE_SHIMS)
 
     def test_prx_bss_trimmed_when_built(self):

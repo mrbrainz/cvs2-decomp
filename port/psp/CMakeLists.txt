@@ -42,18 +42,59 @@ add_custom_command(
           "${PSP_DIR}/host/psp_mem.c"
           "${PSP_DIR}/host/psp_mem.h"
           "${PSP_DIR}/host/psp_heapmap.c"
+          "${PSP_DIR}/host/psp_fpu.c"
+          "${PSP_DIR}/host/psp_fpu.h"
+          "${PSP_DIR}/host/psp_math_vfpu.c"
+          "${PSP_DIR}/host/psp_math_vfpu.h"
+          "${PSP_DIR}/host/psp_disc.c"
+          "${PSP_DIR}/host/psp_disc.h"
+          "${PSP_DIR}/host/psp_disc_io.h"
+          "${PSP_DIR}/host/psp_pad.c"
+          "${PSP_DIR}/host/psp_pad.h"
+          "${PSP_DIR}/host/psp_vblank.c"
+          "${PSP_DIR}/host/psp_vblank.h"
+          "${PSP_DIR}/host/psp_platform.h"
+          "${PSP_DIR}/host/psp_tex_ge.c"
+          "${PSP_DIR}/host/psp_tex_ge.h"
+          "${PSP_DIR}/host/psp_gu_shim.h"
           "${PSP_DIR}/host/psp_entry.h"
+          "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
   WORKING_DIRECTORY "${CVS2_ROOT}"
   COMMENT "psp_build.py: building o32 game, shims, libm, BSS guest image and adapters")
 
-# EABI32 entry compiled with psp-gcc
+# EABI32 entry & SDK bridges compiled / assembled with psp-gcc
+set(PSP_GCC_FLAGS -O2 -G0 -Wall -I"${PSPDEV}/psp/sdk/include" -I"${PSP_DIR}/host" -D_PSP_FW_VERSION=600)
+
 set(PSP_ENTRY_OBJ "${CMAKE_BINARY_DIR}/psp_entry.o")
 add_custom_command(
   OUTPUT "${PSP_ENTRY_OBJ}"
-  COMMAND "${PSPDEV}/bin/psp-gcc" -O2 -G0 -Wall -I"${PSPDEV}/psp/sdk/include" -D_PSP_FW_VERSION=600
-          -c "${PSP_DIR}/host/psp_entry.c" -o "${PSP_ENTRY_OBJ}"
-  DEPENDS "${PSP_DIR}/host/psp_entry.c" "${PSP_DIR}/host/psp_entry.h")
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_entry.c" -o "${PSP_ENTRY_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_entry.c" "${PSP_DIR}/host/psp_entry.h" "${PSP_DIR}/host/psp_platform.h")
+
+set(PSP_DISC_IO_OBJ "${CMAKE_BINARY_DIR}/psp_disc_io.o")
+add_custom_command(
+  OUTPUT "${PSP_DISC_IO_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_disc_io.c" -o "${PSP_DISC_IO_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_disc_io.c" "${PSP_DIR}/host/psp_disc_io.h")
+
+set(PSP_PLATFORM_OBJ "${CMAKE_BINARY_DIR}/psp_platform.o")
+add_custom_command(
+  OUTPUT "${PSP_PLATFORM_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_platform.c" -o "${PSP_PLATFORM_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_platform.c" "${PSP_DIR}/host/psp_platform.h")
+
+set(PSP_GU_SHIM_OBJ "${CMAKE_BINARY_DIR}/psp_gu_shim.o")
+add_custom_command(
+  OUTPUT "${PSP_GU_SHIM_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_gu_shim.c" -o "${PSP_GU_SHIM_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_gu_shim.c" "${PSP_DIR}/host/psp_gu_shim.h")
+
+set(PSP_VFPU_OBJ "${CMAKE_BINARY_DIR}/psp_vfpu.o")
+add_custom_command(
+  OUTPUT "${PSP_VFPU_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" -x assembler-with-cpp -O2 -G0 -c "${PSP_DIR}/host/psp_vfpu.sx" -o "${PSP_VFPU_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_vfpu.sx")
 
 add_custom_command(
   OUTPUT "${CMAKE_BINARY_DIR}/cvs2_psp"
@@ -63,6 +104,10 @@ add_custom_command(
           -specs="${PSPDEV}/psp/sdk/lib/prxspecs"
           -Wl,-q,-T"${PSPDEV}/psp/sdk/lib/linkfile.prx"
           "${PSP_ENTRY_OBJ}"
+          "${PSP_DISC_IO_OBJ}"
+          "${PSP_PLATFORM_OBJ}"
+          "${PSP_GU_SHIM_OBJ}"
+          "${PSP_VFPU_OBJ}"
           "${PSP_OUT}/guest_image.o"
           "${PSP_OUT}/guest_fixups.o"
           "${PSP_OUT}/adapters.o"
@@ -81,10 +126,11 @@ add_custom_command(
           -Wl,--wrap=sdContVoiceLoadN -Wl,--wrap=sdOpenVoiceLoadN
           -Wl,--wrap=flps0F00 -Wl,--wrap=flps0D00 -Wl,--wrap=flps0600 -Wl,--wrap=flClear
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
+          -Wl,--wrap=__truncdfsf2
           ${PSP_HEAPMAP_WRAPS}
-          -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpsprtc -lpsppower -lm
+          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
-  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}"
+  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_VFPU_OBJ}"
   COMMENT "Linking cvs2_psp relocatable PRX")
 
 add_custom_command(
