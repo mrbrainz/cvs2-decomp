@@ -2872,6 +2872,26 @@
   "origin": "P155 close (2026-12-04)"
  },
  {
+  "id": "P206",
+  "order": 78.76,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/recomp/disc_image.cpp check_disc_image (git show d4da66e3)",
+   "port/tools/wasm_host_player.c",
+   "port/shims/host_iso.c",
+   "port/launcher/src/lib.rs (disc check)"
+  ],
+  "title": "Native disc check: retail ELF hash and Redump image recognition",
+  "description": "The recomp (removed in P202) refused a disc whose SLUS_202.46 SHA-256 is not the retail SLUS-20246 one, or with no PS2/AFS00..03.AFS, and hashed the whole image to log \"SLUS-20246 retail image (Redump)\" or \"unrecognised\". The native player only checks that the disc exists; the launcher only looks for the name SLUS_202.46 in the image's first MiB. Do the same checks natively (player, with the launcher using the same rule) for images and folders. P131 (Pro image as a known variant) builds on this.",
+  "done_when": "A Redump image and the extracted folder are accepted and the image logged as retail; a zero-filled file, an ISO with another SLUS_202.46 and one without AFS files are refused with a message (exit 2, launcher Play disabled); playertest and launchertest cover the cases with synthetic images.",
+  "note": "2026-12-06: Done (37a2e796). port/shims/host_disc_check.c (port_disc_check, port_disc_identify, portable SHA-256) does the recomp P97 checks for images and folders: refuses not ISO 9660, no SLUS_202.46, no PS2 folder, no PS2/AFS00..03.AFS, or a SLUS_202.46 whose SHA-256 is not 46ab088e... (exit 2 with the reason, dialog when windowed, not saved in game.ini); then names the image from a thread (about 1 s to hash 214 MiB): Redump (61d80f07...), unrecognised (runs), or disc folder. The player calls it in set_disc (--disc / game.ini disc=); harness PORT_DISC_* runs are unchecked. The launcher check_disc (port/launcher/src/lib.rs) applies the same rule with its own ISO 9660 lookup and SHA-256 (offline crate), so Play is disabled for those discs. Tests: test_host_iso (SHA-256 vectors, synthetic images and folders; PORT_REAL_ISO accepted as Redump), playertest cases 9-13 (Redump logged, ./disc folder accepted, zero file, one ELF byte changed and AFS02 renamed refused), launchertest (synthetic refusals; the real disc accepted and saved when at the repo root, Makefile sets PORT_REAL_ISO); make -C port test and paritytest pass. docs/native-port.md \"Native disc check (P206)\".",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",

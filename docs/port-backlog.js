@@ -1174,26 +1174,6 @@
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
-    "id": "P206",
-    "order": 78.76,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/recomp/disc_image.cpp check_disc_image (git show d4da66e3)",
-     "port/tools/wasm_host_player.c",
-     "port/shims/host_iso.c",
-     "port/launcher/src/lib.rs (disc check)"
-    ],
-    "title": "Native disc check: retail ELF hash and Redump image recognition",
-    "description": "The recomp (removed in P202) refused a disc whose SLUS_202.46 SHA-256 is not the retail SLUS-20246 one, or with no PS2/AFS00..03.AFS, and hashed the whole image to log \"SLUS-20246 retail image (Redump)\" or \"unrecognised\". The native player only checks that the disc exists; the launcher only looks for the name SLUS_202.46 in the image's first MiB. Do the same checks natively (player, with the launcher using the same rule) for images and folders. P131 (Pro image as a known variant) builds on this.",
-    "done_when": "A Redump image and the extracted folder are accepted and the image logged as retail; a zero-filled file, an ISO with another SLUS_202.46 and one without AFS files are refused with a message (exit 2, launcher Play disabled); playertest and launchertest cover the cases with synthetic images.",
-    "note": "2026-12-06 (P203): recomp refs point at d4da66e3 (last tree with the recomp).",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P207",
     "order": 78.77,
     "phase": "Q11",
@@ -1351,6 +1331,7 @@
    "P202",
    "P203",
    "P204",
+   "P206",
    "P211",
    "P212",
    "P23",
