@@ -5,6 +5,7 @@
 /* time */
 int port_wait_vsync(void);
 unsigned port_vsync_count(void);
+int port_fixed_clock(unsigned *usec);   /* P194 test aid PORT_FIXED_CLOCK=1: microseconds counted by vsync */
 
 /* pad: PS2 DualShock2 button bits, active-high (SELECT=0x1 ... SQUARE=0x8000). */
 void port_pad_poll(void);

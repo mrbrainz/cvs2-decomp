@@ -623,6 +623,56 @@ The arcade line in the strict sweep ran on the build before the short-call fix; 
 strict holes, also reached no hole. Arcade, groove_edit and survival rows are the P177 build (2026-12-02).
 All ten modes ran again to their last frame with strict holes and strict parity on the P213 build (2026-12-07).
 
+**Fixed clock (P194, 2026-12-07).** The input that varied from run to run after the arcade ending is the host's wall
+clock, read by `flMISCGetMicroSecond` (`host_impl.c`): `AdDemoMain` 0x3675B0 (attract demo, entered from the title)
+times its scenes by `ck_sec` 0x3F296C, the microseconds since `keep_msec` 0x3F297C. Retail has no wall clock there:
+`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C, which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
+a frame. `PORT_FIXED_CLOCK=1` (test aid, off by default; `host_time.c`) counts that clock by vsync in the same steps,
+and the RTC (`sceCdReadClock`, `flMISCGetDate`) from 2001-09-13 00:00. `mode_sweep.sh` and `determinism.py` set it.
+Two `NATIVE_ONLY=1 mode_sweep.sh arcade` runs now give byte-identical traces over all 37,000 flips (the run returns to
+the title at 33098 and enters the attract demo at 34387; the old difference began at 34786).
+
+**Attract and here-come (P163, 2026-12-07).** `NATIVE_ONLY=1 port/tools/mode_sweep.sh attract here_come
+here_come_select` (pads of those names, no baseline), strict holes, 0 reached. Flips from a build that prints the
+first call of each function:
+
+- `attract` (no input, 12,000 flips): ranking, `AdDemoMain` 1856-5667 (scenes `ad_demo_move00` 2097 to
+  `ad_demo_move0b` 4617), ranking, the CPU play demo (`demo_play` 0x2D5F00) 6956-8756, the title again at 8757 and a
+  second `AdDemoMain` from 10046.
+- `here_come` (P2 Start at 3000 in an arcade fight, 8,000 flips): `pl_wait` 0x19DDF0 takes the press,
+  `GameMainMove` 0x191170 runs `HereDemoMain` 0x198300 from 3001 (`here_demo00` 0x198330 to `here_demo05` 0x1984E0,
+  entered at 3134); it leaves at 3313 to a two-player select, and the two-player match starts at 4514.
+- `here_come_select` (P2 Start at 1000 in P1's character select, 6,000 flips): the same through `sel_main` 0x1B5230,
+  1001-1312, match at 2514.
+
+**Stages 8 and 9 (P129, 2026-12-07).** Stage select offers stage 8 with Sys+0x179 bit 0 and stage 9 with bit 1
+(`esel_sel_stg` 0x2E5970); `CS_GameConfigSet` 0x1A1AF0 copies the byte from `CS_Option_Work`+0x1F (0x517B6F), which the
+save keeps. The unlock route, read from the code (not played):
+
+1. `BossBattleCheck` 0x14DF10 runs after the win at the fifth arcade stage and grants the final boss for two of three
+   conditions. Akuma (13) or Rugal (25), on stage 8: PLW+0x54B bit 0 (the midboss, M. Bison 10 or Geese 22, met: `CpuHereCheck` 0x14DD10); GP
+   (PLW+0x530 + PLW+0x4E4) of 1,000,000; finish counters Sys+0x14A + Sys+0x14C of 4 or Sys+0x17C of 2 (per slot;
+   what counts as one UNVERIFIED). Shin Akuma (45) or God Rugal (46), on stage 9: the midboss beaten (bit 0x20 as
+   well); GP of 1,500,000; Sys+0x14C above 0. `BossBattleSet` 0x14E170 sets the stage.
+2. Beating the boss: `ending_set` 0x195BC0 sets Sys+0x176 bit 0 (13 or 25, while `CS_Option_Work`+0xD is 0) or bit 1
+   (45 or 46, while that character is locked in Sys+0x168).
+3. After the ending `auto_save00` 0x33E400 turns bit 0 into `CS_Option_Work`+0x1F bit 0 and bit 1 into bit 1.
+
+`download_data_set(0)` 0x1A21E0 also opens everything (`CS_SecretOpen` 0x1A1FA0); it is network code. Survival plays
+Evil Ryu (15) and Orochi Iori (31) on stage 8 and 45 and 46 on stage 9 without the unlock (`suv_stage_set` 0x300CE0).
+
+The sweep does not earn it: `PORT_BOOT_UNLOCK_STAGES=3` (test aid, `boot_slice.c`) sets the two bits of 0x517B6F, and
+`port/tests/pads/sweep/st08_S.pad` and `st09_N.pad` pick the stages (three and two Ups from RANDOM; both need the
+aid at 3, or they pick other stages). Run: `python3 port/tools/determinism.py record --native --pad
+port/tests/pads/sweep/st08_S.pad --env PORT_BOOT_UNLOCK_STAGES=3 --stop-flip 8000 --min-fight-nodes 1 --seconds 3600
+--out DIR`. Each pad ran twice (once on the
+first-call build) with equal traces on all 8,000 flips, 0 holes, and stage_type 0x3F2564 read 8 and 9 at flip 2700:
+
+| Pad | Fight | Groove markers | Super (`pl_super_set`) | Round 1 won (`pl00_win`) |
+|---|---|---|---|---|
+| st08_S | 2460 | charge `ef_tame_set` 2903, dodge `pl_sake_vc` 2947 | 4132 | 5286 |
+| st09_N | 2456 | roll `pl_escape_vc` 2889, `pl_bdash_set` 3416 | 5142 | 7760 |
+
 **After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
 through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`
 (pet1e.c.o +0x8/+0xC/+0x74), and the `pet1e_mvNN` dispatchers tail-jump with `$a0`/`$a1` untouched (`pet1e_mv00`
@@ -811,8 +861,8 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   `PORT_DISC_DIR` run. `port/tools/mode_sweep.sh` takes `DISC_IMAGE=<iso>` (native from the image) and
   `NATIVE_ONLY=1` (no recomp run): training is identical. Arcade, two runs each way: all four traces are equal on
   flips 0-34785; from 34786, after the ending, two directory runs differ from each other as much as from the image
-  runs (sys_hash, then both PLW hashes from about 36722). That variance is the native slice's own (P194; the wall
-  clock in `sceCdReadClock`/`flMISCGetDate` is the likely input, UNVERIFIED). `test_host_iso` checks the real image
+  runs (sys_hash, then both PLW hashes from about 36722). That variance was the wall clock in the attract demo
+  (P194, "Every mode", Fixed clock). `test_host_iso` checks the real image
   with `PORT_REAL_ISO=<iso> make -C port test`.
 
 ### Native disc check (P206, 2026-12-06)
