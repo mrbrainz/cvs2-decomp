@@ -181,6 +181,10 @@ typedef struct PortHalGpu {
     void     (*draw)(const PortHalBatch *batch);
     /* Finish the frame; when out is non-NULL, read the render target back as RGBA8 (row-major, scaled size). */
     void     (*end_frame)(uint32_t *out, int *out_w, int *out_h);
+    /* P198, may be NULL: what a texture just created was expanded from (texture packs match palette indices): texels
+       rx, ry, rw x rh of a T8/T4 (psm 0x13/0x14) image `stride` texels wide; pix is the first of the rh rows. */
+    void     (*texture_source)(uint32_t handle, const void *pix, int stride, int psm, int rx, int ry, int rw, int rh,
+                               const void *clut, int cpsm);
 } PortHalGpu;
 
 /* Shared decoders (host_hal.c): GS ALPHA / TEST / CLAMP register values into PortHalState fields. */
@@ -208,6 +212,11 @@ void *port_hal_sdl3_last_frame(int *w, int *h);   /* P208: the render target hol
 /* P199 Options VIDEO: whole render scale 1-5 and the texture filters of 2D and 3D draws; between frames. 1 = applied */
 enum { PORT_TF_NATIVE, PORT_TF_NEAREST, PORT_TF_BILINEAR, PORT_TF_SCALE2X, PORT_TF_SCALE4X };
 int port_hal_sdl3_set_video(int scale, int filter_2d, int filter_3d);
+/* P198: a replacement of a texture's texels, `scale` times its size, for native draws above 1x. make (frame thread):
+ * *rgba = malloc'd texels, returns 1; 0 = not yet (asked again at the next draw), -1 = never. passes: the Scale2x
+ * passes the draw's filter asks for. ctx is the texture's until drop. */
+typedef struct PortHalHires { int scale; int (*make)(void *ctx, int passes, uint32_t **rgba); void (*drop)(void *ctx); } PortHalHires;
+void port_hal_sdl3_hires(uint32_t handle, void *ctx, const PortHalHires *ops);
 int port_hal_sdl3_fit_scale(void);   /* the scale FIT stands for on this display */
 int port_hal_sdl3_key(int key, int mod, int repeat);   /* P205: F11 / Cmd+Ctrl+F fullscreen toggle; 1 = taken */
 int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen);   /* P205: windowed size (points), fullscreen; 0 = no window */

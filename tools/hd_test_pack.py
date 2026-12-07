@@ -19,7 +19,7 @@ CATALOGUE = "assets/hd/catalogue.json"
 
 
 def scale2x(a):
-    """Scale2x (AdvMAME2x) of a 2-D index array, edges repeating (as the recomp's gs_gpu.cpp scale2x did)."""
+    """Scale2x (AdvMAME2x) of a 2-D index array, edges repeating (as port/shims/host_gpu_sdl3.c scale2x)."""
     p = np.pad(a, 1, mode="edge")
     P = p[1:-1, 1:-1]; A = p[:-2, 1:-1]; D = p[2:, 1:-1]; C = p[1:-1, :-2]; B = p[1:-1, 2:]
     ok = (A != D) & (C != B)

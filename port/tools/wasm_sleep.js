@@ -8,6 +8,7 @@ addToLibrary({
     port_hal_host_texture_create: (w, h, rgba) => 0,
     port_hal_host_texture_update: (handle, rgba) => {},
     port_hal_host_texture_destroy: (handle) => {},
+    port_hal_host_texture_source: (handle, pix, stride, psm, rx, ry, rw, rh, clut, cpsm) => {},
     port_hal_host_begin_frame: (clear, rgba) => {},
     port_hal_host_draw: (prim, st, v, count) => {},
     port_hal_host_video: (op, value) => 0x01000001,

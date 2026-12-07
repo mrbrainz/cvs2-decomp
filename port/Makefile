@@ -44,7 +44,7 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_pad_sdl $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz $(BUILD)/test_pad_script
+test: $(BUILD)/test_pad_sdl $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz $(BUILD)/test_pad_script $(BUILD)/test_texpack
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
@@ -60,6 +60,7 @@ test: $(BUILD)/test_pad_sdl $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUIL
 	./$(BUILD)/test_host_iso
 	./$(BUILD)/test_hal_rtz
 	./$(BUILD)/test_pad_script
+	$(PY) tools/test_texpack.py $(BUILD)/test_texpack
 	$(PY) tools/test_rule_hooks.py
 	$(PY) tools/test_guest_image.py
 	$(PY) tools/test_release_check.py
@@ -104,6 +105,11 @@ parsetest: $(BUILD)/test_host_parse
 
 $(BUILD)/test_host_parse: tests/test_host_parse.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# P198: texture pack loader and PNG reader on generated packs (tools/test_texpack.py), with sanitizers
+$(BUILD)/test_texpack: tests/test_texpack.c tools/wasm_host_texpack.c tools/wasm_host_texpack.h include/port_json.h shims/host_disc_check.c shims/host_iso.c
+	@mkdir -p $(dir $@)
+	$(CC) -std=gnu11 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all -pthread -Iinclude -Itools tests/test_texpack.c tools/wasm_host_texpack.c shims/host_disc_check.c shims/host_iso.c -o $@
 
 # P100: bindings, port assignment and hot-plug with SDL virtual gamepads
 $(BUILD)/test_pad_sdl: tests/test_pad_sdl.c $(BUILD)/libport_shims.a

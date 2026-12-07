@@ -65,6 +65,8 @@ void nh_hal_destroy(void);
 uint32_t nh_hal_texture_create(int32_t, int32_t, uint32_t);
 void nh_hal_texture_update(uint32_t, uint32_t);
 void nh_hal_texture_destroy(uint32_t);
+void nh_hal_texture_source(uint32_t handle, uint32_t pix, int32_t stride, int32_t psm, int32_t rx, int32_t ry, int32_t rw, int32_t rh,
+                           uint32_t clut, int32_t cpsm);   /* P198 */
 void nh_hal_begin_frame(int32_t, uint32_t);
 void nh_hal_draw(int32_t, uint32_t, uint32_t, uint32_t);
 void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);

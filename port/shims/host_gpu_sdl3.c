@@ -49,7 +49,13 @@ static PipeKey keys[MAX_PIPE];
 static int npipes;
 /* alpha: P197 texel alpha bytes seen (bit 0: 0, bit 1: 0x80, bit 2: any other value) */
 /* hi: P199 Scale2x copies (k = 2, 4) made when a draw asks; px: the texels, kept only while a SCALE filter is set */
-static struct { SDL_GPUTexture *t, *hi[2]; uint32_t *px; int w, h; uint8_t alpha; } tex[MAX_TEX];
+/* pk: P198 the texture at its pack's scale, made when a draw asks (pctx, pops: port_hal_sdl3_hires); pused: its last frame */
+static struct { SDL_GPUTexture *t, *hi[2], *pk; uint32_t *px; void *pctx; const PortHalHires *pops; uint32_t pused; int w, h; uint8_t alpha; } tex[MAX_TEX];
+static size_t pk_bytes;         /* P198: held by tex[].pk */
+static uint32_t pk_frame;
+static Uint64 pk_spent;         /* P198: time this frame's pack textures took */
+#define PK_MAX ((size_t)1024 << 20)
+#define PK_BUDGET_NS 5000000ull
 static int tfilter[2];          /* P199: PORT_TF_* of 2D and 3D draws (port_hal_sdl3_set_video) */
 static int rb_virtual;          /* P199: the VIDEO scale is in force, readback stays at the virtual size */
 static SDL_GPUTexture *rbt;     /* the target shrunk to the virtual size, for that readback */
@@ -282,7 +288,18 @@ static uint8_t alpha_set(int w, int h, const uint32_t *rgba) {
 
 /* P199 SCALE2X / SCALE4X. The texels are kept only while such a filter is set; a texture made before that is read
  * back once. drop_hi: the texels changed or the texture goes. */
+static void drop_pk(int i) {
+    if (!tex[i].pk) return;
+    SDL_ReleaseGPUTexture(dev, tex[i].pk); tex[i].pk = NULL;
+    pk_bytes -= (size_t)tex[i].w * tex[i].h * 4 * tex[i].pops->scale * tex[i].pops->scale;
+}
+static void drop_hires(int i) {
+    drop_pk(i);
+    if (tex[i].pctx) tex[i].pops->drop(tex[i].pctx);
+    tex[i].pctx = NULL;
+}
 static void drop_hi(int i) {
+    drop_hires(i);
     for (int k = 0; k < 2; k++) { if (tex[i].hi[k]) SDL_ReleaseGPUTexture(dev, tex[i].hi[k]); tex[i].hi[k] = NULL; }
     free(tex[i].px); tex[i].px = NULL;
 }
@@ -328,6 +345,42 @@ static SDL_GPUTexture *tex_hi(int i, int k) {
     free(big);
     free(tex[i].px); tex[i].px = NULL;
     return tex[i].hi[s];
+}
+
+void port_hal_sdl3_hires(uint32_t h, void *ctx, const PortHalHires *ops) {
+    if (!h || h >= MAX_TEX || !tex[h].t) { ops->drop(ctx); return; }
+    drop_hires((int)h);
+    tex[h].pctx = ctx; tex[h].pops = ops;
+}
+/* P198: texture i from its pack, or NULL: none, not read yet, or this frame has spent its time on others (the original
+ * is drawn meanwhile). The ones drawn longest ago make room. */
+static SDL_GPUTexture *tex_pk(int i, int passes) {
+    const int k = tex[i].pctx ? tex[i].pops->scale : 1;
+    const size_t bytes = (size_t)tex[i].w * tex[i].h * 4 * k * k;
+    uint32_t *px = NULL;
+    int r;
+    if (!tex[i].pctx) return NULL;
+    tex[i].pused = pk_frame;
+    if (tex[i].pk) return tex[i].pk;
+    if (pk_spent > PK_BUDGET_NS) return NULL;
+    const Uint64 t0 = SDL_GetTicksNS();
+    if ((r = tex[i].pops->make(tex[i].pctx, passes, &px)) < 0) drop_hires(i);
+    if (r > 0) {
+        while (pk_bytes + bytes > PK_MAX) {
+            int old = 0;
+            for (int j = 1; j < MAX_TEX; j++) if (tex[j].pk && tex[j].pused != pk_frame && (!old || tex[j].pused < tex[old].pused)) old = j;
+            if (!old) break;
+            drop_pk(old);
+        }
+        SDL_GPUTextureCreateInfo tci = {0};
+        tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; tci.width = (Uint32)(tex[i].w * k); tci.height = (Uint32)(tex[i].h * k);
+        tci.layer_count_or_depth = 1; tci.num_levels = 1;
+        if ((tex[i].pk = SDL_CreateGPUTexture(dev, &tci))) { upload_tex(tex[i].pk, tex[i].w * k, tex[i].h * k, px); pk_bytes += bytes; }
+        free(px);
+    }
+    pk_spent += SDL_GetTicksNS() - t0;
+    return tex[i].pk;
 }
 
 static uint32_t s_tex_create(int w, int h, const uint32_t *rgba) {
@@ -458,13 +511,13 @@ static void s_begin(bool clear, uint32_t rgba) {
 }
 
 /* level (P197): the pass the entry draws in; see "Levels" below */
-typedef struct Deferred { SDL_GPUGraphicsPipeline *p; PortHalState st; uint32_t first, count, level; int sprite, xblend; } Deferred;
+typedef struct Deferred { SDL_GPUGraphicsPipeline *p; SDL_GPUTexture *hi; PortHalState st; uint32_t first, count, level; int sprite, xblend; } Deferred;
 static Deferred *dq; static uint32_t ndq, capdq;
 static bool s_clear; static uint32_t s_clear_rgba; static bool s_depth_valid;
 static int xany;           /* P197: a shader-blended draw is queued this frame (levels are tracked from it on) */
 static uint32_t maxlevel;   /* P197: highest level queued this frame */
 
-static void s_begin_frame(bool clear, uint32_t rgba) { s_begin(clear, rgba); s_clear = clear; s_clear_rgba = rgba; ndq = 0; xany = 0; maxlevel = 0; }
+static void s_begin_frame(bool clear, uint32_t rgba) { s_begin(clear, rgba); s_clear = clear; s_clear_rgba = rgba; ndq = 0; xany = 0; maxlevel = 0; pk_frame++; pk_spent = 0; }
 
 static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uint8_t *col) {
     o->x = v->x; o->y = v->y; o->z = v->z; o->u = u; o->v = vv; o->q = v->q;
@@ -538,10 +591,12 @@ static void stq_axis(float *o, float a, float c, float ua, float uc, float size)
     o[3] = port_rtz_hw('-', port_rtz_hw('*', uc, size), o[2]);
 }
 
+static SDL_GPUTexture *draw_hi;   /* the enlarged copy the batch samples (tex_scale times), NULL = the texture itself */
 static void push_dq(const PortHalState *st, uint32_t first, uint32_t count, int sprite, int xblend, uint32_t level) {
     if (!count) return;
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
     Deferred *d = &dq[ndq++];
+    d->hi = draw_hi;
     d->p = pipe_for(st, xblend); d->st = *st; d->first = first; d->count = count;
     d->sprite = sprite; d->xblend = xblend; d->level = level;
     if (level > maxlevel) maxlevel = level;
@@ -731,16 +786,22 @@ static uint32_t *lvcnt; static uint32_t caplvcnt;
  * target above 1x, else it is NEAREST. */
 static void video_filter(PortHalBatch *b) {
     int f, poly = 0;
-    if (b->state.rules || !b->state.texture || b->state.texture >= MAX_TEX || !tex[b->state.texture].t || !(tfilter[0] | tfilter[1])) return;
+    draw_hi = NULL;
+    if (b->state.rules || !b->state.texture || b->state.texture >= MAX_TEX || !tex[b->state.texture].t) return;
+    if (!(tfilter[0] | tfilter[1]) && !(tex[b->state.texture].pctx && scale > 1.0f)) return;
     if (b->prim == PORT_HAL_TRIANGLES)
         for (uint32_t i = 0; i + 2 < b->count && !poly; i += 3)
             poly = b->vertices[i].q != b->vertices[i + 1].q || b->vertices[i].q != b->vertices[i + 2].q;
-    if (!(f = tfilter[poly])) return;
-    b->state.linear = f == PORT_TF_BILINEAR;
+    if ((f = tfilter[poly]) != 0) b->state.linear = f == PORT_TF_BILINEAR;
+    if (scale > 1.0f && (draw_hi = tex_pk((int)b->state.texture, f < PORT_TF_SCALE2X ? 0 : f - PORT_TF_SCALE2X + 1)) != NULL) {
+        b->state.tex_scale = (uint8_t)tex[b->state.texture].pops->scale;   /* P198: a pack needs a target above 1x too */
+        return;
+    }
     if (f >= PORT_TF_SCALE2X && scale > 1.0f) {
         int k = f == PORT_TF_SCALE4X ? 4 : 2;
         while (k > 1 && !tex_hi((int)b->state.texture, k)) k /= 2;
         b->state.tex_scale = (uint8_t)k;
+        if (k > 1) draw_hi = tex[b->state.texture].hi[k == 4];
     }
 }
 
@@ -948,9 +1009,9 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         if (sc.w <= 0 || sc.h <= 0) continue;
         SDL_SetGPUScissor(pass, &sc);
         SDL_GPUTexture *t = (st->texture && st->texture < MAX_TEX && tex[st->texture].t) ? tex[st->texture].t : dummy;
-        const int hi = !st->rules && st->tex_scale > 1 && t != dummy;   /* P199: the Scale2x copy, sized as the original */
+        const int hi = d->hi && t != dummy;   /* P199 Scale2x copy, P198 pack image: sized as the original */
         const int ts_ = st->tex_scale > 1 && t != dummy ? st->tex_scale : 1;   /* P141 upscaled texture */
-        if (hi) t = tex[st->texture].hi[ts_ == 4];
+        if (hi) t = d->hi;
         SDL_GPUTextureSamplerBinding tsb[2] = { { t, samp[st->linear && !st->rules ? 1 : 0][st->clamp_u][st->clamp_v] },
                                                 { d->xblend ? rtc : dummy, samp[0][1][1] } };
         if (d->sprite == 4 || d->sprite == 5) tsb[0].sampler = samp[0][st->clamp_u][st->clamp_v];   /* snap 4/5 take their own taps */
@@ -1144,6 +1205,7 @@ void *port_hal_sdl3_last_frame(int *w, int *h) {
  * picture so far carried over, as the next frame may load it); the caller's readback keeps the virtual size. */
 int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     if (!dev || cmd || n < 1 || n > 5) return 0;
+    if (tfilter[0] != filter_2d || tfilter[1] != filter_3d) for (int i = 1; i < MAX_TEX; i++) drop_pk(i);   /* P198: made for the old filter */
     tfilter[0] = filter_2d; tfilter[1] = filter_3d;
     if (tw_ == vw * n && th_ == vh * n) return 1;
     SDL_GPUTextureCreateInfo tci = {0};

@@ -4,6 +4,8 @@
 #  2 crisp:  the next start draws at 4x from game.ini; PICTURE to NORMAL, then 4K CRISP (FIT, NEAREST, BILINEAR) is saved.
 #  3 normal: the next start draws at 5x (FIT on 2160 lines); NORMAL is saved and its picture equals run 4's.
 #  4 plain:  the same presses less the change, from a game.ini without the settings; an enabled render plugin is refused.
+#  5 pack1:  with a texture pack on (P198, texpack_fixture.py, from disc/) the 1x picture is still run 4's; a second pack is not used.
+#  6 pack2, nopack2: at 2X the pack changes the picture.
 # Usage: port/tools/video_roundtrip.sh  env: BIN (default try/scratch/p151/wasm2c/boot_slice), OUT (default
 # try/scratch/p199/roundtrip), DISC_IMAGE (default <repo>/Capcom vs SNK 2 PS2.iso)
 R="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -40,4 +42,18 @@ run plain ""
 has plain.log 'render scale 1x (default)'
 has plain.log "plugins: up4k refused: render plugins are retired: set VIDEO in the game's Options"
 cmp "$OUT/normal.ppm" "$OUT/plain.ppm" || fail "NORMAL does not return to the vanilla picture"
-echo "video_roundtrip: OK (4X, 4K CRISP, NORMAL; live, saved and at the next start; render plugin refused)"
+python3 "$R/port/tools/texpack_fixture.py" "$OUT/save/plugins/pack" && cp -R "$OUT/save/plugins/pack" "$OUT/save/plugins/pack-b" || fail "no texture pack fixture"
+sed -i.bak 's/"id": "pack"/"id": "pack-b"/' "$OUT/save/plugins/pack-b/plugin.json"
+echo '{"format":1,"enabled":["pack-b","pack"]}' > "$OUT/save/plugins.json"
+export CVS2_TEXPACK_SYNC=1
+run pack1 ""
+has pack1.log 'plugins: pack 1.0 (texture pack): 1 images at 2x, 1 tiles'
+has pack1.log 'plugins: pack-b not used: texture pack pack is already active'
+cmp "$OUT/pack1.ppm" "$OUT/plain.ppm" || fail "a texture pack changes the 1x picture"
+export PORT_RENDER_SCALE=2
+run pack2 ""
+rm "$OUT/save/plugins.json"
+run nopack2 ""
+size pack2 "1280 896"; size nopack2 "1280 896"
+cmp -s "$OUT/pack2.ppm" "$OUT/nopack2.ppm" && fail "the texture pack is not drawn at 2x"
+echo "video_roundtrip: OK (4X, 4K CRISP, NORMAL; live, saved and at the next start; render plugin refused; texture pack at 2X, not at 1X)"
