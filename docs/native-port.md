@@ -590,6 +590,15 @@ flip except the last row, which the native run does not write):
 The arcade line in the strict sweep ran on the build before the short-call fix; the same build as the table, without
 strict holes, also reached no hole. Arcade, groove_edit and survival rows are the P177 build (2026-12-02).
 
+**Fixed clock (P194, 2026-12-07).** The input that varied from run to run after the arcade ending is the host's wall
+clock, read by `flMISCGetMicroSecond` (`host_impl.c`): `AdDemoMain` 0x3675B0 (attract demo, entered from the title)
+times its scenes by `ck_sec` 0x3F296C, the microseconds since `keep_msec` 0x3F297C. Retail has no wall clock there:
+`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C, which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
+a frame. `PORT_FIXED_CLOCK=1` (test aid, off by default; `host_time.c`) counts that clock by vsync in the same steps,
+and the RTC (`sceCdReadClock`, `flMISCGetDate`) from 2001-09-13 00:00. `mode_sweep.sh` and `determinism.py` set it.
+Two `NATIVE_ONLY=1 mode_sweep.sh arcade` runs now give byte-identical traces over all 37,000 flips (the run returns to
+the title at 33098 and enters the attract demo at 34387; the old difference began at 34786).
+
 **After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
 through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`
 (pet1e.c.o +0x8/+0xC/+0x74), and the `pet1e_mvNN` dispatchers tail-jump with `$a0`/`$a1` untouched (`pet1e_mv00`
@@ -778,8 +787,8 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   `PORT_DISC_DIR` run. `port/tools/mode_sweep.sh` takes `DISC_IMAGE=<iso>` (native from the image) and
   `NATIVE_ONLY=1` (no recomp run): training is identical. Arcade, two runs each way: all four traces are equal on
   flips 0-34785; from 34786, after the ending, two directory runs differ from each other as much as from the image
-  runs (sys_hash, then both PLW hashes from about 36722). That variance is the native slice's own (P194; the wall
-  clock in `sceCdReadClock`/`flMISCGetDate` is the likely input, UNVERIFIED). `test_host_iso` checks the real image
+  runs (sys_hash, then both PLW hashes from about 36722). That variance was the wall clock in the attract demo
+  (P194, "Every mode", Fixed clock). `test_host_iso` checks the real image
   with `PORT_REAL_ISO=<iso> make -C port test`.
 
 ### Native disc check (P206, 2026-12-06)
