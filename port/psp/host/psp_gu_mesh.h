@@ -74,6 +74,7 @@ typedef struct {
 
 void psp_gu_mesh_init(void);
 void psp_gu_mesh_shutdown(void);
+void psp_gu_mesh_invalidate_state(void);
 
 int  psp_gu_mesh_build(FLClay *c);
 void psp_gu_mesh_release(FLClay *c);

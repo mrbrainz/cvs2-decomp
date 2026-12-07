@@ -22,7 +22,11 @@ set(PSP_OUTPUTS
 
 option(CVS2_PSP_HEAPMAP "Enable malloc heapmap diagnostic" OFF)
 option(CVS2_PSP_PROFILE "Enable PROFILE=1 stage wrappers" OFF)
+set(CVS2_PSP_HOT_ORDER "" CACHE FILEPATH "Optional hot_order.ld for --section-ordering-file")
 set(PSP_BUILD_ARGS --out "${PSP_OUT}" --clang "${CMAKE_C_COMPILER}" --pspdev "${PSPDEV}")
+if(CVS2_PSP_HOT_ORDER)
+  list(APPEND PSP_BUILD_ARGS --function-sections)
+endif()
 set(PSP_HEAPMAP_WRAPS "")
 if(CVS2_PSP_HEAPMAP)
   list(APPEND PSP_BUILD_ARGS --heapmap)
@@ -96,6 +100,8 @@ add_custom_command(
           "${PSP_DIR}/host/psp_snd_bridge.h"
           "${PSP_DIR}/host/psp_prof.c"
           "${PSP_DIR}/host/psp_prof.h"
+          "${PSP_DIR}/host/psp_power.c"
+          "${PSP_DIR}/host/psp_power.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
@@ -188,6 +194,11 @@ add_custom_command(
   COMMAND "${PSPDEV}/bin/psp-gcc" -x assembler-with-cpp -O2 -G0 -c "${PSP_DIR}/host/psp_vfpu.sx" -o "${PSP_VFPU_OBJ}"
   DEPENDS "${PSP_DIR}/host/psp_vfpu.sx")
 
+set(PSP_HOT_ORDER_FLAG "")
+if(CVS2_PSP_HOT_ORDER AND EXISTS "${CVS2_PSP_HOT_ORDER}")
+  set(PSP_HOT_ORDER_FLAG "-Wl,--section-ordering-file=${CVS2_PSP_HOT_ORDER}")
+endif()
+
 add_custom_command(
   OUTPUT "${CMAKE_BINARY_DIR}/cvs2_psp"
   COMMAND "${PSPDEV}/bin/psp-gcc"
@@ -232,6 +243,7 @@ add_custom_command(
           -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
           ${PSP_HEAPMAP_WRAPS}
           ${PSP_PROF_WRAPS}
+          ${PSP_HOT_ORDER_FLAG}
           -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
   DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_GU_3D_EABI_OBJ}" "${PSP_SAVE_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"

@@ -95,10 +95,15 @@ static void clay_texlist(FLClay *c) {
     }
 }
 
-static void clay_materials(FLClay *c) {
-    int i;
-    for (i = 0; i < c->nmat; i++) memcpy(c->mats[i], flMATERIAL[c->mat[i]], 0x4C);
-    clay_texlist(c);
+static void clay_materials(FLClay *c, int force) {
+    int i, changed = force;
+    for (i = 0; i < c->nmat; i++) {
+        if (force || memcmp(c->mats[i], flMATERIAL[c->mat[i]], 0x4C) != 0) {
+            memcpy(c->mats[i], flMATERIAL[c->mat[i]], 0x4C);
+            changed = 1;
+        }
+    }
+    if (changed) clay_texlist(c);
 }
 
 typedef struct { unsigned key; short id25, id35, id235; } ShaderKey;
@@ -166,7 +171,7 @@ unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
     c->shader = clay_shader(c->state, c->type, c->kind);
     if (c->shader < 0) { flReleaseClayHandle((unsigned)(i + 1)); return 0; }
     clay_size(c);
-    clay_materials(c);
+    clay_materials(c, 1);
     return (unsigned)i + 1;
 }
 
@@ -192,13 +197,21 @@ int flExecuteClay(unsigned h) {
         c->shader = clay_shader(c->state, c->type, c->kind);
         if (c->shader < 0) return 0;
         clay_size(c);
-        clay_materials(c);
+        clay_materials(c, 1);
     } else if (!(c->flags & 2)) {
-        clay_materials(c);
+        clay_materials(c, 0);
     }
     if (c->ntex) flReloadTexture(c->ntex, c->tex);
     if (!port_psp_fast_boot) {
+        static uint32_t last_2d_frames, last_2d_flushes;
+        PspGu2dStats s2d;
         psp_gu_2d_flush();
+        psp_gu_2d_stats(&s2d);
+        if (s2d.frames != last_2d_frames || s2d.flushes != last_2d_flushes) {
+            psp_gu_mesh_invalidate_state();
+            last_2d_frames = s2d.frames;
+            last_2d_flushes = s2d.flushes;
+        }
         psp_gu_mesh_execute(c);
     }
     flMATRIXFLAG = 0;

@@ -427,10 +427,12 @@ def build_all(args):
 
     tus = subprocess.run([sys.executable, PORT_TOOLS / 'game_tus.py'], capture_output=True, text=True, check=True).stdout.splitlines()
 
+    section_flags = ['-ffunction-sections', '-fdata-sections'] if getattr(args, 'function_sections', False) else []
     game_flags = [
         '-std=gnu89', '-w', '-Wno-error=int-conversion', '-Wno-return-mismatch',
         '-Wno-error=incompatible-function-pointer-types', '-Wno-error=implicit-function-declaration',
         '-Wno-error=incompatible-pointer-types', '-fno-builtin', '-fcommon', '-fwrapv', '-O2',
+        *section_flags,
         *MIPS_O32_FLAGS,
         '-I', str(PSP_DIR / 'include'), '-I', str(ROOT_DIR / 'include'), '-I', str(PORT_DIR / 'include'),
         '-include', str(PORT_DIR / 'include' / 'host_compat.h'),
@@ -438,6 +440,7 @@ def build_all(args):
     ]
     shim_flags = [
         '-std=gnu11', '-D_DEFAULT_SOURCE', '-O2', '-fno-builtin',
+        *section_flags,
         *MIPS_O32_FLAGS,
         '-I', str(PSP_DIR / 'include'), '-I', str(PORT_DIR / 'include'), '-I', str(PORT_DIR / 'shims'),
         '-I', str(PSP_DIR / 'host'),
@@ -461,7 +464,7 @@ def build_all(args):
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
         'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
         'psp_settings.c', 'psp_1p.c', 'psp_staff.c', 'psp_parity.c',
-        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c',
+        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c', 'psp_power.c',
         'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):
@@ -712,13 +715,18 @@ def build_all(args):
     make_archive(out / 'libcvs2_libm.a', libm_objs)
 
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--clang', required=True)
     ap.add_argument('--pspdev', required=True)
     ap.add_argument('--heapmap', action='store_true')
-    args = ap.parse_args()
+    ap.add_argument('--function-sections', action='store_true')
+    return ap.parse_args(argv)
+
+
+def main():
+    args = parse_args()
     build_all(args)
 
 

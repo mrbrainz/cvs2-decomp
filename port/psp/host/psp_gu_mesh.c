@@ -34,6 +34,54 @@ static uint32_t pool_size;
 static uint32_t pool_used;
 static int      mesh_inited;
 
+typedef struct {
+    int         valid;
+    int         proj_valid;
+    float       proj[16];
+    int         fog_on;
+    float       fog_start;
+    float       fog_end;
+    uint32_t    fog_abgr;
+    int         light_mode; /* -1 = unknown, 0 = off, 1 = unlit matcol/env, 2 = lit */
+    int         specular;
+    int         color_material;
+    uint32_t    amb_abgr;
+    int         unlit_color_valid;
+    uint32_t    unlit_color;
+    uint8_t     light_on[4];
+    int         light_comp[3];
+    float       light_dir[3][3];
+    uint32_t    light_diff[3];
+    uint32_t    light_spec[3];
+    uint8_t     light_spec_valid[3];
+    int         mat_valid;
+    uint32_t    mat_diff;
+    uint32_t    mat_amb;
+    uint32_t    mat_spec;
+    int         mat_spec_valid;
+    float       mat_spec_pow;
+    int         tex_on; /* -1 = unknown, 0 = off, 1 = on */
+    const void *tptr;
+    int         ge_psm;
+    int         swz;
+    int         tw;
+    int         th;
+    unsigned    pi;
+    int         map_mode; /* -1 = unknown, 0 = coords, 1 = texmat, 2 = env */
+    int         tex_mat_valid;
+    float       tex_mat[16];
+} GuMeshExecState;
+
+static GuMeshExecState g_exec;
+
+void psp_gu_mesh_invalidate_state(void)
+{
+    memset(&g_exec, 0, sizeof g_exec);
+    g_exec.light_mode = -1;
+    g_exec.tex_on     = -1;
+    g_exec.map_mode   = -1;
+}
+
 static uint32_t align16(uint32_t v)
 {
     return (v + 15u) & ~15u;
@@ -152,6 +200,7 @@ void psp_gu_mesh_shutdown(void)
     G_stats.meshes_live = 0;
     G_stats.edram_used = 0;
     mesh_inited = 0;
+    psp_gu_mesh_invalidate_state();
 }
 
 void psp_gu_mesh_stats(PspGuMeshStats *out)
@@ -462,72 +511,116 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
 {
     uint32_t th = 0;
     unsigned ti, pi;
-    int ge_psm, swz = 0;
+    int ge_psm, swz = 0, tw, th_dim, tex_dirty, pal_dirty, map_mode;
     const void *pix, *tptr;
     const uint32_t *cptr = NULL;
     GuTexImageArgs tia;
 
     if (c->kind != FL_CLAY_KIND_ST && !env) {
-        psp_gu_disable(GU_TEXTURE_2D);
+        if (!g_exec.valid || g_exec.tex_on != 0) {
+            psp_gu_disable(GU_TEXTURE_2D);
+            g_exec.tex_on = 0;
+        }
         return;
     }
     memcpy(&th, md + 0x44, 4);
     ti = th & 0xFFFFu;
     pi = th >> 16;
     if (!ti || ti > FL_TEXTURE_MAX || flTexture[ti - 1].flags == 0) {
-        psp_gu_disable(GU_TEXTURE_2D);
+        if (!g_exec.valid || g_exec.tex_on != 0) {
+            psp_gu_disable(GU_TEXTURE_2D);
+            g_exec.tex_on = 0;
+        }
         return;
     }
     pix = port_texture_pixels(ti);
     if (!pix) {
-        psp_gu_disable(GU_TEXTURE_2D);
+        if (!g_exec.valid || g_exec.tex_on != 0) {
+            psp_gu_disable(GU_TEXTURE_2D);
+            g_exec.tex_on = 0;
+        }
         return;
     }
 
+    tw = flTexture[ti - 1].width;
+    th_dim = flTexture[ti - 1].height;
+    tex_dirty = flTexture[ti - 1].dirty;
     ge_psm = gs_psm_to_ge(flTexture[ti - 1].psm);
-    tptr = psp_tex_ge_bind_tex((int)(ti - 1), pix,
-                               flTexture[ti - 1].width, flTexture[ti - 1].height,
-                               ge_psm, flTexture[ti - 1].dirty, 1, &swz);
+    tptr = psp_tex_ge_bind_tex((int)(ti - 1), pix, tw, th_dim,
+                               ge_psm, tex_dirty, 1, &swz);
     if (!tptr) {
-        psp_gu_disable(GU_TEXTURE_2D);
+        if (!g_exec.valid || g_exec.tex_on != 0) {
+            psp_gu_disable(GU_TEXTURE_2D);
+            g_exec.tex_on = 0;
+        }
         return;
     }
     flTexture[ti - 1].dirty = 0;
 
     if ((ge_psm == GU_PSM_T4 || ge_psm == GU_PSM_T8) && pi && pi <= FL_TEXTURE_MAX) {
-        const uint32_t *pal_pix = (const uint32_t *)port_texture_pixels(pi);
-        if (pal_pix) {
-            cptr = psp_tex_ge_bind_pal((int)(pi - 1), pal_pix,
-                                       flPalette[pi - 1].width, ge_psm == GU_PSM_T8,
-                                       flPalette[pi - 1].dirty, 1);
-            flPalette[pi - 1].dirty = 0;
+        pal_dirty = flPalette[pi - 1].dirty;
+        if (!g_exec.valid || g_exec.tex_on != 1 || g_exec.pi != pi ||
+            g_exec.ge_psm != ge_psm || pal_dirty) {
+            const uint32_t *pal_pix = (const uint32_t *)port_texture_pixels(pi);
+            if (pal_pix) {
+                cptr = psp_tex_ge_bind_pal((int)(pi - 1), pal_pix,
+                                           flPalette[pi - 1].width, ge_psm == GU_PSM_T8,
+                                           pal_dirty, 1);
+                flPalette[pi - 1].dirty = 0;
+                g_exec.pi = pi;
+            }
+            (void)cptr;
         }
-        (void)cptr;
+    } else {
+        g_exec.pi = 0;
     }
 
-    psp_gu_enable(GU_TEXTURE_2D);
-    psp_gu_tex_mode(ge_psm, 0, 0, swz);
-    tia.mipmap = 0;
-    tia.width = flTexture[ti - 1].width;
-    tia.height = flTexture[ti - 1].height;
-    tia.tbw = flTexture[ti - 1].width;
-    tia.tbp = tptr;
-    gu_teximage(&tia);
-    psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
-    psp_gu_tex_filter(GU_LINEAR, GU_LINEAR);
-    psp_gu_tex_wrap(GU_REPEAT, GU_REPEAT);
+    if (!g_exec.valid || g_exec.tex_on != 1) {
+        psp_gu_enable(GU_TEXTURE_2D);
+        psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
+        psp_gu_tex_filter(GU_LINEAR, GU_LINEAR);
+        psp_gu_tex_wrap(GU_REPEAT, GU_REPEAT);
+        g_exec.tex_on = 1;
+    }
 
-    if (env) {
-        psp_gu_tex_map_mode(GU_ENVIRONMENT_MAP, 0, 1);
-        psp_gu_tex_proj_map_mode(GU_NORMALIZED_NORMAL);
-    } else if (texmat) {
-        GuSetMatrixArgs tma = { GU_TEXTURE, &flMATRIX[1][0][0] };
-        psp_gu_tex_map_mode(GU_TEXTURE_MATRIX, 0, 0);
-        psp_gu_tex_proj_map_mode(GU_UV);
-        gu_set_matrix(&tma);
-    } else {
-        psp_gu_tex_map_mode(GU_TEXTURE_COORDS, 0, 0);
-        psp_gu_tex_proj_map_mode(GU_UV);
+    if (tex_dirty || g_exec.tptr != tptr || g_exec.ge_psm != ge_psm ||
+        g_exec.swz != swz || g_exec.tw != tw || g_exec.th != th_dim) {
+        psp_gu_tex_mode(ge_psm, 0, 0, swz);
+        tia.mipmap = 0;
+        tia.width = tw;
+        tia.height = th_dim;
+        tia.tbw = tw;
+        tia.tbp = tptr;
+        gu_teximage(&tia);
+        g_exec.tptr = tptr;
+        g_exec.ge_psm = ge_psm;
+        g_exec.swz = swz;
+        g_exec.tw = tw;
+        g_exec.th = th_dim;
+    }
+
+    map_mode = env ? 2 : (texmat ? 1 : 0);
+    if (g_exec.map_mode != map_mode) {
+        if (map_mode == 2) {
+            psp_gu_tex_map_mode(GU_ENVIRONMENT_MAP, 0, 1);
+            psp_gu_tex_proj_map_mode(GU_NORMALIZED_NORMAL);
+        } else if (map_mode == 1) {
+            psp_gu_tex_map_mode(GU_TEXTURE_MATRIX, 0, 0);
+            psp_gu_tex_proj_map_mode(GU_UV);
+        } else {
+            psp_gu_tex_map_mode(GU_TEXTURE_COORDS, 0, 0);
+            psp_gu_tex_proj_map_mode(GU_UV);
+        }
+        g_exec.map_mode = map_mode;
+    }
+
+    if (map_mode == 1) {
+        if (!g_exec.tex_mat_valid || memcmp(g_exec.tex_mat, &flMATRIX[1][0][0], sizeof(g_exec.tex_mat)) != 0) {
+            GuSetMatrixArgs tma = { GU_TEXTURE, &flMATRIX[1][0][0] };
+            gu_set_matrix(&tma);
+            memcpy(g_exec.tex_mat, &flMATRIX[1][0][0], sizeof(g_exec.tex_mat));
+            g_exec.tex_mat_valid = 1;
+        }
     }
 }
 
@@ -541,46 +634,72 @@ static void setup_lights(const float fade[4], int specular, uint32_t *out_amb_ab
     amb_rgb[2] = (float)(flAmbient & 0xFFu) / 255.0f;
 
     for (i = 0; i < 3; i++) {
-        GuLightArgs la;
         float d[4], s[4];
         float dx = -rd_f32(flLIGHT[i], 0x34);
         float dy = -rd_f32(flLIGHT[i], 0x38);
         float dz = -rd_f32(flLIGHT[i], 0x3C);
+        int comp = specular ? GU_DIFFUSE_AND_SPECULAR : GU_DIFFUSE;
+        uint32_t diff_abgr;
 
-        la.light = i;
-        la.type = GU_DIRECTIONAL;
-        la.components = specular ? GU_DIFFUSE_AND_SPECULAR : GU_DIFFUSE;
-        la.x = dx;
-        la.y = dy;
-        la.z = dz;
-        gu_light(&la);
+        if (!g_exec.valid || !g_exec.light_on[i] || g_exec.light_comp[i] != comp ||
+            g_exec.light_dir[i][0] != dx || g_exec.light_dir[i][1] != dy || g_exec.light_dir[i][2] != dz) {
+            GuLightArgs la;
+            la.light = i;
+            la.type = GU_DIRECTIONAL;
+            la.components = comp;
+            la.x = dx;
+            la.y = dy;
+            la.z = dz;
+            gu_light(&la);
+            g_exec.light_comp[i] = comp;
+            g_exec.light_dir[i][0] = dx;
+            g_exec.light_dir[i][1] = dy;
+            g_exec.light_dir[i][2] = dz;
+        }
 
         d[0] = rd_f32(flLIGHT[i], 0x04);
         d[1] = rd_f32(flLIGHT[i], 0x08);
         d[2] = rd_f32(flLIGHT[i], 0x0C);
         d[3] = rd_f32(flLIGHT[i], 0x10);
-        psp_gu_light_color(i, GU_DIFFUSE, floats_to_abgr(d, fade));
+        diff_abgr = floats_to_abgr(d, fade);
+        if (!g_exec.valid || !g_exec.light_on[i] || g_exec.light_diff[i] != diff_abgr) {
+            psp_gu_light_color(i, GU_DIFFUSE, diff_abgr);
+            g_exec.light_diff[i] = diff_abgr;
+        }
 
         if (specular) {
+            uint32_t spec_abgr;
             s[0] = rd_f32(flLIGHT[i], 0x14);
             s[1] = rd_f32(flLIGHT[i], 0x18);
             s[2] = rd_f32(flLIGHT[i], 0x1C);
             s[3] = rd_f32(flLIGHT[i], 0x20);
-            psp_gu_light_color(i, GU_SPECULAR, floats_to_abgr(s, fade));
+            spec_abgr = floats_to_abgr(s, fade);
+            if (!g_exec.valid || !g_exec.light_on[i] || !g_exec.light_spec_valid[i] ||
+                g_exec.light_spec[i] != spec_abgr) {
+                psp_gu_light_color(i, GU_SPECULAR, spec_abgr);
+                g_exec.light_spec[i] = spec_abgr;
+                g_exec.light_spec_valid[i] = 1;
+            }
         }
 
         amb_rgb[0] += rd_f32(flLIGHT[i], 0x24);
         amb_rgb[1] += rd_f32(flLIGHT[i], 0x28);
         amb_rgb[2] += rd_f32(flLIGHT[i], 0x2C);
 
-        psp_gu_enable(GU_LIGHT0 + i);
+        if (!g_exec.valid || !g_exec.light_on[i]) {
+            psp_gu_enable(GU_LIGHT0 + i);
+            g_exec.light_on[i] = 1;
+        }
     }
 
     {
         float af[4] = { amb_rgb[0], amb_rgb[1], amb_rgb[2], 1.0f };
         *out_amb_abgr = floats_to_abgr(af, fade);
     }
-    psp_gu_disable(GU_LIGHT3);
+    if (!g_exec.valid || g_exec.light_on[3]) {
+        psp_gu_disable(GU_LIGHT3);
+        g_exec.light_on[3] = 0;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -616,15 +735,21 @@ int psp_gu_mesh_execute(FLClay *c)
     if (near_cross) G_stats.near_clipped++;
 
     /* Keep GE hardware GU_CLIP_PLANES off for clip-space z < 0 */
-    psp_gu_disable(GU_CLIP_PLANES);
-    psp_gu_disable(GU_CULL_FACE);
+    if (!g_exec.valid) {
+        psp_gu_disable(GU_CLIP_PLANES);
+        psp_gu_disable(GU_CULL_FACE);
+    }
 
     /* Upload 3D transform matrices */
     {
-        GuSetMatrixArgs ma_proj  = { GU_PROJECTION, &flPS2CLIPPROJ[0][0] };
-        GuSetMatrixArgs ma_view  = { GU_VIEW,       &flMATRIX[33][0][0] };
-        GuSetMatrixArgs ma_model = { GU_MODEL,      &flMATRIX[0][0][0] };
-        gu_set_matrix(&ma_proj);
+        GuSetMatrixArgs ma_view  = { GU_VIEW,  &flMATRIX[33][0][0] };
+        GuSetMatrixArgs ma_model = { GU_MODEL, &flMATRIX[0][0][0] };
+        if (!g_exec.proj_valid || memcmp(g_exec.proj, &flPS2CLIPPROJ[0][0], sizeof(g_exec.proj)) != 0) {
+            GuSetMatrixArgs ma_proj = { GU_PROJECTION, &flPS2CLIPPROJ[0][0] };
+            gu_set_matrix(&ma_proj);
+            memcpy(g_exec.proj, &flPS2CLIPPROJ[0][0], sizeof(g_exec.proj));
+            g_exec.proj_valid = 1;
+        }
         gu_set_matrix(&ma_view);
         gu_set_matrix(&ma_model);
     }
@@ -646,32 +771,83 @@ int psp_gu_mesh_execute(FLClay *c)
     }
 
     if (fog) {
-        GuFogArgs fa = { flFogStart, flFogEnd, rgb_to_abgr(flFogColor, 0xFF) };
-        psp_gu_enable(GU_FOG);
-        gu_fog(&fa);
+        uint32_t fog_abgr = rgb_to_abgr(flFogColor, 0xFF);
+        if (!g_exec.valid || !g_exec.fog_on) {
+            psp_gu_enable(GU_FOG);
+        }
+        if (!g_exec.valid || !g_exec.fog_on ||
+            g_exec.fog_start != flFogStart || g_exec.fog_end != flFogEnd ||
+            g_exec.fog_abgr != fog_abgr) {
+            GuFogArgs fa = { flFogStart, flFogEnd, fog_abgr };
+            gu_fog(&fa);
+            g_exec.fog_start = flFogStart;
+            g_exec.fog_end   = flFogEnd;
+            g_exec.fog_abgr  = fog_abgr;
+        }
+        g_exec.fog_on = 1;
     } else {
-        psp_gu_disable(GU_FOG);
+        if (!g_exec.valid || g_exec.fog_on) {
+            psp_gu_disable(GU_FOG);
+            g_exec.fog_on = 0;
+        }
     }
 
     if (lit) {
-        psp_gu_enable(GU_LIGHTING);
-        psp_gu_light_mode(specular ? GU_SEPARATE_SPECULAR_COLOR : GU_SINGLE_COLOR);
+        int cm = matcol ? 0 : GU_AMBIENT_AND_DIFFUSE;
+        if (!g_exec.valid || g_exec.light_mode <= 0) {
+            psp_gu_enable(GU_LIGHTING);
+        }
+        if (!g_exec.valid || g_exec.light_mode != 2 || g_exec.specular != specular) {
+            psp_gu_light_mode(specular ? GU_SEPARATE_SPECULAR_COLOR : GU_SINGLE_COLOR);
+            g_exec.specular = specular;
+        }
         setup_lights(fade, specular, &amb_abgr);
-        psp_gu_ambient(amb_abgr);
-        psp_gu_color_material(matcol ? 0 : GU_AMBIENT_AND_DIFFUSE);
+        if (!g_exec.valid || g_exec.light_mode != 2 || g_exec.amb_abgr != amb_abgr) {
+            psp_gu_ambient(amb_abgr);
+            g_exec.amb_abgr = amb_abgr;
+        }
+        if (!g_exec.valid || g_exec.light_mode != 2 || g_exec.color_material != cm) {
+            psp_gu_color_material(cm);
+            g_exec.color_material = cm;
+        }
+        g_exec.light_mode = 2;
     } else if (matcol || env) {
         /* Unlit material-color or sphere-map: use GE ambient material with 0 lights */
         int i;
-        psp_gu_enable(GU_LIGHTING);
-        for (i = 0; i < 4; i++) psp_gu_disable(GU_LIGHT0 + i);
-        psp_gu_light_mode(GU_SINGLE_COLOR);
-        psp_gu_ambient(0xFFFFFFFFu);
-        psp_gu_color_material(0);
+        if (!g_exec.valid || g_exec.light_mode <= 0) {
+            psp_gu_enable(GU_LIGHTING);
+        }
+        for (i = 0; i < 4; i++) {
+            if (!g_exec.valid || g_exec.light_on[i]) {
+                psp_gu_disable(GU_LIGHT0 + i);
+                g_exec.light_on[i] = 0;
+            }
+        }
+        if (!g_exec.valid || g_exec.light_mode != 1) {
+            psp_gu_light_mode(GU_SINGLE_COLOR);
+        }
+        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.amb_abgr != 0xFFFFFFFFu) {
+            psp_gu_ambient(0xFFFFFFFFu);
+            g_exec.amb_abgr = 0xFFFFFFFFu;
+        }
+        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.color_material != 0) {
+            psp_gu_color_material(0);
+            g_exec.color_material = 0;
+        }
+        g_exec.light_mode = 1;
     } else {
         /* Unlit vertex-color (0x000): vertex GU_COLOR_8888 directly */
-        psp_gu_disable(GU_LIGHTING);
+        if (!g_exec.valid || g_exec.light_mode != 0) {
+            psp_gu_disable(GU_LIGHTING);
+            g_exec.light_mode = 0;
+        }
         if (fade_on) {
-            psp_gu_color(floats_to_abgr((const float[4]){ 1.0f, 1.0f, 1.0f, 1.0f }, fade));
+            uint32_t uc = floats_to_abgr((const float[4]){ 1.0f, 1.0f, 1.0f, 1.0f }, fade);
+            if (!g_exec.unlit_color_valid || g_exec.unlit_color != uc) {
+                psp_gu_color(uc);
+                g_exec.unlit_color = uc;
+                g_exec.unlit_color_valid = 1;
+            }
         }
     }
 
@@ -686,28 +862,58 @@ int psp_gu_mesh_execute(FLClay *c)
 
         if (lit && matcol) {
             float df[4], af[4];
+            uint32_t diff_abgr, mat_amb_abgr;
             memcpy(df, md + 0x04, 16);
             memcpy(af, md + 0x24, 16);
-            psp_gu_material(GU_DIFFUSE, floats_to_abgr(df, fade));
-            psp_gu_material(GU_AMBIENT, floats_to_abgr(af, fade));
+            diff_abgr = floats_to_abgr(df, fade);
+            mat_amb_abgr = floats_to_abgr(af, fade);
+            if (!g_exec.mat_valid || g_exec.mat_diff != diff_abgr) {
+                psp_gu_material(GU_DIFFUSE, diff_abgr);
+                g_exec.mat_diff = diff_abgr;
+            }
+            if (!g_exec.mat_valid || g_exec.mat_amb != mat_amb_abgr) {
+                psp_gu_material(GU_AMBIENT, mat_amb_abgr);
+                g_exec.mat_amb = mat_amb_abgr;
+            }
             if (specular) {
-                float sf[4];
+                float sf[4], spow;
                 int32_t pw = 0;
-                GuSpecularArgs sa;
+                uint32_t spec_abgr;
                 memcpy(sf, md + 0x14, 16);
                 memcpy(&pw, md + 0x48, 4);
-                psp_gu_material(GU_SPECULAR, floats_to_abgr(sf, fade));
-                sa.power = (pw > 0) ? (float)pw : 1.0f;
-                gu_specular(&sa);
+                spec_abgr = floats_to_abgr(sf, fade);
+                spow = (pw > 0) ? (float)pw : 1.0f;
+                if (!g_exec.mat_valid || !g_exec.mat_spec_valid || g_exec.mat_spec != spec_abgr) {
+                    psp_gu_material(GU_SPECULAR, spec_abgr);
+                    g_exec.mat_spec = spec_abgr;
+                }
+                if (!g_exec.mat_valid || !g_exec.mat_spec_valid || g_exec.mat_spec_pow != spow) {
+                    GuSpecularArgs sa;
+                    sa.power = spow;
+                    gu_specular(&sa);
+                    g_exec.mat_spec_pow = spow;
+                }
+                g_exec.mat_spec_valid = 1;
             }
+            g_exec.mat_valid = 1;
         } else if (!lit && (matcol || env)) {
             float df[4];
+            uint32_t mat_amb_abgr;
             memcpy(df, md + 0x04, 16);
-            psp_gu_material(GU_AMBIENT, floats_to_abgr(df, fade));
-            psp_gu_material(GU_DIFFUSE, 0u);
+            mat_amb_abgr = floats_to_abgr(df, fade);
+            if (!g_exec.mat_valid || g_exec.mat_amb != mat_amb_abgr) {
+                psp_gu_material(GU_AMBIENT, mat_amb_abgr);
+                g_exec.mat_amb = mat_amb_abgr;
+            }
+            if (!g_exec.mat_valid || g_exec.mat_diff != 0u) {
+                psp_gu_material(GU_DIFFUSE, 0u);
+                g_exec.mat_diff = 0u;
+            }
+            g_exec.mat_valid = 1;
         }
 
         bind_material_texture(c, md, texmat, env);
+        g_exec.valid = 1;
 
         da.prim = GU_TRIANGLES;
         da.vtype = m->vtype;

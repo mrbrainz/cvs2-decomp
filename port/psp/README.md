@@ -80,3 +80,8 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 - PSP-1000 provides ~24 MB user RAM total, leaving **~15.7 MB** free user heap after the 4.9 MB PRX image + kernel/thread reserves.
 - The measured **live arena floor** in 3v3/arcade fights is **16,780 KB (16.4 MB)** (`flFMS` 9,813 KB + `handles_incl_tmp` 5,653 KB + `clay` 1,314 KB), and total `malloc` in use reaches **21,641 KB (21.1 MB)** (exceeding PSP-1000's ~15.7 MB free heap by >5 MB).
 - PSP-2000+ (`MEMSIZE=1`) retains **29,440 KB (28.8 MB)** contiguous free headroom during fights, well above the `>= 6 MB` target for P20/P21 GU/audio allocations.
+
+## Real PSP-2003 Hardware Profile (`P180`, USB PSPLink)
+- Run over USB `host0:` (`port/psp/tools/psplink.sh`, `-DCVS2_PSP_PROFILE=ON`, `QUIT_AFTER=320`, `PROFILE=1`, `DRAWLOG=1`):
+  - **Before `port_tex_epoch` O(1) cache fast-path (`GU_PSM_T8`/`T4` + 3D trim only):** `Main_Loop` **555.90 ms**, `GameTrans` **1.92 ms**, `flFlip` **2.68 ms**, `frame other` **1.88 ms** (`174s` for 320 frames).
+  - **After `port_tex_epoch` O(1) cache + 32-bit FNV-1a:** `Main_Loop` **430.00 ms** (`-125.90 ms`), `GameTrans` **1.52 ms**, `flFlip` **2.67 ms**, `frame other` **3.62 ms**; `DRAWLOG hits=68 misses=284 clut_uploads=2 edram=131072/442368`; `[gpu] draws=22181 tex_uploads=92 flips=320`; `[audio] fills 5776, mean 421 us, underruns 0`; `0` OOMs (`33,280 KB` largest free block).
