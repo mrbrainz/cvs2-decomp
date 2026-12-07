@@ -102,7 +102,7 @@ target_include_directories(cvs2_claytest PRIVATE
 target_link_libraries(cvs2_claytest pspdebug pspdisplay pspge pspgu m)
 
 target_link_options(cvs2_claytest PRIVATE
-  -Wl,--no-warn-mismatch -G0
+  -Wl,--no-warn-mismatch -G0 -Wl,--wrap=sceGeListUpdateStallAddr
   -specs=${PSPDEV}/psp/sdk/lib/prxspecs
   -Wl,-q,-T${PSPDEV}/psp/sdk/lib/linkfile.prx
   ${PSPDEV}/psp/sdk/lib/prxexports.o)

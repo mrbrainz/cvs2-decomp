@@ -67,7 +67,7 @@ target_include_directories(cvs2_gu2dtest PRIVATE
 target_link_libraries(cvs2_gu2dtest pspdebug pspdisplay pspge pspgu)
 
 target_link_options(cvs2_gu2dtest PRIVATE
-  -Wl,--no-warn-mismatch -G0
+  -Wl,--no-warn-mismatch -G0 -Wl,--wrap=sceGeListUpdateStallAddr
   -specs=${PSPDEV}/psp/sdk/lib/prxspecs
   -Wl,-q,-T${PSPDEV}/psp/sdk/lib/linkfile.prx
   ${PSPDEV}/psp/sdk/lib/prxexports.o)

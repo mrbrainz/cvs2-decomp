@@ -27,8 +27,8 @@ LIBS = [
     "*libc.a:libc_a-memcpy.o(.text)",
     "*libc.a:libc_a-memset.o(.text)",
     "*libc.a:libc_a-memcmp.o(.text)",
-    "*psp_vfpu.o(.text)",
 ]
+HEAD = ["*psp_vfpu.o(.text)"]   # asm the counts cannot see, called several times per model
 PHASES = [(".rodata", 0x1810), (".data", 0x1A00), (".bss", 0x1880)]
 
 
@@ -122,6 +122,8 @@ def write_linker_script(out_path, placed, ncore, used_bytes):
             " * %d functions, %d KB) */\n" % (len(placed), used_bytes // 1024)
         )
         f.write(".text : {\n")
+        for lib in HEAD:
+            f.write("  %s\n" % lib)
         libs_written = False
         for k, name in enumerate(placed):
             f.write("  *(.text.%s)\n" % name)

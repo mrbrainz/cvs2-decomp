@@ -4,12 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "psp_gu_2d.h"
+#include "psp_ge_emit.h"
 #include "psp_gu_2d_eabi.h"
 #include "psp_gu_3d_eabi.h"
 #include "psp_gu_shim.h"
 #include "psp_tex_ge.h"
 
-#define LIST_BYTES (1u << 19) /* 512 KB uncached GU_DIRECT display list */
+#define LIST_BYTES (1u << 18) /* uncached GU_DIRECT display list; two: the GE may still run the last frame's */
 #define MAX_VERTS  2048
 
 typedef struct {
@@ -22,12 +23,13 @@ typedef struct {
 
 /* Written through the uncached mirror: whole cache lines, or a write-back of a
  * neighbouring variable's line would overwrite list words. */
-static unsigned int __attribute__((aligned(64))) gu2d_list[LIST_BYTES / 4];
+static unsigned int __attribute__((aligned(64))) gu2d_list[2][LIST_BYTES / 4];
 
 static struct {
     int           inited;
     int           color16;
     int           list_open;
+    int           list_half;
     int           screen_mode;
     PspGu2dMapping map;
     int           scissor[4];
@@ -57,6 +59,7 @@ static struct {
     int           hw_textured;
     const void   *hw_tex_ptr;
     const uint32_t *hw_clut_ptr;
+    uint32_t      hw_clut16[16];   /* the 16-colour palette in the GE */
     int           hw_tex_w, hw_tex_h, hw_tex_psm, hw_tex_swz;
     int           hw_clut_ncolors;
     int           hw_linear, hw_clamp_u, hw_clamp_v;
@@ -69,7 +72,7 @@ static unsigned int *list_ptr(void)
         psp_dcache_writeback_invalidate_range(gu2d_list, sizeof(gu2d_list));
         dcache_dropped = 1;
     }
-    return (unsigned int *)((uintptr_t)gu2d_list | 0x40000000u);
+    return (unsigned int *)((uintptr_t)gu2d_list[G.list_half] | 0x40000000u);
 }
 
 static uint32_t argb_to_abgr(uint32_t argb)
@@ -119,15 +122,24 @@ static void apply_scissor_hw(void)
     psp_gu_scissor(x0, y0, x1 - x0, y1 - y0);
 }
 
-static void list_open(void)
+static inline unsigned list_used(void)
 {
-    if (G.list_open) return;
+    return (unsigned)((uintptr_t)*psp_gu_curp - (uintptr_t)list_ptr());
+}
+
+static __attribute__((noinline)) void list_start(void)
+{
     psp_gu_start(GU_DIRECT, list_ptr());
     G.list_open = 1;
     G.hw_blend_valid = 0;
     G.hw_tex_valid = 0;
     psp_gu_enable(GU_SCISSOR_TEST);
     apply_scissor_hw();
+}
+
+static inline void list_open(void)
+{
+    if (!G.list_open) list_start();
 }
 
 static void list_close(void)
@@ -139,7 +151,24 @@ static void list_close(void)
     G.list_open = 0;
 }
 
-static void apply_blend_test_hw(void)
+static int same_words(const void *a, const void *b, unsigned n)
+{
+    const uint32_t *x = (const uint32_t *)a, *y = (const uint32_t *)b;
+    while (n--) if (*x++ != *y++) return 0;
+    return 1;
+}
+
+/* Run what is in the list and start it again. Not psp_tex_ge_synced: the bound texture stays in use. */
+static __attribute__((noinline, cold)) void list_restart(void)
+{
+    psp_gu_finish();
+    psp_gu_sync(0, 0);
+    G.list_open = 0;
+    G.stats.list_restarts++;
+    list_open();
+}
+
+static __attribute__((noinline)) void apply_blend_test_hw(void)
 {
     if (G.hw_blend_valid &&
         memcmp(&G.hw_blend, &G.blend, sizeof(G.blend)) == 0 &&
@@ -175,10 +204,67 @@ static void apply_blend_test_hw(void)
     G.hw_blend_valid = 1;
 }
 
-static void apply_tex_hw(void)
+static unsigned log2i(int v)
+{
+    unsigned n = 0;
+    while ((2 << n) <= v) n++;
+    return n;
+}
+
+/* same: the GE still has a 2D texture's state, send only what differs */
+static __attribute__((noinline)) void apply_tex_full(int same)
 {
     GuTexImageArgs ti;
+    if (!same) psp_gu_enable(GU_TEXTURE_2D);
+    if ((G.tex_psm == GU_PSM_T4 || G.tex_psm == GU_PSM_T8) && G.clut_ptr) {
+        int nblocks = (G.clut_ncolors + 7) / 8;
+        unsigned int mask = (G.tex_psm == GU_PSM_T4) ? 0x0Fu : 0xFFu;
+        if (nblocks < 1) nblocks = 1;
+        /* sprite tiles each have their own copy of one 16-colour palette */
+        if (!same || G.tex_psm != GU_PSM_T4 || G.hw_tex_psm != GU_PSM_T4 || nblocks != 2 ||
+            G.hw_clut_ncolors != G.clut_ncolors || memcmp(G.clut_ptr, G.hw_clut16, sizeof G.hw_clut16) != 0) {
+            if (!same || G.hw_tex_psm != G.tex_psm) psp_gu_clut_mode(GU_PSM_8888, 0, mask, 0);
+            psp_gu_clut_load(nblocks, G.clut_ptr);
+            if (nblocks == 2) memcpy(G.hw_clut16, G.clut_ptr, sizeof G.hw_clut16);
+        }
+    }
+    if (!same || G.hw_tex_psm != G.tex_psm || G.hw_tex_swz != G.tex_swz)
+        psp_gu_tex_mode(G.tex_psm, 0, 0, G.tex_swz);
+    ti.mipmap = 0;
+    ti.width  = G.tex_w;
+    ti.height = G.tex_h;
+    ti.tbw    = psp_tex_ge_tbw(G.tex_w, G.tex_psm);
+    ti.tbp    = G.tex_ptr;
+    gu_teximage(&ti);
+    if (!same) {
+        psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
+        psp_gu_tex_map_mode(GU_TEXTURE_COORDS, 0, 0);
+        psp_gu_tex_proj_map_mode(GU_UV);
+    }
+    if (!same || G.hw_linear != G.linear)
+        psp_gu_tex_filter(G.linear ? GU_LINEAR : GU_NEAREST, G.linear ? GU_LINEAR : GU_NEAREST);
+    if (!same || G.hw_clamp_u != G.clamp_u || G.hw_clamp_v != G.clamp_v)
+        psp_gu_tex_wrap(G.clamp_u ? GU_CLAMP : GU_REPEAT, G.clamp_v ? GU_CLAMP : GU_REPEAT);
+    psp_gu_tex_flush();
+
+    G.hw_textured     = 1;
+    G.hw_tex_ptr      = G.tex_ptr;
+    G.hw_clut_ptr     = G.clut_ptr;
+    G.hw_tex_w        = G.tex_w;
+    G.hw_tex_h        = G.tex_h;
+    G.hw_tex_psm      = G.tex_psm;
+    G.hw_tex_swz      = G.tex_swz;
+    G.hw_clut_ncolors = G.clut_ncolors;
+    G.hw_linear       = G.linear;
+    G.hw_clamp_u      = G.clamp_u;
+    G.hw_clamp_v      = G.clamp_v;
+    G.hw_tex_valid    = 1;
+}
+
+static void apply_tex_hw(void)
+{
     int textured = (G.textured && G.tex_ptr) ? 1 : 0;
+    int same;
     if (G.hw_tex_valid && G.hw_textured == textured &&
         (!textured || (G.hw_tex_ptr == G.tex_ptr && G.hw_clut_ptr == G.clut_ptr &&
                        G.hw_tex_w == G.tex_w && G.hw_tex_h == G.tex_h &&
@@ -195,40 +281,32 @@ static void apply_tex_hw(void)
         G.hw_tex_valid = 1;
         return;
     }
-    psp_gu_enable(GU_TEXTURE_2D);
-    if ((G.tex_psm == GU_PSM_T4 || G.tex_psm == GU_PSM_T8) && G.clut_ptr) {
-        int nblocks = (G.clut_ncolors + 7) / 8;
-        unsigned int mask = (G.tex_psm == GU_PSM_T4) ? 0x0Fu : 0xFFu;
-        if (nblocks < 1) nblocks = 1;
-        psp_gu_clut_mode(GU_PSM_8888, 0, mask, 0);
-        psp_gu_clut_load(nblocks, G.clut_ptr);
+    same = G.hw_tex_valid && G.hw_textured;
+    if (same && G.tex_psm == GU_PSM_T4 && G.hw_tex_psm == GU_PSM_T4 && G.hw_tex_swz == G.tex_swz &&
+        G.clut_ptr && G.clut_ncolors == 16 && G.hw_clut_ncolors == 16 && G.hw_linear == G.linear &&
+        G.hw_clamp_u == G.clamp_u && G.hw_clamp_v == G.clamp_v) {
+        /* the next sprite tile: each has its own copy of one 16-colour palette */
+        uint32_t *p = *psp_gu_curp;
+        const uint32_t tbp = (uint32_t)(uintptr_t)G.tex_ptr;
+        if (!same_words(G.clut_ptr, G.hw_clut16, 16)) {
+            int i;
+            *p++ = GE_W(0xB0, (uintptr_t)G.clut_ptr);
+            *p++ = GE_W(0xB1, ((uint32_t)(uintptr_t)G.clut_ptr >> 8) & 0xF0000u);
+            *p++ = GE_W(0xC4, 2);
+            for (i = 0; i < 16; i++) G.hw_clut16[i] = G.clut_ptr[i];
+        }
+        *p++ = GE_W(0xA0, tbp);
+        *p++ = GE_W(0xA8, ((tbp >> 8) & 0xF0000u) | (uint32_t)psp_tex_ge_tbw(G.tex_w, G.tex_psm));
+        *p++ = GE_W(0xB8, log2i(G.tex_h) << 8 | log2i(G.tex_w));
+        *p++ = GE_W(0xCB, 0);
+        *psp_gu_curp = p;
+        G.hw_tex_ptr  = G.tex_ptr;
+        G.hw_clut_ptr = G.clut_ptr;
+        G.hw_tex_w    = G.tex_w;
+        G.hw_tex_h    = G.tex_h;
+        return;
     }
-    psp_gu_tex_mode(G.tex_psm, 0, 0, G.tex_swz);
-    ti.mipmap = 0;
-    ti.width  = G.tex_w;
-    ti.height = G.tex_h;
-    ti.tbw    = psp_tex_ge_tbw(G.tex_w, G.tex_psm);
-    ti.tbp    = G.tex_ptr;
-    gu_teximage(&ti);
-    psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
-    psp_gu_tex_map_mode(GU_TEXTURE_COORDS, 0, 0);
-    psp_gu_tex_proj_map_mode(GU_UV);
-    psp_gu_tex_filter(G.linear ? GU_LINEAR : GU_NEAREST, G.linear ? GU_LINEAR : GU_NEAREST);
-    psp_gu_tex_wrap(G.clamp_u ? GU_CLAMP : GU_REPEAT, G.clamp_v ? GU_CLAMP : GU_REPEAT);
-    psp_gu_tex_flush();
-
-    G.hw_textured     = 1;
-    G.hw_tex_ptr      = G.tex_ptr;
-    G.hw_clut_ptr     = G.clut_ptr;
-    G.hw_tex_w        = G.tex_w;
-    G.hw_tex_h        = G.tex_h;
-    G.hw_tex_psm      = G.tex_psm;
-    G.hw_tex_swz      = G.tex_swz;
-    G.hw_clut_ncolors = G.clut_ncolors;
-    G.hw_linear       = G.linear;
-    G.hw_clamp_u      = G.clamp_u;
-    G.hw_clamp_v      = G.clamp_v;
-    G.hw_tex_valid    = 1;
+    apply_tex_full(same);
 }
 
 int psp_gu_2d_init(int color16)
@@ -332,11 +410,14 @@ void psp_gu_2d_begin_frame(void)
 void psp_gu_2d_end_frame(void)
 {
     if (!G.inited) return;
-    list_close();
+    list_open();
+    psp_gu_2d_flush();
+    psp_gu_present();
+    G.list_open = 0;
+    G.list_half ^= 1;
     G.textured = 0;   /* frame_end may drop the EDRAM copies: bind again */
     G.tex_ptr = NULL;
     psp_tex_ge_frame_end(0);
-    psp_gu_swap_buffers();
 }
 
 void psp_gu_2d_clear(int mode, uint32_t argb)
@@ -631,7 +712,12 @@ void psp_gu_2d_invalidate_hw_state(void)
 
 void psp_gu_2d_sync_midframe(void)
 {
-    if (!G.inited || !G.list_open) return;
+    if (!G.inited) return;
+    if (!G.list_open) {
+        psp_gu_sync(0, 0);
+        psp_tex_ge_synced();
+        return;
+    }
     psp_gu_2d_flush();
     psp_gu_finish();
     psp_gu_sync(0, 0);
@@ -645,13 +731,9 @@ void psp_gu_2d_sync_midframe(void)
 void psp_gu_2d_reserve(unsigned bytes)
 {
     list_open();
-    if ((unsigned)psp_gu_check_list() + bytes + 4096u > LIST_BYTES) {
+    if (list_used() + bytes + 4096u > LIST_BYTES) {
         psp_gu_2d_flush();
-        psp_gu_finish();
-        psp_gu_sync(0, 0);
-        G.list_open = 0;
-        G.stats.list_restarts++;
-        list_open();
+        list_restart();
     }
 }
 
@@ -670,32 +752,36 @@ void psp_gu_2d_emit_state(void)
 
 void psp_gu_2d_flush(void)
 {
-    Gu2dVtx *dst;
-    GuDrawArgs da;
+    uint32_t *p, *dst, *vtx;
+    const uint32_t *src, *end;
     if (!G.nverts || !G.inited) {
         G.nverts = 0;
         return;
     }
     list_open();
-    if ((unsigned)psp_gu_check_list() > LIST_BYTES - (unsigned)sizeof(G.verts) - 4096u) {
-        psp_gu_finish();
-        psp_gu_sync(0, 0);   /* not psp_tex_ge_synced: the bound texture stays in use */
-        G.list_open = 0;
-        G.stats.list_restarts++;
-        list_open();
-    }
+    if (list_used() > LIST_BYTES - (unsigned)sizeof(G.verts) - 4096u) list_restart();
 
     apply_tex_hw();
-    apply_blend_test_hw();
+    if (!G.hw_blend_valid || !same_words(&G.hw_blend, &G.blend, sizeof G.blend / 4) ||
+        !same_words(&G.hw_test, &G.test, sizeof G.test / 4))
+        apply_blend_test_hw();
 
-    dst = (Gu2dVtx *)psp_gu_get_memory((int)(sizeof(Gu2dVtx) * (size_t)G.nverts));
-    memcpy(dst, G.verts, sizeof(Gu2dVtx) * (size_t)G.nverts);
-    da.prim     = GU_TRIANGLES;
-    da.vtype    = GU_2D_VTYPE;
-    da.count    = G.nverts;
-    da.indices  = NULL;
-    da.vertices = dst;
-    gu_draw(&da);
+    /* the vertices in the list, jumped over (sceGuGetMemory), then the draw */
+    p   = *psp_gu_curp;
+    dst = p + 2;
+    src = (const uint32_t *)G.verts;
+    end = src + (size_t)G.nverts * (sizeof(Gu2dVtx) / 4);
+    vtx = dst;
+    while (src < end) {
+        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
+        dst[3] = src[3]; dst[4] = src[4]; dst[5] = src[5];
+        dst += 6;
+        src += 6;
+    }
+    p[0] = GE_BASE(dst);
+    p[1] = GE_W(0x08, (uintptr_t)dst);
+    *psp_gu_curp = ge_draw(dst, GU_TRIANGLES, GU_2D_VTYPE, (unsigned)G.nverts, NULL, vtx);
+    ge_drawn();
 
     G.stats.draws++;
     G.stats.vertices += (uint32_t)G.nverts;

@@ -37,6 +37,10 @@ void psp_gu_term(void);
 int  psp_gu_start(int ctype, void *list);
 int  psp_gu_finish(void);
 int  psp_gu_sync(int mode, int what);
+void psp_gu_present(void);          /* psp_gu_finish + flip when the GE is done */
+void psp_gu_present_vblank(void);   /* call after each vblank wait */
+void psp_gu_present_wait(void);
+int  psp_gu_presenting(void);       /* 1 = the GE still draws the presented frame */
 void *psp_gu_swap_buffers(void);
 int  psp_gu_display(int state);
 

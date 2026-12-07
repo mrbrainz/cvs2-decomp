@@ -191,6 +191,13 @@ def sig_code(sig):
     return ''.join(sig[0]) + '_' + sig[1]
 
 
+def narrow_variadic(txt: str) -> str:
+    """Variadic prototypes with 64-bit fixed parameters (a matching artefact; the definitions take 32-bit ones)
+    as 32-bit: o32 passes s64 in a register pair, which shifts every later argument, and step 4 skips variadics."""
+    return re.sub(r'^[\w *]+\([^;{}()]*, \.\.\.\);', lambda m: re.sub(r'\b([su])64\b(?! *\*)', r'\g<1>32', m.group(0)),
+                  txt, flags=re.M)
+
+
 def make_adapter(name, new, have, want):
     params = ', '.join('%s a%d' % (CTYPE[t], i) for i, t in enumerate(want[0])) or 'void'
     ints = ['a%d' % i for i, t in enumerate(want[0]) if t[0] == 'i']
@@ -249,6 +256,9 @@ def emit_bss_guest_image_s(path, symbols, aliases, size, lo=guest_image.LO):
 
 BSS_START = 0x3F1F00
 NON_PTR_SYMS = {'load_adrs_tbl', 'Keycode_table_101', 'Keypad_table', 'srcfile', 'two_over_pi', 'dm08_set_tbl'}
+# Pointer words the matching build emits without a relocation (untyped data). wasm keeps the block at its PS2 address,
+# so only this port sees them: bat_20_data[].d (loop_data*), set02_alp_mot (set02_e149_alp, set02_e148_alp), crule.p4.
+EXTRA_PTRS = (0x38898C, 0x3889A0, 0x3889B4, 0x3889C8, 0x3F1420, 0x3F1424, 0x3F1B94)
 PL_WORDS_RE = re.compile(r'^pl[0-9a-f]{2}_words$')
 
 
@@ -280,8 +290,8 @@ def compute_data_relocs(blob, relocated, calls, moved, symbols, lo=guest_image.L
         return ok
 
     out = []
-    for addr in sorted(relocated):
-        if not (lo <= addr < hi):
+    for addr in sorted({*relocated, *EXTRA_PTRS}):
+        if not (lo <= addr and addr + 4 <= lo + len(blob)):
             continue
         if addr in guest_image.NOT_POINTERS or addr in calls or addr in moved:
             continue
@@ -418,6 +428,12 @@ def build_all(args):
         txt = txt.replace('unsigned __int128', 'struct { unsigned long long lo, hi; }')
         cs_copy.write_text(txt, errors='surrogateescape')
 
+    for p in (out / 'src').glob('*.c'):
+        txt = p.read_text(errors='surrogateescape')
+        new = narrow_variadic(txt)
+        if new != txt:
+            p.write_text(new, errors='surrogateescape')
+
     # Variadic names across src/
     variadic = set(live_args.HOST_VARIADIC) | {
         'printf', 'fprintf', 'sprintf', 'snprintf', 'vprintf', 'vfprintf', 'vsprintf', 'vsnprintf', 'sscanf'
@@ -427,7 +443,9 @@ def build_all(args):
 
     tus = subprocess.run([sys.executable, PORT_TOOLS / 'game_tus.py'], capture_output=True, text=True, check=True).stdout.splitlines()
 
-    section_flags = ['-ffunction-sections', '-fdata-sections'] if getattr(args, 'function_sections', False) else []
+    section_flags = ['-ffunction-sections'] if getattr(args, 'function_sections', False) else []
+    if getattr(args, 'hotprof', False):
+        section_flags += ['-finstrument-functions-after-inlining', '-DCVS2_PSP_HOTPROF']
     game_flags = [
         '-std=gnu89', '-w', '-Wno-error=int-conversion', '-Wno-return-mismatch',
         '-Wno-error=incompatible-function-pointer-types', '-Wno-error=implicit-function-declaration',
@@ -475,12 +493,23 @@ def build_all(args):
     ]
     if getattr(args, 'heapmap', False):
         psp_host_srcs.append('psp_heapmap.c')
+    if getattr(args, 'hotprof', False):
+        psp_host_srcs.append('psp_hot.c')
     for h in psp_host_srcs:
         stem = pathlib.Path(h).stem
         fl = [*game_flags, '-I', str(PSP_DIR / 'host')] if h == 'psp_main.c' else fast_flags(stem)
         units[f'host/{stem}'] = [PSP_DIR / 'host' / h, out / 'shims' / f'{stem}.ll', out / 'shims' / f'{stem}.o', fl, [], False]
 
     fp_cc = PSP_DIR / 'cmake' / 'psp-fp-cc.pl'
+
+    # Objects are reused by source mtime: drop them all when the flags or a header change
+    heads = [h for d in (PSP_DIR / 'host', PSP_DIR / 'include', PORT_DIR / 'include', PORT_DIR / 'shims', ROOT_DIR / 'include')
+             for h in d.rglob('*.h')]
+    stamp, sig = out / 'flags.txt', repr((game_flags, shim_flags, max(h.stat().st_mtime for h in heads)))
+    if not stamp.exists() or stamp.read_text() != sig:
+        for u in units.values():
+            u[2].unlink(missing_ok=True)
+        stamp.write_text(sig)
 
     def compile_one(item):
         src, ll, obj, flags, renames, is_game = item
@@ -493,10 +522,10 @@ def build_all(args):
             ll_fp = ll.with_suffix('.fp.ll')
             run([clang, *flags, *defs, '-Xclang', '-disable-llvm-passes', '-ffp-contract=off', '-S', '-emit-llvm', src, '-o', ll])
             run(['perl', fp_cc, '--rewrite', ll, ll_fp])
-            run([clang, *MIPS_O32_FLAGS, '-O2', '-ffp-contract=off', '-c', ll_fp, '-o', obj])
+            run([clang, *MIPS_O32_FLAGS, *section_flags, '-O2', '-ffp-contract=off', '-c', ll_fp, '-o', obj])
         else:
             run([clang, *flags, *defs, '-S', '-emit-llvm', src, '-o', ll])
-            run([clang, *MIPS_O32_FLAGS, '-O2', '-c', ll, '-o', obj])
+            run([clang, *MIPS_O32_FLAGS, *section_flags, '-O2', '-c', ll, '-o', obj])
 
     pool = concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4)
     list(pool.map(compile_one, units.values()))
@@ -621,6 +650,8 @@ def build_all(args):
         'psp_gu_tex_wrap', 'psp_gu_tex_flush', 'psp_gu_clut_mode', 'psp_gu_clut_load',
         'psp_gu_alpha_func', 'psp_gu_depth_func', 'psp_gu_depth_mask',
         'psp_gu_enable', 'psp_gu_disable', 'psp_gu_get_memory',
+        'psp_gu_curp', 'psp_gu_draws', 'psp_gu_kick',
+        'psp_gu_present', 'psp_gu_present_vblank', 'psp_gu_present_wait', 'psp_gu_presenting',
         'psp_dcache_writeback_range', 'psp_dcache_writeback_invalidate_range',
         'psp_gu_offset', 'psp_gu_viewport', 'psp_gu_scissor', 'psp_gu_clear_color',
         'psp_gu_clear_depth', 'psp_gu_clear', 'psp_gu_color', 'psp_gu_shade_model',
@@ -633,7 +664,7 @@ def build_all(args):
         'gu_ambient', 'gu_material', 'gu_specular', 'gu_fog',
         'gu_tex_map_mode', 'gu_tex_proj_map_mode', 'gu_tex_env_color', 'gu_color_material',
         'gu_tex_offset', 'gu_tex_scale',
-        'psp_gu_set_matrix', 'psp_gu_light_color', 'psp_gu_light_mode', 'psp_gu_ambient',
+        'psp_gu_set_matrix', 'psp_gu_light_color', 'psp_gu_light_mode', 'psp_gu_ambient', 'psp_gu_emissive',
         'psp_gu_material', 'psp_gu_tex_map_mode', 'psp_gu_tex_proj_map_mode',
         'psp_gu_tex_env_color', 'psp_gu_color_material',
         'psp_save_load', 'psp_save_store', 'psp_save_delete',
@@ -728,6 +759,7 @@ def parse_args(argv=None):
     ap.add_argument('--pspdev', required=True)
     ap.add_argument('--heapmap', action='store_true')
     ap.add_argument('--function-sections', action='store_true')
+    ap.add_argument('--hotprof', action='store_true', help='count calls per function (psp_hot.c, hot.txt)')
     return ap.parse_args(argv)
 
 

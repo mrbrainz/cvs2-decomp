@@ -118,7 +118,7 @@ target_include_directories(cvs2_uxtest PRIVATE "${PSP_HOST_DIR}")
 target_link_libraries(cvs2_uxtest pspdebug pspdisplay pspge pspgu pspctrl psprtc psppower m)
 
 target_link_options(cvs2_uxtest PRIVATE
-  -Wl,--no-warn-mismatch -G0
+  -Wl,--no-warn-mismatch -G0 -Wl,--wrap=sceGeListUpdateStallAddr
   -specs=${PSPDEV}/psp/sdk/lib/prxspecs
   -Wl,-q,-T${PSPDEV}/psp/sdk/lib/linkfile.prx
   ${PSPDEV}/psp/sdk/lib/prxexports.o)

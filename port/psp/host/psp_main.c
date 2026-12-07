@@ -26,6 +26,10 @@
 #include "psp_power.h"
 #include "psp_prof.h"
 
+#ifdef CVS2_PSP_HOTPROF
+void psp_hot_dump(void);
+#endif
+
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
 u16 Psw[0x50 / 2];
@@ -385,6 +389,9 @@ int cvs2_psp_run(void) {
 
     if (setjmp(exit_jmp) == 0)
         port_guest_main();
+#ifdef CVS2_PSP_HOTPROF
+    psp_hot_dump();
+#endif
     if (live_mode)
         return (psp_mem_oom_total() == 0) ? 0 : 1;
     return ((title_entry || (past_title && frame >= frame_limit)) && psp_mem_oom_total() == 0) ? 0 : 1;

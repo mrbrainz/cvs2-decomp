@@ -22,9 +22,13 @@ set(PSP_OUTPUTS
 
 option(CVS2_PSP_HEAPMAP "Enable malloc heapmap diagnostic" OFF)
 option(CVS2_PSP_PROFILE "Enable PROFILE=1 stage wrappers" OFF)
-set(CVS2_PSP_HOT_ORDER "" CACHE FILEPATH "Optional hot_order.ld for --section-ordering-file")
+option(CVS2_PSP_HOTPROF "Count calls per function (hot.txt) for tools/hot_order.py" OFF)
+set(CVS2_PSP_HOT_ORDER "${PSP_DIR}/hot_order.ld" CACHE FILEPATH "hot_order.ld for --section-ordering-file (empty = none)")
 set(PSP_BUILD_ARGS --out "${PSP_OUT}" --clang "${CMAKE_C_COMPILER}" --pspdev "${PSPDEV}")
-if(CVS2_PSP_HOT_ORDER)
+if(CVS2_PSP_HOTPROF)
+  set(CVS2_PSP_HOT_ORDER "")
+  list(APPEND PSP_BUILD_ARGS --function-sections --hotprof)
+elseif(CVS2_PSP_HOT_ORDER)
   list(APPEND PSP_BUILD_ARGS --function-sections)
 endif()
 set(PSP_HEAPMAP_WRAPS "")
@@ -242,6 +246,7 @@ add_custom_command(
           -Wl,--wrap=flps0F00 -Wl,--wrap=flps0D00 -Wl,--wrap=flps0600 -Wl,--wrap=flClear
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
+          -Wl,--wrap=sceGeListUpdateStallAddr
           -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
           -Wl,--wrap=flCreateTextureHandle -Wl,--wrap=flCreatePaletteHandle
           -Wl,--wrap=flCreateTextureFromMemory

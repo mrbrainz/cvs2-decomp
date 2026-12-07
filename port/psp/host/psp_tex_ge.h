@@ -77,6 +77,7 @@ int      psp_tex_ge_psm_row_bytes(int width, int psm);
 int  psp_tex_ge_tbw(int width, int psm);
 void psp_tex_ge_set_sync(void (*sync)(void)); /* drains the GE list, then calls psp_tex_ge_synced */
 void psp_tex_ge_synced(void);
+extern uint32_t psp_tex_ge_gen;   /* moves whenever a slot's GE address or CLUT may have changed */
 void psp_tex_ge_touch(int tex_slot, int pal_slot); /* both are read by the next draw */
 int  psp_tex_ge_holds(int slot, const void *src_pix, int width, int height, int psm);
 void psp_tex_ge_rekey(int slot, const void *src_pix);
