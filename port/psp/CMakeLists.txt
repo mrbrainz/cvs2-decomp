@@ -21,12 +21,21 @@ set(PSP_OUTPUTS
 )
 
 option(CVS2_PSP_HEAPMAP "Enable malloc heapmap diagnostic" OFF)
+option(CVS2_PSP_PROFILE "Enable PROFILE=1 stage wrappers" OFF)
 set(PSP_BUILD_ARGS --out "${PSP_OUT}" --clang "${CMAKE_C_COMPILER}" --pspdev "${PSPDEV}")
 set(PSP_HEAPMAP_WRAPS "")
 if(CVS2_PSP_HEAPMAP)
   list(APPEND PSP_BUILD_ARGS --heapmap)
   set(PSP_HEAPMAP_WRAPS
     -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=memalign -Wl,--wrap=free)
+endif()
+set(PSP_PROF_WRAPS "")
+if(CVS2_PSP_PROFILE)
+  set(PSP_PROF_WRAPS
+    -Wl,--wrap=VBlankInIrq -Wl,--wrap=Main_Loop
+    -Wl,--wrap=begin_render -Wl,--wrap=GameTrans -Wl,--wrap=SysTrans
+    -Wl,--wrap=Reload_set -Wl,--wrap=end_render -Wl,--wrap=LoadTask
+    -Wl,--wrap=flFlip -Wl,--wrap=flExecuteClay)
 endif()
 
 add_custom_command(
@@ -81,6 +90,12 @@ add_custom_command(
           "${PSP_DIR}/host/psp_staff.h"
           "${PSP_DIR}/host/psp_parity.c"
           "${PSP_DIR}/host/psp_parity.h"
+          "${PSP_DIR}/host/psp_gpu_bridge.c"
+          "${PSP_DIR}/host/psp_gpu_bridge.h"
+          "${PSP_DIR}/host/psp_snd_bridge.c"
+          "${PSP_DIR}/host/psp_snd_bridge.h"
+          "${PSP_DIR}/host/psp_prof.c"
+          "${PSP_DIR}/host/psp_prof.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
@@ -201,15 +216,22 @@ add_custom_command(
           "${PSPDEV}/psp/sdk/lib/prxexports.o"
           -Wl,--wrap=fseeko -Wl,--wrap=lseek
           -Wl,--wrap=fputs -Wl,--wrap=fputc -Wl,--wrap=puts -Wl,--wrap=putchar
-          -Wl,--wrap=sdStreamStartN -Wl,--wrap=sdInitN
-          -Wl,--wrap=sdPlVoiceLoadN -Wl,--wrap=sdStVoiceLoadN
-          -Wl,--wrap=sdDemoVoiceLoadN -Wl,--wrap=sdSelVoiceLoadN
-          -Wl,--wrap=sdContVoiceLoadN -Wl,--wrap=sdOpenVoiceLoadN
+          -Wl,--wrap=sdInitN -Wl,--wrap=sdStreamStartN -Wl,--wrap=sdStreamStopN
+          -Wl,--wrap=sdStreamPauseN -Wl,--wrap=sdStrVolumeSetN
+          -Wl,--wrap=sdStreamFadeOutN -Wl,--wrap=sdStreamFadeInN
+          -Wl,--wrap=sdSoundServerN
+          -Wl,--wrap=sdPlVoiceLoadN -Wl,--wrap=sdStVoiceLoadN -Wl,--wrap=sdDemoVoiceLoadN
+          -Wl,--wrap=sdSelVoiceLoadN -Wl,--wrap=sdContVoiceLoadN -Wl,--wrap=sdOpenVoiceLoadN
+          -Wl,--wrap=sdRequestN -Wl,--wrap=sdAllSeOffN -Wl,--wrap=sdAllSoundOffN
+          -Wl,--wrap=sdPortSoundOffN -Wl,--wrap=sdStageVoiceOffN
+          -Wl,--wrap=sdVolumeSetN -Wl,--wrap=sdVolumeSet2N
+          -Wl,--wrap=sdPanSetN -Wl,--wrap=sdSoundModeSetN
           -Wl,--wrap=flps0F00 -Wl,--wrap=flps0D00 -Wl,--wrap=flps0600 -Wl,--wrap=flClear
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
           -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
           ${PSP_HEAPMAP_WRAPS}
+          ${PSP_PROF_WRAPS}
           -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
   DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_GU_3D_EABI_OBJ}" "${PSP_SAVE_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"

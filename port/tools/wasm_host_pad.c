@@ -1,5 +1,5 @@
 /* P190: the host side of the module's pad import (port/shims/host_pad.c port_pad_poll). Each pad poll the module asks
- * for both pads; this reads the keyboard and gamepads with the recomp's map (shims/host_pad_sdl.c, PORT_INPUT) and
+ * for both pads; this reads the keyboard and gamepads (shims/host_pad_sdl.c: PORT_INPUT, game.ini bindings) and
  * writes per port a u32 libpad button mask and four stick bytes (rx ry lx ly) at the guest offset: 16 bytes. Answers -1
  * (module keeps its scripted or idle input) with PORT_HEADLESS=1 or without SDL3. Escape ends the run, as closing the
  * window does (wasm_host_hal.c). PORT_PAD_RECORD=file records the live input as a pad script (P209, below). */
