@@ -29,6 +29,9 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                           void (*expand)(const void *ctx, uint32_t *out), const void *ctx);
 void     port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n);
 
+/* Blend, test and scissor state for a 3D model draw (psp_clay.c) */
+void psp_gpu_bridge_mesh_state(void);
+
 /* Telemetry */
 void psp_gpu_bridge_stats(uint32_t *draws, uint32_t *tex_uploads, uint32_t *flips);
 

@@ -43,7 +43,6 @@ typedef struct {
     uint32_t   *clut_buf;
     size_t      clut_cap;
     uint32_t    last_used;
-    uint32_t    last_draw_seq;
     uint8_t     valid;
     uint8_t     dirty;
     uint8_t     pal_dirty;
@@ -58,10 +57,10 @@ static uint32_t g_lru_clock;
 static uint32_t g_draws;
 static uint32_t g_tex_uploads;
 static uint32_t g_flips;
-static uint32_t g_draw_seq;
 static uint32_t g_last_bound_tex;
 static int      g_active;
 static int      g_drawlog;
+static int      g_shot;
 static int      g_no_frame_skip;
 static int16_t  g_last_sx0, g_last_sy0, g_last_sx1, g_last_sy1;
 static int      g_scissor_valid;
@@ -133,11 +132,11 @@ void psp_gpu_bridge_init(int color16)
     g_draws          = 0;
     g_tex_uploads    = 0;
     g_flips          = 0;
-    g_draw_seq       = 1;
     g_last_bound_tex = 0;
     g_scissor_valid  = 0;
     g_hal_state_valid = 0;
     g_drawlog        = env_truthy("DRAWLOG");
+    g_shot           = getenv("SHOT_AT") != NULL;
     g_no_frame_skip  = env_truthy("NO_FRAME_SKIP");
     g_active         = 1;
 }
@@ -216,11 +215,54 @@ static int next_pow2(int v)
     return p;
 }
 
+/* SHOT_AT=f1,f2,...: write the finished frame f as raw EDRAM pixels to
+ * shot_<f>.raw in the game folder (512 x 272, 2 or 4 bytes a pixel), so the
+ * same frame can be compared between hardware and PPSSPP. */
+static void shot_frame(void)
+{
+    const char *e = getenv("SHOT_AT");
+    PspGeEdramLayout l;
+    char name[256];
+    const char *dir;
+    FILE *f;
+    if (!e) return;
+    while (*e) {
+        char *end;
+        unsigned long n = strtoul(e, &end, 10);
+        if (end == e) return;
+        if (n == g_flips) break;
+        e = (*end == ',') ? end + 1 : end;
+        if (!*e) return;
+    }
+    if (!*e) return;
+    psp_tex_ge_get_layout(&l);
+    dir = getenv("SHOT_DIR");
+    snprintf(name, sizeof name, "%sshot_%u.raw", dir ? dir : "", (unsigned)g_flips);
+    f = fopen(name, "wb");
+    if (!f) { printf("[shot] cannot write %s\n", name); return; }
+    {   /* through RAM: the USB driver (host0:) cannot read EDRAM */
+        const uint8_t *src = (const uint8_t *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED +
+                                                          ((g_flips & 1u) ? l.disp_off : l.draw_off));
+        size_t row = 512u * (l.color16 ? 2u : 4u);
+        uint8_t *tmp = (uint8_t *)malloc(row * 8u);
+        int y;
+        for (y = 0; tmp && y < 272; y += 8) {
+            memcpy(tmp, src + (size_t)y * row, row * 8u);
+            fwrite(tmp, 1, row * 8u, f);
+        }
+        free(tmp);
+    }
+    fclose(f);
+    printf("[shot] %s\n", name);
+}
+
 void port_gpu_flip(void)
 {
     if (!port_gpu_active()) return;
 
     psp_gu_2d_end_frame();
+    g_last_bound_tex = 0;
+    if (g_shot) shot_frame();
 
     if (g_drawlog && (g_flips % 60u) == 0u) {
         char buf[256];
@@ -235,7 +277,6 @@ void port_gpu_flip(void)
 
     psp_gu_2d_begin_frame();
     g_flips++;
-    g_draw_seq++;
 }
 
 static void invalidate_range(const void *base, size_t size)
@@ -279,6 +320,20 @@ static void invalidate_pal_handle(unsigned h)
         void *p = flPS2GetSystemBuffAdrs(flPalette[idx].mem);
         invalidate_range(p, (size_t)flPalette[idx].size);
     }
+}
+
+int __real_flPS2CreateTextureHandle(unsigned h, unsigned flags);
+int __wrap_flPS2CreateTextureHandle(unsigned h, unsigned flags)
+{
+    invalidate_tex_handle(h);
+    return __real_flPS2CreateTextureHandle(h, flags);
+}
+
+int __real_flPS2CreatePaletteHandle(unsigned h, unsigned flags);
+int __wrap_flPS2CreatePaletteHandle(unsigned h, unsigned flags)
+{
+    invalidate_pal_handle(h >> 16);
+    return __real_flPS2CreatePaletteHandle(h, flags);
 }
 
 unsigned __real_flCreateTextureHandle(PLContext *c, unsigned flags);
@@ -396,7 +451,6 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
             c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
             c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
             c->last_used = ++g_lru_clock;
-            c->last_draw_seq = g_draw_seq;
             return g_last_bound_tex;
         }
     }
@@ -416,7 +470,6 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                     c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                     if (!c->needs_rehash) {
                         c->last_used = ++g_lru_clock;
-                        c->last_draw_seq = g_draw_seq;
                         return (uint32_t)v;
                     }
                     key_slot = v - 1;
@@ -439,7 +492,6 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                 c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                 if (!c->needs_rehash) {
                     g_cache[i].last_used = ++g_lru_clock;
-                    g_cache[i].last_draw_seq = g_draw_seq;
                     idx_ht_insert(pix, clut, rx, ry, i);
                     return (uint32_t)(i + 1);
                 }
@@ -468,24 +520,13 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     if (key_slot >= 0 && g_cache[key_slot].hash == hash) {
         g_cache[key_slot].needs_rehash = 0;
         g_cache[key_slot].last_used    = ++g_lru_clock;
-        g_cache[key_slot].last_draw_seq = g_draw_seq;
         return (uint32_t)(key_slot + 1);
     }
 
-    if (key_slot >= 0 && g_cache[key_slot].last_draw_seq == g_draw_seq) {
-        /* Do not overwrite a slot whose RAM/EDRAM buffer may still be
-         * referenced by an in-flight draw in the current GE display list. */
-        idx_ht_remove(key_slot);
-        key_slot = -1;
-    }
+    /* tex_buf and clut_buf are staging copies: the GE reads psp_tex_ge's own
+     * memory, which syncs the list itself before a rewrite. */
     slot = (key_slot >= 0) ? key_slot : (empty_slot >= 0 ? empty_slot : lru_slot);
-    if (key_slot < 0 && g_cache[slot].valid) {
-        idx_ht_remove(slot);
-        if (g_cache[slot].last_draw_seq == g_draw_seq) {
-            psp_gu_2d_sync_midframe();
-            g_draw_seq++;
-        }
-    }
+    if (key_slot < 0 && g_cache[slot].valid) idx_ht_remove(slot);
     e = &g_cache[slot];
 
     int tw = next_pow2(rw);
@@ -675,7 +716,6 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     e->ge_psm       = ge_psm;
     e->clut_ncolors = clut_ncolors;
     e->last_used    = ++g_lru_clock;
-    e->last_draw_seq = g_draw_seq;
     e->valid        = 1;
     e->dirty        = 1;
     e->needs_rehash = 0;
@@ -761,11 +801,34 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
             g_last_bound_tex        = st->texture;
         }
     } else {
-        if (g_last_bound_tex != 0) {
-            psp_gu_2d_unbind_tex();
-            g_last_bound_tex = 0;
-        }
+        psp_gu_2d_unbind_tex();   /* g_last_bound_tex is 0 after a rewrite of the bound slot */
+        g_last_bound_tex = 0;
     }
+}
+
+/* Blend, test and scissor state for a 3D model (psp_clay.c): what host_draw.c's
+ * gpu_state gives the reference path's triangles. */
+void psp_gpu_bridge_mesh_state(void)
+{
+    static long long last = 0x44;   /* as host_draw.c cur_alpha */
+    long long alpha = port_alpha_reg(flSystemRenderOperation & 0xFFF);
+    PortHalState st;
+    if (alpha >= 0) last = alpha;
+    memset(&st, 0, sizeof st);
+    port_hal_decode_alpha((uint64_t)last, true, &st);
+    if (port_gs_test) {
+        port_hal_decode_test(port_gs_test, &st);
+        st.zwrite = (port_gs_test & 0x10000) ? 1 : 0;
+    } else {
+        st.atst = PORT_HAL_ATST_ALWAYS;
+        st.ztst = PORT_HAL_Z_ALWAYS;
+    }
+    st.linear  = (flSystemRenderOperation & 0x10000) ? 0 : 1;
+    st.clamp_u = st.clamp_v = (flSystemRenderOperation & 0x60000) ? 1 : 0;
+    st.sx1 = (int16_t)(flWidth - 1);
+    st.sy1 = (int16_t)(flHeight - 1);
+    apply_hal_state(&st, NULL);
+    psp_gu_2d_emit_state();
 }
 
 static void convert_uv(const PortHalState *st, const TexCacheEntry *tex,
@@ -792,7 +855,7 @@ static void convert_uv(const PortHalState *st, const TexCacheEntry *tex,
 static float convert_z16(const PortHalState *st, float z)
 {
     float zn = (st->texel_floor == 3 && st->zscale > 0.0f) ? (z / st->zscale) : z;
-    return zn * 65535.0f;
+    return psp_gu_2d_depth(zn) * 65535.0f;
 }
 
 void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n)

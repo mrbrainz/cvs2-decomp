@@ -245,6 +245,7 @@ add_custom_command(
           -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
           -Wl,--wrap=flCreateTextureHandle -Wl,--wrap=flCreatePaletteHandle
           -Wl,--wrap=flCreateTextureFromMemory
+          -Wl,--wrap=flPS2CreateTextureHandle -Wl,--wrap=flPS2CreatePaletteHandle
           -Wl,--wrap=flUnlockTexture -Wl,--wrap=flUnlockPalette
           -Wl,--wrap=flReleaseTextureHandle -Wl,--wrap=flReleasePaletteHandle
           ${PSP_HEAPMAP_WRAPS}

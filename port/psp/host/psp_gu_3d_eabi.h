@@ -117,6 +117,7 @@ void psp_gu_tex_map_mode(int mode, unsigned int lu, unsigned int lv);
 void psp_gu_tex_proj_map_mode(int mode);
 void psp_gu_tex_env_color(unsigned int color);
 void psp_gu_color_material(int components);
+void psp_gu_emissive(unsigned int color); /* material emissive RGB */
 
 #ifdef __cplusplus
 }

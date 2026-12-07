@@ -74,6 +74,12 @@ void psp_tex_ge_configure_buffers(void);
 
 /* GE 16x8-byte swizzle helpers for GU_PSM_T4, GU_PSM_T8, GU_PSM_5551, GU_PSM_8888. */
 int      psp_tex_ge_psm_row_bytes(int width, int psm);
+int  psp_tex_ge_tbw(int width, int psm);
+void psp_tex_ge_set_sync(void (*sync)(void)); /* drains the GE list, then calls psp_tex_ge_synced */
+void psp_tex_ge_synced(void);
+void psp_tex_ge_touch(int tex_slot, int pal_slot); /* both are read by the next draw */
+int  psp_tex_ge_holds(int slot, const void *src_pix, int width, int height, int psm);
+void psp_tex_ge_rekey(int slot, const void *src_pix);
 int      psp_tex_ge_can_swizzle(int width, int height, int psm);
 uint32_t psp_tex_ge_swizzle(const void *src, void *dst, int width, int height, int psm);
 uint32_t psp_tex_ge_unswizzle(const void *src, void *dst, int width, int height, int psm);

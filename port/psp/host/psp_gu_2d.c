@@ -20,7 +20,9 @@ typedef struct {
 
 #define GU_2D_VTYPE (GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D)
 
-static unsigned int __attribute__((aligned(16))) gu2d_list[LIST_BYTES / 4];
+/* Written through the uncached mirror: whole cache lines, or a write-back of a
+ * neighbouring variable's line would overwrite list words. */
+static unsigned int __attribute__((aligned(64))) gu2d_list[LIST_BYTES / 4];
 
 static struct {
     int           inited;
@@ -205,7 +207,7 @@ static void apply_tex_hw(void)
     ti.mipmap = 0;
     ti.width  = G.tex_w;
     ti.height = G.tex_h;
-    ti.tbw    = G.tex_w;
+    ti.tbw    = psp_tex_ge_tbw(G.tex_w, G.tex_psm);
     ti.tbp    = G.tex_ptr;
     gu_teximage(&ti);
     psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
@@ -246,6 +248,7 @@ int psp_gu_2d_init(int color16)
     G.test.depth_write = 1;
 
     psp_tex_ge_init(G.color16, 256);
+    psp_tex_ge_set_sync(psp_gu_2d_sync_midframe);
     psp_gu_init();
     psp_gu_start(GU_DIRECT, list_ptr());
     G.list_open = 1;
@@ -330,6 +333,8 @@ void psp_gu_2d_end_frame(void)
 {
     if (!G.inited) return;
     list_close();
+    G.textured = 0;   /* frame_end may drop the EDRAM copies: bind again */
+    G.tex_ptr = NULL;
     psp_tex_ge_frame_end(0);
     psp_gu_swap_buffers();
 }
@@ -562,6 +567,7 @@ void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm
         }
     }
 
+    psp_tex_ge_touch(tex_slot, pal_slot);
     G.textured     = (tptr != NULL);
     G.tex_slot     = tex_slot;
     G.pal_slot     = pal_slot;
@@ -620,8 +626,7 @@ static Gu2dVtx *alloc_verts(int n)
 
 void psp_gu_2d_invalidate_hw_state(void)
 {
-    G.hw_blend_valid = 0;
-    G.hw_tex_valid   = 0;
+    G.hw_tex_valid   = 0;   /* 3D draws keep the blend and test state (psp_gu_2d_emit_state) */
 }
 
 void psp_gu_2d_sync_midframe(void)
@@ -631,7 +636,31 @@ void psp_gu_2d_sync_midframe(void)
     psp_gu_finish();
     psp_gu_sync(0, 0);
     G.list_open = 0;
+    psp_tex_ge_synced();
     list_open();
+}
+
+/* Room for `bytes` more list words and vertex memory (restarts the list when
+ * it is nearly full). */
+void psp_gu_2d_reserve(unsigned bytes)
+{
+    list_open();
+    if ((unsigned)psp_gu_check_list() + bytes + 4096u > LIST_BYTES) {
+        psp_gu_2d_flush();
+        psp_gu_finish();
+        psp_gu_sync(0, 0);
+        G.list_open = 0;
+        G.stats.list_restarts++;
+        list_open();
+    }
+}
+
+/* Emit the current blend, alpha and depth state for a draw outside this file. */
+void psp_gu_2d_emit_state(void)
+{
+    psp_gu_2d_flush();
+    list_open();
+    apply_blend_test_hw();
 }
 
 void psp_gu_2d_flush(void)
@@ -645,7 +674,7 @@ void psp_gu_2d_flush(void)
     list_open();
     if ((unsigned)psp_gu_check_list() > LIST_BYTES - (unsigned)sizeof(G.verts) - 4096u) {
         psp_gu_finish();
-        psp_gu_sync(0, 0);
+        psp_gu_sync(0, 0);   /* not psp_tex_ge_synced: the bound texture stays in use */
         G.list_open = 0;
         G.stats.list_restarts++;
         list_open();
