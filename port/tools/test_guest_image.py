@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for port/tools/guest_image.py; synthetic words and symbols, no disc data."""
-import hashlib
+import contextlib
+import io
 import os
 import struct
 import sys
@@ -63,8 +64,8 @@ class PointerWords(unittest.TestCase):
                                                  static=['local'], reviewed=[LO + 48])
         self.assertEqual(redirect, {})
         self.assertEqual(len(unresolved), 2)
-        self.assertIn('inside moved+0x4', unresolved[0])
-        self.assertIn('is local, static', unresolved[1])
+        self.assertIn('inside moved,', unresolved[0])
+        self.assertIn('points at local, static', unresolved[1])
 
 
 class Output(unittest.TestCase):
@@ -79,25 +80,6 @@ class Output(unittest.TestCase):
                      'port_data_unresolved[] = {"a: b", 0};'):
             self.assertIn(part, text)
 
-    def test_generate_writes_no_block_bytes(self):
-        data = bytes(range(1, 49))
-        header = bytearray(0x54)
-        struct.pack_into('<I', header, 0x1C, 0x34)
-        struct.pack_into('<H', header, 0x2C, 1)
-        struct.pack_into('<6I', header, 0x34, 1, 0x54, guest_image.LO - 16, 0, 64, guest_image.HI - guest_image.LO + 16)
-        with tempfile.TemporaryDirectory() as out:
-            elf, names = os.path.join(out, 'in.elf'), os.path.join(out, 'names.txt')
-            with open(elf, 'wb') as f:
-                f.write(header + bytes(16) + data)
-            with open(names, 'w') as f:
-                f.write('table = 0x%X; // type:data size:0x10\n' % guest_image.LO)
-            guest_image.generate(elf, names, set(), ['table'], [], [], out)
-            self.assertEqual(sorted(os.listdir(out)), ['guest_fixups.c', 'guest_image.s', 'in.elf', 'names.txt'])
-            with open(os.path.join(out, 'guest_image.s')) as f:
-                self.assertIn('\t.skip\t%d\n' % (guest_image.HI - guest_image.LO), f.read())
-            with open(os.path.join(out, 'guest_fixups.c')) as f:
-                self.assertIn('48u, "%s"' % hashlib.sha256(data).hexdigest(), f.read())
-
     def test_relocation_words_only(self):
         rel = words(LO, (5 << 8) | 2, LO + 4, (5 << 8) | 4)
         header = bytearray(0x34)
@@ -105,6 +87,83 @@ class Output(unittest.TestCase):
         struct.pack_into('<H', header, 0x30, 1)
         section = struct.pack('<10I', 0, 9, 0, 0, 0x34, len(rel), 0, 0, 4, 8)
         self.assertEqual(guest_image.relocation_addresses(bytes(header) + rel + section), {LO})
+
+
+class PointerList(unittest.TestCase):
+    """P217: config/guest_pointers.txt, on a synthetic root (no disc data)."""
+    DATA = bytes(range(0x81, 0x91))
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        for d in ('config', 'disc', 'build', 'out'):
+            os.mkdir(os.path.join(self.root, d))
+        lo = guest_image.LO
+        self.write('config/symbol_addrs.txt', 'f = 0x100000; // type:func\nraw = 0x%X; // type:data size:0x10\n'
+                   'refs = 0x%X; // type:data size:0x10\ntarget = 0x%X; // type:data size:0x8\n' % (lo, lo + 16, lo + 32))
+        self.symbols = guest_image.data_init.load_symbols(os.path.join(self.root, 'config/symbol_addrs.txt'))
+        self.blob = self.DATA + words(FN, lo + 32, lo + 36, 7) + bytes(8)
+        self.found = guest_image.find_pointers(self.blob, self.symbols, {lo + 16, lo + 20, lo + 24, lo + 28})
+        self.text = guest_image.list_text(self.found, 40, 'ab12')
+
+    def write(self, name, text):
+        with open(os.path.join(self.root, name), 'w') as f:
+            f.write(text)
+
+    def read(self, name):
+        with open(os.path.join(self.root, name)) as f:
+            return f.read()
+
+    def test_round_trip_holds_addresses_and_names_only(self):
+        lo = guest_image.LO
+        self.assertEqual(self.found, ({lo + 16: 'f'}, {lo + 20: 'target'}, {lo + 24: 'target'}))
+        self.assertEqual(guest_image.read_list(self.text, self.symbols), (self.found, 40, 'ab12'))
+        self.assertEqual([x for x in self.text.splitlines() if x[0] != '#'],
+                         ['size 40', 'sha256 ab12', 'call f %X' % (lo + 16), 'data target %X' % (lo + 20),
+                          'into target %X' % (lo + 24)])
+
+    def test_moved_follows_what_c_defines(self):
+        lo = guest_image.LO
+        self.write(guest_image.LIST, self.text)
+        out = os.path.join(self.root, 'out')
+        _, calls, moved, unresolved = guest_image.generate(self.root, ['raw', 'target'], [], [], out)
+        self.assertEqual((calls, moved, unresolved), ({lo + 16: 'f'}, {}, []))
+        self.assertIn('\t.skip\t%d\n' % (guest_image.HI - lo), self.read('out/guest_image.s'))
+        _, _, moved, unresolved = guest_image.generate(self.root, ['raw'], ['target'], [], out)
+        self.assertEqual((moved, len(unresolved)), ({lo + 20: 'target'}, 1))
+        self.assertIn('{0x%X, target},' % (lo + 20), self.read('out/guest_fixups.c'))
+        _, _, moved, unresolved = guest_image.generate(self.root, ['raw'], [], ['target'], out)
+        self.assertEqual((moved, len(unresolved)), ({}, 2))
+
+    def test_renamed_symbol_stops_the_build(self):
+        self.write(guest_image.LIST, self.text.replace('call f ', 'call old_name '))
+        with self.assertRaisesRegex(SystemExit, 'out of date.*old_name'):
+            guest_image.generate(self.root, [], [], [], os.path.join(self.root, 'out'))
+
+    def run_main(self, command):
+        with contextlib.redirect_stdout(io.StringIO()) as o, contextlib.redirect_stderr(o):
+            code = guest_image.main([command], self.root, lambda root: self.text)
+        return code, o.getvalue()
+
+    def test_check_finds_a_stale_list_beside_a_matching_build(self):
+        self.write(guest_image.LIST, self.text.replace('size 40', 'size 44'))
+        self.assertIn('no matching build', self.run_main('check')[1])
+        self.write(guest_image.ELF, '')
+        self.write(guest_image.LINK_SCRIPT, '')
+        code, said = self.run_main('check')
+        self.assertEqual(code, 1)
+        self.assertIn('guest_image.py update', said)
+        self.assertEqual(self.run_main('update')[0], 0)
+        self.assertEqual(self.read(guest_image.LIST), self.text)
+        self.assertEqual(self.run_main('check')[0], 0)
+
+    def test_tracked_list_names_known_symbols(self):
+        with open(os.path.join(guest_image.ROOT, guest_image.LIST)) as f:
+            (calls, _, _), size, sha256 = guest_image.read_list(
+                f.read(), guest_image.data_init.load_symbols(os.path.join(guest_image.ROOT, guest_image.SYMBOLS)))
+        self.assertEqual((len(sha256), guest_image.LO + size), (64, 0x3F1F00))
+        self.assertGreater(len(calls), 10000)
 
 
 if __name__ == '__main__':

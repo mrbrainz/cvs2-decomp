@@ -73,7 +73,7 @@
     "order": 7,
     "phase": "Q9",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [
      "P190"
     ],
@@ -86,7 +86,7 @@
     "title": "Controller and keyboard input: gamepads, six-button layout, remapping, hot-plug",
     "description": "Native program (user 2026-12-04: new features native only). After P190's basic keyboard and gamepad input: SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the native settings file (P160), and analog stick as d-pad. P201 (2026-12-06): also the input=both|keyboard|gamepad choice the recomp kept in game.ini (natively only the PORT_INPUT variable today); the recomp's audio=on|off key is dropped.",
     "done_when": "In the native program, two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays (paritytest, fdtest) are unchanged.",
-    "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96). 2026-12-06 (P203): recomp ref points at d4da66e3."
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96). 2026-12-06 (P203): recomp ref points at d4da66e3. 2026-12-07 (af2e17c2, night swarm): code done; game.ini input=, p1_/p2_ pad_ and key_ bindings, p1_/p2_gamepad, hot-plug, gamecontrollerdb.txt, default P2 keys (docs/native-port.md \"Controllers and keyboard\"). SDL virtual-pad tests, playertest, paritytest, parityfight, fdtest and padrecordtest pass. Left: the user's check with two real gamepads (every button in menus and a fight, unplug/replug mid-match, a remap kept over a relaunch), and the user's answers: a remapping screen (launcher or Options)?, P2 keys on by default?, a tidier P1 six-button keyboard layout?, should an unplug pause the match?"
    },
    {
     "id": "P88",
@@ -728,26 +728,6 @@
     "origin": "P155 split (2026-12-04)"
    },
    {
-    "id": "P210",
-    "order": 14,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/determinism.py",
-     "port/tools/test_determinism.py",
-     "docs/native-port.md \"Parity baselines\""
-    ],
-    "title": "determinism.py records and compares the native build",
-    "description": "port/tools/determinism.py record ran only the recomp probe, and that recording side went with it in P202; only comparison is left. Give it a native record mode (the native game with PORT_BOOT_PAD and PORT_BOOT_STATE_HASH, saves from port/tests) so P27 and P63 (cross-host determinism) can run.",
-    "done_when": "determinism.py record --native twice on one host compares equal over the P68 script; test_determinism.py covers the native command line; no default path names port/recomp.",
-    "note": "2026-12-06 (P203): description updated: P202 already removed the probe mode.",
-    "category": "Testing",
-    "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
-   },
-   {
     "id": "P214",
     "order": 21,
     "phase": "Q9",
@@ -796,52 +776,11 @@
     "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
    },
    {
-    "id": "P216",
-    "order": 4,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/guest_image.py",
-     "port/tools/wasm_link.py",
-     "port/psp/tools/psp_build.py (emit_bss_guest_image_s, emit_psp_guest_fixups)",
-     "port/shims/host_iso.c (port_elf_read)"
-    ],
-    "title": "Native game holds no disc data: load the data image from the ISO at start",
-    "description": "The desktop build bakes the ELF's data block (guest_image.py, from 0x37C780) into the wasm module, so the binary is disc-derived. Do as the PSP build does: leave the block zero in the module, read it from SLUS_202.46 in the player's checked ISO before main, then apply the function-pointer and moved-data fixups from generated address lists. Keep the PS2 addresses (P152). Look for any other disc data the build embeds (data_init.py and generated tables).",
-    "done_when": "The wasm module and the native executable contain no block read from the disc at build time; the game starts from an ISO alone and from a disc folder; a missing or wrong disc gives the P206 message; make -C port test, playertest, savetest, strict paritytest and parityfight pass; start-up time before and after recorded.",
-    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
-   },
-   {
-    "id": "P217",
-    "order": 5,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P216"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/guest_image.py relocations()",
-     "port/tools/wasm_boot.sh",
-     "port/tools/hole_report.py",
-     "tools/build_game.py",
-     "config/symbol_addrs.txt"
-    ],
-    "title": "Build the native game without the disc or the MW compiler",
-    "description": "The native build reads the matching build (relinked with --emit-relocs, and its map) to learn which data words are pointers, so it needs the disc, splat, MWCC and wibo. Generate that knowledge once on a machine with the matching build into a tracked file of addresses and symbol names only (like config/symbol_addrs.txt, no data words), with a check that it is current when a matching build exists. Find and replace every other read of build/, asm/ and disc/ in the native build.",
-    "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the native game; its module is identical to one built beside the matching build; the tracked file holds no disc bytes and tools/check_commit.sh accepts it; a test covers staleness.",
-    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
-   },
-   {
     "id": "P218",
     "order": 6,
     "phase": "Q9",
     "size": "S",
-    "status": "Backlog",
+    "status": "Blocked",
     "depends": [
      "P216"
     ],
@@ -854,6 +793,7 @@
     "title": "Release check: no disc data in the shipped files",
     "description": "A tool that compares every file of a release package, unpacked, with the user's disc (ELF data segments and AFS contents) and reports byte runs in common above a set length. mvc2-psp's check only tests that the EBOOT sections are empty. Strings and tables written in src/ will show up: list them and let the user decide the allowed ones. The scan needs the disc, so it runs locally before publishing; a part without the disc (data block is zero, no disc file names packed) runs in CI. Usable for the PSP base EBOOT (P181) too.",
     "done_when": "The check passes on the P216 game and fails on a pre-P216 one; matches from src/ are listed and the user's decision on them is recorded; a test uses synthetic data.",
+    "note": "2026-12-07 (1a0ecec3, night swarm): port/tools/release_check.py (folders, zip, tar, PBP against every disc file and unpacked AFS02 parts; --no-disc for CI) and 13 synthetic tests. P216 passes and the game before it fails with --no-disc and --min 1024; at the default 24 bytes P216 still fails, as no match is accepted. Blocked on the user: which matches may ship (src/ pl2a.c 86, pl1e.c 67, pshl25.c 34, efct_28CEF0.c 29 (file uncertain), ce.c 25, name strings 30 and 25; shims host_paddec.c up to 144, host_tex.c up to 135, host_ss.c 135 (uncertain), host_padglue.c 87; maths tables up to 792; run the tool for the list), and whether the tool may go on not failing on symbol names (27 KB), runs under 96 bytes in MIPS code and counting tables.",
     "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
    },
    {
@@ -878,7 +818,29 @@
     "title": "Release packages for macOS, Windows and Linux, built in CI as a draft",
     "description": "Package the launcher, the game (P216) and SDL3 for macOS, Windows x86-64 and Linux x86-64, built on GitHub runners without a disc (P217) and attached to a draft release on a tag, as mvc2-psp does. Include licences and checksums. Replace make_app.sh's not-for-distribution text for this build. Ask the user whether to sign and notarise (needs a paid Apple developer account, and a certificate on Windows) or ship unsigned with instructions as mvc2-psp did. Publishing is the user's step.",
     "done_when": "A tag makes a draft with all three packages; each passes P218; on a machine with no developer tools each package opens, accepts the user's ISO and plays; the signing decision is recorded.",
+    "note": "2026-12-07 (P217): hole_stubs.py asks the host's C library which names exist, so the wasm module may differ between macOS and Linux: build the module once for all packages, or pin that list.",
     "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+   },
+   {
+    "id": "P220",
+    "order": 88,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P217"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/tools/psp_build.py",
+     "config/guest_pointers.txt",
+     "port/tools/guest_image.py",
+     ".github/workflows/psp-release.yml"
+    ],
+    "title": "PSP build without the disc or the matching build",
+    "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
+    "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
+    "origin": "P217 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [
@@ -977,9 +939,12 @@
    "P208",
    "P209",
    "P21",
+   "P210",
    "P211",
    "P212",
    "P213",
+   "P216",
+   "P217",
    "P22",
    "P23",
    "P24",

@@ -424,7 +424,8 @@ def variadic_protos(text):
     return "".join(out)
 
 
-HOST_PLW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "hostinc", "plw.h")
+# P217: the tracked header, not its copy in port/build/hostinc, which a fresh checkout lacks (the module then differed)
+PLW_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "include", "plw.h")
 
 
 def forwarders(text, names, header=frozenset()):
@@ -486,11 +487,9 @@ def pass_forwarded(text, names, header=frozenset()):
 
 
 def header_functions():
-    """Function names the generated host plw.h declares (force-visible in every TU)."""
-    try:
-        return set(re.findall(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\([^()]*\)\s*;', open(HOST_PLW).read(), re.M))
-    except OSError:
-        return set()
+    """Function names plw.h declares (visible in every TU)."""
+    with open(PLW_H) as f:
+        return set(re.findall(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\([^()]*\)\s*;', f.read(), re.M))
 
 
 def rename_conflicting_statics(text, header):
