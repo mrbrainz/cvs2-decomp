@@ -145,15 +145,23 @@ void psp_gu_2d_flush(void);
 
 /* Depth buffer value (0..1, larger = nearer) of a GS depth z / zscale. The
  * game keeps nearly all depths at the far end of the GS range (about 1 / w),
- * too fine for the GE's 16-bit buffer: the farthest 1/32 gets 5/8 of it. The
- * map is monotonic, so the GREATER / GEQUAL tests order draws as on the GS. */
+ * too fine for the GE's 16-bit buffer. The scene's far part, 0..psp_gu_2d_zfar,
+ * gets 0.62 of it; zfar follows the largest depth under 1/32 that the last
+ * frames drew (psp_gu_2d_begin_frame). 1/32..1 (HUD, sprites) always gets the
+ * top 3/8. The map is fixed within a frame and monotonic, so the GREATER /
+ * GEQUAL tests order draws as on the GS. */
 #define PSP_GU_2D_DEPTH_SPLIT (1.0f / 32.0f)
+#define PSP_GU_2D_DEPTH_FAR   0.62f
+extern float psp_gu_2d_zfar, psp_gu_2d_zmax;
 static inline float psp_gu_2d_depth(float z)
 {
     const float split = PSP_GU_2D_DEPTH_SPLIT;
     if (!(z > 0.0f)) return 0.0f;
     if (z >= 1.0f) return 1.0f;
-    return z < split ? z * (0.625f / split) : 0.625f + (z - split) * (0.375f / (1.0f - split));
+    if (z >= split) return 0.625f + (z - split) * (0.375f / (1.0f - split));
+    if (z > psp_gu_2d_zmax) psp_gu_2d_zmax = z;
+    if (z <= psp_gu_2d_zfar) return z * (PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar);
+    return PSP_GU_2D_DEPTH_FAR + (z - psp_gu_2d_zfar) * ((0.625f - PSP_GU_2D_DEPTH_FAR) / (split - psp_gu_2d_zfar));
 }
 
 void psp_gu_2d_sync_midframe(void);

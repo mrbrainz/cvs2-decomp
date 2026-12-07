@@ -1101,8 +1101,9 @@ static OUTLINE void depth_map(const float m[16], const float bb[6])
             hi = zdepth(z + rz, w);
         }
         if (hi < lo) { k = lo; lo = hi; hi = k; }
-        if (hi <= PSP_GU_2D_DEPTH_SPLIT) {
-            k = 0.625f / PSP_GU_2D_DEPTH_SPLIT;
+        if (hi <= psp_gu_2d_zfar) {
+            if (hi > psp_gu_2d_zmax) psp_gu_2d_zmax = hi;
+            k = PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar;
             c = k - 1.0f;
         } else {
             float dlo = psp_gu_2d_depth(lo);
