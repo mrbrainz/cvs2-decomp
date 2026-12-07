@@ -839,9 +839,13 @@ At 2X with a texture pack (P198's path, the test fixture pack) the Vulkan target
 at most 4 of 255 levels; fight flip 1800 has 7 of 1,146,880 pixels more than 8 levels off, single pixels (edge coverage,
 UNVERIFIED). Above 1X the shaders use plain float maths, not the exact path (P143).
 
-**Not verified**: nothing has run on Windows (the MSVC-target build is in `port-ci.yml`, not yet run; a MinGW build of
-everything links), and no real x86-64 machine has been tried: sound, pads, window, a hardware Vulkan driver and speed
-are open on P103.
+**CI** (run 47930256717, 2026-12-07, GitHub's x86-64 machines, no disc): all five jobs pass. On Windows
+`test_wasm_native.py` passes (one test skipped there: no `resource` module), and the full game builds for the MSVC
+target, starts and reports a missing disc.
+
+**Not verified**: no fight has run on Windows (P68 hashes, sound, pads, window, Vulkan picture), and on Linux x86-64
+sound and pads have not been tried live. The user has only ARM machines and accepts x86-64 results from emulation
+(2026-12-07); a Windows 11 ARM VM could run the Windows build. Open on P103.
 
 ### Native sound (P155, 2026-12-04)
 
