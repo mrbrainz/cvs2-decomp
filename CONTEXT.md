@@ -35,13 +35,14 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 ## Open decisions (user's; ask before changing)
 - Game vs library split: `config/library_tus.txt` is the only list (tests reject copies). Libraries stay asm: lobby/network, send/request/lf, sprint (GCC newlib), SDK queue TUs (matching.SDK_TUS), CRI ADX. Game code inside library TUs is reclassified as game and matched (D37).
 - Port: **the recomp was removed** (user 2026-12-05; P200 baselines, P201 gap audit, P202 removal done; P203 ticket sweep open): no recomp work. Native need not match the PS2 where it can do better; parity baselines are a regression aid. **Target: native source port** of the decompiled C, built ILP32/wasm32 (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165).
+- Release (user 2026-12-07): **prebuilt app without disc data; the game reads its data from the player's ISO** (as mvc2-psp). Players install only the Tauri app: no compiler or tools (P216-P219). Until P216 the built game is disc-derived: never publish it.
 
 ## Ownership (one writer per row)
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus/release-plan 2026-12-07 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus/release-plan 2026-12-07 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
