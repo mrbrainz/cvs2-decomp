@@ -6,21 +6,9 @@
      PORT_*             passed to the guest, as port/tools/wasm_env.js does (the player settings, P160, set some:
                         wasm_host_player.c)
      PORT_BOOT_MEMDUMP  write the whole linear memory here at exit
-   POSIX only (a Windows host needs the file calls rewritten; docs/native-port.md). */
+   Written to POSIX; wasm_host_os.h supplies it on Windows (P103). */
 #include "wasm_host.h"
-
-#include <dirent.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/stat.h>
-#include <sys/uio.h>
-#include <time.h>
-#include <unistd.h>
-
-extern char **environ;
+#include "wasm_host_os.h"
 
 /* WASI errno numbers, which Emscripten's libc uses */
 static uint32_t wasi_errno(int e) {
@@ -175,6 +163,15 @@ double nh_date_now(void) {
     clock_gettime(CLOCK_REALTIME, &t);
     return (double)(t.tv_sec * 1000 + t.tv_nsec / 1000000);
 }
+static long east_of_utc(time_t t, const struct tm *tm) {   /* seconds; tm is t's local time */
+#ifdef _WIN32
+    struct tm c = *tm;
+    return (long)(_mkgmtime(&c) - t);
+#else
+    (void)t;
+    return tm->tm_gmtoff;
+#endif
+}
 uint32_t nh_localtime(uint64_t time_, uint32_t out) {
     time_t t = (time_t)(int64_t)time_;
     struct tm tm;
@@ -184,7 +181,7 @@ uint32_t nh_localtime(uint64_t time_, uint32_t out) {
     fields[4] = tm.tm_mon, fields[5] = tm.tm_year, fields[6] = tm.tm_wday, fields[7] = tm.tm_yday;
     fields[8] = tm.tm_isdst > 0;
     for (i = 0; i < 9; i++) put32(out + 4 * i, (uint32_t)fields[i]);
-    put32(out + 36, (uint32_t)tm.tm_gmtoff);
+    put32(out + 36, (uint32_t)east_of_utc(t, &tm));
     return 0;
 }
 static long utc_offset_minutes(int month) { /* east of UTC, on the 1st of the month */
@@ -194,7 +191,7 @@ static long utc_offset_minutes(int month) { /* east of UTC, on the 1st of the mo
     tm.tm_mon = month, tm.tm_mday = 1, tm.tm_hour = tm.tm_min = tm.tm_sec = 0, tm.tm_isdst = -1;
     now = mktime(&tm);
     localtime_r(&now, &tm);
-    return tm.tm_gmtoff / 60;
+    return east_of_utc(now, &tm) / 60;
 }
 static void zone_name(uint32_t out, long east) {
     long a = labs(east);
@@ -339,6 +336,8 @@ uint32_t nh_getdents(uint32_t fd, uint32_t out, uint32_t count) {
         if (!S_ISDIR(s.st_mode)) return (uint32_t)-54;
 #ifdef __APPLE__
         if (fcntl((int)fd, F_GETPATH, path)) return SYSFAIL;
+#elif defined(_WIN32)
+        if (nhw_fd_path((int)fd, path, sizeof path)) return SYSFAIL;
 #else
         snprintf(path, sizeof path, "/proc/self/fd/%u", fd);
 #endif
@@ -439,6 +438,9 @@ static void start(void) {
 }
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    nhw_init();
+#endif
     nh_player_init(&argc, argv);   /* P160: --play/--disc/--save and game.ini; the rest goes to the guest */
     nh_install_crash_handlers();
     host_argc = argc;

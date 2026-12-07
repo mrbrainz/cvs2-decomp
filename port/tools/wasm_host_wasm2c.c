@@ -8,12 +8,34 @@
 #include "wasm-rt-impl.h"
 #include "wasm_host.h"
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 static w2c_boot m;
+
+#ifdef _WIN32
+/* P103: built with WASM_RT_SKIP_SIGNAL_RECOVERY. wabt's own handler turns every access violation in the process into
+   a trap, also those that graphics drivers and overlays raise and handle themselves; this one takes only the main
+   thread's accesses to the module's reserved memory (4 GiB index + 4 GiB offset). Others reach the crash report. */
+static DWORD guest_thread;
+static LONG WINAPI guest_fault(EXCEPTION_POINTERS *x) {
+    const EXCEPTION_RECORD *r = x->ExceptionRecord;
+    if (r->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && GetCurrentThreadId() == guest_thread && m.w2c_memory.data &&
+        (uint64_t)r->ExceptionInformation[1] - (uint64_t)(uintptr_t)m.w2c_memory.data < 0x200000000u)
+        wasm_rt_trap(WASM_RT_TRAP_OOB);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+#endif
 
 void nh_instantiate(void) { wasm2c_boot_instantiate(&m, NULL, NULL); }
 void nh_run_guarded(void (*body)(void)) {
     wasm_rt_trap_t trap;
     wasm_rt_init();
+#ifdef _WIN32
+    guest_thread = GetCurrentThreadId();
+    AddVectoredExceptionHandler(1, guest_fault);
+#endif
     trap = wasm_rt_impl_try();
     if (trap) {
         fprintf(stderr, "[host] wasm trap: %s\n", wasm_rt_strerror(trap));
