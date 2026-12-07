@@ -159,28 +159,6 @@
     "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98). 2026-12-07 (backlog triage): took over P61. 2026-12-07 (release approach A, user): waits for P216 and P217, so Windows and Linux builds need no disc data, MW compiler or wibo."
    },
    {
-    "id": "P129",
-    "order": 11,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P87",
-     "P89"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tests/pads/sweep/",
-     "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
-     "tools/recomp_sweep_pads.py checks, removed in P202 (git show d4da66e3:tools/recomp_sweep_pads.py)"
-    ],
-    "title": "Sweep stages 8 and 9 (locked in VS)",
-    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to port/tests/pads/sweep and run it on the native game.",
-    "done_when": "Stages 8 and 9 each have a sweep pad that runs natively twice with identical PORT_BOOT_STATE_HASH traces and reaches round 1 over, a super and the groove markers (the checks recomp_sweep_pads.py made), with the unlock route documented.",
-    "note": "2026-12-06 (P203): rescoped from tools/recomp_sweep_pads.py (removed) to native runs.",
-    "category": "Testing"
-   },
-   {
     "id": "P63",
     "order": 19,
     "phase": "Q8",
@@ -298,27 +276,6 @@
     "done_when": "On Windows and Linux the launcher accepts the disc, installs, enables, disables and removes a fixture plugin from a zip, refuses a wrong-game manifest with a message and starts the native game from P103; launchertest passes on both.",
     "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build. 2026-12-07 (backlog triage): rescoped to what only this ticket covers. The HD texture pack through the launcher is in P198's done_when and the retired render plugin refusal in P199's, so those dependencies are dropped and the launcher no longer waits for HD work. 2026-12-07 (release approach A, user): the launcher is all the player installs: it ships with the game inside (P216) and never asks for a compiler or other tool.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
-   },
-   {
-    "id": "P133",
-    "order": 35,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P113"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/assets.md HD art catalogue",
-     "tools/hd_catalogue.py",
-     "port/FLIB.md Sprite sets (flTransSS)"
-    ],
-    "title": "HD catalogue: identify the unclassified entries and texture wrap modes",
-    "description": "Find the loaders of the 18 AFS02 entries left as other (0, 1, 10, 200, 203, 227, 231, 234, 237, 243, 246, 275, 292, and 494, 496, 500, 502, 506 inside the stage range but not in stg_bin_eng) with an address or capture, and record whether a texture tiles (GS CLAMP/REPEAT at its draw) for the seam checks of P132.",
-    "done_when": "Every AFS02 texture entry has a class with an address or capture (or is shown unused), textures carry a wrap mode where known, tools/test_hd_catalogue.py covers the new fields, and docs/assets.md counts are updated.",
-    "note": "2026-12-04: per-char shell/effect tagging inside the character sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
-    "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
    },
    {
     "id": "P115",
@@ -542,26 +499,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P163",
-    "order": 8,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P162",
-     "D37"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 5"
-    ],
-    "title": "Here-come and attract demo paths run natively",
-    "description": "Drive the native build into the here-come (HereDemoMain) and attract demo (AdDemoMain) paths with pad scripts under strict holes. Survival is covered by mode_sweep.sh survival (its CPU Rolento trap is P213).",
-    "done_when": "Scripted runs enter and leave the here-come and attract demo paths with strict holes and reach none.",
-    "note": "2026-12-07 (backlog triage): survival part dropped as a duplicate of the mode sweep; D37 and P162 are done.",
-    "origin": "Split from P153 (2026-11-27)"
-   },
-   {
     "id": "P198",
     "order": 24,
     "phase": "Q11",
@@ -610,24 +547,6 @@
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
    },
    {
-    "id": "P159",
-    "order": 9,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P153"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 5"
-    ],
-    "title": "Native refusals: network, modem, lobby, USB keyboard and dictionary",
-    "description": "Provide failing or empty entry points for the hidden groups and kernel/SIF calls, and confirm by a strict run that no offline path reaches the kana-kanji dictionary or sceSifCallRpc (UNVERIFIED).",
-    "done_when": "The full link needs no object from the hidden groups and an offline mode sweep logs no refused call.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P180",
     "order": 31,
     "phase": "Q7",
@@ -669,25 +588,6 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P194",
-    "order": 13,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Native disc image (P189)",
-     "port/shims/host_time.c",
-     "port/tools/mode_sweep.sh"
-    ],
-    "title": "Native run-to-run determinism after the arcade ending (state hashes vary from flip 34786)",
-    "description": "Two native arcade sweeps with the same binary, pad, cards and disc source are equal on flips 0-34785 and then differ in sys_hash (from 34786) and plw hashes (from about 36722), so state-hash comparisons past the ending are meaningless. Likely cause UNVERIFIED: sceCdReadClock / flMISCGetDate (host_time.c) read the wall clock. Find the input that varies; if it is the clock, add an off-by-default fixed-clock test aid (PORT_* env) used by mode_sweep.sh, without changing default behaviour.",
-    "done_when": "Two native arcade sweeps (port/tools/mode_sweep.sh arcade, NATIVE_ONLY=1) give byte-identical trace.csv to flip 37000, or the remaining varying input is named with its address and filed.",
-    "category": "Testing",
-    "origin": "P189 (2026-12-04): found comparing ISO and directory arcade runs."
-   },
-   {
     "id": "P191",
     "order": 2,
     "phase": "Q11",
@@ -704,26 +604,6 @@
     "description": "The user decided (2026-12-05) that native saves must not mimic the PS2 memory card. Saves live in a per-user desktop folder (macOS ~/Library/Application Support, Windows %APPDATA%, Linux XDG data; PORT_SAVE_DIR still overrides for tests) as plain files, not a card image. The game loads silently at boot and autosaves silently whenever it would have saved (no auto-save window, no auto-save toggle). Options: the MEMORY CARD entry becomes RESET SAVE DATA with a yes/no confirm in the game font. Colour and groove edits save silently on leaving the editor and load at boot; replays keep the game save-replay choice and its 10 slots without the card picker or card messages. No memory-card wording anywhere in the native game. Recomp card sharing is dropped (the recomp keeps its own mc0/mc1). Done in port/ by overriding game functions from shims (shim wins), never src/. Split from P155 on 2026-12-04.",
     "done_when": "Options and unlocks saved in one native boot load silently in the next with no card screen or message; RESET SAVE DATA in Options clears them after a confirm; colour/groove edits and replays persist across boots; no frame of a native boot, options, edit or replay flow shows memory-card text (checked on PORT_BOOT_SHOTS frames); a headless round-trip test covers save, reload and reset; make -C port test and paritytest pass.",
     "note": "2026-12-05: re-scoped with the user (desktop save flow, see description). First milestone 8dca30f6 (port/shims/host_save.c, native wasm32 only; PORT_SAVE_FLOW=card or any PORT_BOOT_PAD keeps the PS2 flow for parity/sweeps): storage is plain files in port_save_dir() (system.sav 0x13A0, replay0-9.sav, network.sav), written via .tmp + rename (wasm host gained renameat); boot loads or creates system.sav in one frame, no card warning or prompt; AutoSave writes at once with no window, always on, unlock notices kept; Options item 4 draws RESET SAVE DATA (GTrPrint) instead of the MEMORY CARD art and opens a yes/no screen that restores the boot-defaults image (make_savedata before the first load) and deletes the files; memory_card_move for system data and colour/groove edits saves/loads at once; replays skip the card picker (slot headers read, the replay mode slot screen is unchanged and has no card wording). Checked headless: boot frames, Options list and reset screens, VS replay save (replay0.sav) and replay load/play; make -C port savetest (autosave on leaving Options, reload, RESET YES, reload: OK) and make -C port test pass. Left: (1) check the last build visuals (label grey when not selected, yellow title, YES/NO highlight now follows the cursor: flag 0 = YES in yes_no_disp_yu); (2) mode select EDIT description still says a System File must exist on a Memory Card (menu_mes0e_tbl: anon_60_003CB2C0/anon_61_003CB2F0/anon_62_003CB320) - replace at boot in desktop mode; (3) edits save on leaving: ce_exit/ce_ccng route to ce_save (Sys[5]=4) when color_edit_work.bytes[9] is set, then exit from ce_menu; groove edit exit (groove_edit03 prompt ge_chg_mes) to run mode_save for Sys[6] then exit; (4) paritytest; docs/native-port.md section; (5) the user plays: boot, Options reset, an edit, a replay save/load, and confirms no card wording. 2026-12-05 (second milestone, 55a66759): (1) checked on headless frames: label grey off the cursor and white on it, yellow title, NO first, highlight follows LEFT to YES, 'SAVE DATA HAS BEEN RESET.' then back to the list (the label is the small game font, not the large art of the other entries); (2) done: menu_mes_tbl[14] repointed at boot (desktop) to 'Your edits are saved automatically / when you leave the editor.', seen on mode select; (3) done: colour edit EXIT/CHARACTER CHANGE with changes run ce_save then leave (checked headless: NAME confirmed, EXIT, fade, system.sav written, the game's 'colour and name can be used' note, back to mode select, no prompt); groove edit state 1 (the exit prompt) stores both grooves into CS_Groove_Work/gr_diff_w and writes system.sav, then leaves as YES - NOT checked headless (groove edit is locked on a fresh save and port/recomp/modes/groove_edit.pad desyncs in desktop flow); (4) done: paritytest equal (701 flips), make -C port test and savetest pass, docs/native-port.md section 3 'Saves like a desktop app'. Left: (5) the user plays: boot, Options reset, a colour edit and a groove edit left with changes (both kept next boot), a replay save/load, no card wording.",
-    "category": "Testing",
-    "origin": "P155 split (2026-12-04)"
-   },
-   {
-    "id": "P192",
-    "order": 12,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 5 (Host C runtime)",
-     "port/tools/wasm_libm.sh",
-     "git log 4c8ab66f (P212: undeclared variadic sprintf in replay.c)"
-    ],
-    "title": "Native C library group: text and float formatting equal to the guest's newlib",
-    "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log every sprintf/printf output the game builds natively over the P68 script and the mode sweep, with its call site and format, and check each format the game uses against newlib's behaviour (Shift-JIS strings, float rounding, %g/%e, field widths, padding) in a test that runs the same formats through musl and through newlib semantics; also check that every call site has the varargs prototype (P212 found one that lost arguments). Fix differences at the call site's host body. Split from P155 on 2026-12-04.",
-    "done_when": "A script lists every format the game uses over the P68 script and the mode sweep; the test passes for each (or each difference is explained in docs/native-port.md); no variadic call site lacks a prototype.",
-    "note": "2026-12-06 (P203): rescoped: no recomp log to compare with; native log plus a newlib-semantics test.",
     "category": "Testing",
     "origin": "P155 split (2026-12-04)"
    },
@@ -824,7 +704,7 @@
    {
     "id": "P220",
     "order": 88,
-    "phase": "Q9",
+    "phase": "Q7",
     "size": "M",
     "status": "Backlog",
     "depends": [
@@ -841,6 +721,81 @@
     "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
     "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
     "origin": "P217 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P221",
+    "order": 89,
+    "phase": "Q10",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P133"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/assets.md",
+     "tools/hd_catalogue.py"
+    ],
+    "title": "HD catalogue: which textures the run-time ST scrollers reach",
+    "description": "P133's tile field comes from model ST only. Objects with disp_flags 0x4000 scroll ST at run time, so their textures also need seam checks. Trace them to textures; 560 loaded textures have no tile value.",
+    "done_when": "Every texture a 0x4000 scroller draws is marked in the catalogue with an address or capture, and test_hd_catalogue.py covers it.",
+    "origin": "P133 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P222",
+    "order": 90,
+    "phase": "Q11",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [
+     "P194"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/shims/host_time.c",
+     "port/shims/host_impl.c flMISCGetMicroSecond"
+    ],
+    "title": "Attract demo clock: frames or real time by default (user decides)",
+    "description": "Retail times the attract demo by frames (acr_timer 0x3F259C, 16,667 us a vsync); the native game uses the host clock, so slow frames shorten scenes in flips but should keep them in time with the music. Ask the user which is the default.",
+    "done_when": "The user's choice is recorded and is the default behaviour.",
+    "origin": "P194 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P223",
+    "order": 91,
+    "phase": "Q11",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/shims/host_impl.c"
+    ],
+    "title": "flMISCGetTimeOfDay fills its argument",
+    "description": "Retail 0x34CAC0 writes two words through its pointer; the shim ignores it, so ad_demo_move00 stores uninitialised values in keep_sec, keep_usec and keep_ck_sec. No reader found in src/, so it looks harmless. Reproduce: port/tests/pads/modes/attract.pad.",
+    "done_when": "The shim writes both words as retail does; make -C port test and mode_sweep.sh attract pass.",
+    "category": "Bug",
+    "origin": "P194 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P224",
+    "order": 92,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P129"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md \"Stages 8 and 9\"",
+     "port/tests/pads/sweep/"
+    ],
+    "title": "Arcade pad that earns stages 8 and 9",
+    "description": "P129 sets the unlock bits with a test aid. Play the real route (BossBattleCheck 0x14DF10, the boss, ending_set 0x195BC0, auto_save00 0x33E400) by pad script, which also tests the boss, the secret message and the save. What the counters Sys+0x14A/0x14C/0x17C count is UNVERIFIED.",
+    "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
+    "category": "Testing",
+    "origin": "P129 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [
@@ -867,9 +822,11 @@
    "P126",
    "P127",
    "P128",
+   "P129",
    "P13",
    "P130",
    "P132",
+   "P133",
    "P134",
    "P136",
    "P137",
@@ -891,10 +848,12 @@
    "P156",
    "P157",
    "P158",
+   "P159",
    "P16",
    "P160",
    "P161",
    "P162",
+   "P163",
    "P164",
    "P165",
    "P166",
@@ -923,7 +882,9 @@
    "P189",
    "P19",
    "P190",
+   "P192",
    "P193",
+   "P194",
    "P195",
    "P196",
    "P197",
