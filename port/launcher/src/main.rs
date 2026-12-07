@@ -1,4 +1,4 @@
-//! P105/P146: the launcher window of CvS2.app. It picks the disc, installs, removes, enables and disables plugins
+//! P105/P146: the launcher window (the front of CvS2.app; with the game in one folder on Windows and Linux). It picks the disc, installs, removes, enables and disables plugins
 //! (file operations in lib.rs), and starts the native game (`cvs2-game` next to this executable, or
 //! `CVS2_GAME_BIN`) as the player: `--play`, the PORT_* environment cleared (PORT_SAVE_DIR kept for tests),
 //! working directory the game.ini folder, dialogs off (the launcher shows the outcome). The game's output goes to
@@ -9,7 +9,7 @@
 use cvs2_launcher as core;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -33,7 +33,7 @@ fn game_bin() -> Option<PathBuf> {
         return Some(PathBuf::from(b)).filter(|p| p.is_file());
     }
     let exe = std::env::current_exe().ok()?;
-    Some(exe.parent()?.join("cvs2-game")).filter(|p| p.is_file())
+    Some(exe.parent()?.join(core::game_name())).filter(|p| p.is_file())
 }
 
 fn dirs() -> (PathBuf, PathBuf) {
@@ -138,6 +138,7 @@ fn reveal(which: String) -> Result<(), String> {
         _ => save,
     };
     std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+    let path: PathBuf = path.components().collect(); // Explorer needs its own separators
     let opener = if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "explorer" } else { "xdg-open" };
     Command::new(opener).arg(&path).spawn().map_err(|e| e.to_string())?;
     Ok(())
@@ -159,7 +160,7 @@ fn host_message(log: &Path) -> String {
 
 #[tauri::command]
 fn play(app: AppHandle) -> Result<(), String> {
-    let bin = game_bin().ok_or("The game is missing from this app: rebuild it with make -C port app")?;
+    let bin = game_bin().ok_or("The game is missing: cvs2-game must be next to the launcher")?;
     let (ini, save) = dirs();
     let disc = core::get_disc(&ini).ok_or("Choose your disc first.")?;
     core::check_disc(Path::new(&disc))?;
@@ -168,15 +169,7 @@ fn play(app: AppHandle) -> Result<(), String> {
     }
     std::fs::create_dir_all(&save).map_err(|e| e.to_string())?;
     let log = save.join("last-run.log");
-    let out = std::fs::File::create(&log).map_err(|e| format!("cannot write {}: {e}", log.display()))?;
-    let mut cmd = Command::new(&bin);
-    cmd.arg("--play").current_dir(&ini).stdin(Stdio::null()).stdout(out.try_clone().map_err(|e| e.to_string())?).stderr(out);
-    for (k, _) in std::env::vars() {
-        if k.starts_with("PORT_") && k != "PORT_SAVE_DIR" {
-            cmd.env_remove(k);
-        }
-    }
-    cmd.env("PORT_NO_DIALOG", "1");
+    let mut cmd = core::game_command(&bin, &ini, &log)?;
     let before = core::latest_report(&save);
     let mut child = cmd.spawn().map_err(|e| {
         RUNNING.store(false, Ordering::SeqCst);

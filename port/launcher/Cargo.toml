@@ -2,7 +2,7 @@
 name = "cvs2-launcher"
 version = "0.1.0"
 edition = "2021"
-description = "P105/P146: launcher of the native game's macOS app (disc, plugins, play)"
+description = "P105/P146: launcher of the native game (disc, plugins, play)"
 publish = false
 
 [lib]
@@ -12,6 +12,10 @@ path = "src/lib.rs"
 [[bin]]
 name = "cvs2-launcher"
 path = "src/main.rs"
+
+[features]
+# the page built into the program, as `cargo tauri build` does (tools/make_package.sh builds without tauri-cli)
+custom-protocol = ["tauri/custom-protocol"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

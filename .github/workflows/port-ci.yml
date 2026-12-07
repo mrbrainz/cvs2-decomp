@@ -137,6 +137,20 @@ jobs:
             rc=0; PORT_NO_DIALOG=1 PORT_SAVE_DIR="$PWD/ci/save" ci/$cc/boot_slice --disc ci/none.iso 2> ci/out.txt || rc=$?
             test $rc = 2 && grep 'No disc found' ci/out.txt
           done
+      - name: Launcher tests and package
+        run: |
+          apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xauth xvfb
+          curl -fsSL -o /tmp/rustup-init https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+          (cd port/launcher && npx -y @tauri-apps/cli@2 icon icon.svg >/dev/null)
+          GAME_BIN="$PWD/ci/gcc/boot_slice" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
+          P="$PWD/ci/app/CvS2-linux-x86_64"
+          (cd port/launcher && CVS2_GAME_BIN="$P/cvs2-game" cargo test --locked)
+          # the window opens and stays open (timeout ends it: 124)
+          rc=0; PORT_SAVE_DIR="$PWD/ci/save" xvfb-run -a timeout 15 "$P/cvs2-launcher" || rc=$?
+          test $rc = 124
       - uses: actions/upload-artifact@v4
         with:
           name: module
@@ -183,3 +197,14 @@ jobs:
           ci/win/boot_slice.exe --help | grep -q Usage
           rc=0; PORT_NO_DIALOG=1 PORT_SAVE_DIR=ci/save ci/win/boot_slice.exe --disc ci/none.iso 2> ci/out.txt || rc=$?
           test $rc = 2 && grep 'No disc found' ci/out.txt
+      - name: Launcher tests and package
+        run: |
+          (cd port/launcher && npx -y @tauri-apps/cli@2 icon icon.svg >/dev/null)
+          GAME_BIN="$PWD/ci/win/boot_slice.exe" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
+          P="$PWD/ci/app/CvS2-windows-x86_64"
+          (cd port/launcher && CVS2_GAME_BIN="$(cygpath -m "$P/cvs2-game.exe")" cargo test --locked)
+          # the window opens and stays open
+          PORT_SAVE_DIR="$(cygpath -m "$PWD/ci/save")" "$P/cvs2-launcher.exe" & pid=$!
+          sleep 15
+          kill -0 $pid
+          kill $pid

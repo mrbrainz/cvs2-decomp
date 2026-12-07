@@ -159,7 +159,7 @@ fn disc_checks() {
         let real = Path::new(&real);
         check_disc(real).unwrap();
         set_disc(&ini, real).unwrap();
-        assert_eq!(get_disc(&ini).unwrap(), real.canonicalize().unwrap().to_string_lossy());
+        assert_eq!(get_disc(&ini).unwrap(), plain_path(&real.canonicalize().unwrap().to_string_lossy()));
     }
 }
 
@@ -278,4 +278,42 @@ fn refusals() {
     // a broken plugins.json is an error, not an empty list
     fs::write(save.join("plugins.json"), "{").unwrap();
     assert!(list(&save).is_err());
+}
+
+#[test]
+fn windows_paths() {
+    assert_eq!(plain_path(r"\\?\C:\Games\cvs2.iso"), r"C:\Games\cvs2.iso");
+    assert_eq!(plain_path(r"\\?\UNC\nas\discs\cvs2.iso"), r"\\nas\discs\cvs2.iso");
+    assert_eq!(plain_path(r"\\?\Volume{1}\cvs2.iso"), r"\\?\Volume{1}\cvs2.iso");
+    assert_eq!(plain_path("/discs/cvs2.iso"), "/discs/cvs2.iso");
+}
+
+#[test]
+fn ids_are_safe_folder_names() {
+    let save = tmp("ids").join("save");
+    fs::create_dir_all(save.join("plugins")).unwrap();
+    for id in [".", "..", ".x", "x.", "nul", "con.1", "com1", "lpt9.a", "a/b", r"a\b", ""] {
+        assert!(check_manifest(&manifest(id, "gameplay"), None).is_err(), "{id}");
+        assert!(remove(&save, id).is_err(), "{id}");
+    }
+    for id in ["pack-a", "cvs2.hd_1", "common", "com10", "console"] {
+        check_manifest(&manifest(id, "gameplay"), None).unwrap();
+    }
+    assert!(save.join("plugins").is_dir());
+}
+
+/// The real game started the way Play does it (CVS2_GAME_BIN: a built game, set by tools/make_package.sh): with no
+/// disc at the game.ini path it exits with 2 and says so in the log the launcher shows.
+#[test]
+fn starts_the_game() {
+    let Ok(bin) = std::env::var("CVS2_GAME_BIN") else { return };
+    let d = tmp("start");
+    let mut ini = Ini::load(&d);
+    ini.set("disc", &d.join("gone.iso").to_string_lossy());
+    ini.save().unwrap();
+    let log = d.join("last-run.log");
+    let code = game_command(Path::new(&bin), &d, &log).unwrap().env("PORT_SAVE_DIR", &d).status().unwrap().code();
+    let text = fs::read_to_string(&log).unwrap();
+    assert_eq!(code, Some(2), "{text}");
+    assert!(text.contains("No disc found") && text.contains("gone.iso"), "{text}");
 }
