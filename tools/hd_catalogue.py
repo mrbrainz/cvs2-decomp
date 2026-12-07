@@ -19,17 +19,22 @@ the picture block, header + pixels + CLUT; char: W/8, H/8 then the decoded 4bpp 
 pack can verify it is applied to the same source. Another release (CvS2 Pro, P131) gets different
 hashes and must be mapped explicitly.
 
-Classes come from the loaders (addresses in CLASS_EVIDENCE / texture_class); anything no loader
-table reaches is `other`. Output is disc-derived: assets/hd/ stays gitignored."""
-import argparse, hashlib, json, os, struct, sys
+Classes come from the loaders (addresses in CLASS_EVIDENCE / texture_class). `other` = no loader in
+the game reaches it; such textures carry `unused: true` (P133, UNUSED_TWIN).
+`wrap` (textures and sprite sets) is the GS CLAMP mode of the draw (WRAP_EVIDENCE); unused textures have none.
+`tile` ("none", "u", "v", "uv") says which way the models drawn with a texture run its ST across a texture
+edge, from the model files alone. "none" does not prove a texture never tiles: an object with disp_flags 0x4000
+moves the ST of its models by its +0x100/+0x104 at run time (draw_work_model_atrb 0x13DC20), not tracked here.
+No `tile` = no model names the texture (2D sprites, portraits). Output is disc-derived: assets/hd/ stays gitignored."""
+import argparse, hashlib, json, math, os, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import afs, ss, tex
+import afs, clay, ss, tex
 
 ELF = "disc/SLUS_202.46"
 FONT = "disc/FONT8_8.TM2"
 OUT = "assets/hd/catalogue.json"
-VERSION = 1
+VERSION = 2   # 2: unused, wrap, tile (P133)
 
 PL_PAK_TBL = 0x3CC150      # u16[48]: sprite set file per chr_id (load_player 0x199140)
 STG_BIN_ENG = 0x38A540     # u16[11][2]: stage files per stage_type (load_sub 0x140A10 case 0)
@@ -59,17 +64,30 @@ CLASS_EVIDENCE = {
     "effect": "load id 2 (AFS02 297/298) -> load_set 0x141230 case 2 -> load_tex_effect 0x1414E0 "
               "(AR_set_effect_model: shared 3D fight effects).",
     "hud_font": "fight-time load ids 1, 0xB and 0x41 from body_load 0x191D90 (load_tex_dm04 0x141B00 builds the "
-                "life-bar faces, 0xB load_arc_texture 0x142420); disc root FONT8_8.TM2 (loader UNVERIFIED).",
+                "life-bar faces, 0xB load_arc_texture 0x142420); AFS02 0 = SysFont, CS_InitLoad 0x13C410.",
     "portrait": "AFS02 17..124 = load_player_face 0x1996F0 LoadBin(face + 0x11); face = chr_id (facing left), "
                 "chr_id + 0x30 (facing right), 0x60..0x6B variants (demo_face_lr_check 0x199400).",
     "menu": "load_file_eng 0x38A790 ids loaded by menu / mode screens (select, win, continue, options, demo, "
             "staff, network ...), plus load_sub 0x140A10 fixed files 225, 229, 253..264.",
     "stage": "stg_bin_eng 0x38A540 (AFS02 491..517) -> load_sub 0x140A10 case 0, load_set case 0 load_tex_stage.",
-    "other": "no loader table found for the entry (UNVERIFIED use).",
+    "other": "unused: AFS02 is read only by LoadBin 0x13C5C0 / LoadBinReq 0x13C700, and no call site in the ELF can "
+             "pass these entries (docs/assets.md \"HD art catalogue\"); the ELF does not hold the name FONT8_8.TM2.",
+}
+WRAP_EVIDENCE = {
+    "repeat": "flPS2Set_TEX0_CLAMP_Register 0x127ED0 writes CLAMP = REPEAT unless flSystemRenderOperation has a bit of "
+              "0x60000; only flSetRenderState 0x126A10 state 0x62 sets one, and none of its call sites passes 0x62.",
+    "region_clamp": "flTransSS draws each sprite tile with CLAMP REGION_CLAMP to that tile (port/FLIB.md \"Sprite sets\").",
 }
 HUD_IDS = (0x01, 0x0B, 0x41)
 EFFECT_IDS = (0x02,)
 LOAD_SUB_FIXED = {0xE1: 0x03, 0xE5: 0x04, 0xEE: 0x01, **{e: 0x22 for e in range(0xFD, 0x109)}}
+INIT_FONT = 0              # CS_InitLoad 0x13C410: LoadBin(0) -> SysFont
+LOAD_IDS_DEAD = (0x35, 0x36, 0x37)   # in load_file_eng, but load_sub / load_req / load_set have no case (default hangs)
+LOAD_MODEL_FIXED = {0x01: 0xEE}      # load_sub case 1 reads model 238, not the table's 239
+# Unused entry -> the loaded entry it is an alternate of (other-region text: 10 has the Japanese subtitle, 11 the US one).
+# The archives of each pair have the same record table (sizes and order); most share part of their pictures.
+UNUSED_TWIN = {1: 0, 10: 11, 195: 193, 200: 198, 203: 201, 227: 224, 231: 228, 234: 232, 237: 235, 243: 241, 246: 244,
+               275: 273, 292: 290, 494: 513, 496: 514, 500: 515, 502: 516, 506: 517}
 TIM2_FORMATS = {1: "rgb16", 2: "rgb24", 3: "rgba32", 4: "psmt4", 5: "psmt8"}
 
 
@@ -96,6 +114,8 @@ def tables(u16):
     stage = {u16(STG_BIN_ENG + 2 * i) for i in range(22)}
     load_ids = {}
     for i in range(0x44):
+        if i in LOAD_IDS_DEAD:
+            continue
         for k in (0, 1):
             e = u16(LOAD_FILE_ENG + 4 * i + 2 * k)
             if e:
@@ -105,6 +125,17 @@ def tables(u16):
     return pak, stage, load_ids
 
 
+def model_pairs(u16):
+    """(model entry, texture archive entry) of every loadable stage and load id (load_tex_stage 0x141430,
+    load_nml_texture 0x142480: the first file of a pair is the model, the second its textures)."""
+    pairs = {(u16(STG_BIN_ENG + 4 * i), u16(STG_BIN_ENG + 4 * i + 2)) for i in range(11)}
+    for i in range(1, 0x44):
+        model, arc = u16(LOAD_FILE_ENG + 4 * i), u16(LOAD_FILE_ENG + 4 * i + 2)
+        if arc and i not in LOAD_IDS_DEAD:
+            pairs.add((LOAD_MODEL_FIXED.get(i, model), arc))
+    return sorted(pairs)
+
+
 def texture_class(entry, stage, load_ids):
     """(class, evidence note) for a TIM2 found in AFS02 entry `entry`."""
     if FACE_BASE <= entry < FACE_BASE + 0x6C:
@@ -112,8 +143,11 @@ def texture_class(entry, stage, load_ids):
     if entry in stage:
         return "stage", "stg_bin_eng"
     i = load_ids.get(entry)
+    if entry == INIT_FONT:
+        return "hud_font", "CS_InitLoad SysFont"
     if i is None:
-        return "other", "no loader table"
+        twin = UNUSED_TWIN.get(entry)
+        return "other", "unused: no loader" + (f" (alternate of {twin})" if twin is not None else "")
     if i in EFFECT_IDS:
         return "effect", f"load id 0x{i:02X}"
     if i in HUD_IDS:
@@ -146,18 +180,92 @@ def tim2_records(img):
 
 def texture_items(entry, d, stage, load_ids, name=None):
     items = []
-    cls, note = ("hud_font", "FONT8_8.TM2") if entry is None else texture_class(entry, stage, load_ids)
+    cls, note = ("other", "unused: name not in the ELF") if entry is None else texture_class(entry, stage, load_ids)
     for stem, img in tex.walk(d, name or f"afs02_{entry:03d}", 0 if entry is not None else 1):
         if bytes(img[:4]) != b"TIM2":
             continue   # PIC/BMP: none on this disc (docs/assets.md); tex.py exports them, the catalogue would need a format
         for k, w, h, fmt, clut, alpha, sha in tim2_records(img):
             it = {"key": f"tex/{stem}_{k}", "entry": entry, "w": w, "h": h, "format": fmt, "clut": clut,
                   "alpha": alpha, "class": cls, "evidence": note, "sha256": sha}
+            it.update({"unused": True} if cls == "other" else {"wrap": "repeat"})
             if cls == "portrait":
                 chr_id, facing = face_chr(entry - FACE_BASE)
                 it.update(chr_id=chr_id, code=NAMES[chr_id][0], facing=facing)
             items.append(it)
     return items
+
+
+# ------------------------------------------------------------------ model ST (which textures tile)
+def material_textures(d):
+    """Texture record index per AMO material, as plAMOSetMaterialData reads it: material +0x34 set -> first word of
+    AMO texture [material +0x100], else 0 (clay.py's "texture" is the +0x34 flag)."""
+    amo, = struct.unpack_from("<I", d)
+    _, n, _ = struct.unpack_from("<3I", d, amo)
+    mats, texs = [], []
+    for t, c, p, _ in clay.chunks(d, amo + 12, n):
+        if t == 2:
+            for _, _, ip, _ in clay.chunks(d, p, c):
+                mats.append(struct.unpack_from("<I", d, ip + 0x100)[0] if struct.unpack_from("<I", d, ip + 0x34)[0] else None)
+        elif t == 4:
+            texs = [struct.unpack_from("<I", d, ip)[0] for _, _, ip, _ in clay.chunks(d, p, c)]
+    return [0 if m is None or m >= len(texs) else texs[m] for m in mats]
+
+
+def crosses(lo, hi, eps):
+    """True if lo..hi runs over a whole number by more than eps on both sides (the texture edge is inside the mesh)."""
+    return math.floor(lo + eps) + 1 < hi - eps
+
+
+def archive_records(blob):
+    """(width, height, TIM2 offset) per 16-byte record of a texture archive, ended by width <= 0 (AR_load_texture_memory)."""
+    out = []
+    for p in range(0, len(blob) - 15, 16):
+        w, h, _, off = struct.unpack_from("<hhII", blob, p)
+        if w <= 0:
+            break
+        out.append((w, h, off))
+    return out
+
+
+def model_tiles(d, records):
+    """{record index: set of "u"/"v"} for the textures the meshes of model file d draw with."""
+    texs, out = material_textures(d), {}
+    for m in clay.parse(d)["models"]:
+        if m["kind"] != 2:
+            continue
+        _, _, st, prims, matlist, primmat = clay.mesh(d, m)
+        if not st:
+            continue
+        used = {}
+        for a, b, c, mat in clay.triangles(prims, matlist, primmat):
+            if mat < len(texs):
+                used.setdefault(texs[mat], set()).update((a, b, c))
+        for t, idx in used.items():
+            if t >= len(records):
+                continue
+            axes = out.setdefault(t, set())
+            for k, axis in enumerate("uv"):
+                vals = [st[i][k] for i in idx]
+                if crosses(min(vals), max(vals), 1 / records[t][k]):
+                    axes.add(axis)
+    return out
+
+
+def add_tiles(textures, pairs, read):
+    """Set `tile` on the pictures of each (model, archive) pair; read(entry) -> bytes."""
+    by_key, found = {t["key"]: t for t in textures}, {}
+    for model, arc in pairs:
+        raw = read(arc)
+        tag, blob = "", raw
+        if not any(f"tex/afs02_{arc:03d}_{off:x}_0" in by_key for _, _, off in archive_records(raw)):
+            tag, blob = "m", tex.try_melt(raw) or b""
+        records = archive_records(blob)
+        for t, axes in model_tiles(read(model), records).items():
+            key = f"tex/afs02_{arc:03d}_{tag}{records[t][2]:x}_0"
+            if key in by_key:   # no key: an empty slot the loader fills with a portrait
+                found.setdefault(key, set()).update(axes)
+    for key, axes in found.items():
+        by_key[key]["tile"] = "".join(sorted(axes)) or "none"
 
 
 # ------------------------------------------------------------------ sprite sets
@@ -180,7 +288,7 @@ def sprite_set(args):
     code, name = NAMES[chr_id]
     return {"set": entry, "chr_id": chr_id, "code": code, "name": name, "class": "char_sprite",
             "evidence": f"pl_pak_tbl[{chr_id}] at 0x{PL_PAK_TBL + 2 * chr_id:X} = {entry}",
-            "format": "psmt4", "palettes": 16,
+            "format": "psmt4", "palettes": 16, "wrap": "region_clamp",
             "palette_sha256": hashlib.sha256(bytes(d[sz:sz + 0x200])).hexdigest(),
             "char_count": nc, "frame_count": nf, "skipped": skipped, "chars": chars}
 
@@ -202,6 +310,7 @@ def build(jobs=None, elf=ELF, font=FONT):
     textures = []
     for e in range(afs.count(2)):
         textures += texture_items(e, afs.archive_entry(2, e), stage, load_ids)
+    add_tiles(textures, model_pairs(u16), lambda e: afs.archive_entry(2, e))
     if os.path.exists(font):
         textures += texture_items(None, open(font, "rb").read(), stage, load_ids, "FONT8_8")
     with ProcessPoolExecutor(jobs) as pool:
@@ -212,7 +321,7 @@ def build(jobs=None, elf=ELF, font=FONT):
     cat = {"version": VERSION, "scale_note": "keys only; scale and file rules: assets/hd/SPEC.md (P115)",
            "disc": {"elf": os.path.basename(elf), "elf_sha256": hashlib.sha256(elf_bytes).hexdigest(),
                     "afs02_entries": afs.count(2)},
-           "classes": CLASS_EVIDENCE, "textures": textures, "sprite_sets": sets}
+           "classes": CLASS_EVIDENCE, "wraps": WRAP_EVIDENCE, "textures": textures, "sprite_sets": sets}
     cat["counts"] = counts(cat)
     return cat
 
