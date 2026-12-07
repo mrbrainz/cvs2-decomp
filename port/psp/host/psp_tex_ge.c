@@ -114,10 +114,12 @@ void psp_tex_ge_get_layout(PspGeEdramLayout *out)
 void psp_tex_ge_configure_buffers(void)
 {
     int psm = g_layout.color16 ? GU_PSM_5650 : GU_PSM_8888;
+    /* Depth buffer must be set before draw buffer: libpspgu's sceGuDrawBuffer
+     * skips emitting 0xD2 (PSM) / 0x9C / 0x9D when depth_buffer == 0. */
+    psp_gu_depth_buffer((void *)(uintptr_t)g_layout.depth_off, PSP_GE_BUF_W);
     psp_gu_draw_buffer(psm, (void *)(uintptr_t)g_layout.draw_off, PSP_GE_BUF_W);
     psp_gu_disp_buffer(PSP_GE_SCR_W, PSP_GE_SCR_H,
                        (void *)(uintptr_t)g_layout.disp_off, PSP_GE_BUF_W);
-    psp_gu_depth_buffer((void *)(uintptr_t)g_layout.depth_off, PSP_GE_BUF_W);
 }
 
 /* ---------------- GE 16x8-byte swizzle ---------------- */
