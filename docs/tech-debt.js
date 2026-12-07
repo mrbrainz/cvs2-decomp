@@ -46,10 +46,10 @@
   "activities": [
    {
     "id": "TD-113",
-    "order": 113,
+    "order": 2,
     "phase": "B4",
     "size": "XS",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -214,10 +214,10 @@
    },
    {
     "id": "TD-115",
-    "order": 115,
+    "order": 1,
     "phase": "B4",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
