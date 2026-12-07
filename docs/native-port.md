@@ -145,8 +145,8 @@ shims, short tables and strings in `src/`; runs of 24 bytes or more).
 
 **Release check (P218).** `python3 port/tools/release_check.py PACKAGE... [--objects WASM_OUT]` opens packages (folders,
 zip, tar, PBP) and lists every run of 24 bytes or more that a file shares with the disc's files or the unpacked AFS02
-parts, by source file. Any run not in `--allow FILE` fails; there is no allow list until the user decides what may
-ship. `--no-disc` is the CI part: disc file names, PBP sections for disc data, and hashes of pieces of the data block
+parts, by source file. Any run not in `port/tools/release_allow.txt` fails (the matches the user accepted for the desktop
+packages on 2026-12-07; addresses only, not the PSP EBOOT). A new one needs the user's yes. `--no-disc` is the CI part: disc file names, PBP sections for disc data, and hashes of pieces of the data block
 (`port/tools/release_anchors.txt`). It cannot see data in a changed form (recoded or compressed another way).
 
 Written at start-up (`port_guest_image_init`):

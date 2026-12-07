@@ -446,6 +446,27 @@
   "note": "2026-11-08: HLE driver entry points implemented in host_snd.c (ps2Tamsnd*, Adx_init, adxf_open_ck, sdAllSoundOffN, sdPortSoundOffN, sdStageVoiceOffN, sdSoundModeSetN, tmsndPortStop, tmsndOutputMode), verified in test_host_snd, sndtest, setest. Ready for static recomp integration once Port / Static recomp row frees. 2026-11-09 DONE. port/recomp/sound_hle.cpp (commits b195e80f, 92010f35) replaces the 26 sd*N entry points 0x3045B0..0x304F10 and adxf_open_ck 0x305AC0 with host_snd through PS2Runtime::replaceFunction (stock PS2Recomp); guest globals read: CS_Pause_Work 0x517AD0, player_work+0x1/+0x5D1, stage_type 0x3F2564 (s8, as the asm). CVS2_SOUND=0 disables, CVS2_SOUND_LOG=1 logs sdRequestN. User confirmed sound plays in live play (title, menus, fight). Gated capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 unchanged, fight 30.0 flips/s. The reported 'crash' is a freeze after a hadouken that also happens with CVS2_SOUND=0 (P52), not sound. Voice ids seen: hadouken 0x33:0x18 (silent record) + 0x33:0x28 (0.73 s line); scripted hurricane 0x19 (1.48 s), shoryuken 0x1a (empty seq 19 in Ryu's pack AFS01 #2). The user's 'hurricane played the shoryuken line' is not reproduced; whether 0x1a should be silent is UNVERIFIED (compare with PCSX2 if it recurs)."
  },
  {
+  "id": "P218",
+  "order": 6,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P216"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "~/Sites/mvc2-psp/port/psp/tools/check_release_eboot.py",
+   "port/tools/guest_image.py",
+   "P181"
+  ],
+  "title": "Release check: no disc data in the shipped files",
+  "description": "A tool that compares every file of a release package, unpacked, with the user's disc (ELF data segments and AFS contents) and reports byte runs in common above a set length. mvc2-psp's check only tests that the EBOOT sections are empty. Strings and tables written in src/ will show up: list them and let the user decide the allowed ones. The scan needs the disc, so it runs locally before publishing; a part without the disc (data block is zero, no disc file names packed) runs in CI. Usable for the PSP base EBOOT (P181) too.",
+  "done_when": "The check passes on the P216 game and fails on a pre-P216 one; matches from src/ are listed and the user's decision on them is recorded; a test uses synthetic data.",
+  "note": "2026-12-07 (1a0ecec3, night swarm): port/tools/release_check.py (folders, zip, tar, PBP against every disc file and unpacked AFS02 parts; --no-disc for CI) and 13 synthetic tests. P216 passes and the game before it fails with --no-disc and --min 1024; at the default 24 bytes P216 still fails, as no match is accepted. Blocked on the user: which matches may ship (src/ pl2a.c 86, pl1e.c 67, pshl25.c 34, efct_28CEF0.c 29 (file uncertain), ce.c 25, name strings 30 and 25; shims host_paddec.c up to 144, host_tex.c up to 135, host_ss.c 135 (uncertain), host_padglue.c 87; maths tables up to 792; run the tool for the list), and whether the tool may go on not failing on symbol names (27 KB), runs under 96 bytes in MIPS code and counting tables. 2026-12-07: the user accepted all of these for the desktop packages. port/tools/release_allow.txt lists the places (addresses only) and is the default; the CvS2.app built that day passes (36 accepted, 0 left). Not covered: the PSP EBOOT (279 runs at the default length).",
+  "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+ },
+ {
   "id": "P31",
   "order": 7,
   "phase": "Q8",

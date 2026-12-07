@@ -21,9 +21,10 @@ pieces with fewer than 4 different bytes (zeros, flag tables).
 Function and data names the game took over from the ELF's symbol table (or share with the IRX files) are counted, not
 findings: that table is not loaded data (--names lists them). So are runs under 96 bytes in the ELF's code or the IRX
 files: a PSP build is MIPS code too, and compilers save and restore registers the same way. So are runs that only count (1, 2, 3, ... as bytes, halfwords or words), which unrelated tables share.
---allow FILE: accepted places, one `PLACE START END comment` line each: PLACE is ELF (START and END are addresses) or a
-disc file's path (offsets), both in hex. A run is accepted when its bytes, less zeros at its ends, lie inside one. There
-is no default list: what may ship is the user's decision."""
+--allow FILE: accepted places (default port/tools/release_allow.txt, the user's decision of 2026-12-07 for the desktop
+packages), one `PLACE START END comment` line each: PLACE is ELF (START and END are addresses) or a
+disc file's path (offsets), both in hex. A run is accepted when its bytes, less zeros at its ends, lie inside one.
+Add a place only when the user accepts it."""
 import argparse
 import bisect
 import bz2
@@ -50,6 +51,7 @@ import guest_image   # noqa: E402
 
 ANCHORS = HERE / 'release_anchors.txt'
 CHUNK = 12            # an informative aligned piece of a release file: every run of 2 * CHUNK - 1 bytes holds one
+ALLOW = HERE / 'release_allow.txt'
 WINDOW, STEP = 64, 2048
 DISC_NAME = re.compile(r'(SLUS_\d{3}\.\d\d(\.elf)?|SYSTEM\.CNF|0FLIST\.DIR|FONT8_8\.TM2|IOPRP\d+\.IMG|USBDRV\.CNF|'
                        r'guest_image\.bin|relocs\.elf|.*\.(AFS|IRX|ISO|ADX|TM2))$', re.I)
@@ -346,7 +348,7 @@ def main(argv=None):
     ap.add_argument('--min', type=int, default=24, help='shortest run to report (default 24, at least %d)' % (2 * CHUNK - 1))
     ap.add_argument('--objects', help='wasm build folder, to name the source file of each run')
     ap.add_argument('--names', action='store_true', help='list the shared function and data names')
-    ap.add_argument('--allow', help='file of accepted places')
+    ap.add_argument('--allow', default=ALLOW, help='file of accepted places')
     ap.add_argument('--anchors', default=ANCHORS, help=argparse.SUPPRESS)
     o = ap.parse_args(argv)
     if o.min < 2 * CHUNK - 1:
@@ -378,7 +380,7 @@ def main(argv=None):
         print('release_check: cannot tell: %s' % e, file=sys.stderr)
         return 2
     print('release_check: disc side %d files and unpacked parts, %d bytes' % (len(blobs), sum(len(d) for _, d in blobs)))
-    allowed = load_allowed(o.allow) if o.allow else []
+    allowed = load_allowed(o.allow)
     symbols = ROOT / guest_image.SYMBOLS
     names = sorted((a, n) for n, (a, _f, _s) in data_init.load_symbols(symbols).items()) if symbols.exists() else []
     sources = object_sources(o.objects) if o.objects else []

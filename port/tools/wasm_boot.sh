@@ -23,7 +23,7 @@ rm -f "$OUT"/game/*.o
 python3 tools/game_tus.py > "$OUT/game_tus.txt"
 xargs -P "$(getconf _NPROCESSORS_ONLN)" -I TU sh -c 'o=$1; t=$2; shift 2; python3 tools/ee_float_ir.py -o "$o/game/$t.o" "$o/src/$t.c" -- "$@" </dev/null' \
     sh "$OUT" TU "${GF[@]}" < "$OUT/game_tus.txt" || fail=1
-SF=(-std=gnu11 -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin ${WASM_SAN:-})
+SF=(-std=gnu11 -Wno-deprecated-non-prototype -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin ${WASM_SAN:-})
 for s in shims/*.c; do
     o="$OUT/shims/$(basename "$s" .c).o"
     case $s in
