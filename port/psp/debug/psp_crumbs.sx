@@ -1,0 +1,53 @@
+/* Debug: [crumb] log line on entry to each listed function (CVS2_PSP_CRUMBS).
+ * Saves a0-a3, ra, f12, f14, logs via psp_crumb, restores, and tail-jumps to
+ * __real_<name>, so stack arguments pass through intact.
+ * MUST be named .sx and assembled with `psp-gcc -x assembler-with-cpp`
+ * (tools/check_commit.sh rejects .s/.S). */
+    .set noreorder
+    .text
+.macro CRUMB name
+    .globl __wrap_\name
+    .type __wrap_\name, @function
+__wrap_\name:
+    addiu $sp, $sp, -48
+    sw $a0, 16($sp)
+    sw $a1, 20($sp)
+    sw $a2, 24($sp)
+    sw $a3, 28($sp)
+    sw $ra, 32($sp)
+    swc1 $f12, 36($sp)
+    swc1 $f14, 40($sp)
+    lui $a0, %hi(.Lname_\name)
+    jal psp_crumb
+    addiu $a0, $a0, %lo(.Lname_\name)
+    lw $a0, 16($sp)
+    lw $a1, 20($sp)
+    lw $a2, 24($sp)
+    lw $a3, 28($sp)
+    lw $ra, 32($sp)
+    lwc1 $f12, 36($sp)
+    lwc1 $f14, 40($sp)
+    j __real_\name
+    addiu $sp, $sp, 48
+    .section .rodata
+.Lname_\name: .asciz "\name"
+    .text
+.endm
+    CRUMB flInitialize
+    CRUMB CS_System_Init
+    CRUMB CS_InitLoad
+    CRUMB VBlankInIrq
+    CRUMB SysTransReset
+    CRUMB Main_Loop
+    CRUMB sdSoundServerN
+    CRUMB begin_render
+    CRUMB GameTrans
+    CRUMB flClear
+    CRUMB SysTrans
+    CRUMB Reload_set
+    CRUMB end_render
+    CRUMB LoadTask
+    CRUMB flFlip
+    CRUMB flBeginRender
+    CRUMB flEndRender
+    CRUMB flExecuteClay
