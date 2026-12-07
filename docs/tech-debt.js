@@ -119,6 +119,24 @@
     "description": "With PARITY_STRICT=1 the sweep exits 0 when the native run traps: the load-latency allow rules (trace *@N-) also accept the rows the run lacks, and the native exit status is only printed (survival, P213). Also last.png of all ten modes/* baselines is one and the same boot frame (flip 150): the probe saved the first non-black frame, so no mode screen has a reference and the sweep compares none.",
     "done_when": "A sweep run that does not reach its stop flip with 0 holes fails. The modes have reference pictures recorded from the native build (parity_baseline.py record-native) and the sweep compares them, or last.png is dropped from the entries and the docs.",
     "origin": "P154 (2026-12-06)."
+   },
+   {
+    "id": "TD-116",
+    "order": 115,
+    "phase": "B5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Asset tools",
+    "read": [
+     "tools/clay.py",
+     "docs/assets.md"
+    ],
+    "title": "clay.py binds wrong textures in obj and pmd exports",
+    "description": "tools/clay.py reads the material's has-texture flag (+0x34) as its texture index; the index is at +0x100 (found by P133).",
+    "done_when": "obj and pmd exports bind the texture at +0x100, checked on one stage model, with a test.",
+    "category": "Bug",
+    "origin": "P133 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [

@@ -501,6 +501,26 @@
   "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
  },
  {
+  "id": "P163",
+  "order": 8,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P162",
+   "D37"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 5"
+  ],
+  "title": "Here-come and attract demo paths run natively",
+  "description": "Drive the native build into the here-come (HereDemoMain) and attract demo (AdDemoMain) paths with pad scripts under strict holes. Survival is covered by mode_sweep.sh survival (its CPU Rolento trap is P213).",
+  "done_when": "Scripted runs enter and leave the here-come and attract demo paths with strict holes and reach none.",
+  "note": "2026-12-07 (backlog triage): survival part dropped as a duplicate of the mode sweep; D37 and P162 are done. 2026-12-07 Done (08ce13ca, ffb198a6, night swarm): mode_sweep.sh attract, here_come, here_come_select (NATIVE_ONLY=1, no baseline): two strict runs each, 0 holes, equal traces, both demos entered and left. Pictures and sound not checked.",
+  "origin": "Split from P153 (2026-11-27)"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",
@@ -536,6 +556,25 @@
   "done_when": "The gallery opens from the dashboard app with no separate server; side by side, progress, filters, rescan and the scale/indexed checks work as in P126; cargo tests cover the index, checks and path limits; tools/hd_gallery.py's server is gone and docs/hd-art-gallery.md describes the app route.",
   "note": "2026-11-24: gallery is now part of the dashboard app: core/src/gallery.rs (index cached per checkout, checks, path-limited PNG routes), server.rs routes /gallery/, /api/gallery/groups|items, /gallery/orig|hd/*; page docs/hd-gallery.html (read from disk at run time); header link 'HD art gallery' on the dashboard. tools/hd_gallery.py and its test removed. cargo test all OK (new core/tests/gallery.rs 4 tests; live parity 744 s under load); app rebuilt (cargo tauri build --bundles app). Checked in the browser pane through the same router (cvs2-dashboard --port 8766): link, groups, filters, side by side and issue flags. Not checked inside the Tauri window itself. Python dashboard server has no gallery.",
   "origin": "User 2026-11-24: use the app's existing local page framework instead of a separate web server."
+ },
+ {
+  "id": "P159",
+  "order": 9,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P153"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 5"
+  ],
+  "title": "Native refusals: network, modem, lobby, USB keyboard and dictionary",
+  "description": "Provide failing or empty entry points for the hidden groups and kernel/SIF calls, and confirm by a strict run that no offline path reaches the kana-kanji dictionary or sceSifCallRpc (UNVERIFIED).",
+  "done_when": "The full link needs no object from the hidden groups and an offline mode sweep logs no refused call.",
+  "note": "2026-12-07 Done (bab268f8, 9fedb593, bab92217, night swarm): modem, SIF, USB keyboard and kernel stubs print [refused], fail and abort a strict run. P68 and all ten modes, strict: no refused call; 254 watched dictionary, key-input, ave, dialing and adns functions never entered. The TU list links no hidden-group object (test_native_trace.py). The PSP target builds and its unit tests pass; PPSSPP parity was not rerun.",
+  "origin": "P130 native source port plan (2026-11-27)"
  },
  {
   "id": "P07",
@@ -898,6 +937,28 @@
   "category": "Testing"
  },
  {
+  "id": "P129",
+  "order": 11,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P87",
+   "P89"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tests/pads/sweep/",
+   "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
+   "tools/recomp_sweep_pads.py checks, removed in P202 (git show d4da66e3:tools/recomp_sweep_pads.py)"
+  ],
+  "title": "Sweep stages 8 and 9 (locked in VS)",
+  "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to port/tests/pads/sweep and run it on the native game.",
+  "done_when": "Stages 8 and 9 each have a sweep pad that runs natively twice with identical PORT_BOOT_STATE_HASH traces and reaches round 1 over, a super and the groove markers (the checks recomp_sweep_pads.py made), with the unlock route documented.",
+  "note": "2026-12-06 (P203): rescoped from tools/recomp_sweep_pads.py (removed) to native runs. 2026-12-07 Done (35870d45, night swarm): st08_S.pad and st09_N.pad with the test aid PORT_BOOT_UNLOCK_STAGES=3 (CS_Option_Work+0x1F 0x517B6F -> Sys+0x179): two equal 8,000-flip runs each, round 1 won, a super and the groove markers. The arcade unlock route is documented from code, not played: P224.",
+  "category": "Testing"
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
@@ -914,6 +975,26 @@
   "description": "Dump PLW/Sys from PCSX2 (pcsx2 MCP / tools/pine.py) and from the recomp at the same frame; diff.",
   "done_when": "Diff tool + first report at a fight frame.",
   "note": "2026-11-08: Implemented tools/state_diff.py supporting both live PINE / savestate (.p2s) inputs and raw recomp RAM dumps, mapping differences to structural fields via include/fields/PLW.txt. Generated first fight frame report comparing recomp RAM (ram2400.bin) vs PCSX2 save state (ice-stage.p2s): PLW1 has 53/1488 (3.6%) differing bytes primarily in frame pointers and animation timers; Sys has 12/516 differing bytes primarily in frame elapsed counters. Unit tests in tools/test_state_diff.py pass."
+ },
+ {
+  "id": "P192",
+  "order": 12,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 5 (Host C runtime)",
+   "port/tools/wasm_libm.sh",
+   "git log 4c8ab66f (P212: undeclared variadic sprintf in replay.c)"
+  ],
+  "title": "Native C library group: text and float formatting equal to the guest's newlib",
+  "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log every sprintf/printf output the game builds natively over the P68 script and the mode sweep, with its call site and format, and check each format the game uses against newlib's behaviour (Shift-JIS strings, float rounding, %g/%e, field widths, padding) in a test that runs the same formats through musl and through newlib semantics; also check that every call site has the varargs prototype (P212 found one that lost arguments). Fix differences at the call site's host body. Split from P155 on 2026-12-04.",
+  "done_when": "A script lists every format the game uses over the P68 script and the mode sweep; the test passes for each (or each difference is explained in docs/native-port.md); no variadic call site lacks a prototype.",
+  "note": "2026-12-06 (P203): rescoped: no recomp log to compare with; native log plus a newlib-semantics test. 2026-12-07 Done (9fedb593, bab92217, night swarm): port/tools/native_trace.py (build, check, formats, protos). P68 and ten modes: 55 formats, 24,705 distinct calls, every output equal to newlib's; 109 formats in src/ give 1,199 edge cases with no musl/newlib difference; 236 variadic calls, none without a prototype. 39 call sites build their format at run time: only those the sweep reached were checked.",
+  "category": "Testing",
+  "origin": "P155 split (2026-12-04)"
  },
  {
   "id": "P28",
@@ -934,6 +1015,26 @@
   "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
   "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
   "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
+  "id": "P194",
+  "order": 13,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Native disc image (P189)",
+   "port/shims/host_time.c",
+   "port/tools/mode_sweep.sh"
+  ],
+  "title": "Native run-to-run determinism after the arcade ending (state hashes vary from flip 34786)",
+  "description": "Two native arcade sweeps with the same binary, pad, cards and disc source are equal on flips 0-34785 and then differ in sys_hash (from 34786) and plw hashes (from about 36722), so state-hash comparisons past the ending are meaningless. Likely cause UNVERIFIED: sceCdReadClock / flMISCGetDate (host_time.c) read the wall clock. Find the input that varies; if it is the clock, add an off-by-default fixed-clock test aid (PORT_* env) used by mode_sweep.sh, without changing default behaviour.",
+  "done_when": "Two native arcade sweeps (port/tools/mode_sweep.sh arcade, NATIVE_ONLY=1) give byte-identical trace.csv to flip 37000, or the remaining varying input is named with its address and filed.",
+  "note": "2026-12-07 Done (6a5ca11c, night swarm): AdDemoMain 0x3675B0 times the attract demo with flMISCGetMicroSecond, which the shim reads from the host clock. PORT_FIXED_CLOCK=1 (off by default; set by mode_sweep.sh and determinism.py) counts by vsync. Two arcade sweeps: trace.csv byte-identical over 37,000 flips. All ten modes pass strict parity with it.",
+  "category": "Testing",
+  "origin": "P189 (2026-12-04): found comparing ISO and directory arcade runs."
  },
  {
   "id": "P210",
@@ -1410,6 +1511,27 @@
   "done_when": "draft.sh produces working builder packages containing no copyrighted game data; running the builder against the local SLUS-20246 ISO outputs CVS2/EBOOT.PBP byte-identical to psp_pack.py, and CI workflow lints/builds cleanly.",
   "note": "2026-12-07 (358ed6d5): implemented zero-dep Go builder (port/psp/builder/, 6/6 tests PASS, darwin/windows/linux cross-builds PASS), port/psp/release/ scripts (bash -n OK), and .github/workflows/psp-release.yml. Verified PARAM.SFO, SND0.AT3, and DATA.PSAR (221,353,984 B) byte-identical to psp_pack.py and ICON0/PIC1 decoded RGBA pixels identical.",
   "origin": "Added from mvc2-psp P51/P70-P72/P81/P127-P128 release pipeline (2026-12-02)"
+ },
+ {
+  "id": "P133",
+  "order": 35,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P113"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/assets.md HD art catalogue",
+   "tools/hd_catalogue.py",
+   "port/FLIB.md Sprite sets (flTransSS)"
+  ],
+  "title": "HD catalogue: identify the unclassified entries and texture wrap modes",
+  "description": "Find the loaders of the 18 AFS02 entries left as other (0, 1, 10, 200, 203, 227, 231, 234, 237, 243, 246, 275, 292, and 494, 496, 500, 502, 506 inside the stage range but not in stg_bin_eng) with an address or capture, and record whether a texture tiles (GS CLAMP/REPEAT at its draw) for the seam checks of P132.",
+  "done_when": "Every AFS02 texture entry has a class with an address or capture (or is shown unused), textures carry a wrap mode where known, tools/test_hd_catalogue.py covers the new fields, and docs/assets.md counts are updated.",
+  "note": "2026-12-04: per-char shell/effect tagging inside the character sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-07 Done (a510eb60, night swarm): AFS02 0 is SysFont (CS_InitLoad 0x13C410), now hud_font; the other 17 and 195 are unused (static xref of LoadBin 0x13C5C0 and LoadTask 0x13C820; unused: true, class other). Loaded textures wrap repeat, sprite sets region_clamp; tile from model ST for 480 textures. Run-time ST scrolling not traced: P221.",
+  "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
  },
  {
   "id": "P49",
