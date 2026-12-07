@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port_gfx.h"
+#include "psp_gu_2d.h"
 #include "psp_gu_mesh.h"
 
 extern int port_psp_fast_boot;
@@ -196,7 +197,10 @@ int flExecuteClay(unsigned h) {
         clay_materials(c);
     }
     if (c->ntex) flReloadTexture(c->ntex, c->tex);
-    if (!port_psp_fast_boot) psp_gu_mesh_execute(c);
+    if (!port_psp_fast_boot) {
+        psp_gu_2d_flush();
+        psp_gu_mesh_execute(c);
+    }
     flMATRIXFLAG = 0;
     return 1;
 }

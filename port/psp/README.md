@@ -22,6 +22,36 @@ Optional runtime env vars (`env.txt`):
 - `PORT_BOOT_ONE_HP=p1|p2|both`, `PORT_BOOT_FULL_HP=p1|p2|both`
 - `PSP_FLFMS_KB=<KB>`, `PSP_TMPBUFF_KB=<KB>` (override right-sized defaults)
 
+## Handheld UX & Settings (`P179`)
+
+On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/GAME/CVS2/settings.txt`):
+- `screen=stretch|fit` (default `stretch`)
+- `color=32|16` (default `32`, `GU_PSM_8888` vs `GU_PSM_5650`)
+- `unlock=stock|all` (default `stock`; `all` enables Shin Akuma, Ultimate Rugal, EX characters, and stages 8–9 via `psp_1p_init()`)
+- `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
+- `log=off|on` (default `off`; toggles `cvs2_psp.log` and on-screen log output)
+
+## Parity Suite (`P22`)
+
+```bash
+port/psp/tools/psp_parity.sh           # all 12 targets vs try/parity_baseline/
+port/psp/tools/psp_parity.sh --list    # title p68 training color_edit option option_then_vs vs vs_replay_save replay arcade survival groove_edit
+```
+
+## Release Packaging & EBOOT Builder (`P181`, `P182`)
+
+Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB assets are embedded, and verified with `port/psp/tools/check_release_eboot.py` (checks `ICON0.PNG`, `ICON1.PMF`, `PIC0.PNG`, `PIC1.PNG`, `SND0.AT3`, and `DATA.PSAR` are empty).
+
+- **Python packer (`P181`)**: `port/psp/pack/psp_pack.py` validates `/SLUS_202.46` from the player's own PS2 disc image (`.iso`, `.bin`/`.cue`, `.cso`/`.zso`, `.zip`), packs `DATA.PSAR`, embeds XMB art (`port/psp/tools/xmb_art.py`), and optionally encodes `SND0.AT3` using `cvs2-snd0` (`port/psp/snd0/`).
+- **Go EBOOT Builder & Release Archives (`P182`)**: `port/psp/builder/` provides a standalone cross-platform GUI/CLI builder (`CvS2 EBOOT Builder`) with no Python dependency. `port/psp/release/package.sh <VER> <BASE_EBOOT> <OUTDIR>` (or `port/psp/release/draft.sh [VER]` for a local end-to-end build into `private/release-drafts/`) generates `windows.zip`, `macos.zip`, `linux-x64.tar.gz`, `linux-arm64.tar.gz`, `pypack.zip`, and `SHA256SUMS` with programmatic app icons (`macicon`, `winres`).
+
+## Profiling, Hardware Debug & Hot-Code Ordering (`P180`)
+
+- **Frame profiler**: set `PROFILE=1` in `env.txt` (`psp_prof.c`) to log per-stage frame timings every 300 frames.
+- **Kernel exception reporter**: `port/psp/exc/` builds `cvs2exc.prx` (exception handler + 1 s main-thread watchdog).
+- **Hot-routine link ordering**: `port/psp/tools/hot_order.py <ELF> <HOT.TXT...> -o port/psp/hot_order.ld` ranks called functions from `-DCVS2_PSP_HOTPROF=ON` runs so hot `.text.<name>` sections are packed first.
+- **Real PSP over USB (PSPLink)**: `port/psp/tools/psplink.sh host` starts `usbhostfs_pc` on `build/psplink/host`; `port/psp/tools/psplink.sh run` launches `build/port-psp/cvs2_psp.prx` (and `cvs2exc.prx` if built).
+
 ## P14 PRX Image Trim & RAM Budget (PSP-2000+, `MEMSIZE=1`)
 
 ### PRX Section Trim (`cvs2_psp.prx`)

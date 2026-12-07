@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "psp_platform.h"
+#include "psp_audio_hw.h"
 #include "psp_prof.h"
 
 __attribute__((weak)) void psp_log(const char *s) { (void)s; }
@@ -17,16 +18,13 @@ static const char *names[128];
 static uint64_t frame_start_us;
 static uint64_t prev_staged;
 
-/* Time on this thread: wall clock minus audio-thread fill time, which preempts
- * the main thread (priority 0x12 vs 0x20) and would otherwise inflate whichever
- * stage was running.  32-bit us wraps after ~71 minutes. */
-extern volatile uint32_t psp_audio_busy_us;
-
 uint64_t psp_prof_now(void)
 {
     uint64_t t = 0;
+    PspAudioHwStats st;
     psp_plat_system_time_us(&t);
-    return t - (uint64_t)psp_audio_busy_us;
+    psp_audio_hw_get_stats(&st);
+    return t - (uint64_t)st.busy_us;
 }
 
 static void prof_out(const char *s)
@@ -105,7 +103,6 @@ void psp_prof_add(int slot, const char *label, uint64_t us)
 
 STAGE_I0(1, VBlankInIrq, "VBlankInIrq")
 STAGE_V0(2, Main_Loop, "Main_Loop game update")
-STAGE_I0(3, sdSoundServerN, "sdSoundServerN sound tick")
 STAGE_V0(4, begin_render, "begin_render")
 STAGE_V0(5, GameTrans, "GameTrans render pass 1")
 STAGE_V0(6, SysTrans, "SysTrans render pass 2")
