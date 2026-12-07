@@ -50,13 +50,22 @@ class Hashes(unittest.TestCase):
 class Vendor(unittest.TestCase):
     def test_everything_missing_is_listed_with_a_fix(self):
         with tempfile.TemporaryDirectory() as d:
-            problems = build_game.missing_vendor(Path('x.iso'), which=lambda _: None, root=Path(d), home=Path(d))
+            problems = build_game.missing_vendor(Path('x.iso'), which=lambda _: None, root=Path(d), home=Path(d),
+                                                 matching=True)
         text = '\n'.join(problems)
         for word in ('bsdtar', 'xcode-select', 'brew install ninja', 'pkg-config', 'mipsel-linux-gnu-binutils',
                      'brew install emscripten', 'brew install wabt', '.venv/bin/pip install -r requirements.txt',
                      'git submodule update --init', build_game.MWCC_DIR, 'wibo', 'cargo install tauri-cli'):
             self.assertIn(word, text)
         self.assertNotIn('PS2Recomp', text)
+
+    def test_game_alone_needs_no_matching_setup(self):   # P217
+        with tempfile.TemporaryDirectory() as d:
+            text = '\n'.join(build_game.missing_vendor(None, which=lambda _: None, root=Path(d), home=Path(d)))
+        for word in ('ninja', 'mipsel', 'splat', 'mwccgap', build_game.MWCC_DIR, 'wibo', 'bsdtar'):
+            self.assertNotIn(word, text)
+        for word in ('port/third_party/newlib', 'brew install emscripten', 'brew install wabt'):
+            self.assertIn(word, text)
 
     def test_sdl3_missing(self):
         with tempfile.TemporaryDirectory() as d:
@@ -79,12 +88,12 @@ class Vendor(unittest.TestCase):
                 (root / p).parent.mkdir(parents=True, exist_ok=True)
                 (root / p).write_text('')
             self.assertEqual(build_game.missing_vendor(Path('x'), which=lambda t: t, root=root,
-                                                       pkg_config_ok=True), [])
+                                                       pkg_config_ok=True, matching=True), [])
 
     def test_main_reports_missing_setup_without_traceback(self):
         err = io.StringIO()
         saved = build_game.missing_vendor
-        build_game.missing_vendor = lambda iso, app=True: ['ninja: brew install ninja']
+        build_game.missing_vendor = lambda iso, **_: ['ninja: brew install ninja']
         try:
             with redirect_stderr(err):
                 self.assertEqual(build_game.main([]), 1)
@@ -143,31 +152,22 @@ class Extract(unittest.TestCase):
 
 
 class Staleness(unittest.TestCase):
-    def test_newer_input_or_other_map_means_rebuild(self):
+    def test_newer_input_means_rebuild(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             for top in build_game.NATIVE_INPUTS:
                 (root / top).mkdir(parents=True)
-            src = root / 'src/a.c'
-            src.write_text('x')
-            mapf = root / 'game.map'
-            mapf.write_text('map 1')
+            listed = root / 'config/guest_pointers.txt'
+            listed.write_text('x')
+            os.utime(listed, (1000, 1000))
             game = root / 'out/boot_slice'
-            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # not built
+            self.assertFalse(build_game.native_up_to_date(game, root))   # not built
             game.parent.mkdir()
             game.write_text('bin')
-            os.utime(src, (1000, 1000))
-            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # no stamp
-            build_game.stamp_of(game).write_text(build_game.file_hash(mapf) + '\n')
-            self.assertTrue(build_game.native_up_to_date(game, mapf, root))
-            os.utime(mapf, None)                                                # relinked, same map
-            self.assertTrue(build_game.native_up_to_date(game, mapf, root))
-            mapf.write_text('map 2')                                            # a changed matching build
-            self.assertFalse(build_game.native_up_to_date(game, mapf, root))
-            build_game.stamp_of(game).write_text(build_game.file_hash(mapf))
-            os.utime(src, None)
+            self.assertTrue(build_game.native_up_to_date(game, root))
             os.utime(game, (1000, 1000))
-            self.assertFalse(build_game.native_up_to_date(game, mapf, root))   # newer source
+            os.utime(listed, None)
+            self.assertFalse(build_game.native_up_to_date(game, root))   # newer input
 
 
 if __name__ == '__main__':

@@ -3,10 +3,12 @@
 # WASM_SAN=-fsanitize=address (compile and link) finds the bad memory accesses wasm itself does not trap.
 # Run from port/ by `make bootslice-wasm`. Matched C is ../src plus the live-argument rewrite only (no
 # host-layout rewrite: plw.h's 4-byte pointer asserts hold). Guest code gets the EE's float behaviour
-# (tools/ee_float_ir.py, include/ee_float.h; P156). Usage: tools/wasm_boot.sh ELF OUT_DIR
+# (tools/ee_float_ir.py, include/ee_float.h; P156). Usage: tools/wasm_boot.sh OUT_DIR
+# Reads no disc/, asm/, build/ or tools/compilers/ (P217): which data words are pointers comes from
+# config/guest_pointers.txt, which is checked first where the matching build exists.
 set -euo pipefail
-ELF=$1
-OUT=$2
+OUT=$1
+python3 tools/guest_image.py check
 mkdir -p "$OUT/game" "$OUT/shims"
 LLVM=$(em-config LLVM_ROOT)
 GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
@@ -43,6 +45,6 @@ python3 tools/ee_float_ir.py -o "$OUT/draw2d_holes.o" game/draw2d_holes.c -- "${
 emcc "${GF[@]}" -c game/cs_holes.c -o "$OUT/cs_holes.o" </dev/null   # P157: pause-menu inline-asm bodies
 emcc -w -c "$OUT/rule_hooks.c" -o "$OUT/rule_hooks.o" </dev/null   # P188: hook registry (tools/rule_hooks.py)
 tools/wasm_libm.sh "$OUT/libm"
-python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
+python3 tools/wasm_link.py --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
     --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/fd_harness.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT/cs_holes.o" "$OUT/rule_hooks.o" "$OUT"/game/*.o "$OUT"/libm/*.o
-python3 tools/hole_report.py "${WASM_SRC:-../src}" ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"
+python3 tools/hole_report.py "${WASM_SRC:-../src}" ../config/symbol_addrs.txt ../config/cvs2.yaml "$OUT" "$LLVM"
