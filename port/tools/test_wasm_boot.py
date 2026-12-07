@@ -57,6 +57,19 @@ class Fix(unittest.TestCase):
                          '        reset(b);\n    }\n    if (y) {\n        return reset(b);\n        return 0;\n    }\n'
                          '    ok(b);\n    return until(b);\n}\n')
 
+    def test_missing_returns_whose_value_is_used(self):
+        # P213: CPU Rolento (em2f_sp_move) trapped; run over the real sources, as the build does
+        src = pathlib.Path(__file__).resolve().parents[2] / 'src'
+        names = live_args.names_in([(src / 'pl2f.c').read_text()])
+        out = {tu: wasm_fix.short_calls(tu, live_args.native_copy((src / (tu + '.c')).read_text(), names, tu, tu + '.c'))
+               for tu in wasm_fix.LAST_RESULTS}
+        self.assertIn('    return em2f_sp_move_jmp__1591[(wk->lever_act & 0xF)](wk);\n}', out['pl2f'])
+        self.assertIn('extern s32 (*em2f_sp_move_jmp__1591[])();', out['pl2f'])
+        body = out['pls1b'].split('efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3) {')[1]
+        self.assertTrue(body[:body.index('\n}\n')].endswith('    return temp_v0;'))
+        body = out['cmd'].split('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
+        self.assertNotIn('return;', body[:body.index('\n}\n')])
+
     def test_static_guest_functions_are_exported(self):
         src = 'static void demo(void);\nstatic s32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n'
         out = wasm_fix.export_statics(src, {'demo'})
