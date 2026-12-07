@@ -62,14 +62,15 @@ STATE = {**{(8, (3, n)): 'Vega without his claw' for n in (32, 33, 34)},
 # strength goes to another field); src/pl24.c cmd_delta2_ck in the air at the screen edge (PLW+0x1E0); src/pl16.c
 # com_dead_sw and src/pl29.c cmd_sp_rave_ck2 after Deadly Rave's parts; src/pl2f.c cmd_feint2_ck falling, at most 0x20
 # above the ground
-_RAVE = [fm.tokens('632146LK', 0) + ''.join(',5*2,5+' + b for _ in range(n) for b in ('LP', 'LK', 'MP', 'MK', 'HP', 'HK'))
-         for n in (7, 9, 11, 13, 5)]
+_PARTS = ('LP', 'LP', 'LK', 'LK', 'MP', 'MK', 'HP', 'HK')         # dead_sw_t, rave_sw_tbl; a part lasts about 14 flips
+_RAVE = [fm.tokens('632146LK', 0) + ',5*46' + ',5,5+LP' * 6 + ''.join((',5,5+' + b) * n for b in _PARTS) + ',5,2,1,4,4+HP' * 14
+         for n in (7, 8, 6, 9)]
 _RIDE = [fm.tokens('214K', 0) + ',5*%d' % n for n in (20, 28, 14, 36)]
 _BIT = [fm.tokens('6321463214P', 0) + ',5*%d' % n for n in (60, 90, 40, 120)]
 _WALL = ['4*170,5*4,7*3,5*%d' % n for n in (12, 18, 24, 8)]
 _LAND = ['9*2,5*%d' % n for n in (28, 30, 26, 32, 24, 34, 22)]
 PARENT = {(47, 12): (_LAND, 1), (38, 7): (_BIT, 4), (36, 3): (_WALL, 1), (30, 7): (_RIDE, 1), (30, 8): (_RIDE, 1),
-          (22, 'dead_sw'): (_RAVE, 6), (41, 'sp_rave_ck2'): (_RAVE, 6)}
+          (22, 'dead_sw'): (_RAVE, 1), (41, 'sp_rave_ck2'): (_RAVE, 1)}
 
 
 def special_tokens(inp, st):
@@ -99,7 +100,11 @@ def special_tokens(inp, st):
     if not t:
         return []
     late = re.sub(r',(\d)(\+[^,]+)$', r',\1*2,\1\2', t)          # the button after the last direction (Kim 22K), not with it
-    return [t, late] if late != t else [t]
+    more = []
+    if re.match(r'22[PK]', inp):
+        b = t.rsplit('+', t.count('+', t.rindex(',')))[1:]
+        more = [x + '+'.join([''] + b) for x in ('2*2,5*2,2*3,5', '2*3,5*3,2*2,2', '2*2,5*3,2*2,5*2,5')]
+    return ([t, late] if late != t else [t]) + more
 
 
 def special_cases(cid, sp):
