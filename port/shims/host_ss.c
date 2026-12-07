@@ -226,6 +226,15 @@ static int draw_tile(const float m[4][4], float x, float y, float size, int attr
     return 1;
 }
 
+#ifdef __PSP__
+int psp_trans_ss(int n, int frame, const float m[4][4], unsigned argb, int palbase);   /* psp_ss.c */
+unsigned char *port_ss_melt(const unsigned char *ch, int bytes) {
+    if (bytes > (int)sizeof melt_buf) return 0;
+    lz_ext3(ch + 4, melt_buf, melt_buf + bytes);
+    return melt_buf;
+}
+#endif
+
 /* flTransSS(n, frame, mtx, argb, pal): draws frame `frame` of sprite set n (1-based). Returns 0 for a bad/free
    handle, else 1. */
 int flTransSS(int n, int frame, const float mtx[4][4], unsigned argb, int palbase) {
@@ -237,6 +246,9 @@ int flTransSS(int n, int frame, const float mtx[4][4], unsigned argb, int palbas
     int *ss, *tex, *pal, count, k;
     unsigned char *base, *chars, *frames, *cache, *part, col[4];
     float px = 0, py = 0, z;
+#ifdef __PSP__
+    if ((k = psp_trans_ss(n, frame, mtx, argb, palbase)) >= 0) return k;
+#endif
     if ((unsigned)(n - 1) >= 16) return 0;
     ss = SeqSpHandle[n - 1];
     if (!ss[0]) return 0;

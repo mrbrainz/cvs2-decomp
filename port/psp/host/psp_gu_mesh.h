@@ -35,7 +35,7 @@ typedef struct {
     uint32_t count;
     uint8_t  mat_id;
     uint8_t  nw;          /* words in w; 0 = none */
-    uint32_t th, gen;     /* texture handle and psp_tex_ge_gen w was made for */
+    uint32_t th, gen;     /* texture handle and slot_gen() w was made for */
     uint32_t w[10];       /* GE words that select the texture and its CLUT */
 } PspGuMeshRange;
 
