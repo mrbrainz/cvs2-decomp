@@ -187,40 +187,6 @@
     "description": "Generalize the Workbench for Capcom vs. SNK 2 and any future PS2 game (View 1 & View 6 in docs/workbench-wireframes.html). Extract all hardcoded SLUS_202.46 constants (.text bounds, SDK boundary 0x002B8480, $gp, compiler command, PCSX2 paths, domain structs) into a root decomp-project.json manifest read by both Rust and Python tools. Complete the 6-workspace left-rail IDE shell (Overview & Interactive ROM Map, Functions & Pipeline, Function Workbench, Structs & Symbols, PCSX2 & MCP Studio, Project/GC/Backlog) and add a New PS2 Game Project Wizard that points at any PS2 ELF to run elf_syms.py + find_files.py + configure.py --split and auto-index its function catalog.",
     "done_when": "CvS2 loads all project constants from decomp-project.json with zero hardcoded SLUS_202.46 addresses in the UI/Rust core; all 6 workspaces in docs/workbench-wireframes.html are navigable in the Tauri app; onboarding a second PS2 ELF initializes a working project manifest and catalog.",
     "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
-   },
-   {
-    "id": "R190",
-    "order": 141,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_ladder.py"
-    ],
-    "title": "Ladder run summary: report only this run's tiers and LLM spend",
-    "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
-    "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it.",
-    "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
-   },
-   {
-    "id": "R196",
-    "order": 143,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_autopilot.py",
-     "tools/match_supervisor.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Autopilot: wait out a five-hour rate-limit warning and resume instead of ending the run",
-    "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
-    "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
-    "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
    }
   ],
   "completed_ids": [
