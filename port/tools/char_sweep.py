@@ -139,7 +139,8 @@ def special_cases(cid, sp):
                 if first:
                     ground, air = [f + (',5*2,' + ground[0]) * n for f in first], []
                 tries = air + ground if sp['air'].get(i) else ground + air
-                out.append(dict(base, str=None if one else st, input=inp, gap=40 if first else GAPS[st], tries=tries))
+                out.append(dict(base, str=None if one else st, input=inp, gap=40 if first else 160 if inp.startswith('22') else GAPS[st],   # 22K often misses after the walk in
+                                tries=tries))
     return out, skip
 
 
