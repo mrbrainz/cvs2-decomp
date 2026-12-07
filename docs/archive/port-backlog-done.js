@@ -53,6 +53,26 @@
   "note": "2026-11-08 DONE (stock PS2Recomp, our code only). Frame buffer layout via our sceGsSetDefDBuffDc override (0x101DF8); colours via flPS2VIF1MakeLoadImage 0x123290 + sceDmaSend 0x1024C8 wrappers (staging ring 0x1F40000..0x1FB0000 UNVERIFIED as permanently free); speed via port/recomp/gs_worker.h (GS thread) + port/recomp/gs_raster.{h,cpp} GsRasterBackend: our reimplementation of GSCpuBackend's draw path (direct VRAM texture/CLUT reads; hazard-split runs of draws drawn by N 8-row band threads, CVS2_GS_BANDS, default cores-3; non-draw calls forwarded to a stock GSCpuBackend on the same VRAM). Gated fight PNG md5 b99a81399f97a0ee5bb0f2e06cd3b648 (= old patched-library capture) in 2 default runs, CVS2_GS_SYNC=1 and CVS2_GS_BANDS=1. Fight 34.3 and 30.0 flips/s in two runs (fight window only 7-8 s, noisy), menus 40.7/39.3; BANDS=1 26.7, SYNC=1 15.0. Before: worker 95% busy, EE 16% blocked in Sync. Commit 6087ade1."
  },
  {
+  "id": "P213",
+  "order": 1,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "src/pl2f.c em2f_sp_move (2759)",
+   "port/tools/live_args.py",
+   "port/tools/wasm_fix.py"
+  ],
+  "title": "CPU Rolento crashes the native game: functions that return the callee's $v0 without a return statement trap",
+  "description": "mode_sweep survival traps at flip 27865 (\"Unreachable instruction executed\"): em2f_special -> pl2f_sp3 -> pl2f_sp31 -> sp3_cmd_check -> em2f_sp_move. em2f_sp_move is declared s32 but only calls em2f_sp_move_jmp__1591[lever_act & 0xF]() with no return; on the PS2 the callee's $v0 passes through, clang emits unreachable once the caller uses the value. clang -Wreturn-type over the generated sources lists 83 warnings in 41 TUs (try/scratch/p154/acc/noret.log); which of them have a caller that uses the value is not checked. Rewrite the pattern in the native copy (return the last call's result), not in src/.",
+  "done_when": "mode_sweep survival runs to flip 54600 with strict holes; every function in the list whose value a caller uses returns the last call's result natively or is shown harmless; a test covers the rewrite.",
+  "category": "Bug",
+  "origin": "P154 mode sweep (2026-12-06); the build before P154 traps at the same flip with the same trace. The last full survival run was 2026-12-02.",
+  "note": "2026-12-07: Done. wasm_fix.py LAST_RESULTS returns the last result in em2f_sp_move, efct_set_00280BF0 and chg_ck_shot; no caller uses the value of the other listed functions (docs/native-port.md). Survival runs to 54600; all ten modes strict with 0 holes and 0 differences not allowed; paritytest and parityfight pass. test_wasm_boot covers the rewrite."
+ },
+ {
   "id": "P02",
   "order": 2,
   "phase": "Q1",
