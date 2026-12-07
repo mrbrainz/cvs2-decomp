@@ -745,11 +745,14 @@
     ],
     "row": "Port / PSP",
     "read": [
+     "port/launcher/Cargo.toml",
+     "port/launcher/tauri.conf.json",
      "port/README.md Build the game from your disc (P98)"
     ],
-    "title": "PSP: Cross-platform Go EBOOT Builder app (Windows/macOS/Linux) and release CI",
-    "description": "Adapt ~/Sites/mvc2-psp's MIT-licensed port/psp/builder/ (zero-runtime Go GUI/drag-and-drop/CLI CvS2 EBOOT Builder supporting .iso, .bin/.cue, .cso/.zso and .zip, with SLUS-20246 SHA-1/SHA-256 verification, ICON0/PIC1 extraction and cvs2-snd0 invocation), port/psp/release/package.sh + draft.sh (macOS universal .app with rounded tile icon, Windows .exe with embedded icon, Linux x64/arm64 + pypack zip), and .github/workflows/psp-release.yml (tag-triggered draft GitHub release + user README installation and unsigned-binary instructions).",
-    "done_when": "draft.sh produces working builder packages containing no copyrighted game data; running the builder against the local SLUS-20246 ISO outputs CVS2/EBOOT.PBP byte-identical to psp_pack.py, and CI workflow lints/builds cleanly.",
+    "title": "PSP: Cross-platform Tauri EBOOT Builder app (Windows/macOS/Linux) and release CI",
+    "description": "Build a cross-platform Tauri v2 + Rust desktop EBOOT Builder app under port/psp/builder/ (reusing CvS2's Tauri v2 setup from port/launcher/ and the local-build UX of ~/Sites/mvc2-psp/port/psp/builder/: zero external runtime dependencies for end users, drag-and-drop / file-picker GUI plus headless CLI mode). Bundles the copyright-clean -DCVS2_RELEASE=ON base EBOOT.PBP and cvs2-snd0 helper (0 disc bytes). Lets the user drop or select their own USA SLUS-20246 disc image (.iso, .bin/.cue, .cso/.zso, .zip), verifies SLUS_202.46 SHA-1/SHA-256, extracts XMB ICON0.PNG (144x80) and PIC1.PNG (480x272) + encodes looped SND0.AT3, and packs /SLUS_202.46 + /PS2/AFS00..03.AFS into DATA.PSAR to write a self-contained PSP/GAME/CVS2/EBOOT.PBP locally (byte-identical to psp_pack.py). Add port/psp/release/package.sh + draft.sh (macOS .app/.dmg, Windows .exe/.msi, Linux AppImage/tarball + pypack zip) and .github/workflows/psp-release.yml (tag-triggered draft GitHub release + user README installation and unsigned-binary instructions).",
+    "done_when": "cargo test passes in port/psp/builder/; draft.sh / Tauri build produces working builder packages containing 0 copyrighted game data (verified by check_release_eboot.py); running the Tauri builder against the local SLUS-20246 ISO outputs CVS2/EBOOT.PBP byte-identical to psp_pack.py, and .github/workflows/psp-release.yml lints/validates cleanly.",
+    "note": "2026-12-07: course-corrected from Go builder (mvc2-psp) to a cross-platform Tauri v2 + Rust EBOOT Builder app (matching port/launcher/) per user request so users build EBOOT.PBP locally from their own disc with a Tauri app.",
     "origin": "Added from mvc2-psp P51/P70-P72/P81/P127-P128 release pipeline (2026-12-02)"
    },
    {
