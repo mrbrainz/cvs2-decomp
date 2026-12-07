@@ -56,7 +56,8 @@ static int      g_low_util_frames = 0;
  * names the stretch of list since the last GE sync; memory bound in the
  * current stretch may only be rewritten after g_sync has drained the list. */
 static unsigned g_use_seq = 1;
-uint32_t psp_tex_ge_gen = 1;   /* moves whenever a slot's GE address or CLUT may have changed */
+/* one of the three moves whenever a slot's GE address or CLUT may have changed */
+uint32_t psp_tex_ge_gen = 1, psp_tex_ge_tgen[PSP_TEX_GE_MAX_TEX], psp_tex_ge_pgen[PSP_TEX_GE_MAX_PAL];
 static void   (*g_sync)(void);
 
 void psp_tex_ge_set_sync(void (*sync)(void)) { g_sync = sync; }
@@ -334,7 +335,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 
     if (dirty_flag || !s->valid || s->dirty ||
         s->src_pix != src_pix || s->width != width || s->height != height || s->psm != psm) {
-        psp_tex_ge_gen++;
+        psp_tex_ge_tgen[slot]++;
         s->src_pix = src_pix;
         s->width = width;
         s->height = height;
@@ -390,7 +391,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
             memcpy(dst_edram, upload_src, bytes);
             if (pt) psp_prof_add(29, "  tex_ge edram memcpy", psp_prof_now() - pt);
         }
-        psp_tex_ge_gen++;
+        psp_tex_ge_tgen[slot]++;
         s->voff = g_layout.tex_next;
         s->vbytes = aligned_bytes;
         s->vused = g_vr_epoch;
@@ -445,7 +446,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
 
     if (dirty_flag || !p->valid || p->dirty ||
         p->src_clut != src_clut || p->ncolors != ncolors || p->is_t8 != (is_t8 != 0)) {
-        psp_tex_ge_gen++;
+        psp_tex_ge_pgen[slot]++;
         p->src_clut = src_clut;
         p->ncolors = ncolors;
         p->is_t8 = (is_t8 != 0);
@@ -484,7 +485,7 @@ void psp_tex_ge_invalidate_tex(int slot)
     if (g_tex && slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) {
         g_tex[slot].dirty = 1;
         g_tex[slot].voff = 0;
-        psp_tex_ge_gen++;
+        psp_tex_ge_tgen[slot]++;
     }
 }
 
@@ -492,7 +493,7 @@ void psp_tex_ge_invalidate_pal(int slot)
 {
     if (g_pal && slot >= 0 && slot < PSP_TEX_GE_MAX_PAL && g_pal[slot].valid) {
         g_pal[slot].dirty = 1;
-        psp_tex_ge_gen++;
+        psp_tex_ge_pgen[slot]++;
     }
 }
 

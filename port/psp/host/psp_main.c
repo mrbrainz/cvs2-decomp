@@ -236,7 +236,7 @@ void port_on_frame(void) {
     static int logged_fight;
     if (frame == 0 || (frame % 300u) == 0)
         psp_mem_sample_free();
-    if (!getenv("PORT_BOOT_STATE_HASH"))
+    if (!getenv("PORT_BOOT_STATE_HASH") && !getenv("TWO_PADS"))   /* TWO_PADS: VS scripts (pads/sweep) */
         psp_1p_tick();
     if (Sys->unk_000[0] != prev_sys0) {
         prev_sys0 = Sys->unk_000[0];
