@@ -1,4 +1,5 @@
 /* HAL shaders (P23), shared by the SDL3 GPU backend. Keep the MSL and GLSL bodies in step.
+ * After a GLSL change run port/tools/hal_spirv.py (P103).
  * Fragment maths on 0..255 values. PortHalState.rules 1 (GS): FST sprite texels snapped to 1/16 + 0.5 then floor (`snap`),
  * STQ sprites (texel_floor, snap 2) the CPU raster's float steps per pixel with round toward zero (port_hal_rtz.h:
  * rdiv/rmul/rfma from fma error terms, intermediates laundered through the uniform zero against fast-math folding;
@@ -356,8 +357,8 @@ static const char port_hal_weave_glsl_fs[] =
 "    if (any(lessThan(v, min(a, b) - 24.0)) || any(greaterThan(v, max(a, b) + 24.0))) { frag = vec4(floor((a + b + 1.0) / 2.0) / 255.0, 1.0); return; } }\n"
 "  frag = vec4(ov.rgb, 1.0); }\n";
 
-#ifdef PORT_HAL_HAVE_SPIRV
-#include "port_hal_spirv.h"   /* generated: port_hal_vs_spv[], port_hal_fs_spv[] */
+#ifndef __APPLE__   /* Metal takes the MSL; Vulkan on Linux and Windows (P103) the SPIR-V */
+#include "port_hal_spirv.h"   /* tools/hal_spirv.py, from the GLSL above: port_hal_vs_spv[], port_hal_fs_spv[] */
 #endif
 
 #endif

@@ -1,4 +1,4 @@
-/* SDL3 GPU backend for the renderer HAL (P23): Metal on macOS, Vulkan on Linux, D3D12 on Windows.
+/* SDL3 GPU backend for the renderer HAL (P23): Metal on macOS, Vulkan (SPIR-V) on Linux and Windows.
  *
  * GS maths in the shaders (port_hal_shaders.h): MODULATE/DECAL/HIGHLIGHT(2) on 0..255 values with the GS >> 7,
  * alpha test with AREF/AFAIL. Blending is fixed function: out = (A - B) * C + D is split into a factor on the
@@ -89,7 +89,7 @@ static SDL_GPUShader *mk_shader(SDL_GPUShaderStage stage, int samplers, int unif
         ci.code_size = strlen(port_hal_msl);
         ci.entrypoint = stage == SDL_GPU_SHADERSTAGE_VERTEX ? "hal_vs" : "hal_fs";
     } else if (fmts & SDL_GPU_SHADERFORMAT_SPIRV) {
-#ifdef PORT_HAL_HAVE_SPIRV
+#ifndef __APPLE__
         ci.format = SDL_GPU_SHADERFORMAT_SPIRV;
         ci.code = (const Uint8 *)(stage == SDL_GPU_SHADERSTAGE_VERTEX ? port_hal_vs_spv : port_hal_fs_spv);
         ci.code_size = stage == SDL_GPU_SHADERSTAGE_VERTEX ? sizeof port_hal_vs_spv : sizeof port_hal_fs_spv;

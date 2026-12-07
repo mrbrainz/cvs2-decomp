@@ -8,7 +8,7 @@
 
    game.ini lives in port_save_dir (port/shims/host_file.c): PORT_SAVE_DIR, else
    ./save when ./save or ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2,
-   else $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2). Keys read here: disc= (an .iso or a folder holding PS2/) and
+   Windows %APPDATA%/cvs2, else $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2). Keys read here: disc= (an .iso or a folder holding PS2/) and
    save= (where the saves go; game.ini stays put), and the window keys (P205, the recomp's P99 set; defaults first):
    window=960x720 (points; the windowed size on exit is saved), fullscreen=off|on (F11 / Cmd+Ctrl+F toggle it live;
    the state on exit is saved), aspect=4:3|stretch, scale=fit|integer, filter=linear|nearest, vsync=on|off,
@@ -38,19 +38,9 @@
 #include "wasm_host.h"
 #include "port_iso.h"
 #include "port_pad_sdl.h"
+#include "wasm_host_os.h"
 
-#include <dirent.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <pthread.h>
-#include <signal.h>
 #include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/stat.h>
-#include <time.h>
-#include <unistd.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_STATIC
@@ -62,8 +52,6 @@
 #ifndef NH_TRANSLATOR
 #define NH_TRANSLATOR "unknown"
 #endif
-
-extern char **environ;
 
 static int player;
 static char ini_dir[1024];
@@ -87,12 +75,25 @@ static void mkdirs(const char *path) {
     mkdir(tmp, 0755);
 }
 
+/* host paths use '/' in the game and its settings */
+static void to_slashes(char *p) {
+#ifdef _WIN32
+    for (; *p; p++) if (*p == '\\') *p = '/';
+#else
+    (void)p;
+#endif
+}
+
 static void user_dir(char *out, size_t n) {
     const char *home = getenv("HOME");
 #ifdef __APPLE__
     snprintf(out, n, "%s/Library/Application Support/cvs2", home && *home ? home : ".");
 #else
     const char *x = getenv("XDG_DATA_HOME");
+#ifdef _WIN32
+    const char *a = getenv("APPDATA");   /* as the launcher (port/launcher/src/lib.rs user_dir) */
+    if (a && *a) { snprintf(out, n, "%s/cvs2", a); to_slashes(out); return; }
+#endif
     if (x && *x) snprintf(out, n, "%s/cvs2", x);
     else snprintf(out, n, "%s/.local/share/cvs2", home && *home ? home : ".");
 #endif
@@ -451,8 +452,13 @@ static int any_port_var(void) {
 
 static void absolute(const char *in, char *out, size_t n) {
     char cwd[1024];
-    if (in[0] == '/' || !getcwd(cwd, sizeof cwd)) snprintf(out, n, "%s", in);
+    int full = in[0] == '/';
+#ifdef _WIN32
+    full = full || in[0] == '\\' || (in[0] && in[1] == ':');
+#endif
+    if (full || !getcwd(cwd, sizeof cwd)) snprintf(out, n, "%s", in);
     else snprintf(out, n, "%s/%s", cwd, in);
+    to_slashes(out);
 }
 
 /* P206: the recomp's checks (port/shims/host_disc_check.c), before the game starts; then the image is named in the
@@ -586,6 +592,8 @@ static void report_log_tail(const char *dir) {
     if (fstat(STDERR_FILENO, &st) || !S_ISREG(st.st_mode)) return;
 #ifdef F_GETPATH
     if (fcntl(STDERR_FILENO, F_GETPATH, from) < 0) return;
+#elif defined(_WIN32)
+    if (nhw_fd_path(STDERR_FILENO, from, sizeof from)) return;
 #else
     snprintf(from, sizeof from, "/proc/self/fd/%d", STDERR_FILENO);
 #endif
@@ -726,6 +734,13 @@ static void on_signal(int sig) {
     _exit(134);
 }
 
+#ifdef _WIN32
+static void on_exception(const char *msg) {
+    fprintf(stderr, "[host] %s at frame %u\n", msg, cur_frame);
+    nh_report("crash", msg);
+}
+#endif
+
 static void *watchdog(void *arg) {
     unsigned stall = (unsigned)(uintptr_t)arg, idle = 0;
     uint32_t last = cur_frame;
@@ -747,7 +762,11 @@ void nh_install_crash_handlers(void) {
     signal(SIGABRT, on_signal);
     signal(SIGILL, on_signal);
     signal(SIGFPE, on_signal);
+#ifdef _WIN32
+    nhw_install_crash_handler(on_exception);
+#else
     signal(SIGTRAP, on_signal);
+#endif
 }
 
 /* import port_host_frame: the guest's frame counter after each frame */

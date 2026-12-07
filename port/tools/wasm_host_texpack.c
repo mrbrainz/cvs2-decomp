@@ -6,8 +6,7 @@
 #include "port_iso.h"
 #include "port_json.h"
 
-#include <pthread.h>
-#include <unistd.h>
+#include "wasm_host_os.h"
 
 #define PACK_FORMAT 1      /* plugin.json format */
 #define PACK_ENGINE 2      /* min_engine, as host_gameplay.c GP_ENGINE */
