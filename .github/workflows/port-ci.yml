@@ -139,13 +139,19 @@ jobs:
           done
       - name: Launcher tests and package
         run: |
-          apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xauth xvfb
+          apt-get install -y --no-install-recommends binutils cmake ninja-build libwebkit2gtk-4.1-dev xauth xvfb \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev libx11-dev libxext-dev libxcursor-dev \
+            libxi-dev libxfixes-dev libxrandr-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols \
+            libdecor-0-dev libdrm-dev libgbm-dev libegl-dev
           curl -fsSL -o /tmp/rustup-init https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
           chmod +x /tmp/rustup-init
           /tmp/rustup-init -y --profile minimal
           export PATH="$HOME/.cargo/bin:$PATH"
           (cd port/launcher && npx -y @tauri-apps/cli@2 icon icon.svg >/dev/null)
+          port/tools/sdl3_linux.sh ci/sdl
+          export LD_LIBRARY_PATH="$PWD/ci/sdl/sdl3/lib"
           GAME_BIN="$PWD/ci/gcc/boot_slice" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
+          unset LD_LIBRARY_PATH
           P="$PWD/ci/app/CvS2-linux-x86_64"
           (cd port/launcher && CVS2_GAME_BIN="$P/cvs2-game" cargo test --locked)
           # the window opens and stays open (timeout ends it: 124)
