@@ -12,6 +12,7 @@
 #include "port_gfx.h"
 #include "psp_gu_2d.h"
 #include "psp_gu_mesh.h"
+#include "psp_gpu_bridge.h"
 
 extern int port_psp_fast_boot;
 
@@ -19,6 +20,37 @@ extern unsigned char flMATERIAL[32][0x4C];
 int flPS2GetSystemMemoryHandle(int size, int type);
 void *flPS2GetSystemBuffAdrs(int h);
 int flPS2ReleaseSystemMemory(int h);
+extern float flPS2VIEWPROJ[4][4];
+extern unsigned char flPs2State[];
+
+/* GE projection that puts a model where the reference path (host_clay.c
+ * vu1_screen, psp_gu_2d's 640x448 map, the bridge's z / zscale * 65535) puts
+ * its vertices. flPS2VIEWPROJ gives GS window x, y (2048-centred, y halved in
+ * field mode) and z 0..zscale, larger = nearer; each GE clip column is the
+ * inverse of the GE viewport (240, 136, depth 0..65535) on top of that. */
+static void clay_projection(float p[16]) {
+    PspGu2dMapping m;
+    int field, offx, offy, r;
+    float zs, ky, kx, cx, cy;
+    memcpy(&field, flPs2State, 4);
+    memcpy(&offx, flPs2State + 0x38C, 4);
+    memcpy(&offy, flPs2State + 0x390, 4);
+    memcpy(&zs, flPs2State + 0x30, 4);
+    if (!(zs > 0)) zs = 1.0f;
+    field = field == 0 ? 2 : 1;
+    psp_gu_2d_get_mapping(&m);
+    kx = m.sx / 240.0f;
+    ky = m.sy * (float)field / 136.0f;
+    cx = ((float)m.x_off - (float)(0x800 - (flWidth >> 1) + offx) * m.sx - 240.0f) / 240.0f;
+    cy = ((float)m.y_off - (float)((0x800 - (flHeight >> 1)) * field + offy) * m.sy - 136.0f) / 136.0f;
+    for (r = 0; r < 4; r++) {
+        const float *s = flPS2VIEWPROJ[r];
+        p[r * 4 + 0] = s[0] * kx + s[3] * cx;
+        p[r * 4 + 1] = -(s[1] * ky + s[3] * cy);
+        p[r * 4 + 2] = s[2] * 2.0f / zs - s[3];   /* psp_gu_mesh.c applies the depth map */
+        p[r * 4 + 3] = s[3];
+    }
+}
 
 static FLClay *clay[FL_CLAY_MAX];
 static int clay_live, clay_peak;
@@ -204,12 +236,21 @@ int flExecuteClay(unsigned h) {
     if (!port_psp_fast_boot) {
         static uint32_t last_2d_frames, last_2d_flushes;
         PspGu2dStats s2d;
+        port_frame_clear();   /* the frame's lazy clear, as the reference path's first triangle */
         psp_gu_2d_flush();
         psp_gu_2d_stats(&s2d);
         if (s2d.frames != last_2d_frames || s2d.flushes != last_2d_flushes) {
             psp_gu_mesh_invalidate_state();
             last_2d_frames = s2d.frames;
             last_2d_flushes = s2d.flushes;
+        }
+        {
+            float proj[16];
+            clay_projection(proj);
+            psp_gu_mesh_set_projection(proj);
+            psp_gpu_bridge_mesh_state();
+            psp_gu_mesh_set_sampler((flSystemRenderOperation & 0x10000) ? 0 : 1,
+                                    (flSystemRenderOperation & 0x60000) ? 0 : 1);
         }
         psp_gu_mesh_execute(c);
         psp_gu_2d_invalidate_hw_state();

@@ -76,6 +76,10 @@ void psp_gu_mesh_init(void);
 void psp_gu_mesh_shutdown(void);
 void psp_gu_mesh_invalidate_state(void);
 
+/* GE projection (row-major, v * M); NULL = flPS2CLIPPROJ (tests) */
+void psp_gu_mesh_set_projection(const float proj[16]);
+void psp_gu_mesh_set_sampler(int linear, int repeat);
+
 int  psp_gu_mesh_build(FLClay *c);
 void psp_gu_mesh_release(FLClay *c);
 int  psp_gu_mesh_execute(FLClay *c);

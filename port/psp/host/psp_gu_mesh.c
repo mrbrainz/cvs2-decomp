@@ -11,6 +11,7 @@
 #include "psp_gu_2d_eabi.h"
 #include "psp_gu_shim.h"
 #include "psp_tex_ge.h"
+#include "psp_gu_2d.h"
 #include "psp_math_vfpu.h"
 
 /* Game / flib globals (provided by host_math.c / host_render.c / host_tex.c or test harness) */
@@ -68,12 +69,32 @@ typedef struct {
     int         tw;
     int         th;
     unsigned    pi;
+    int         linear, repeat;
+    uint32_t    emissive;
     int         map_mode; /* -1 = unknown, 0 = coords, 1 = texmat, 2 = env */
     int         tex_mat_valid;
     float       tex_mat[16];
 } GuMeshExecState;
 
 static GuMeshExecState g_exec;
+static float g_proj[16];
+static int   g_proj_set;
+static int   g_linear = 1, g_repeat = 1;
+static int   g_live_edram;
+
+__attribute__((weak)) void psp_gu_2d_reserve(unsigned bytes) { (void)bytes; }
+
+void psp_gu_mesh_set_projection(const float proj[16])
+{
+    g_proj_set = proj != NULL;
+    if (proj) memcpy(g_proj, proj, sizeof g_proj);
+}
+
+void psp_gu_mesh_set_sampler(int linear, int repeat)
+{
+    g_linear = linear;
+    g_repeat = repeat;
+}
 
 void psp_gu_mesh_invalidate_state(void)
 {
@@ -148,10 +169,14 @@ static int gs_psm_to_ge(int gs_psm)
  * -------------------------------------------------------------------------- */
 static int find_slot(const FLClay *c)
 {
-    int i;
+    static int next;   /* models are drawn in slot order: start after the last hit */
+    int i, k;
     if (!c) return -1;
-    for (i = 0; i < FL_CLAY_MAX; i++) {
-        if (mesh_slots[i] && mesh_slots[i]->clay == c) return i;
+    for (k = 0, i = next; k < FL_CLAY_MAX; k++, i = (i + 1) & (FL_CLAY_MAX - 1)) {
+        if (mesh_slots[i] && mesh_slots[i]->clay == c) {
+            next = (i + 1) & (FL_CLAY_MAX - 1);
+            return i;
+        }
     }
     return -1;
 }
@@ -198,6 +223,7 @@ void psp_gu_mesh_shutdown(void)
         }
     }
     pool_used = 0;
+    g_live_edram = 0;
     G_stats.meshes_live = 0;
     G_stats.edram_used = 0;
     mesh_inited = 0;
@@ -215,8 +241,9 @@ void psp_gu_mesh_release(FLClay *c)
     PspGuMesh *m;
     if (idx < 0) return;
     m = mesh_slots[idx];
-    if (m->in_edram && m->edram_off + m->edram_bytes == pool_used) {
-        pool_used = m->edram_off;
+    if (m->in_edram) {
+        if (m->edram_off + m->edram_bytes == pool_used) pool_used = m->edram_off;
+        if (--g_live_edram == 0) pool_used = 0;
         G_stats.edram_used = pool_used;
     }
     free(m->verts_ram);
@@ -332,6 +359,7 @@ int psp_gu_mesh_build(FLClay *c)
     if (is_static_unlit && pool_size > 0 && pool_used + total_edram <= pool_size) {
         uint32_t off = pool_used;
         m->in_edram = 1;
+        g_live_edram++;
         m->edram_off = off;
         m->edram_bytes = total_edram;
         pool_used += total_edram;
@@ -456,7 +484,10 @@ int psp_gu_mesh_build(FLClay *c)
     m->nidx = idx_pos;
     m->ntri = idx_pos / 3u;
 
-    if (!m->in_edram) {
+    if (m->in_edram) {   /* a RAM copy for the CPU clipper (EDRAM reads are slow) */
+        m->idx_ram = (uint16_t *)malloc(ibytes);
+        if (m->idx_ram) memcpy(m->idx_ram, i_dst, m->nidx * sizeof(uint16_t));
+    } else {
         psp_dcache_writeback_range(m->verts_ram, vbytes);
         psp_dcache_writeback_range(m->idx_ram, ibytes);
     }
@@ -508,6 +539,33 @@ int psp_gu_mesh_bbox_reject(const float clip_mat[16], const float bb[6], int *ou
 /* --------------------------------------------------------------------------
  * Material & texture binding
  * -------------------------------------------------------------------------- */
+/* 32- and 24-bit images: alpha 0..0x80 to 0..0xFF (24-bit: opaque). */
+static const void *bind_direct32(int slot, const void *pix, int w, int h, int gs_psm, int dirty, int *swz)
+{
+    const uint8_t *s = (const uint8_t *)pix;
+    uint32_t *t;
+    const void *r;
+    int i, n = w * h;
+    if (!dirty && psp_tex_ge_holds(slot, pix, w, h, GU_PSM_8888))
+        return psp_tex_ge_bind_tex(slot, pix, w, h, GU_PSM_8888, 0, 1, swz);
+    t = (uint32_t *)malloc((size_t)n * 4u);
+    if (!t) return NULL;
+    for (i = 0; i < n; i++) {
+        if (gs_psm == 1) {
+            t[i] = 0xFF000000u | (uint32_t)s[0] | ((uint32_t)s[1] << 8) | ((uint32_t)s[2] << 16);
+            s += 3;
+        } else {
+            t[i] = (uint32_t)s[0] | ((uint32_t)s[1] << 8) | ((uint32_t)s[2] << 16) |
+                   ((uint32_t)psp_tex_ge_alpha_expand(s[3]) << 24);
+            s += 4;
+        }
+    }
+    r = psp_tex_ge_bind_tex(slot, t, w, h, GU_PSM_8888, 1, 1, swz);
+    psp_tex_ge_rekey(slot, pix);
+    free(t);
+    return r;
+}
+
 static void bind_material_texture(const FLClay *c, const unsigned char *md, int texmat, int env)
 {
     uint32_t th = 0;
@@ -547,8 +605,12 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
     th_dim = flTexture[ti - 1].height;
     tex_dirty = flTexture[ti - 1].dirty;
     ge_psm = gs_psm_to_ge(flTexture[ti - 1].psm);
-    tptr = psp_tex_ge_bind_tex((int)(ti - 1), pix, tw, th_dim,
-                               ge_psm, tex_dirty, 1, &swz);
+    if (tw > 512 || th_dim > 512) tptr = NULL;   /* GE limit */
+    else if (ge_psm == GU_PSM_8888)
+        tptr = bind_direct32((int)(ti - 1), pix, tw, th_dim, flTexture[ti - 1].psm, tex_dirty, &swz);
+    else
+        tptr = psp_tex_ge_bind_tex((int)(ti - 1), pix, tw, th_dim,
+                                   ge_psm, tex_dirty, 1, &swz);
     if (!tptr) {
         if (!g_exec.valid || g_exec.tex_on != 0) {
             psp_gu_disable(GU_TEXTURE_2D);
@@ -605,11 +667,15 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
         g_exec.pi = 0;
     }
 
-    if (!g_exec.valid || g_exec.tex_on != 1) {
+    psp_tex_ge_touch((int)(ti - 1), (int)pi - 1);
+
+    if (!g_exec.valid || g_exec.tex_on != 1 || g_exec.linear != g_linear || g_exec.repeat != g_repeat) {
         psp_gu_enable(GU_TEXTURE_2D);
         psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
-        psp_gu_tex_filter(GU_LINEAR, GU_LINEAR);
-        psp_gu_tex_wrap(GU_REPEAT, GU_REPEAT);
+        psp_gu_tex_filter(g_linear ? GU_LINEAR : GU_NEAREST, g_linear ? GU_LINEAR : GU_NEAREST);
+        psp_gu_tex_wrap(g_repeat ? GU_REPEAT : GU_CLAMP, g_repeat ? GU_REPEAT : GU_CLAMP);
+        g_exec.linear = g_linear;
+        g_exec.repeat = g_repeat;
         g_exec.tex_on = 1;
     }
 
@@ -619,9 +685,10 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
         tia.mipmap = 0;
         tia.width = tw;
         tia.height = th_dim;
-        tia.tbw = tw;
+        tia.tbw = psp_tex_ge_tbw(tw, ge_psm);
         tia.tbp = tptr;
         gu_teximage(&tia);
+        psp_gu_tex_flush();
         g_exec.tptr = tptr;
         g_exec.ge_psm = ge_psm;
         g_exec.swz = swz;
@@ -645,10 +712,18 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
     }
 
     if (map_mode == 1) {
-        if (!g_exec.tex_mat_valid || memcmp(g_exec.tex_mat, &flMATRIX[1][0][0], sizeof(g_exec.tex_mat)) != 0) {
-            GuSetMatrixArgs tma = { GU_TEXTURE, &flMATRIX[1][0][0] };
+        /* (s, t, 0, 1) * M; the GE divides by the third component */
+        float tm[16];
+        memset(tm, 0, sizeof tm);
+        tm[0]  = flMATRIX[1][0][0]; tm[1]  = flMATRIX[1][0][1];
+        tm[4]  = flMATRIX[1][1][0]; tm[5]  = flMATRIX[1][1][1];
+        tm[12] = flMATRIX[1][3][0]; tm[13] = flMATRIX[1][3][1];
+        tm[14] = 1.0f;
+        tm[15] = 1.0f;
+        if (!g_exec.tex_mat_valid || memcmp(g_exec.tex_mat, tm, sizeof tm) != 0) {
+            GuSetMatrixArgs tma = { GU_TEXTURE, tm };
             gu_set_matrix(&tma);
-            memcpy(g_exec.tex_mat, &flMATRIX[1][0][0], sizeof(g_exec.tex_mat));
+            memcpy(g_exec.tex_mat, tm, sizeof tm);
             g_exec.tex_mat_valid = 1;
         }
     }
@@ -723,13 +798,210 @@ static void setup_lights(const float fade[4], int specular, uint32_t *out_amb_ab
     }
 
     {
-        float af[4] = { amb_rgb[0], amb_rgb[1], amb_rgb[2], 1.0f };
+        float af[4] = { amb_rgb[0], amb_rgb[1], amb_rgb[2], 1.0f };   /* alpha = the fade alpha */
         *out_amb_abgr = floats_to_abgr(af, fade);
     }
     if (!g_exec.valid || g_exec.light_on[3]) {
         psp_gu_disable(GU_LIGHT3);
         g_exec.light_on[3] = 0;
     }
+}
+
+/* --------------------------------------------------------------------------
+ * CPU clipper (host_clay.c clay_draw / clip_draw)
+ *
+ * The VU1 programs test every vertex against |x|, |y|, |z| <= w in
+ * W * flPS2CLIPPROJ space (the GS guard band, inside the GE's 4096-pixel
+ * window): a triangle with a vertex outside is dropped, or clipped when the
+ * render state has the 0x40 clipper. The GE itself mangles vertices with
+ * w <= 0, so only meshes whose bounding box is inside go to it untested.
+ * -------------------------------------------------------------------------- */
+#define CLIP_POLY  9
+typedef struct { float f[9]; float c[4]; } ClipVtx;   /* GE vertex words (f[2] = packed colour) + clip position */
+
+static uint8_t *cl_code;
+static float   *cl_pos;
+static uint32_t cl_cap;
+
+static unsigned clip_code(const float c[4])
+{
+    float w = fabsf(c[3]);
+    unsigned k = 0;
+    if (c[0] >  w) k |= 1;
+    if (c[0] < -w) k |= 2;
+    if (c[1] >  w) k |= 4;
+    if (c[1] < -w) k |= 8;
+    if (c[2] >  w) k |= 16;
+    if (c[2] < -w) k |= 32;
+    if (c[3] <= 0.0f) k |= 64;
+    return k;
+}
+
+/* 1 when the whole box is inside the clip volume. */
+static int bbox_inside(const float clip[16], const float bb[6])
+{
+    int k;
+    for (k = 0; k < 8; k++) {
+        float v[4], c[4];
+        v[0] = bb[(k & 1) ? 3 : 0];
+        v[1] = bb[(k & 2) ? 4 : 1];
+        v[2] = bb[(k & 4) ? 5 : 2];
+        v[3] = 1.0f;
+        psp_flvecApplyMat(c, v, (float (*)[4])clip);
+        if (clip_code(c)) return 0;
+    }
+    return 1;
+}
+
+static int clip_vertices(const PspGuMesh *m, const FLClay *c, const float clip[16])
+{
+    const unsigned char *src = (const unsigned char *)c->ml.verts;
+    size_t stride = (c->type & 0x100000u) ? 0x28u : (c->kind == FL_CLAY_KIND_ST ? 0x24u : 0x1Cu);
+    uint32_t i;
+    if (cl_cap < m->nverts) {
+        free(cl_code);
+        free(cl_pos);
+        cl_code = (uint8_t *)malloc(m->nverts);
+        cl_pos = (float *)malloc((size_t)m->nverts * 4u * sizeof(float));
+        cl_cap = (cl_code && cl_pos) ? m->nverts : 0;
+        if (!cl_cap) return 0;
+    }
+    for (i = 0; i < m->nverts; i++, src += stride) {
+        float x = rd_f32(src, 0), y = rd_f32(src, 4), z = rd_f32(src, 8), *o = &cl_pos[i * 4u];
+        o[0] = x * clip[0] + y * clip[4] + z * clip[8]  + clip[12];
+        o[1] = x * clip[1] + y * clip[5] + z * clip[9]  + clip[13];
+        o[2] = x * clip[2] + y * clip[6] + z * clip[10] + clip[14];
+        o[3] = x * clip[3] + y * clip[7] + z * clip[11] + clip[15];
+        cl_code[i] = (uint8_t)clip_code(o);
+    }
+    return 1;
+}
+
+static uint32_t lerp_color(uint32_t a, uint32_t b, float t)
+{
+    uint32_t o = 0;
+    int s;
+    for (s = 0; s < 32; s += 8) {
+        float ca = (float)((a >> s) & 0xFFu), cb = (float)((b >> s) & 0xFFu);
+        o |= (uint32_t)(ca + (cb - ca) * t + 0.5f) << s;
+    }
+    return o;
+}
+
+static void clip_lerp(ClipVtx *d, const ClipVtx *a, const ClipVtx *b, float t, int words)
+{
+    uint32_t ca, cb;
+    int j;
+    for (j = 0; j < words; j++)
+        if (j != 2) d->f[j] = a->f[j] + (b->f[j] - a->f[j]) * t;
+    memcpy(&ca, &a->f[2], 4);
+    memcpy(&cb, &b->f[2], 4);
+    ca = lerp_color(ca, cb, t);
+    memcpy(&d->f[2], &ca, 4);
+    for (j = 0; j < 4; j++) d->c[j] = a->c[j] + (b->c[j] - a->c[j]) * t;
+}
+
+/* Draw one material range through the clipper; returns the triangles drawn. */
+static uint32_t draw_clipped(const PspGuMesh *m, const PspGuMeshRange *rng, int clipper)
+{
+    const int words = m->has_normals ? 9 : 6;
+    const size_t vsize = (size_t)words * 4u;
+    const uint16_t *idx = m->idx_ram + rng->first_idx;
+    uint32_t k = 0, tris = 0;
+    GuDrawArgs da;
+    da.prim = GU_TRIANGLES;
+    while (k + 2 < rng->count) {
+        /* inside triangles of this stretch by index, clipped ones as vertices */
+        uint32_t end = k + 3u * 512u, ni = 0, q;
+        uint16_t *ix;
+        if (end > rng->count) end = rng->count;
+        psp_gu_2d_reserve((end - k) * 2u + 64u);
+        ix = (uint16_t *)psp_gu_get_memory((int)(((end - k) * 2u + 15u) & ~15u));
+        for (q = k; q + 2 < end; q += 3) {
+            if (cl_code[idx[q]] | cl_code[idx[q + 1]] | cl_code[idx[q + 2]]) continue;
+            ix[ni++] = idx[q];
+            ix[ni++] = idx[q + 1];
+            ix[ni++] = idx[q + 2];
+        }
+        if (ni) {
+            da.vtype = m->vtype;
+            da.count = (int)ni;
+            da.indices = ix;
+            da.vertices = m->verts_ge;
+            gu_draw(&da);
+            tris += ni / 3u;
+        }
+        k = end;
+    }
+    if (!clipper) return tris;
+    for (k = 0; k + 2 < rng->count; k += 3) {
+        ClipVtx buf[2][CLIP_POLY], *poly;
+        unsigned a = cl_code[idx[k]], b = cl_code[idx[k + 1]], c = cl_code[idx[k + 2]];
+        int n = 3, plane, i;
+        uint8_t *out;
+        if (!(a | b | c) || (a & b & c)) continue;
+        for (i = 0; i < 3; i++) {
+            const uint8_t *v = (const uint8_t *)m->verts_ge + (size_t)idx[k + (uint32_t)i] * vsize;
+            memcpy(buf[0][i].f, v, vsize);
+            memcpy(buf[0][i].c, &cl_pos[(size_t)idx[k + (uint32_t)i] * 4u], 16);
+        }
+        for (plane = 0; plane < 6 && n >= 3; plane++) {
+            const ClipVtx *in = buf[plane & 1];
+            ClipVtx *o = buf[(plane & 1) ^ 1];
+            int ax = plane >> 1, nn = 0;
+            float sg = (plane & 1) ? -1.0f : 1.0f;
+            for (i = 0; i < n; i++) {
+                const ClipVtx *p = &in[i], *r = &in[(i + 1) % n];
+                float dp = p->c[3] - sg * p->c[ax], dr = r->c[3] - sg * r->c[ax];
+                if (dp >= 0 && nn < CLIP_POLY) o[nn++] = *p;
+                if ((dp >= 0) != (dr >= 0) && nn < CLIP_POLY) clip_lerp(&o[nn++], p, r, dp / (dp - dr), words);
+            }
+            n = nn;
+        }
+        if (n < 3) continue;
+        poly = buf[0];   /* 6 planes: back in buf[0] */
+        psp_gu_2d_reserve((unsigned)((size_t)n * vsize) + 64u);
+        out = (uint8_t *)psp_gu_get_memory((int)(((size_t)n * vsize + 15u) & ~(size_t)15u));
+        for (i = 0; i < n; i++) memcpy(out + (size_t)i * vsize, poly[i].f, vsize);
+        da.prim = GU_TRIANGLE_FAN;
+        da.vtype = m->vtype & ~GU_INDEX_16BIT;
+        da.count = n;
+        da.indices = NULL;
+        da.vertices = out;
+        gu_draw(&da);
+        tris += (uint32_t)(n - 2);
+    }
+    return tris;
+}
+
+/* g_proj with psp_gu_2d_depth's map. A projection can only be linear in z / w:
+ * the line through the map at the mesh's farthest and nearest box depth, which
+ * is the map itself unless the mesh spans both of its segments. The 0.9999
+ * keeps every depth inside -w..w: the GE drops a triangle with one outside. */
+static void depth_map(float out[16], const float screen[16], const float bb[6])
+{
+    float lo = 1.0f, hi = 0.0f, dlo, k, c;
+    int r;
+    memcpy(out, g_proj, sizeof g_proj);
+    if (!g_proj_set) return;
+    for (r = 0; r < 8; r++) {
+        float v[4], p[4], z;
+        v[0] = bb[(r & 1) ? 3 : 0];
+        v[1] = bb[(r & 2) ? 4 : 1];
+        v[2] = bb[(r & 4) ? 5 : 2];
+        v[3] = 1.0f;
+        psp_flvecApplyMat(p, v, (float (*)[4])screen);
+        z = p[3] > 0.0f ? (p[2] / p[3] + 1.0f) * 0.5f : 1.0f;
+        if (z < 0.0f) z = 0.0f;
+        if (z > 1.0f) z = 1.0f;
+        if (z < lo) lo = z;
+        if (z > hi) hi = z;
+    }
+    if (hi - lo < 1e-4f) hi = lo + 1e-4f;   /* flat mesh: the map's own slope there */
+    dlo = psp_gu_2d_depth(lo);
+    k = (psp_gu_2d_depth(hi) - dlo) / (hi - lo);
+    c = 2.0f * (dlo - k * lo) - 1.0f + k;
+    for (r = 0; r < 4; r++) out[r * 4 + 2] = (g_proj[r * 4 + 2] * k + g_proj[r * 4 + 3] * c) * 0.9999f;
 }
 
 /* --------------------------------------------------------------------------
@@ -741,8 +1013,12 @@ int psp_gu_mesh_execute(FLClay *c)
     PSP_FMATRIX w_mat, clip_mat;
     int near_cross = 0;
     uint32_t st, r_idx;
-    int lit, matcol, specular, texmat, fog, fade_on, env;
+    int lit, matcol, specular, texmat, fog, fade_on, env, clip = 0;
+    uint32_t emissive = 0;
+    PSP_FMATRIX screen_mat;
+    float zproj[16];
     float fade[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    static const float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     uint32_t amb_abgr = 0xFFFFFFFFu;
 
     if (!c) return 0;
@@ -757,12 +1033,20 @@ int psp_gu_mesh_execute(FLClay *c)
     psp_flmatMul(w_mat, flMATRIX[0], flMATRIX[33]);
     psp_flmatMul(clip_mat, w_mat, flPS2CLIPPROJ);
 
-    /* Bounding-box trivial reject & near-plane check */
-    if (psp_gu_mesh_bbox_reject(&clip_mat[0][0], m->bb, &near_cross)) {
+    /* Reject against the screen; test triangles only when the box leaves the guard band */
+    if (!g_proj_set) memcpy(g_proj, flPS2CLIPPROJ, sizeof g_proj);
+    psp_flmatMul(screen_mat, w_mat, (float (*)[4])g_proj);
+    if (psp_gu_mesh_bbox_reject(&screen_mat[0][0], m->bb, &near_cross)) {
         G_stats.bbox_rejected++;
         return 1;
     }
-    if (near_cross) G_stats.near_clipped++;
+    if (!bbox_inside(&clip_mat[0][0], m->bb)) {
+        if (!m->idx_ram || !clip_vertices(m, c, &clip_mat[0][0])) return 0;
+        clip = 1;
+        G_stats.near_clipped++;
+    }
+    psp_gu_2d_reserve(4096u + m->nrange * 256u);
+    depth_map(zproj, &screen_mat[0][0], m->bb);
 
     /* Keep GE hardware GU_CLIP_PLANES off for clip-space z < 0 */
     if (!g_exec.valid) {
@@ -774,10 +1058,10 @@ int psp_gu_mesh_execute(FLClay *c)
     {
         GuSetMatrixArgs ma_view  = { GU_VIEW,  &flMATRIX[33][0][0] };
         GuSetMatrixArgs ma_model = { GU_MODEL, &flMATRIX[0][0][0] };
-        if (!g_exec.proj_valid || memcmp(g_exec.proj, &flPS2CLIPPROJ[0][0], sizeof(g_exec.proj)) != 0) {
-            GuSetMatrixArgs ma_proj = { GU_PROJECTION, &flPS2CLIPPROJ[0][0] };
+        if (!g_exec.proj_valid || memcmp(g_exec.proj, zproj, sizeof(g_exec.proj)) != 0) {
+            GuSetMatrixArgs ma_proj = { GU_PROJECTION, zproj };
             gu_set_matrix(&ma_proj);
-            memcpy(g_exec.proj, &flPS2CLIPPROJ[0][0], sizeof(g_exec.proj));
+            memcpy(g_exec.proj, zproj, sizeof(g_exec.proj));
             g_exec.proj_valid = 1;
         }
         gu_set_matrix(&ma_view);
@@ -790,7 +1074,8 @@ int psp_gu_mesh_execute(FLClay *c)
     matcol   = (!env) && ((st & 0x2u) != 0);
     specular = lit && ((st & 0x4u) != 0);
     texmat   = (!env) && ((st & 0x4000u) != 0);
-    fog      = (!env) && ((st & 0x8000u) != 0);
+    /* start >= end = no fog: the VU clamps its factor to 255, the GE would fog everything */
+    fog      = (!env) && ((st & 0x8000u) != 0) && flFogEnd > flFogStart;
     fade_on  = (!env) && ((st & 0x20000u) != 0);
 
     if (fade_on) {
@@ -832,6 +1117,12 @@ int psp_gu_mesh_execute(FLClay *c)
             g_exec.specular = specular;
         }
         setup_lights(fade, specular, &amb_abgr);
+        if (!matcol) {
+            /* PS2: ambient + lights * vertex colour. The ambient goes in as
+             * emissive (not multiplied); the GE ambient keeps the vertex alpha. */
+            emissive = amb_abgr & 0xFFFFFFu;
+            amb_abgr &= 0xFF000000u;
+        }
         if (!g_exec.valid || g_exec.light_mode != 2 || g_exec.amb_abgr != amb_abgr) {
             psp_gu_ambient(amb_abgr);
             g_exec.amb_abgr = amb_abgr;
@@ -841,8 +1132,10 @@ int psp_gu_mesh_execute(FLClay *c)
             g_exec.color_material = cm;
         }
         g_exec.light_mode = 2;
-    } else if (matcol || env) {
-        /* Unlit material-color or sphere-map: use GE ambient material with 0 lights */
+    } else if (matcol || env || fade_on) {
+        /* No lights: GE ambient * material (or vertex colour, for a faded 0x000) */
+        uint32_t amb = (matcol || env) ? 0xFFFFFFFFu : floats_to_abgr((const float[4]){ 1.0f, 1.0f, 1.0f, 1.0f }, fade);
+        int cm = (matcol || env) ? 0 : GU_AMBIENT;
         int i;
         if (!g_exec.valid || g_exec.light_mode <= 0) {
             psp_gu_enable(GU_LIGHTING);
@@ -856,28 +1149,34 @@ int psp_gu_mesh_execute(FLClay *c)
         if (!g_exec.valid || g_exec.light_mode != 1) {
             psp_gu_light_mode(GU_SINGLE_COLOR);
         }
-        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.amb_abgr != 0xFFFFFFFFu) {
-            psp_gu_ambient(0xFFFFFFFFu);
-            g_exec.amb_abgr = 0xFFFFFFFFu;
+        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.amb_abgr != amb) {
+            psp_gu_ambient(amb);
+            g_exec.amb_abgr = amb;
         }
-        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.color_material != 0) {
-            psp_gu_color_material(0);
-            g_exec.color_material = 0;
+        if (!g_exec.valid || g_exec.light_mode != 1 || g_exec.color_material != cm) {
+            psp_gu_color_material(cm);
+            g_exec.color_material = cm;
         }
         g_exec.light_mode = 1;
     } else {
-        /* Unlit vertex-color (0x000): vertex GU_COLOR_8888 directly */
+        /* Unlit vertex colour (0x000) */
         if (!g_exec.valid || g_exec.light_mode != 0) {
             psp_gu_disable(GU_LIGHTING);
             g_exec.light_mode = 0;
         }
-        if (fade_on) {
-            uint32_t uc = floats_to_abgr((const float[4]){ 1.0f, 1.0f, 1.0f, 1.0f }, fade);
-            if (!g_exec.unlit_color_valid || g_exec.unlit_color != uc) {
-                psp_gu_color(uc);
-                g_exec.unlit_color = uc;
-                g_exec.unlit_color_valid = 1;
-            }
+    }
+    if (!g_exec.valid || g_exec.emissive != emissive) {
+        psp_gu_emissive(emissive);
+        g_exec.emissive = emissive;
+    }
+    if (env) {
+        /* sphere map: u, v = 0.5 + 0.5 * normal . view x, y axis (light 0 and 1 directions) */
+        int i;
+        for (i = 0; i < 2; i++) {
+            GuLightArgs la = { i, GU_DIRECTIONAL, GU_DIFFUSE,
+                               flMATRIX[33][0][i], flMATRIX[33][1][i], flMATRIX[33][2][i] };
+            gu_light(&la);
+            g_exec.light_comp[i] = -1;   /* setup_lights sends its own again */
         }
     }
 
@@ -895,8 +1194,9 @@ int psp_gu_mesh_execute(FLClay *c)
             uint32_t diff_abgr, mat_amb_abgr;
             memcpy(df, md + 0x04, 16);
             memcpy(af, md + 0x24, 16);
-            diff_abgr = floats_to_abgr(df, fade);
-            mat_amb_abgr = floats_to_abgr(af, fade);
+            af[3] = df[3];   /* alpha = material diffuse alpha; the lights and ambient carry the fade */
+            diff_abgr = floats_to_abgr(df, one);
+            mat_amb_abgr = floats_to_abgr(af, one);
             if (!g_exec.mat_valid || g_exec.mat_diff != diff_abgr) {
                 psp_gu_material(GU_DIFFUSE, diff_abgr);
                 g_exec.mat_diff = diff_abgr;
@@ -911,7 +1211,7 @@ int psp_gu_mesh_execute(FLClay *c)
                 uint32_t spec_abgr;
                 memcpy(sf, md + 0x14, 16);
                 memcpy(&pw, md + 0x48, 4);
-                spec_abgr = floats_to_abgr(sf, fade);
+                spec_abgr = floats_to_abgr(sf, one);
                 spow = (pw > 0) ? (float)pw : 1.0f;
                 if (!g_exec.mat_valid || !g_exec.mat_spec_valid || g_exec.mat_spec != spec_abgr) {
                     psp_gu_material(GU_SPECULAR, spec_abgr);
@@ -945,6 +1245,11 @@ int psp_gu_mesh_execute(FLClay *c)
         bind_material_texture(c, md, texmat, env);
         g_exec.valid = 1;
 
+        if (clip) {
+            G_stats.tris_submitted += draw_clipped(m, rng, (st & 0x40u) != 0);
+            G_stats.ranges_drawn++;
+            continue;
+        }
         da.prim = GU_TRIANGLES;
         da.vtype = m->vtype;
         da.count = (int)rng->count;

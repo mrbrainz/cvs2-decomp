@@ -142,7 +142,22 @@ void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile);
 
 /* Flush any batched vertices immediately */
 void psp_gu_2d_flush(void);
+
+/* Depth buffer value (0..1, larger = nearer) of a GS depth z / zscale. The
+ * game keeps nearly all depths at the far end of the GS range (about 1 / w),
+ * too fine for the GE's 16-bit buffer: the farthest 1/32 gets 5/8 of it. The
+ * map is monotonic, so the GREATER / GEQUAL tests order draws as on the GS. */
+static inline float psp_gu_2d_depth(float z)
+{
+    const float split = 1.0f / 32.0f;
+    if (!(z > 0.0f)) return 0.0f;
+    if (z >= 1.0f) return 1.0f;
+    return z < split ? z * (0.625f / split) : 0.625f + (z - split) * (0.375f / (1.0f - split));
+}
+
 void psp_gu_2d_sync_midframe(void);
+void psp_gu_2d_reserve(unsigned bytes);
+void psp_gu_2d_emit_state(void);
 void psp_gu_2d_invalidate_hw_state(void);
 
 /* Telemetry */

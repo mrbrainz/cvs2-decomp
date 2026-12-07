@@ -25,6 +25,7 @@ typedef struct {
     unsigned    tex_epoch;
     uint8_t    *ram_swz;
     uint32_t    ram_swz_cap;
+    unsigned    ram_seq;    /* g_use_seq of the last draw that reads ram_swz */
     uint8_t     swizzled;
     uint8_t     valid;
     uint8_t     dirty;
@@ -36,6 +37,7 @@ typedef struct {
     int             is_t8;
     unsigned        pal_epoch;
     uint32_t        ge_clut[256] __attribute__((aligned(16)));
+    unsigned        use_seq;  /* g_use_seq of the last bind of ge_clut */
     uint8_t         valid;
     uint8_t         dirty;
 } PspGePalSlot;
@@ -49,6 +51,15 @@ static unsigned g_vr_epoch = 1;
 static unsigned g_last_port_epoch = 0;
 static int      g_vr_full = 0;
 static int      g_low_util_frames = 0;
+
+/* The GE reads RAM textures and CLUTs while the display list runs. g_use_seq
+ * names the stretch of list since the last GE sync; memory bound in the
+ * current stretch may only be rewritten after g_sync has drained the list. */
+static unsigned g_use_seq = 1;
+static void   (*g_sync)(void);
+
+void psp_tex_ge_set_sync(void (*sync)(void)) { g_sync = sync; }
+void psp_tex_ge_synced(void) { g_use_seq++; }
 
 /* ---------------- EDRAM partition ---------------- */
 
@@ -136,6 +147,15 @@ int psp_tex_ge_psm_row_bytes(int width, int psm)
     case GU_PSM_8888: return width * 4;
     default:          return 0;
     }
+}
+
+/* The GE reads texture rows in 16-byte units: narrower images need a padded
+ * row (real hardware samples garbage, PPSSPP does not). Returns the buffer
+ * width in texels for sceGuTexImage. */
+int psp_tex_ge_tbw(int width, int psm)
+{
+    int min = (psm == GU_PSM_T4) ? 32 : (psm == GU_PSM_T8) ? 16 : (psm == GU_PSM_8888) ? 4 : 8;
+    return width < min ? min : width;
 }
 
 int psp_tex_ge_can_swizzle(int width, int height, int psm)
@@ -285,7 +305,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
                                 int psm, int dirty_flag, int write_edram, int *out_swizzled)
 {
     PspGeTexSlot *s;
-    int row_bytes, can_swz;
+    int row_bytes, ge_row, can_swz;
     uint32_t bytes, aligned_bytes;
 
     if (out_swizzled) *out_swizzled = 0;
@@ -294,7 +314,8 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
     row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
     if (row_bytes <= 0 || height <= 0) return NULL;
 
-    bytes = (uint32_t)row_bytes * (uint32_t)height;
+    ge_row = row_bytes < 16 ? 16 : row_bytes;
+    bytes = (uint32_t)ge_row * (uint32_t)height;
     aligned_bytes = (bytes + 63u) & ~63u;
     can_swz = psp_tex_ge_can_swizzle(width, height, psm);
     s = &g_tex[slot];
@@ -315,6 +336,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
         s->valid = 1;
         s->tex_epoch = port_tex_epoch;
 
+        if (s->ram_seq == g_use_seq && g_sync) g_sync();
         if (can_swz) {
             uint8_t *ram = ensure_ram_swz(s, bytes);
             if (ram) {
@@ -323,11 +345,21 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
                 if (pt) psp_prof_add(28, "  tex_ge swizzle", psp_prof_now() - pt);
                 s->swizzled = 1;
             } else {
-                dcache_wb_if_cached(src_pix, bytes);
-                s->swizzled = 0;
+                s->valid = 0;
+                return NULL;
             }
         } else {
-            dcache_wb_if_cached(src_pix, bytes);
+            uint8_t *ram = ensure_ram_swz(s, bytes);
+            int y;
+            if (!ram) {
+                s->valid = 0;
+                return NULL;
+            }
+            if (ge_row != row_bytes) memset(ram, 0, bytes);
+            for (y = 0; y < height; y++)
+                memcpy(ram + (size_t)y * (size_t)ge_row, (const uint8_t *)src_pix + (size_t)y * (size_t)row_bytes,
+                       (size_t)row_bytes);
+            dcache_wb_if_cached(ram, bytes);
             s->swizzled = 0;
         }
     }
@@ -342,7 +374,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 
     g_log.misses++;
     if (g_layout.tex_next + aligned_bytes <= g_layout.tex_top) {
-        const void *upload_src = (s->swizzled && s->ram_swz) ? (const void *)s->ram_swz : src_pix;
+        const void *upload_src = s->ram_swz;
         if (write_edram) {
             uint64_t pt = psp_prof_fine() ? psp_prof_now() : 0;
             void *dst_edram = (void *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED + g_layout.tex_next);
@@ -360,7 +392,30 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 
     g_vr_full = 1;
     g_log.ram_fallbacks++;
-    return (s->swizzled && s->ram_swz) ? (const void *)s->ram_swz : src_pix;
+    s->ram_seq = g_use_seq;
+    return s->ram_swz;
+}
+
+void psp_tex_ge_touch(int tex_slot, int pal_slot)
+{
+    if (g_tex && tex_slot >= 0 && tex_slot < PSP_TEX_GE_MAX_TEX && g_tex[tex_slot].voff == 0u)
+        g_tex[tex_slot].ram_seq = g_use_seq;
+    if (g_pal && pal_slot >= 0 && pal_slot < PSP_TEX_GE_MAX_PAL) g_pal[pal_slot].use_seq = g_use_seq;
+}
+
+/* 1 if the slot already holds this image (no conversion needed). */
+int psp_tex_ge_holds(int slot, const void *src_pix, int width, int height, int psm)
+{
+    const PspGeTexSlot *s;
+    if (!g_tex || slot < 0 || slot >= PSP_TEX_GE_MAX_TEX) return 0;
+    s = &g_tex[slot];
+    return s->valid && !s->dirty && s->src_pix == src_pix && s->width == width && s->height == height && s->psm == psm;
+}
+
+/* After binding a converted temporary copy: key the slot by the real source. */
+void psp_tex_ge_rekey(int slot, const void *src_pix)
+{
+    if (g_tex && slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) g_tex[slot].src_pix = src_pix;
 }
 
 const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncolors,
@@ -385,9 +440,25 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
         p->dirty = 0;
         p->valid = 1;
 
-        psp_tex_ge_convert_clut(src_clut, p->ge_clut, ncolors, p->is_t8);
+        if (p->use_seq == g_use_seq && g_sync) {
+            /* bound by a draw still in the list: rewrite only a real change */
+            uint32_t now[256];
+            int i;
+            for (i = 0; i < ncolors; i++) {
+                uint32_t c = src_clut[p->is_t8 ? psp_tex_ge_csm1_swap((unsigned)i) : (unsigned)i];
+                now[i] = (c & 0x00FFFFFFu) | ((uint32_t)psp_tex_ge_alpha_expand((uint8_t)(c >> 24)) << 24);
+            }
+            if (memcmp(now, p->ge_clut, (size_t)ncolors * 4u) != 0) {
+                g_sync();
+                memcpy(p->ge_clut, now, (size_t)ncolors * 4u);
+                dcache_wb_if_cached(p->ge_clut, (uint32_t)ncolors * 4u);
+            }
+        } else {
+            psp_tex_ge_convert_clut(src_clut, p->ge_clut, ncolors, p->is_t8);
+        }
         g_log.clut_uploads++;
     }
+    p->use_seq = g_use_seq;
 
     if (do_gu_load) {
         psp_tex_ge_upload_clut(p->ge_clut, ncolors);
@@ -435,6 +506,7 @@ void psp_tex_ge_frame_end(int force_drop)
     int i;
     uint32_t allocated = g_layout.tex_next - g_layout.tex_base;
 
+    psp_tex_ge_synced();
     if (!g_tex) {
         g_vr_epoch++;
         g_log.epoch = g_vr_epoch;

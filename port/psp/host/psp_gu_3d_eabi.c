@@ -122,3 +122,8 @@ void psp_gu_color_material(int components)
 {
     sceGuColorMaterial(components);
 }
+
+void psp_gu_emissive(unsigned int color)
+{
+    sceGuSendCommandi(84, (int)(color & 0xFFFFFFu));
+}
