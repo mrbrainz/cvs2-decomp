@@ -8,6 +8,12 @@
 #include "psp_gu_shim.h"
 #include "psp_tex_ge.h"
 
+__attribute__((weak)) int psp_prof_fine(void) { return 0; }
+__attribute__((weak)) uint64_t psp_prof_now(void) { return 0; }
+__attribute__((weak)) void psp_prof_add(int slot, const char *label, uint64_t us) {
+    (void)slot; (void)label; (void)us;
+}
+
 typedef struct {
     const void *src_pix;
     int         width;
@@ -35,13 +41,14 @@ typedef struct {
 } PspGePalSlot;
 
 static PspGeEdramLayout g_layout;
-static PspGeTexSlot     g_tex[PSP_TEX_GE_MAX_TEX];
-static PspGePalSlot     g_pal[PSP_TEX_GE_MAX_PAL];
+static PspGeTexSlot    *g_tex;
+static PspGePalSlot    *g_pal;
 static PspGeDrawLog     g_log;
 
 static unsigned g_vr_epoch = 1;
 static unsigned g_last_port_epoch = 0;
 static int      g_vr_full = 0;
+static int      g_low_util_frames = 0;
 
 /* ---------------- EDRAM partition ---------------- */
 
@@ -73,6 +80,11 @@ void psp_tex_ge_init(int color16, uint32_t mesh_pool_kb)
     g_vr_epoch = 1;
     g_last_port_epoch = port_tex_epoch;
     g_vr_full = 0;
+    g_low_util_frames = 0;
+
+    g_tex = (PspGeTexSlot *)calloc(PSP_TEX_GE_MAX_TEX, sizeof(PspGeTexSlot));
+    g_pal = (PspGePalSlot *)memalign(16, PSP_TEX_GE_MAX_PAL * sizeof(PspGePalSlot));
+    if (g_pal) memset(g_pal, 0, PSP_TEX_GE_MAX_PAL * sizeof(PspGePalSlot));
 
     g_log.edram_cap = (g_layout.tex_top > g_layout.tex_base)
                           ? (g_layout.tex_top - g_layout.tex_base)
@@ -83,11 +95,15 @@ void psp_tex_ge_init(int color16, uint32_t mesh_pool_kb)
 void psp_tex_ge_shutdown(void)
 {
     int i;
-    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
-        free(g_tex[i].ram_swz);
+    if (g_tex) {
+        for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+            free(g_tex[i].ram_swz);
+        }
+        free(g_tex);
+        g_tex = NULL;
     }
-    memset(g_tex, 0, sizeof(g_tex));
-    memset(g_pal, 0, sizeof(g_pal));
+    free(g_pal);
+    g_pal = NULL;
 }
 
 void psp_tex_ge_get_layout(PspGeEdramLayout *out)
@@ -151,12 +167,31 @@ uint32_t psp_tex_ge_swizzle(const void *src, void *dst, int width, int height, i
     blocks_y = height >> 3;
     total = (uint32_t)row_bytes * (uint32_t)height;
 
-    for (by = 0; by < blocks_y; by++) {
-        for (bx = 0; bx < blocks_x; bx++) {
-            const uint8_t *src_blk = s + ((by * 8) * row_bytes) + (bx * 16);
-            uint8_t *dst_blk = d + ((by * blocks_x + bx) * 128);
-            for (y = 0; y < 8; y++) {
-                memcpy(dst_blk + y * 16, src_blk + y * row_bytes, 16);
+    if ((((uintptr_t)s | (uintptr_t)d | (uintptr_t)row_bytes) & 3u) == 0) {
+        typedef uint32_t __attribute__((__may_alias__)) u32_alias_t;
+        int src_step = row_bytes >> 2;
+        for (by = 0; by < blocks_y; by++) {
+            for (bx = 0; bx < blocks_x; bx++) {
+                const u32_alias_t *src_blk = (const u32_alias_t *)(const void *)(s + ((by * 8) * row_bytes) + (bx * 16));
+                u32_alias_t *dst_blk = (u32_alias_t *)(void *)(d + ((by * blocks_x + bx) * 128));
+                for (y = 0; y < 8; y++) {
+                    dst_blk[0] = src_blk[0];
+                    dst_blk[1] = src_blk[1];
+                    dst_blk[2] = src_blk[2];
+                    dst_blk[3] = src_blk[3];
+                    src_blk += src_step;
+                    dst_blk += 4;
+                }
+            }
+        }
+    } else {
+        for (by = 0; by < blocks_y; by++) {
+            for (bx = 0; bx < blocks_x; bx++) {
+                const uint8_t *src_blk = s + ((by * 8) * row_bytes) + (bx * 16);
+                uint8_t *dst_blk = d + ((by * blocks_x + bx) * 128);
+                for (y = 0; y < 8; y++) {
+                    memcpy(dst_blk + y * 16, src_blk + y * row_bytes, 16);
+                }
             }
         }
     }
@@ -252,7 +287,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
     uint32_t bytes, aligned_bytes;
 
     if (out_swizzled) *out_swizzled = 0;
-    if (slot < 0 || slot >= PSP_TEX_GE_MAX_TEX || !src_pix) return NULL;
+    if (!g_tex || slot < 0 || slot >= PSP_TEX_GE_MAX_TEX || !src_pix) return NULL;
 
     row_bytes = psp_tex_ge_psm_row_bytes(width, psm);
     if (row_bytes <= 0 || height <= 0) return NULL;
@@ -281,7 +316,9 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
         if (can_swz) {
             uint8_t *ram = ensure_ram_swz(s, bytes);
             if (ram) {
+                uint64_t pt = psp_prof_fine() ? psp_prof_now() : 0;
                 psp_tex_ge_swizzle(src_pix, ram, width, height, psm);
+                if (pt) psp_prof_add(28, "  tex_ge swizzle", psp_prof_now() - pt);
                 s->swizzled = 1;
             } else {
                 dcache_wb_if_cached(src_pix, bytes);
@@ -305,8 +342,10 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
     if (g_layout.tex_next + aligned_bytes <= g_layout.tex_top) {
         const void *upload_src = (s->swizzled && s->ram_swz) ? (const void *)s->ram_swz : src_pix;
         if (write_edram) {
+            uint64_t pt = psp_prof_fine() ? psp_prof_now() : 0;
             void *dst_edram = (void *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED + g_layout.tex_next);
             memcpy(dst_edram, upload_src, bytes);
+            if (pt) psp_prof_add(29, "  tex_ge edram memcpy", psp_prof_now() - pt);
         }
         s->voff = g_layout.tex_next;
         s->vbytes = aligned_bytes;
@@ -326,7 +365,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
                                     int is_t8, int dirty_flag, int do_gu_load)
 {
     PspGePalSlot *p;
-    if (slot < 0 || slot >= PSP_TEX_GE_MAX_PAL || !src_clut || ncolors <= 0 || ncolors > 256) {
+    if (!g_pal || slot < 0 || slot >= PSP_TEX_GE_MAX_PAL || !src_clut || ncolors <= 0 || ncolors > 256) {
         return NULL;
     }
 
@@ -356,7 +395,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
 
 void psp_tex_ge_invalidate_tex(int slot)
 {
-    if (slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) {
+    if (g_tex && slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) {
         g_tex[slot].dirty = 1;
         g_tex[slot].voff = 0;
     }
@@ -364,7 +403,7 @@ void psp_tex_ge_invalidate_tex(int slot)
 
 void psp_tex_ge_invalidate_pal(int slot)
 {
-    if (slot >= 0 && slot < PSP_TEX_GE_MAX_PAL && g_pal[slot].valid) {
+    if (g_pal && slot >= 0 && slot < PSP_TEX_GE_MAX_PAL && g_pal[slot].valid) {
         g_pal[slot].dirty = 1;
     }
 }
@@ -372,15 +411,19 @@ void psp_tex_ge_invalidate_pal(int slot)
 void psp_tex_ge_invalidate_all(void)
 {
     int i;
-    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
-        if (g_tex[i].valid) {
-            g_tex[i].dirty = 1;
-            g_tex[i].voff = 0;
+    if (g_tex) {
+        for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+            if (g_tex[i].valid) {
+                g_tex[i].dirty = 1;
+                g_tex[i].voff = 0;
+            }
         }
     }
-    for (i = 0; i < PSP_TEX_GE_MAX_PAL; i++) {
-        if (g_pal[i].valid) {
-            g_pal[i].dirty = 1;
+    if (g_pal) {
+        for (i = 0; i < PSP_TEX_GE_MAX_PAL; i++) {
+            if (g_pal[i].valid) {
+                g_pal[i].dirty = 1;
+            }
         }
     }
 }
@@ -390,6 +433,12 @@ void psp_tex_ge_frame_end(int force_drop)
     int i;
     uint32_t allocated = g_layout.tex_next - g_layout.tex_base;
 
+    if (!g_tex) {
+        g_vr_epoch++;
+        g_log.epoch = g_vr_epoch;
+        return;
+    }
+
     if (g_vr_full && !force_drop) {
         uint32_t used = 0;
         for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
@@ -397,10 +446,17 @@ void psp_tex_ge_frame_end(int force_drop)
                 used += g_tex[i].vbytes;
             }
         }
-        /* Retain cache across frames while >= 50% of allocated EDRAM was used */
-        if (used * 2u >= allocated) {
+        /* Evict only after 2 consecutive full frames with < 25% EDRAM utilization */
+        if (used * 4u < allocated) {
+            if (++g_low_util_frames < 2) {
+                g_vr_full = 0;
+            }
+        } else {
+            g_low_util_frames = 0;
             g_vr_full = 0;
         }
+    } else if (!force_drop) {
+        g_low_util_frames = 0;
     }
 
     g_vr_epoch++;
@@ -417,6 +473,7 @@ void psp_tex_ge_frame_end(int force_drop)
     g_layout.tex_next = g_layout.tex_base;
     g_log.edram_used = 0u;
     g_vr_full = 0;
+    g_low_util_frames = 0;
 }
 
 void psp_tex_ge_get_drawlog(PspGeDrawLog *out)

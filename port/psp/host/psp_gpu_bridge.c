@@ -14,8 +14,19 @@
 #include "psp_tex_ge.h"
 #include "psp_gu_mesh.h"
 #include "psp_platform.h"
+#include "port_gfx.h"
 
-#define TEX_CACHE_SLOTS 128
+void *flPS2GetSystemBuffAdrs(int h);
+
+__attribute__((weak)) int psp_prof_fine(void) { return 0; }
+__attribute__((weak)) uint64_t psp_prof_now(void) { return 0; }
+__attribute__((weak)) void psp_prof_add(int slot, const char *label, uint64_t us) {
+    (void)slot; (void)label; (void)us;
+}
+
+#define TEX_CACHE_SLOTS 256
+#define IDX_HT_SIZE     512
+#define IDX_HT_MASK     (IDX_HT_SIZE - 1)
 
 typedef struct {
     uint32_t    hash;
@@ -35,12 +46,13 @@ typedef struct {
     uint8_t     valid;
     uint8_t     dirty;
     uint8_t     pal_dirty;
+    uint8_t     needs_rehash;
 } TexCacheEntry;
 
 extern int port_psp_fast_boot;
-extern unsigned port_tex_epoch;
 
 static TexCacheEntry *g_cache;
+static int16_t       *g_idx_ht;
 static uint32_t g_lru_clock;
 static uint32_t g_draws;
 static uint32_t g_tex_uploads;
@@ -51,6 +63,10 @@ static int      g_drawlog;
 static int      g_no_frame_skip;
 static int16_t  g_last_sx0, g_last_sy0, g_last_sx1, g_last_sy1;
 static int      g_scissor_valid;
+static uint64_t g_last_gs_alpha;
+static uint32_t g_last_gs_test;
+static int      g_last_abe, g_last_zwrite, g_last_linear, g_last_clamp_u, g_last_clamp_v;
+static int      g_hal_state_valid;
 
 static int env_truthy(const char *name)
 {
@@ -73,21 +89,39 @@ static uint32_t fnv1a_bytes(uint32_t h, const void *p, size_t n)
     return h;
 }
 
-static uint32_t gs_col_to_abgr_u32(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
+static uint8_t g_alpha_lut[256];
+
+static inline uint8_t alpha_expand_fast(uint8_t ps2_alpha)
 {
-    uint32_t cr = psp_tex_ge_alpha_expand(r);
-    uint32_t cg = psp_tex_ge_alpha_expand(g);
-    uint32_t cb = psp_tex_ge_alpha_expand(b);
-    uint32_t ca = psp_tex_ge_alpha_expand(a);
+    return g_alpha_lut[ps2_alpha];
+}
+
+static inline uint32_t gs_col_to_abgr_u32(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
+{
+    uint32_t cr = alpha_expand_fast(r);
+    uint32_t cg = alpha_expand_fast(g);
+    uint32_t cb = alpha_expand_fast(b);
+    uint32_t ca = alpha_expand_fast(a);
     return (ca << 24) | (cr << 16) | (cg << 8) | cb;
 }
 
 void psp_gpu_bridge_init(int color16)
 {
+    int a;
     if (g_active) return;
 
+    for (a = 0; a < 256; a++) {
+        unsigned v = ((unsigned)a * 255u + 64u) >> 7;
+        g_alpha_lut[a] = (uint8_t)(v > 255u ? 255u : v);
+    }
+
     g_cache = (TexCacheEntry *)calloc(TEX_CACHE_SLOTS, sizeof(TexCacheEntry));
-    if (!g_cache) return;
+    g_idx_ht = (int16_t *)calloc(IDX_HT_SIZE, sizeof(int16_t));
+    if (!g_cache || !g_idx_ht) {
+        free(g_cache); g_cache = NULL;
+        free(g_idx_ht); g_idx_ht = NULL;
+        return;
+    }
 
     psp_gu_2d_init(color16);
     psp_gu_mesh_init();
@@ -99,6 +133,7 @@ void psp_gpu_bridge_init(int color16)
     g_flips          = 0;
     g_last_bound_tex = 0;
     g_scissor_valid  = 0;
+    g_hal_state_valid = 0;
     g_drawlog        = env_truthy("DRAWLOG");
     g_no_frame_skip  = env_truthy("NO_FRAME_SKIP");
     g_active         = 1;
@@ -119,11 +154,14 @@ void psp_gpu_bridge_shutdown(void)
         free(g_cache);
         g_cache = NULL;
     }
+    free(g_idx_ht);
+    g_idx_ht = NULL;
 
     psp_gu_mesh_shutdown();
     psp_gu_2d_shutdown();
     g_last_bound_tex = 0;
     g_scissor_valid  = 0;
+    g_hal_state_valid = 0;
     g_active         = 0;
 }
 
@@ -196,12 +234,147 @@ void port_gpu_flip(void)
     g_flips++;
 }
 
+static void invalidate_range(const void *base, size_t size)
+{
+    int i;
+    if (!g_cache) return;
+    if (!base || size == 0) {
+        for (i = 0; i < TEX_CACHE_SLOTS; i++) {
+            if (g_cache[i].valid) g_cache[i].needs_rehash = 1;
+        }
+        return;
+    }
+    uintptr_t r_start = (uintptr_t)base;
+    uintptr_t r_end   = r_start + (uintptr_t)size;
+    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
+        TexCacheEntry *c = &g_cache[i];
+        if (!c->valid || c->needs_rehash) continue;
+        if (((uintptr_t)c->pix >= r_start && (uintptr_t)c->pix < r_end) ||
+            (c->clut && (uintptr_t)c->clut >= r_start && (uintptr_t)c->clut < r_end)) {
+            c->needs_rehash = 1;
+        }
+    }
+}
+
+static void invalidate_tex_handle(unsigned h)
+{
+    unsigned idx = (h & 0xFFFFu) - 1u;
+    if (idx < FL_TEXTURE_MAX && flTexture[idx].used && flTexture[idx].mem) {
+        void *p = flPS2GetSystemBuffAdrs(flTexture[idx].mem);
+        invalidate_range(p, (size_t)flTexture[idx].size);
+    }
+}
+
+static void invalidate_pal_handle(unsigned h)
+{
+    unsigned idx = h - 1u;
+    if (idx >= FL_TEXTURE_MAX && (h >> 16) > 0u) {
+        idx = (h >> 16) - 1u;
+    }
+    if (idx < FL_TEXTURE_MAX && flPalette[idx].used && flPalette[idx].mem) {
+        void *p = flPS2GetSystemBuffAdrs(flPalette[idx].mem);
+        invalidate_range(p, (size_t)flPalette[idx].size);
+    }
+}
+
+unsigned __real_flCreateTextureHandle(PLContext *c, unsigned flags);
+unsigned __wrap_flCreateTextureHandle(PLContext *c, unsigned flags)
+{
+    unsigned h = __real_flCreateTextureHandle(c, flags);
+    if (h) invalidate_tex_handle(h);
+    return h;
+}
+
+unsigned __real_flCreatePaletteHandle(PLContext *c, unsigned flags);
+unsigned __wrap_flCreatePaletteHandle(PLContext *c, unsigned flags)
+{
+    unsigned h = __real_flCreatePaletteHandle(c, flags);
+    if (h) invalidate_pal_handle(h);
+    return h;
+}
+
+unsigned __real_flCreateTextureFromMemory(const FLThd *thd, unsigned flags);
+unsigned __wrap_flCreateTextureFromMemory(const FLThd *thd, unsigned flags)
+{
+    unsigned h = __real_flCreateTextureFromMemory(thd, flags);
+    if (h) {
+        invalidate_tex_handle(h);
+        if (h >> 16) invalidate_pal_handle(h >> 16);
+    }
+    return h;
+}
+
+int __real_flUnlockTexture(unsigned h);
+int __wrap_flUnlockTexture(unsigned h)
+{
+    int r = __real_flUnlockTexture(h);
+    if (r) invalidate_tex_handle(h);
+    return r;
+}
+
+int __real_flUnlockPalette(unsigned h);
+int __wrap_flUnlockPalette(unsigned h)
+{
+    int r = __real_flUnlockPalette(h);
+    if (r) invalidate_pal_handle(h);
+    return r;
+}
+
+int __real_flReleaseTextureHandle(unsigned h);
+int __wrap_flReleaseTextureHandle(unsigned h)
+{
+    invalidate_tex_handle(h);
+    return __real_flReleaseTextureHandle(h);
+}
+
+int __real_flReleasePaletteHandle(unsigned h);
+int __wrap_flReleasePaletteHandle(unsigned h)
+{
+    invalidate_pal_handle(h);
+    return __real_flReleasePaletteHandle(h);
+}
+
+static inline uint32_t cache_key_hash(const void *pix, const void *clut, int rx, int ry)
+{
+    uint32_t h = (uint32_t)((uintptr_t)pix >> 4) ^ (uint32_t)((uintptr_t)clut >> 3)
+               ^ ((uint32_t)rx << 7) ^ ((uint32_t)ry << 13);
+    h ^= h >> 16;
+    h *= 2654435761u;
+    return h >> 23;
+}
+
+static void idx_ht_remove(int slot)
+{
+    int p;
+    if (!g_idx_ht) return;
+    for (p = 0; p < IDX_HT_SIZE; p++) {
+        if (g_idx_ht[p] == (int16_t)(slot + 1)) {
+            g_idx_ht[p] = 0;
+        }
+    }
+}
+
+static void idx_ht_insert(const void *pix, const void *clut, int rx, int ry, int slot)
+{
+    uint32_t b;
+    int p;
+    if (!g_idx_ht) return;
+    b = cache_key_hash(pix, clut, rx, ry) & IDX_HT_MASK;
+    for (p = 0; p < 8; p++) {
+        uint32_t idx = (b + (uint32_t)p) & IDX_HT_MASK;
+        if (g_idx_ht[idx] == 0 || g_idx_ht[idx] == (int16_t)(slot + 1)) {
+            g_idx_ht[idx] = (int16_t)(slot + 1);
+            return;
+        }
+    }
+    g_idx_ht[b] = (int16_t)(slot + 1);
+}
+
 uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, size_t clut_bytes,
                           int w, int h, int psm, int cpsm, int rx, int ry, int rw, int rh,
                           void (*expand)(const void *ctx, uint32_t *out), const void *ctx)
 {
     uint32_t hash;
-    uint32_t epoch_now = port_tex_epoch;
     int i, slot = -1, key_slot = -1, empty_slot = -1, lru_slot = 0;
     uint32_t min_lru = UINT32_MAX;
     size_t npix, need_bytes;
@@ -214,7 +387,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     /* Fast O(1) check on last-bound texture before scanning or hashing any pixels. */
     if (g_last_bound_tex > 0 && g_last_bound_tex <= TEX_CACHE_SLOTS) {
         TexCacheEntry *c = &g_cache[g_last_bound_tex - 1];
-        if (c->valid && c->tex_epoch == epoch_now &&
+        if (c->valid && !c->needs_rehash &&
             c->pix == pix && c->clut == clut &&
             c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
             c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
@@ -223,29 +396,59 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         }
     }
 
-    /* Fast metadata+epoch scan before hashing pixels (port_tex_epoch bumps on any tex/pal write). */
-    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
-        const TexCacheEntry *c = &g_cache[i];
-        if (!c->valid) {
-            if (empty_slot < 0) empty_slot = i;
-            continue;
-        }
-        if (c->pix == pix && c->clut == clut &&
-            c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
-            c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
-            if (c->tex_epoch == epoch_now) {
-                g_cache[i].last_used = ++g_lru_clock;
-                return (uint32_t)(i + 1);
+    /* O(1) 8-probe index table lookup before full scan. */
+    if (g_idx_ht) {
+        uint32_t b = cache_key_hash(pix, clut, rx, ry) & IDX_HT_MASK;
+        int p;
+        for (p = 0; p < 8; p++) {
+            int16_t v = g_idx_ht[(b + (uint32_t)p) & IDX_HT_MASK];
+            if (v == 0) continue;
+            if (v > 0 && v <= TEX_CACHE_SLOTS) {
+                TexCacheEntry *c = &g_cache[v - 1];
+                if (c->valid &&
+                    c->pix == pix && c->clut == clut &&
+                    c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
+                    c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
+                    if (!c->needs_rehash) {
+                        c->last_used = ++g_lru_clock;
+                        g_last_bound_tex = (uint32_t)v;
+                        return (uint32_t)v;
+                    }
+                    key_slot = v - 1;
+                    break;
+                }
             }
-            key_slot = i;
         }
-        if (c->last_used < min_lru) {
-            min_lru  = c->last_used;
-            lru_slot = i;
+    }
+
+    /* Full metadata scan only if O(1) probe missed (or key_slot not yet found). */
+    if (key_slot < 0) {
+        for (i = 0; i < TEX_CACHE_SLOTS; i++) {
+            const TexCacheEntry *c = &g_cache[i];
+            if (!c->valid) {
+                if (empty_slot < 0) empty_slot = i;
+                continue;
+            }
+            if (c->pix == pix && c->clut == clut &&
+                c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
+                c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
+                if (!c->needs_rehash) {
+                    g_cache[i].last_used = ++g_lru_clock;
+                    idx_ht_insert(pix, clut, rx, ry, i);
+                    g_last_bound_tex = (uint32_t)(i + 1);
+                    return (uint32_t)(i + 1);
+                }
+                key_slot = i;
+            }
+            if (c->last_used < min_lru) {
+                min_lru  = c->last_used;
+                lru_slot = i;
+            }
         }
     }
 
     {
+        uint64_t pt = psp_prof_fine() ? psp_prof_now() : 0;
         int meta[8] = { w, h, psm, cpsm, rx, ry, rw, rh };
         hash = fnv1a_bytes(2166136261u, meta, sizeof(meta));
         if (src_bytes > 0) {
@@ -254,15 +457,19 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         if (clut && clut_bytes > 0) {
             hash = fnv1a_bytes(hash, clut, clut_bytes);
         }
+        if (pt) psp_prof_add(25, "  bridge fnv1a_bytes", psp_prof_now() - pt);
     }
 
     if (key_slot >= 0 && g_cache[key_slot].hash == hash) {
-        g_cache[key_slot].tex_epoch = epoch_now;
-        g_cache[key_slot].last_used = ++g_lru_clock;
+        g_cache[key_slot].needs_rehash = 0;
+        g_cache[key_slot].last_used    = ++g_lru_clock;
         return (uint32_t)(key_slot + 1);
     }
 
     slot = (key_slot >= 0) ? key_slot : (empty_slot >= 0 ? empty_slot : lru_slot);
+    if (key_slot < 0 && empty_slot < 0 && g_cache[slot].valid) {
+        idx_ht_remove(slot);
+    }
     e = &g_cache[slot];
 
     int tw = next_pow2(rw);
@@ -273,16 +480,21 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         return 0;
     }
 
-    if (psm == 0x13 && clut != NULL && cpsm == 0 && rw <= 512 && rh <= 512) {
+    if (psm == 0x13 && clut != NULL && (cpsm == 0 || cpsm == 1 || cpsm == 2) && rw <= 512 && rh <= 512) {
         ge_psm       = GU_PSM_T8;
         clut_ncolors = 256;
         need_bytes   = (size_t)tw * (size_t)th;
         clut_need    = 256u * 4u;
-    } else if (psm == 0x14 && clut != NULL && cpsm == 0 && (rx & 1) == 0 && rw <= 512 && rh <= 512) {
+    } else if (psm == 0x14 && clut != NULL && (cpsm == 0 || cpsm == 1 || cpsm == 2) && (rx & 1) == 0 && rw <= 512 && rh <= 512) {
         ge_psm       = GU_PSM_T4;
         clut_ncolors = 16;
         need_bytes   = (size_t)(tw >> 1) * (size_t)th;
         clut_need    = 16u * 4u;
+    } else if (psm == 2 && rw <= 512 && rh <= 512) {
+        ge_psm       = GU_PSM_5551;
+        clut_ncolors = 0;
+        need_bytes   = (size_t)tw * (size_t)th * 2u;
+        clut_need    = 0;
     } else {
         ge_psm       = GU_PSM_8888;
         clut_ncolors = 0;
@@ -304,6 +516,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         e->clut_cap = clut_need;
     }
 
+    uint64_t pt_copy = psp_prof_fine() ? psp_prof_now() : 0;
     if (ge_psm == GU_PSM_T8) {
         if (rw == tw && rh == th && w == tw && rx == 0) {
             memcpy(e->tex_buf, pix, need_bytes);
@@ -333,6 +546,31 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                 if (rw & 1) dr[copy_bytes] = (uint8_t)(sr[copy_bytes] & 0x0Fu);
             }
         }
+    } else if (ge_psm == GU_PSM_5551) {
+        if (rw == tw && rh == th && w == tw && rx == 0) {
+            memcpy(e->tex_buf, pix, need_bytes);
+        } else {
+            int y;
+            if (rw < tw || rh < th) memset(e->tex_buf, 0, need_bytes);
+            for (y = 0; y < rh; y++) {
+                memcpy((uint8_t *)e->tex_buf + (size_t)y * (size_t)tw * 2u,
+                       (const uint8_t *)pix + ((size_t)y * (size_t)w + (size_t)rx) * 2u,
+                       (size_t)rw * 2u);
+            }
+        }
+    } else if (psm == 0 && rw <= 512 && rh <= 512) {
+        uint32_t *rgba = (uint32_t *)e->tex_buf;
+        if (rw < tw || rh < th) memset(rgba, 0, need_bytes);
+        for (int y = 0; y < rh; y++) {
+            const uint8_t *src_row = (const uint8_t *)pix + ((size_t)y * (size_t)w + (size_t)rx) * 4u;
+            uint32_t *dst_row = rgba + (size_t)y * (size_t)tw;
+            for (int x = 0; x < rw; x++) {
+                uint32_t px;
+                memcpy(&px, src_row + (size_t)x * 4u, 4);
+                uint32_t a = alpha_expand_fast((uint8_t)(px >> 24));
+                dst_row[x] = (px & 0x00FFFFFFu) | (a << 24);
+            }
+        }
     } else {
         uint32_t *rgba = (uint32_t *)e->tex_buf;
         npix = (size_t)tw * (size_t)th;
@@ -340,7 +578,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
             expand(ctx, rgba);
             for (size_t p = 0; p < npix; p++) {
                 uint32_t px = rgba[p];
-                uint32_t a  = psp_tex_ge_alpha_expand((uint8_t)(px >> 24));
+                uint32_t a  = alpha_expand_fast((uint8_t)(px >> 24));
                 rgba[p] = (px & 0x00FFFFFFu) | (a << 24);
             }
         } else {
@@ -353,19 +591,51 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                 uint32_t *dst_row = rgba + (size_t)y * (size_t)tw;
                 for (int x = 0; x < rw; x++) {
                     uint32_t px = src_row[x];
-                    uint32_t a  = psp_tex_ge_alpha_expand((uint8_t)(px >> 24));
+                    uint32_t a  = alpha_expand_fast((uint8_t)(px >> 24));
                     dst_row[x] = (px & 0x00FFFFFFu) | (a << 24);
                 }
             }
             free(tmp);
         }
     }
+    if (pt_copy) psp_prof_add(26, "  bridge expand/copy", psp_prof_now() - pt_copy);
 
     if (clut_need > 0) {
-        size_t copy_bytes = (clut_bytes > 0 && clut_bytes < clut_need) ? clut_bytes : clut_need;
-        memcpy(e->clut_buf, clut, copy_bytes);
-        if (copy_bytes < clut_need) {
-            memset((uint8_t *)e->clut_buf + copy_bytes, 0, clut_need - copy_bytes);
+        if (cpsm == 0) {
+            size_t copy_bytes = (clut_bytes > 0 && clut_bytes < clut_need) ? clut_bytes : clut_need;
+            memcpy(e->clut_buf, clut, copy_bytes);
+            if (copy_bytes < clut_need) {
+                memset((uint8_t *)e->clut_buf + copy_bytes, 0, clut_need - copy_bytes);
+            }
+        } else if (cpsm == 1) {
+            int max_colors = (int)(clut_bytes / 3u);
+            int n = (clut_bytes > 0 && max_colors < clut_ncolors) ? max_colors : clut_ncolors;
+            const uint8_t *p = (const uint8_t *)clut;
+            for (int c = 0; c < n; c++, p += 3) {
+                e->clut_buf[c] = (0x80u << 24)
+                               | (uint32_t)p[0]
+                               | ((uint32_t)p[1] << 8)
+                               | ((uint32_t)p[2] << 16);
+            }
+            if (n < clut_ncolors) {
+                memset(&e->clut_buf[n], 0, (size_t)(clut_ncolors - n) * 4u);
+            }
+        } else { /* cpsm == 2 */
+            int max_colors = (int)(clut_bytes / 2u);
+            int n = (clut_bytes > 0 && max_colors < clut_ncolors) ? max_colors : clut_ncolors;
+            const uint8_t *p = (const uint8_t *)clut;
+            for (int c = 0; c < n; c++, p += 2) {
+                uint16_t v;
+                memcpy(&v, p, 2);
+                uint32_t a_ps2 = (v & 0x8000u) ? 0x80u : 0u;
+                e->clut_buf[c] = (a_ps2 << 24)
+                               | (((uint32_t)v & 0x1Fu) << 3)
+                               | ((((uint32_t)v >> 5) & 0x1Fu) << 11)
+                               | ((((uint32_t)v >> 10) & 0x1Fu) << 19);
+            }
+            if (n < clut_ncolors) {
+                memset(&e->clut_buf[n], 0, (size_t)(clut_ncolors - n) * 4u);
+            }
         }
         e->pal_dirty = 1;
     } else {
@@ -373,7 +643,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     }
 
     e->hash         = hash;
-    e->tex_epoch    = epoch_now;
+    e->tex_epoch    = 0;
     e->pix          = pix;
     e->clut         = clut;
     e->w            = w;
@@ -391,6 +661,9 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     e->last_used    = ++g_lru_clock;
     e->valid        = 1;
     e->dirty        = 1;
+    e->needs_rehash = 0;
+    idx_ht_insert(pix, clut, rx, ry, slot);
+    e->needs_rehash = 0;
 
     if (g_last_bound_tex == (uint32_t)(slot + 1)) {
         g_last_bound_tex = 0;
@@ -415,11 +688,32 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
                      | (1u << 16)
                      | ((uint32_t)(st->ztst & 3u) << 17);
 
-    psp_gu_2d_set_gs_alpha(gs_alpha, st->blend ? 1 : 0);
-    psp_gu_2d_set_gs_test(gs_test, st->zwrite ? 1 : 0);
-    psp_gu_2d_set_filter(st->linear ? 1 : 0);
-    psp_gu_2d_set_wrap((st->clamp_u || st->wrap_u) ? 1 : 0,
-                       (st->clamp_v || st->wrap_v) ? 1 : 0);
+    int abe     = st->blend ? 1 : 0;
+    int zwrite  = st->zwrite ? 1 : 0;
+    int linear  = st->linear ? 1 : 0;
+    int clamp_u = (st->clamp_u || st->wrap_u) ? 1 : 0;
+    int clamp_v = (st->clamp_v || st->wrap_v) ? 1 : 0;
+
+    if (!g_hal_state_valid || gs_alpha != g_last_gs_alpha || abe != g_last_abe) {
+        psp_gu_2d_set_gs_alpha(gs_alpha, abe);
+        g_last_gs_alpha = gs_alpha;
+        g_last_abe      = abe;
+    }
+    if (!g_hal_state_valid || gs_test != g_last_gs_test || zwrite != g_last_zwrite) {
+        psp_gu_2d_set_gs_test(gs_test, zwrite);
+        g_last_gs_test = gs_test;
+        g_last_zwrite  = zwrite;
+    }
+    if (!g_hal_state_valid || linear != g_last_linear) {
+        psp_gu_2d_set_filter(linear);
+        g_last_linear = linear;
+    }
+    if (!g_hal_state_valid || clamp_u != g_last_clamp_u || clamp_v != g_last_clamp_v) {
+        psp_gu_2d_set_wrap(clamp_u, clamp_v);
+        g_last_clamp_u = clamp_u;
+        g_last_clamp_v = clamp_v;
+    }
+    g_hal_state_valid = 1;
 
     if (!g_scissor_valid ||
         st->sx0 != g_last_sx0 || st->sy0 != g_last_sy0 ||
@@ -439,8 +733,9 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
     if (tex && st->texture != 0) {
         if (g_last_bound_tex != st->texture || tex->dirty || tex->pal_dirty) {
             int slot = (int)st->texture - 1;
-            int pal_slot = (tex->ge_psm == GU_PSM_T8 || tex->ge_psm == GU_PSM_T4) ? slot : -1;
-            psp_gu_2d_bind_tex(slot, tex->tex_buf, tex->tw, tex->th,
+            int ge_tex_slot = 256 + slot;
+            int pal_slot = (tex->ge_psm == GU_PSM_T8 || tex->ge_psm == GU_PSM_T4) ? (256 + slot) : -1;
+            psp_gu_2d_bind_tex(ge_tex_slot, tex->tex_buf, tex->tw, tex->th,
                                tex->ge_psm, tex->dirty, pal_slot,
                                (pal_slot >= 0) ? tex->clut_buf : NULL,
                                tex->clut_ncolors, tex->pal_dirty);
@@ -487,8 +782,10 @@ void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVert
 {
     const TexCacheEntry *tex = NULL;
     uint32_t i;
+    uint64_t pt;
 
     if (!port_gpu_active() || !st || !v || n == 0) return;
+    pt = psp_prof_fine() ? psp_prof_now() : 0;
 
     if (st->texture != 0) {
         if (!g_cache || st->texture > TEX_CACHE_SLOTS || !g_cache[st->texture - 1].valid) {
@@ -543,6 +840,7 @@ void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVert
             g_draws++;
         }
     }
+    if (pt) psp_prof_add(27, "  bridge port_gpu_submit", psp_prof_now() - pt);
 }
 
 void psp_gpu_bridge_stats(uint32_t *draws, uint32_t *tex_uploads, uint32_t *flips)
