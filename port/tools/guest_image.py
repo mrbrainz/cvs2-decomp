@@ -18,18 +18,33 @@ port_data_unresolved[] lists what is left, apart from the words of NOT_POINTERS:
 a moved symbol (only a relocation says so, and packed numbers get relocations too) and words equal to the address
 of a symbol that is static in C or a shim, which cannot be named from here. Both are left as they are.
 
-Usage (imported by wasm_link.py): relocations(), generate()"""
+The native build needs neither the disc nor the matching build for this (P217): config/guest_pointers.txt lists the
+words that are pointers, by address and the symbol they point at, with the size and SHA-256 of the initialised
+bytes. It holds no data words. Which data pointers are moved is worked out in each build from what C and the shims
+define. Where the matching build exists, wasm_boot.sh checks the list against it.
+
+Usage: guest_image.py update     write config/guest_pointers.txt (needs disc/SLUS_202.46 and the matching build)
+       guest_image.py check      exit 1 when the list differs from the matching build; nothing to check without one
+Imported by wasm_link.py: generate(); by psp_build.py: block(), relocations(), pointer_words()."""
 import bisect
 import hashlib
 import os
 import re
 import struct
 import subprocess
+import sys
+import tempfile
 
 import data_init
 
 LO = 0x37C780       # first asm-side data symbol of SLUS-20246; checked against the symbol table
 HI = 0x56B300       # end of the loaded segment's bss
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LIST = 'config/guest_pointers.txt'
+SYMBOLS = 'config/symbol_addrs.txt'
+ELF = 'disc/SLUS_202.46'
+LINK_SCRIPT = 'build/SLUS_202.46.ld'
 
 AUTO_DATA = re.compile(r'D_([0-9A-F]{8})$')
 
@@ -76,23 +91,37 @@ def relocation_addresses(elf):
     return out
 
 
-def relocations(root, out, ld='mipsel-linux-gnu-ld'):
-    """Relink the matching build's objects with relocations kept (into out/; build/ is only read)."""
-    script = os.path.join(root, 'build', 'SLUS_202.46.ld')
+def relocations(root, out=None, ld='mipsel-linux-gnu-ld'):
+    """Relink the matching build's objects with relocations kept; build/ is only read. The linked file holds disc data,
+    so it goes to a temporary folder, not to a build's output (out is unused: psp_build.py passes it)."""
+    script = os.path.join(root, LINK_SCRIPT)
     if not os.path.exists(script):
         raise SystemExit('guest_image: %s missing: run the matching build (ninja) first' % script)
-    target = os.path.abspath(os.path.join(out, 'relocs.elf'))
-    subprocess.run([ld, '-EL', '-T', 'config/undefined_syms_auto.txt', '-T', 'config/undefined_funcs_auto.txt',
-                    '-T', script, '--no-check-sections', '--emit-relocs', '-o', target],
-                   cwd=root, check=True, stdin=subprocess.DEVNULL)
-    with open(target, 'rb') as f:
-        return relocation_addresses(f.read())
+    with tempfile.TemporaryDirectory() as d:
+        target = os.path.join(d, 'relocs.elf')
+        subprocess.run([ld, '-EL', '-T', 'config/undefined_syms_auto.txt', '-T', 'config/undefined_funcs_auto.txt',
+                        '-T', script, '--no-check-sections', '--emit-relocs', '-o', target],
+                       cwd=root, check=True, stdin=subprocess.DEVNULL)
+        with open(target, 'rb') as f:
+            return relocation_addresses(f.read())
 
 
-def pointer_words(blob, symbols, relocated, moved, static=(), lo=LO, reviewed=NOT_POINTERS):
-    """blob = the block's bytes from lo. Returns ({address: function}, {address: moved symbol}, [unresolved])."""
+def sized_data(symbols, lo):
+    return sorted((a, s, n) for n, (a, f, s) in symbols.items() if not f and s and a >= lo)
+
+
+def covering(data, starts, word):
+    """The sized data symbol that word points at or into, or None."""
+    i = bisect.bisect_right(starts, word) - 1
+    return data[i][2] if i >= 0 and word < data[i][0] + data[i][1] else None
+
+
+def find_pointers(blob, symbols, relocated, lo=LO, reviewed=NOT_POINTERS):
+    """blob = the block's bytes from lo. Returns three {address of a word: symbol}: function pointers, pointers to the
+    start of a data symbol, pointers into one."""
     functions = {a: n for n, (a, f, _) in symbols.items() if f}
-    data = sorted((a, s, n) for n, (a, f, s) in symbols.items() if not f and s and a >= lo)
+    names = {a: n for n, (a, f, _) in symbols.items() if not f}
+    data = sized_data(symbols, lo)
     starts = [a for a, _, _ in data]
     # sized symbols made of function pointers only
     tables = set()
@@ -102,29 +131,101 @@ def pointer_words(blob, symbols, relocated, moved, static=(), lo=LO, reviewed=NO
         words = struct.unpack_from('<%dI' % (s // 4), blob, a - lo)
         if any(words) and all(w == 0 or w in functions for w in words):
             tables.update(range(a, a + s, 4))
-    moved_at = {symbols[n][0]: n for n in sorted(moved) if n in symbols and not symbols[n][1]}
-    static = set(static) - set(moved)
-    static_at = {symbols[n][0]: n for n in static if n in symbols and not symbols[n][1]}
-    calls, redirect, unresolved = {}, {}, []
+    calls, exact, inside = {}, {}, {}
     for offset in range((-lo) % 4, len(blob) - 3, 4):
         address = lo + offset
         word, = struct.unpack_from('<I', blob, offset)
-        marked = address in relocated
-        if word in functions and address not in reviewed:
-            if marked or address in tables:
+        if address in reviewed:
+            continue
+        if word in functions:
+            if address in relocated or address in tables:
                 calls[address] = functions[word]
-        elif marked and address not in reviewed:
+        elif address in relocated:
+            if word in names:
+                exact[address] = names[word]
+            elif covering(data, starts, word):
+                inside[address] = covering(data, starts, word)
+    return calls, exact, inside
+
+
+def resolve(exact, inside, symbols, moved, static=(), lo=LO):
+    """({address: moved symbol}, [unresolved]) of the data pointers, given the data names that C and the shims define
+    globally (moved) and as statics."""
+    moved = set(moved)
+    static = set(static) - moved
+    moved_at = {symbols[n][0]: n for n in sorted(moved) if n in symbols and not symbols[n][1]}
+    static_at = {symbols[n][0]: n for n in static if n in symbols and not symbols[n][1]}
+    data = sized_data(symbols, lo)
+    starts = [a for a, _, _ in data]
+    redirect, unresolved = {}, []
+    for address in sorted([*exact, *inside]):
+        owner = inside.get(address)
+        if owner is None:
+            word = symbols[exact[address]][0]
             if word in static_at:
-                unresolved.append('0x%06X: 0x%06X is %s, static outside the block' % (address, word, static_at[word]))
+                unresolved.append('0x%06X: points at %s, static outside the block' % (address, static_at[word]))
                 continue
             if word in moved_at:
                 redirect[address] = moved_at[word]
                 continue
-            i = bisect.bisect_right(starts, word) - 1
-            if i >= 0 and word < data[i][0] + data[i][1] and (data[i][2] in moved or data[i][2] in static):
-                unresolved.append('0x%06X: 0x%06X is inside %s+0x%X, defined outside the block'
-                                  % (address, word, data[i][2], word - data[i][0]))
-    return calls, redirect, unresolved
+            owner = covering(data, starts, word)
+        if owner in moved or owner in static:
+            unresolved.append('0x%06X: points inside %s, defined outside the block' % (address, owner))
+    return redirect, unresolved
+
+
+def pointer_words(blob, symbols, relocated, moved, static=(), lo=LO, reviewed=NOT_POINTERS):
+    """Returns ({address: function}, {address: moved symbol}, [unresolved]) straight from the block's bytes."""
+    calls, exact, inside = find_pointers(blob, symbols, relocated, lo, reviewed)
+    return (calls, *resolve(exact, inside, symbols, moved, static, lo))
+
+
+KINDS = ('call', 'data', 'into')
+HEADER = '''# GENERATED by port/tools/guest_image.py update (P217): the pointers in the data block of SLUS-20246.
+# Addresses and symbol names only, no data words. KIND SYMBOL ADDRESS...: the words at these addresses point at a
+# function (call), at the start of a data symbol (data) or into one (into).
+# size, sha256: the block's initialised bytes from 0x%X, which the game reads from the player's disc.
+''' % LO
+
+
+def list_text(pointers, size, sha256):
+    """The text of LIST; pointers = find_pointers()' result."""
+    lines = ['size %d' % size, 'sha256 %s' % sha256]
+    for kind, words in zip(KINDS, pointers):
+        at = {}
+        for address, name in sorted(words.items()):
+            at.setdefault(name, []).append('%X' % address)
+        lines += ['%s %s %s' % (kind, name, ' '.join(at[name])) for name in sorted(at)]
+    return HEADER + '\n'.join(lines) + '\n'
+
+
+def read_list(text, symbols):
+    """((calls, exact, inside), size, sha256) of LIST's text; stops on a name that symbol_addrs.txt lacks."""
+    words, size, sha256, lost = {k: {} for k in KINDS}, None, None, set()
+    for line in text.splitlines():
+        f = line.split()
+        if not f or f[0].startswith('#'):
+            continue
+        if f[0] == 'size':
+            size = int(f[1])
+        elif f[0] == 'sha256':
+            sha256 = f[1]
+        else:
+            if f[1] not in symbols or symbols[f[1]][1] != (f[0] == 'call'):
+                lost.add(f[1])
+            words[f[0]].update((int(a, 16), f[1]) for a in f[2:])
+    if lost or not size or not sha256:
+        raise SystemExit('guest_image: %s is out of date (not in %s: %s): run port/tools/guest_image.py update beside '
+                         'the matching build' % (LIST, SYMBOLS, ' '.join(sorted(lost)[:8]) or '-'))
+    return tuple(words[k] for k in KINDS), size, sha256
+
+
+def current_text(root=ROOT):
+    """What LIST should hold, from the disc's ELF and the matching build."""
+    elf, segs = data_init.load_elf(os.path.join(root, ELF))
+    symbols = data_init.load_symbols(os.path.join(root, SYMBOLS))
+    blob, size = block(elf, segs), initialised(segs)
+    return list_text(find_pointers(blob, symbols, relocations(root)), size, hashlib.sha256(blob[:size]).hexdigest())
 
 
 def block(elf, segs, lo=LO, hi=HI):
@@ -159,7 +260,7 @@ def fixups(calls, redirect, unresolved, lo=LO, shadows=(), size=0, sha256=''):
     """C source of port_guest_image_init() and port_data_unresolved[]. size and sha256 describe the block's initialised
     bytes, which the player's disc supplies. shadows = [(address, size, name)] of block
     symbols that C or a shim defines elsewhere: port_guest_shadows[] lets a dump read the live copy (P158)."""
-    out = ['/* GENERATED by port/tools/guest_image.py from the PS2 ELF and the matching build. */',
+    out = ['/* GENERATED by port/tools/guest_image.py from config/guest_pointers.txt. */',
            '#include <stdio.h>', '#include <stdlib.h>', '#include <stdint.h>', 'extern unsigned char port_guest_image[];',
            'void port_guest_image_load(void *to, unsigned address, unsigned size, const char *sha256);']
     out += ['extern void %s();' % n for n in sorted(set(calls.values()))]
@@ -202,23 +303,53 @@ def add_auto_data(symbols, names):
     return out
 
 
-def generate(elf_path, symbol_path, relocated, wanted, defined, static, out):
-    """Writes out/guest_image.s and out/guest_fixups.c. wanted = data names the link still needs;
-    defined / static = names the compiled C and the shims define, globally / as statics. Returns (aliases, calls, redirect, unresolved)."""
-    elf, segs = data_init.load_elf(elf_path)
-    symbols = add_auto_data(data_init.load_symbols(symbol_path), wanted)
+def generate(root, wanted, defined, static, out):
+    """Writes out/guest_image.s and out/guest_fixups.c from root's LIST and SYMBOLS. wanted = data names the link still
+    needs; defined / static = names the compiled C and the shims define, globally / as statics. Returns (aliases, calls,
+    redirect, unresolved)."""
+    listed = data_init.load_symbols(os.path.join(root, SYMBOLS))
+    with open(os.path.join(root, LIST)) as f:
+        (calls, exact, inside), size, sha256 = read_list(f.read(), listed)
+    symbols = add_auto_data(listed, wanted)
     below = [n for n in wanted if n in symbols and not symbols[n][1] and symbols[n][0] < LO]
     if below:
         raise SystemExit('guest_image: data below the block: %s' % ' '.join(sorted(below)))
     aliases = {n for n in wanted if n in symbols and not symbols[n][1] and LO <= symbols[n][0] < HI}
-    blob = block(elf, segs)
-    calls, redirect, unresolved = pointer_words(blob, symbols, relocated, set(defined), set(static))
+    redirect, unresolved = resolve(exact, inside, symbols, defined, static)
     shadows = sorted((symbols[n][0], symbols[n][2], n) for n in set(defined)
                      if n in symbols and not symbols[n][1] and symbols[n][2] and LO <= symbols[n][0] < HI)
-    size = initialised(segs)
     with open(os.path.join(out, 'guest_image.s'), 'w') as f:
-        f.write(assembly(symbols, aliases, len(blob)))
+        f.write(assembly(symbols, aliases, HI - LO))
     with open(os.path.join(out, 'guest_fixups.c'), 'w') as f:
-        f.write(fixups(calls, redirect, unresolved, shadows=shadows, size=size,
-                       sha256=hashlib.sha256(blob[:size]).hexdigest()))
+        f.write(fixups(calls, redirect, unresolved, shadows=shadows, size=size, sha256=sha256))
     return aliases, calls, redirect, unresolved
+
+
+def main(argv, root=ROOT, current=current_text):
+    if argv not in (['update'], ['check']):
+        print(__doc__, file=sys.stderr)
+        return 2
+    path = os.path.join(root, LIST)
+    if argv == ['check'] and not all(os.path.exists(os.path.join(root, f)) for f in (ELF, LINK_SCRIPT)):
+        print('guest_image: no matching build here: %s used as it is' % LIST)
+        return 0
+    text = current(root)
+    if argv == ['update']:
+        with open(path, 'w') as f:
+            f.write(text)
+        print('guest_image: wrote %s' % LIST)
+        return 0
+    with open(path) as f:
+        have = f.read()
+    if have != text:
+        changed = sorted(set(have.splitlines()) ^ set(text.splitlines()))
+        print('guest_image: %s differs from the matching build (%d lines, first: %s): run python3 '
+              'port/tools/guest_image.py update and commit it' % (LIST, len(changed), changed[0][:100] if changed else 'order'),
+              file=sys.stderr)
+        return 1
+    print('guest_image: %s is current' % LIST)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

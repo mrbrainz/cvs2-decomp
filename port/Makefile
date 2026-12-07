@@ -60,6 +60,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_hal_rtz
 	./$(BUILD)/test_pad_script
 	$(PY) tools/test_rule_hooks.py
+	$(PY) tools/test_guest_image.py
 	$(PY) tools/test_report_replay.py
 	$(MAKE) wasmtest
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
@@ -363,7 +364,7 @@ boottest: bootslice
 # headless shims. Runs until the title entry (demo_wait00) or PORT_BOOT_FRAMES frames.
 WASM_BOOT ?= ../try/scratch/p130/wasm
 bootslice-wasm:
-	tools/wasm_boot.sh "$(BOOT_ELF)" "$(WASM_BOOT)"
+	tools/wasm_boot.sh "$(WASM_BOOT)"
 
 # The pad script and the empty memory cards are the ones of the P70 title-entry capture;
 # PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=tests/cards starts from the saves in tests/cards/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.

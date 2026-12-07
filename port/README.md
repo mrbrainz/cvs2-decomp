@@ -89,16 +89,17 @@ One command, from the repository root:
 ```bash
 python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
 ```
-1. Checks the setup and names what to install if anything is missing: the Python venv with splat
-   (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), the submodules
-   (`git submodule update --init`), the MW PS2 compiler in `tools/compilers/mwcps2-2.4-001213/` and wibo in
-   `tools/bin/` (NOTES.md "Compiler"), `brew install ninja pkg-config sdl3 mipsel-linux-gnu-binutils emscripten
-   wabt`, clang and make (Xcode command line tools), `bsdtar` (shipped with macOS) and, on macOS, tauri-cli for the
-   app. No PS2Recomp.
-2. Extracts the ISO into `disc/` with bsdtar (no mount needed). Before the 200 MB of data it checks the ELF:
-   SHA-256 (`ELF_SHA256` in the script) and SHA-1 from config/cvs2.yaml. Another disc or region stops here.
-3. `configure.py` (splat splits the ELF the first time) and `ninja`: the byte-identical matching build in `build/`,
-   ending with tools/check.py OK. The native build reads its objects, relocations and map.
+1. Checks the setup and names what to install if anything is missing: the newlib submodule (`git submodule update
+   --init port/third_party/newlib`), `brew install pkg-config sdl3 emscripten wabt`, clang and make (Xcode command
+   line tools), `bsdtar` (shipped with macOS) and, on macOS, tauri-cli for the app. No disc, MW compiler or splat:
+   which data words are pointers comes from config/guest_pointers.txt (P217).
+2. With `--iso`, checks the image's ELF: SHA-256 (`ELF_SHA256` in the script) and SHA-1 from config/cvs2.yaml. Another
+   disc or region stops here. Nothing is extracted.
+3. Only with `--matching` (decompilation work): extracts the ISO into `disc/`, then `configure.py` (splat) and `ninja`,
+   the byte-identical matching build in `build/`, ending with tools/check.py OK. This also needs the venv with splat
+   (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), all submodules, the MW PS2 compiler in
+   `tools/compilers/mwcps2-2.4-001213/`, wibo in `tools/bin/` (NOTES.md "Compiler") and `brew install ninja
+   mipsel-linux-gnu-binutils`.
 4. `make -C port bootslice-native` into `port/build/game/wasm` and `port/build/game/native`: every game TU as
    wasm32, translated to C by wasm2c and built for this host with SDL3.
 5. On macOS `make -C port app`: `build/app/CvS2.app`, the launcher with the game inside (docs/native-port.md

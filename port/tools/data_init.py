@@ -44,7 +44,9 @@ def read(elf, segs, address, size):
 def load_symbols(path):
     """name -> (address, is_function, size or None)."""
     out = {}
-    for line in open(path):
+    with open(path) as f:
+        lines = f.readlines()
+    for line in lines:
         m = re.match(r'(\w+)\s*=\s*0x([0-9A-Fa-f]+);\s*//(.*)', line)
         if m:
             size = re.search(r'size:0x([0-9A-Fa-f]+)', m.group(3))

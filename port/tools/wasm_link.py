@@ -58,7 +58,7 @@ def adapter(name, new, have, want):
 
 def main():
     ap = argparse.ArgumentParser()
-    for a in ('elf', 'symbols', 'out', 'llvm', 'lib', 'cflags', 'shim-cflags'):
+    for a in ('symbols', 'out', 'llvm', 'lib', 'cflags', 'shim-cflags'):
         ap.add_argument('--' + a, required=True)
     ap.add_argument('objs', nargs='+')
     o = ap.parse_args()
@@ -107,9 +107,8 @@ def main():
 
     run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes0.c', *o.objs, '-L', o.lib)
     wanted = re.findall(r'^unsigned char (\w+)\[', (out / 'holes0.c').read_text(), re.M)
-    relocated = guest_image.relocations(here.parent.parent, out)
     aliases, calls, moved, unresolved = guest_image.generate(
-        o.elf, o.symbols, relocated, wanted, defs([*o.objs, o.lib], 'DRSBC'),
+        guest_image.ROOT, wanted, defs([*o.objs, o.lib], 'DRSBC'),
         defs([*o.objs, o.lib], 'drsb'), out)
     print('wasm_link: guest image: %d data symbols, %d function pointers, %d moved, %d unresolved'
           % (len(aliases), len(calls), len(moved), len(unresolved)))
