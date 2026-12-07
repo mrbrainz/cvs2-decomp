@@ -599,6 +599,19 @@ and the RTC (`sceCdReadClock`, `flMISCGetDate`) from 2001-09-13 00:00. `mode_swe
 Two `NATIVE_ONLY=1 mode_sweep.sh arcade` runs now give byte-identical traces over all 37,000 flips (the run returns to
 the title at 33098 and enters the attract demo at 34387; the old difference began at 34786).
 
+**Attract and here-come (P163, 2026-12-07).** `NATIVE_ONLY=1 port/tools/mode_sweep.sh attract here_come
+here_come_select` (pads of those names, no baseline), strict holes, 0 reached. Flips from a build that prints the
+first call of each function:
+
+- `attract` (no input, 12,000 flips): ranking, `AdDemoMain` 1856-5667 (scenes `ad_demo_move00` 2097 to
+  `ad_demo_move0b` 4617), ranking, the CPU play demo (`demo_play` 0x2D5F00) 6956-8756, the title again at 8757 and a
+  second `AdDemoMain` from 10046.
+- `here_come` (P2 Start at 3000 in an arcade fight, 8,000 flips): `pl_wait` 0x19DDF0 takes the press,
+  `GameMainMove` 0x191170 runs `HereDemoMain` 0x198300 from 3001 (`here_demo00` 0x198330 to `here_demo05` 0x1984E0,
+  entered at 3134); it leaves at 3313 to a two-player select, and the two-player match starts at 4514.
+- `here_come_select` (P2 Start at 1000 in P1's character select, 6,000 flips): the same through `sel_main` 0x1B5230,
+  1001-1312, match at 2514.
+
 **After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
 through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`
 (pet1e.c.o +0x8/+0xC/+0x74), and the `pet1e_mvNN` dispatchers tail-jump with `$a0`/`$a1` untouched (`pet1e_mv00`

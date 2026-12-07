@@ -10,6 +10,7 @@
 #      NATIVE_ONLY=1 to skip the parity check.
 # Every run sets PORT_FIXED_CLOCK=1 (P194): the attract demo is timed by flMISCGetMicroSecond, the host's wall clock
 # otherwise, so traces past a return to the title would differ from run to run.
+# P163: attract, here_come and here_come_select have no baseline: name them, with NATIVE_ONLY=1.
 # Table: mode stop_flip one_hp full_hp cards_from (- = none; cards_from = an earlier mode's saved cards).
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT=${OUT:-$R/try/scratch/modes}; BIN=${BIN:-$R/try/scratch/p151/wasm2c/boot_slice}
@@ -17,7 +18,8 @@ row() { case $1 in
   training) echo "4300 - - -";; color_edit) echo "2200 - - -";; option) echo "3700 - - -";;
   option_then_vs) echo "5500 - - -";; vs) echo "14400 p2 - -";; vs_replay_save) echo "6200 p2 - -";;
   replay) echo "3000 - - vs_replay_save";; arcade) echo "37000 p2 p1 -";; survival) echo "54600 p2 - -";;
-  groove_edit) echo "39000 p2 p1 -";; *) echo "unknown mode $1" >&2; exit 2;; esac; }
+  groove_edit) echo "39000 p2 p1 -";;
+  attract) echo "12000 - - -";; here_come) echo "8000 - - -";; here_come_select) echo "6000 - - -";; *) echo "unknown mode $1" >&2; exit 2;; esac; }
 ALL="training color_edit option option_then_vs vs vs_replay_save replay arcade survival groove_edit"
 [ "$1" = --list ] && { echo $ALL; exit 0; }
 NAT_DISC="PORT_DISC_DIR=$R/disc/PS2"; [ -n "$DISC_IMAGE" ] && NAT_DISC="PORT_DISC_IMAGE=$DISC_IMAGE"
