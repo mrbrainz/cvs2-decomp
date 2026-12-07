@@ -168,6 +168,30 @@ def run(cmd, what, env=None):
         raise BuildError('%s failed (exit %d)' % (what, r.returncode))
 
 
+# LLVM's wasm back end says this for every old-style call whose arguments differ from the function's (the game has
+# hundreds) and has no switch for it. tools/wasm_link.py repairs those calls and lists any it cannot.
+PROTOTYPE_NOISE = 'warning: prototype-less function used with conflicting signatures:'
+
+
+def run_logged(cmd, what, logfile):
+    """run() with the whole output in logfile; the terminal gets all of it but PROTOTYPE_NOISE lines."""
+    logfile.parent.mkdir(parents=True, exist_ok=True)
+    hidden = 0
+    with open(logfile, 'w') as f, subprocess.Popen(
+            [str(c) for c in cmd], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, errors='replace') as p:
+        for line in p.stdout:
+            f.write(line)
+            if line.startswith(PROTOTYPE_NOISE):
+                hidden += 1
+            else:
+                print(line, end='', flush=True)
+    if hidden:
+        log('%d expected old-style call warnings not shown (full output: %s)' % (hidden, logfile))
+    if p.returncode:
+        raise BuildError('%s failed (exit %d); full output: %s' % (what, p.returncode, logfile))
+
+
 def running(paths):
     """Paths among `paths` that a live process is executing (ps comm is the full executable path on macOS)."""
     r = subprocess.run(['ps', '-axo', 'comm='], stdin=subprocess.DEVNULL, capture_output=True, text=True)
@@ -252,8 +276,8 @@ def main(argv=None):
             if busy:
                 raise BuildError('%s is running: quit it before rebuilding' % ', '.join(map(str, busy)))
             log('native game: wasm32 build, wasm2c and host compile, %s' % NATIVE_BUILD)
-            run(['make', '-s', '-C', 'port', 'bootslice-native', 'WASM_BOOT=%s' % wasm, 'NATIVE_BOOT=%s' % native],
-                'make -C port bootslice-native')
+            run_logged(['make', '-s', '-C', 'port', 'bootslice-native', 'WASM_BOOT=%s' % wasm, 'NATIVE_BOOT=%s' % native],
+                       'make -C port bootslice-native', out / 'build.log')
             if not game.is_file():
                 raise BuildError('build finished without %s' % game)
         bundle = ROOT / 'build/app/CvS2.app'

@@ -20,7 +20,7 @@ Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date
 - Port render: native draws through `port_hal` (CPU raster or SDL3 GPU). Window options from game.ini (P205). Picture accepted against the baselines (P154). Open: render scale and filters as Options settings (P199), texture packs (P198). Plugins launcher-managed (docs/plugins.md). Native stays 448 progressive (user).
 - Port native: source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, equal to the baselines apart from allow-listed load/card latency; sound out via the host (P155, requests equal to the baselines); reads every game file from the ISO alone (P189) and checks the disc as the recomp did (P206); the staff roll opens with the port credit (P207); live input records as a pad script (P209); live keyboard and gamepads (P190); sprites clip at the screen edge (P195); sound keeps real time when flips are slow (P196); windowed 1x GPU fights at 16.7 ms (P197, shader blends by level). Runs as a player with `--disc`/`--save`/game.ini and writes trap/freeze reports (P160) that `port/tools/report_replay.py` replays (P208). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. macOS CvS2.app (`make -C port app`, P105): Tauri launcher (disc, mods, Play) with the native game inside. Port 3D insertion UNVERIFIED. `tools/build_game.py` builds it and CvS2.app with no disc or MWCC (P217; `--matching` adds the matching build); the data block comes from the disc at start (P216).
 - Port PSP: clang o32 + PSPSDK PRX toolchain (`port/cmake/psp-clang.cmake`, `port/psp/`): `P13`–`P22`, `P178`–`P179`, `P181`–`P182` Done. Live interactive `EBOOT.PBP` (`8df4a326`) defaults to live GE 2D+3D rendering (`psp_gpu_bridge`), streaming ADX/VAG `sceAudio` (`psp_snd_bridge`), and `sceCtrl` input from `DATA.PSAR` (`QUIT_AFTER=300`: 22,101 draws, 5,112 audio fills, 0 underruns, 0 OOMs) while preserving headless `psp_parity.sh` (12/12 modes). `-DCVS2_RELEASE=ON` base `EBOOT.PBP` passes `check_release_eboot.py`; Go EBOOT Builder + `draft.sh`/`package.sh` + CI build `DATA.PSAR` `EBOOT.PBP`. `P180` software prep landed, awaiting real PSP-2000/3000 hardware.
-- Updated 2026-12-07 (P88, P129, P133, P159, P163, P192, P194, P216, P217 Done; P100 and P218 wait for the user; P180 awaits PSP hardware).
+- Updated 2026-12-07 (P88, P129, P133, P159, P163, P192, P194, P216, P217, P218 Done; P100 waits for the user; P180 awaits PSP hardware).
 
 ## Next (to-dos live in backlogs, not here)
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
@@ -35,14 +35,14 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 ## Open decisions (user's; ask before changing)
 - Game vs library split: `config/library_tus.txt` is the only list (tests reject copies). Libraries stay asm: lobby/network, send/request/lf, sprint (GCC newlib), SDK queue TUs (matching.SDK_TUS), CRI ADX. Game code inside library TUs is reclassified as game and matched (D37).
 - Port: **the recomp was removed** (user 2026-12-05; P200 baselines, P201 gap audit, P202 removal done; P203 ticket sweep open): no recomp work. Native need not match the PS2 where it can do better; parity baselines are a regression aid. **Target: native source port** of the decompiled C, built ILP32/wasm32 (Q11, docs/native-port.md); it draws through `port_hal`, not GS packets (P165).
-- Release (user 2026-12-07): **prebuilt app without disc data; the game reads its data from the player's ISO** (as mvc2-psp). Players install only the Tauri app: no compiler or tools (P216-P219). The game holds no disc data block since P216; until the user accepts P218's list, never publish a build.
+- Release (user 2026-12-07): **prebuilt app without disc data; the game reads its data from the player's ISO** (as mvc2-psp). Players install only the Tauri app: no compiler or tools (P216-P219). The game holds no disc data block since P216; the user accepted the remaining matches for the desktop packages (P218, port/tools/release_allow.txt; not the PSP EBOOT). Every package must pass `port/tools/release_check.py`; publishing is the user's step.
 
 ## Ownership (one writer per row)
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | claude/P218-accept 2026-12-07 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | claude/P218-accept 2026-12-07 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
@@ -52,7 +52,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | claude/P218-accept 2026-12-07 | claimed |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |
 | Port | Disc, files and plugins | docs/plugins.md, host_iso/host_disc_check/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | – | free |
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | gemini/P180-hw 2026-12-07 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |

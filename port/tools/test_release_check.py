@@ -118,6 +118,12 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(self.check(NOISE + BLOCK[:64], '--allow', str(allow))[0], 0)
         self.assertEqual(self.check(NOISE + BLOCK[:80], '--allow', str(allow))[0], 1)
 
+    def test_tracked_allow_list(self):
+        places = rc.load_allowed(rc.ALLOW)
+        self.assertGreater(len(places), 20)
+        for name, start, end in places:   # tables, never a whole file or the data block
+            self.assertTrue(0 < end - start <= 1024, (name, hex(start), hex(end)))
+
     def test_packages_are_opened(self):
         tar, outer = io.BytesIO(), io.BytesIO()
         with tarfile.open(fileobj=tar, mode='w:gz') as t:

@@ -6,9 +6,10 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 
 import build_game
 
@@ -168,6 +169,24 @@ class Staleness(unittest.TestCase):
             os.utime(game, (1000, 1000))
             os.utime(listed, None)
             self.assertFalse(build_game.native_up_to_date(game, root))   # newer input
+
+
+class RunLogged(unittest.TestCase):
+    def test_hides_only_the_expected_warning_and_keeps_failures(self):
+        script = 'import sys; print(%r + " x"); print("real warning", file=sys.stderr); sys.exit(int(sys.argv[1]))' % (
+            build_game.PROTOTYPE_NOISE)
+        with tempfile.TemporaryDirectory() as tmp:
+            logfile = Path(tmp, 'new/build.log')
+            for code in (0, 3):
+                with redirect_stdout(io.StringIO()) as o:
+                    if code:
+                        with self.assertRaisesRegex(build_game.BuildError, 'exit 3'):
+                            build_game.run_logged([sys.executable, '-c', script, code], 'step', logfile)
+                    else:
+                        build_game.run_logged([sys.executable, '-c', script, code], 'step', logfile)
+                self.assertIn('real warning', o.getvalue())
+                self.assertNotIn(build_game.PROTOTYPE_NOISE, o.getvalue())
+                self.assertIn(build_game.PROTOTYPE_NOISE, logfile.read_text())
 
 
 if __name__ == '__main__':

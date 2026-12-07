@@ -1,0 +1,41 @@
+# P218: places on the disc whose bytes a desktop release may share (release_check.py reads this by default).
+# Accepted by the user 2026-12-07: maths constants, pad and GS tables in the shims, short tables and names in src/, and
+# chance matches in SDL3 and the launcher. Addresses only, no disc bytes. A run elsewhere, or a longer one, fails the
+# check: review it and ask the user before adding it. The PSP EBOOT was not part of the decision.
+# PLACE START END (hex; ELF addresses or file offsets)  our file: where on the disc
+ELF 37FEB4 37FF2D  port/shims/host_tex.c: ELF 0x37FEB0 idx32_h+0x0
+ELF 37FFB4 38002D  port/shims/host_tex.c: ELF 0x37FFB0 block_table4+0x0
+ELF 380034 3800AD  port/shims/host_tex.c (part): ELF 0x38002D block_table4+0x7D
+ELF 382972 38297C  src/ce.c (part): ELF 0x382967 cedit_work_jmp__611+0x37
+ELF 38FF00 38FF3D  src/pl1e.c (part): ELF 0x38FEFD nage_ruten_tbl__1018+0x15
+ELF 3912C3 391311  src/pl2a.c (part): ELF 0x3912BE pl2a_k02_tbl__265+0x1E
+ELF 393AD0 393AEB  src/efct_28CEF0.c (part): ELF 0x393ACF pls2a_ty01_tbl__122+0xF
+ELF 394DB2 394DC9  src/pshl25.c (part): ELF 0x394DAB pshl25_04_mov_tbl__389+0xB
+ELF 3C0510 3C0530  newlib maths or chance: ELF 0x3C0510 pi_lo+0x20
+ELF 3C0578 3C067F  newlib maths or chance: ELF 0x3C0578 two_over_pi+0x0
+ELF 3C0850 3C0B65  port/third_party/newlib (ef_rem_pio2.c): ELF 0x3C0850 two_over_pi_003C0850+0x0
+ELF 3C0B69 3C0BE8  port/third_party/newlib (ef_rem_pio2.c) (part): ELF 0x3C0B65 two_over_pi_003C0850+0x315
+ELF 3C0C8B 3C0CC8  newlib maths or chance: ELF 0x3C0C85 init_jk+0xD
+ELF 3C0D6A 3C0D94  port/third_party/newlib (kf_rem_pio2.c) (part): ELF 0x3C0D61 init_jk_003C0D58+0x9
+ELF 3C0DF0 3C0E30  newlib maths or chance: ELF 0x3C0DEF T+0x37
+ELF 3C0F00 3C0F20  port/third_party/newlib (sf_atan.c) (part): ELF 0x3C0F00 atanhi_003C0F00+0x0
+ELF 3C119E 3C1260  launcher (Rust): ELF 0x3C1198 __mprec_tens+0x0
+ELF 3C1ABE 3C1B30  port/shims/host_ss.c (part): ELF 0x3C1AA9 __clz_tab_003C19A8+0x101
+ELF 3C1F40 3C1F4A  launcher (Rust): ELF 0x3C1F32 anon_501+0x32
+ELF 3C2030 3C2070  port/shims/host_paddec.c (part): ELF 0x3C202E anon_205+0x1E
+ELF 3C2070 3C20FC  port/shims/host_paddec.c (part): ELF 0x3C2070 ps2pad_hard_to_soft+0x0
+ELF 3C2158 3C2170  src/esel.c, port/shims/host_image.c: ELF 0x3C2158 anon_50+0x18
+ELF 3C2201 3C2229  port/shims/host_padglue.c (part): ELF 0x3C21FF anon_73_003C21C0+0x3F
+ELF 3C2230 3C228F  port/shims/host_paddec.c (part): ELF 0x3C222E fltpad_config_basic+0x2E
+ELF 3D0E44 3D0E55  SDL3: ELF 0x3D0E35 pshl1c_00_spd_tbl+0x75
+ELF 3D1002 3D100B  SDL3: ELF 0x3D0FF3 pshl2b_00_spd_tbl+0xB
+ELF 3D28B1 3D2900  port/shims/host_padglue.c (part): ELF 0x3D28A9 anon_245_003D2890+0x19
+ELF 3DA662 3DA679  SDL3: ELF 0x3DA661 Keycode_table_101+0x59
+PS2/AFS02.AFS 36EC47 36EC4E  newlib maths or chance: AFS02 #5+0x8C447
+PS2/AFS02.AFS BE45C0 BE45D0  SDL3: AFS02 #185+0x105B9
+PS2/AFS02.AFS F88FB4 F88FBD  port/shims/host_tex.c (part): AFS02 #214+0x77A3
+PS2/AFS02.AFS 19E273C 19E2749  SDL3: AFS02 #263+0x12735
+PS2/AFS02.AFS 1FD8E24 1FD8E5E  launcher (Rust): AFS02 #301+0x1E23
+PS2/AFS02.AFS 1FE433C 1FE4372  SDL3: AFS02 #308+0x1B3B
+PS2/AFS02.AFS 1FF4018 1FF4035  SDL3: AFS02 #319+0x815
+PS2/AFS02.AFS 51ED87C 51ED88D  SDL3: AFS02 #493+0x99878
