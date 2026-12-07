@@ -567,6 +567,8 @@ void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm
     G.tex_swz      = swz;
     G.clut_ptr     = cptr;
     G.clut_ncolors = ncolors;
+    if (dirty || pal_dirty)
+        G.hw_tex_valid = 0;
 }
 
 void psp_gu_2d_unbind_tex(void)
