@@ -87,13 +87,34 @@ add_custom_command(
   WORKING_DIRECTORY "${CVS2_ROOT}"
   COMMENT "psp_build.py: building o32 game, shims, libm, BSS guest image and adapters")
 
-# Fallback savedata ICON0.PNG C header
+# Fallback savedata ICON0.PNG C header (original plain design, no game art)
 set(PSP_ICON0_H "${CMAKE_BINARY_DIR}/psp_icon0.h")
 add_custom_command(
   OUTPUT "${PSP_ICON0_H}"
   COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/make_icon0.py" "${PSP_ICON0_H}"
   DEPENDS "${PSP_DIR}/tools/make_icon0.py"
   COMMENT "Generating fallback psp_icon0.h")
+
+# Optional XMB art (ICON0 + PIC1) from the user's ISO for dev builds only.
+# Release builds (-DCVS2_RELEASE=ON) never read CVS2_ISO and embed 0 disc bytes.
+set(CVS2_ISO "${CVS2_ROOT}/Capcom vs SNK 2 PS2.iso" CACHE FILEPATH "Retail ISO for dev XMB art")
+option(CVS2_RELEASE "release base EBOOT: never read CVS2_ISO (no XMB art, no game data)" OFF)
+if(NOT CVS2_RELEASE AND EXISTS "${CVS2_ISO}")
+  add_custom_command(
+    OUTPUT "${CMAKE_BINARY_DIR}/xmb/ICON0.PNG" "${CMAKE_BINARY_DIR}/xmb/PIC1.PNG"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/xmb"
+    COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/xmb_art.py" "${CVS2_ISO}" "${CMAKE_BINARY_DIR}/xmb"
+    DEPENDS "${PSP_DIR}/tools/xmb_art.py" "${CVS2_ISO}"
+    VERBATIM)
+  set(PBP_ICON0 xmb/ICON0.PNG)
+  set(PBP_PIC1 xmb/PIC1.PNG)
+  set(PBP_ART "${CMAKE_BINARY_DIR}/xmb/ICON0.PNG" "${CMAKE_BINARY_DIR}/xmb/PIC1.PNG")
+else()
+  message(STATUS "EBOOT without XMB art (CVS2_RELEASE=${CVS2_RELEASE} or no CVS2_ISO)")
+  set(PBP_ICON0 NULL)
+  set(PBP_PIC1 NULL)
+  set(PBP_ART "")
+endif()
 
 # EABI32 entry & SDK bridges compiled / assembled with psp-gcc
 set(PSP_GCC_FLAGS -O2 -G0 -Wall -I "${PSPDEV}/psp/sdk/include" -I "${PSP_DIR}/host" -I "${CMAKE_BINARY_DIR}" -D_PSP_FW_VERSION=600)
@@ -199,8 +220,8 @@ add_custom_command(
   COMMAND "${PSPDEV}/bin/psp-fixup-imports" -o cvs2_psp.elf cvs2_psp
   COMMAND "${PSPDEV}/bin/psp-prxgen" cvs2_psp.elf cvs2_psp.prx
   COMMAND "${PSPDEV}/bin/mksfoex" -d MEMSIZE=1 "Capcom vs SNK 2" PARAM.SFO
-  COMMAND "${PSPDEV}/bin/pack-pbp" EBOOT.PBP PARAM.SFO NULL NULL NULL NULL NULL cvs2_psp.prx NULL
-  DEPENDS "${CMAKE_BINARY_DIR}/cvs2_psp"
+  COMMAND "${PSPDEV}/bin/pack-pbp" EBOOT.PBP PARAM.SFO ${PBP_ICON0} NULL NULL ${PBP_PIC1} NULL cvs2_psp.prx NULL
+  DEPENDS "${CMAKE_BINARY_DIR}/cvs2_psp" ${PBP_ART}
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   COMMENT "Packaging relocatable PRX into EBOOT.PBP")
 
