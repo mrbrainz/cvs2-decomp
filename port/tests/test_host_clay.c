@@ -719,8 +719,9 @@ int plAMOGetMaterialList(const void *amo, int idx, void *out);
 int plAMOCreateClayFromImage(FLMLClay *ml, const void *amo, int idx);
 int ConvertModelMeshAMO(FLMLClay *ml, const void *mesh);
 int plVertexGetSize(const void *kind_ptr);
-void flGetFrame(void *);
-void flReleaseFrame(void *);
+typedef struct { uintptr_t ptr; int index; } FMSFrame;   /* as host_mem.c */
+int flGetFrame(FMSFrame *f);
+void flReleaseFrame(FMSFrame *f);
 
 typedef struct {
     unsigned char buf[4096];
@@ -752,7 +753,7 @@ static void test_amo_and_vertex_size(void) {
     int off_attr, mat_list[2];
     unsigned char mat_dst[0x4C];
     FLMLClay ml;
-    unsigned char frame[8];
+    FMSFrame frame;
     unsigned h;
     float f;
     uint32_t col_u32;
@@ -881,7 +882,7 @@ static void test_amo_and_vertex_size(void) {
     CHECK(plAMOSetMaterialData(a.buf, 1, mat_dst) == 1 && *(int32_t *)(mat_dst + 0x44) == 0);
 
     flInitialize();
-    flGetFrame(frame);
+    flGetFrame(&frame);
     memset(&ml, 0, sizeof ml);
     CHECK(plAMOCreateClayFromImage(&ml, a.buf, 0) == 1);
     CHECK(ml.type == (0x21000u | 0x400000u) && ml.kind == 0x35u && ml.nprim == 2 && ml.nvert == 3 && ml.nmatlist == 2);
@@ -898,7 +899,7 @@ static void test_amo_and_vertex_size(void) {
     memset(&ml, 0, sizeof ml);
     CHECK(plAMOCreateClayFromImage(&ml, a.buf, 1) == 1);
     CHECK(ml.type == 0x21000u && ml.kind == 0x25u && ml.nprim == 1 && ml.nvert == 3 && ml.vbytes == 3 * 0x1C);
-    flReleaseFrame(frame);
+    flReleaseFrame(&frame);
 
     /* WeightModel (0x3DF00) */
     memset(&a, 0, sizeof a);
@@ -931,7 +932,7 @@ static void test_amo_and_vertex_size(void) {
     amo_u32(&a, 3); amo_u32(&a, 5); amo_u32(&a, 7); amo_u32(&a, 9);
     amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
 
-    flGetFrame(frame);
+    flGetFrame(&frame);
     memset(&ml, 0, sizeof ml);
     CHECK(ConvertModelMeshAMO(&ml, a.buf) == 1);
     CHECK(ml.type == (0x21000u | 0x100000u) && ml.kind == 0x235u && ml.vbytes == 3 * 0x28);
@@ -940,7 +941,7 @@ static void test_amo_and_vertex_size(void) {
     CHECK(col_u32 == 0x7F7F0000u);
     memcpy(&col_u32, (const unsigned char *)ml.verts + 0x28 + 0x24, 4);
     CHECK(col_u32 == 0x0000FF00u);
-    flReleaseFrame(frame);
+    flReleaseFrame(&frame);
 }
 
 int main(void) {
