@@ -69,26 +69,6 @@
   ],
   "activities": [
    {
-    "id": "P131",
-    "order": 25,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P206"
-    ],
-    "row": "Port / Disc, files and plugins",
-    "read": [
-     "port/shims/host_iso.c and the native disc check from P206",
-     "docs/cvs2-pro-survey.md",
-     "the recomp's check, removed in P202: git show d4da66e3:port/recomp/disc_image.cpp"
-    ],
-    "title": "Recognise a CvS2 Pro patched image as a known variant",
-    "description": "P206 identifies the retail Redump image natively and refuses any other SLUS_202.46. The CvS2 Pro patch (CvS2PRO/Capcom vs SNK 2 Pro.xdelta, P28) changes both the ELF and 41 AFS02 entries, so a Pro image gets the generic refusal. Apply the patch to the user's ISO in gitignored scratch (needs xdelta3: ask the user before installing), record the Pro ELF, AFS02 and image SHA-256 in the native disc check (player and launcher), and give a Pro image its own message (the native game runs the retail code; Pro play is the cvs2-pro gameplay plugin, P188). Delete the patched image afterwards.",
-    "done_when": "A Pro patched image is named as CvS2 Pro in the native player's log and the launcher; the hashes are recorded with their source; no patched data is kept or committed.",
-    "note": "2026-11-26: moved from Ready to Backlog by the user (P89 first). 2026-12-06 (P203): rescoped from the recomp's disc_image.cpp (P97) to the native check (depends P206)."
-   },
-   {
     "id": "P100",
     "order": 7,
     "phase": "Q9",
@@ -648,61 +628,11 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P179",
-    "order": 30,
-    "phase": "Q7",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P17",
-     "P18",
-     "P178"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "src/cs_13B5A0.c",
-     "src/cs_151DB0.c",
-     "docs/native-port.md section 5"
-    ],
-    "title": "PSP: Single-player handheld UX, settings.txt options and P140 staff credit",
-    "description": "Polish player-facing handheld surfaces following ~/Sites/mvc2-psp (psp_1p.c, settings.c, P60-P65, P119, P129): keep port 2 disconnected (CS_PadInfo), hide or disable unreachable 2P-only menu/option surfaces (2P VS, P2 Key Config column, P2 join-in prompts; verify Network/Lobby stays hidden per P159), and carry over the P140 staff-roll port credit. Add ms0:/PSP/GAME/CVS2/settings.txt created with sensible defaults on first boot (screen=stretch|fit, color=32|16, unlock=stock|all for Shin Akuma / Ultimate Rugal / EX grooves / stages 8-9, buttons=... macro preset, log=off|on writing line-closed cvs2_psp.log + cvs2_psp.prev.log so hardware freezes never lose the last line).",
-    "done_when": "settings.txt is generated on first run and honoured on boot (stretch/fit, color=16, unlock=all, log=on), no dead 2P/network prompt or menu item can trap the player, and the ending staff roll shows the port credit.",
-    "origin": "Added from mvc2-psp P60-P65/P119/P129 comparison (2026-12-02)"
-   },
-   {
-    "id": "P22",
-    "order": 29,
-    "phase": "Q7",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P17",
-     "P18",
-     "P20",
-     "P21",
-     "P178",
-     "P157"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "docs/native-port.md \"Parity baselines\"",
-     "docs/native-port.md Every mode (P157)",
-     "port/tools/mode_sweep.sh",
-     "try/parity_baseline"
-    ],
-    "title": "PSP: PPSSPP mode_sweep + P68 fight parity suite against the native wasm32 traces",
-    "description": "Real-hardware bring-up and profiling split to P180. Wire Q11's state-hash and RAM-dump parity hooks (PORT_BOOT_STATE_HASH, parity.py, P158/P176) into env.txt on the PSP runner and execute P68 (2,600 flips) plus all 10 port/tools/mode_sweep.sh mode scripts (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, groove_edit, survival) in headless PPSSPP (NO_FRAME_SKIP=1), comparing Sys mode, fight nodes, Sys hash and PLW hashes against the native wasm32 traces and the P200 baselines (accounting for FCSR div.s RZ vs EE nearest div.s if any float ULP appears, as in mvc2-psp P42).",
-    "done_when": "Automated PPSSPP regression script runs P68 and all 10 mode_sweep scripts end-to-end with 0 crashes/holes, holds 59.94 fps in PPSSPP, and matches reference traces (or documents any single-ULP Allegrex div.s difference).",
-    "note": "2026-12-02: replaced old 3-TU slicetest reference with Q11's full-game P68 + 10-mode mode_sweep.sh parity harness; split real PSP-2000+ hardware bring-up/profiling into P180. 2026-12-06 (P203): reference is the native wasm32 run and the frozen baselines (recomp removed).",
-    "category": "Testing",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P180",
     "order": 31,
     "phase": "Q7",
     "size": "L",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P22",
      "P179"
@@ -714,48 +644,8 @@
     "title": "PSP: Real PSP-2000/3000 hardware bring-up, crash watchdog and 60 fps profiling",
     "description": "Bring up and profile the port on real PSP-2000+ hardware (CFW / ARK-4) over USB PSPLink (host0:), reusing ~/Sites/mvc2-psp's port/psp/tools/psplink.sh, port/psp/exc/ (cvs2exc.prx hardware exception / 1s main-thread watchdog + on-screen crash reporter), port/psp/debug/psp_crumbs.S, psp_prof.c (per-stage frame timers excluding audio-thread preemption), and port/psp/tools/hot_order.py (-ffunction-sections + --section-ordering-file=hot_order.ld with 8 KB I-cache way phase alignment from mvc2-psp P101/P112). Profile character select and heavy 3D-stage 3v3 fights (NO_FRAME_SKIP=1), trim per-draw draw_work_model/flExecuteClay overhead (skipping unused PS2 packet/upload bookkeeping and memoising unchanged node/blend state as in mvc2-psp P84/P96/P98/P99), and verify hardware sleep/wake (PSP_POWER_CB_SUSPENDING -> RESUME_COMPLETE) and HOME -> Exit.",
     "done_when": "Boots and plays through menus, character select and multi-stage 3v3 fights on real PSP-2000+ hardware; sleep/wake and HOME -> Exit work cleanly; hardware [prof] timings are recorded and hot paths tuned toward 60 fps at 333 MHz.",
+    "note": "2026-12-07 (e07f2a24): software prep landed (cvs2exc.prx watchdog, psp_crumbs.sx, psp_prof.{h,c}, hot_order.py + 6/6 tests, psplink.sh); physical PSP-2000/3000 hardware bring-up and 60 fps tuning await real hardware.",
     "origin": "Added from mvc2-psp P82/P86-P116 hardware bring-up and speed work (2026-12-02)"
-   },
-   {
-    "id": "P181",
-    "order": 32,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P16",
-     "P178",
-     "P22"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "tools/tex.py",
-     "tools/snd.py",
-     "tools/build_game.py"
-    ],
-    "title": "PSP: Copyright-clean base EBOOT, DATA.PSAR disc packer, XMB art and SND0.AT3",
-    "description": "Add -DCVS2_RELEASE=ON to build a redistributable base EBOOT.PBP that never reads the user's ISO and embeds 0 disc bytes (verified by a check_release_eboot.py gate). Adapt ~/Sites/mvc2-psp's port/psp/pack/psp_pack.py, port/psp/tools/xmb_art.py (using CvS2's TIM2/PTX format decoders in tools/tex.py), and port/psp/snd0/ (atracdenc ADX -> 44.1 kHz looped ATRAC3 SND0.AT3) to validate the user's USA SLUS-20246 disc (.iso, .bin/.cue, .cso/.zso, .zip), extract ICON0.PNG (144x80), PIC1.PNG (480x272) and looped XMB BGM from the user's disc, and pack /SLUS_202.46 + /PS2/AFS00..03.AFS into DATA.PSAR as a single self-contained PSP/GAME/CVS2/EBOOT.PBP.",
-    "done_when": "check_release_eboot.py passes on the -DCVS2_RELEASE=ON base EBOOT; psp_pack.py packs .iso, .bin/.cue, .cso/.zso and .zip inputs into byte-identical EBOOT.PBP files with working XMB ICON0, PIC1 and looped SND0.AT3 in PPSSPP/PSP XMB.",
-    "origin": "Added from mvc2-psp P33/P66-P69/P126/P130 packaging pipeline (2026-12-02)"
-   },
-   {
-    "id": "P182",
-    "order": 33,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P181"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "port/README.md Build the game from your disc (P98)"
-    ],
-    "title": "PSP: Cross-platform Go EBOOT Builder app (Windows/macOS/Linux) and release CI",
-    "description": "Adapt ~/Sites/mvc2-psp's MIT-licensed port/psp/builder/ (zero-runtime Go GUI/drag-and-drop/CLI CvS2 EBOOT Builder supporting .iso, .bin/.cue, .cso/.zso and .zip, with SLUS-20246 SHA-1/SHA-256 verification, ICON0/PIC1 extraction and cvs2-snd0 invocation), port/psp/release/package.sh + draft.sh (macOS universal .app with rounded tile icon, Windows .exe with embedded icon, Linux x64/arm64 + pypack zip), and .github/workflows/psp-release.yml (tag-triggered draft GitHub release + user README installation and unsigned-binary instructions).",
-    "done_when": "draft.sh produces working builder packages containing no copyrighted game data; running the builder against the local SLUS-20246 ISO outputs CVS2/EBOOT.PBP byte-identical to psp_pack.py, and CI workflow lints/builds cleanly.",
-    "note": "2026-12-07: aligned with mvc2-psp's zero-dependency Go EBOOT Builder app per user request (reverted earlier Tauri edit).",
-    "origin": "Added from mvc2-psp P51/P70-P72/P81/P127-P128 release pipeline (2026-12-02)"
    },
    {
     "id": "P145",
@@ -1078,7 +968,10 @@
    "P176",
    "P177",
    "P178",
+   "P179",
    "P18",
+   "P181",
+   "P182",
    "P184",
    "P185",
    "P186",
@@ -1105,6 +998,7 @@
    "P21",
    "P211",
    "P212",
+   "P22",
    "P23",
    "P24",
    "P25",
