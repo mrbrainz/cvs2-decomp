@@ -135,6 +135,14 @@ same addresses: one block, first in the link with `-sGLOBAL_BASE` at its address
 moved), and an alias symbol for every asm-side data name the C uses. A data pointer, a packed number that looks
 like one and an index past the end of a symbol all mean what they meant on the PS2, so no table needs typing.
 
+**The module holds no disc data (P216, 2026-12-07).** The block is zeros in the wasm module and the executable. At
+start-up `port_guest_image_init` reads its initialised part, `0x37C780`-`0x3F1F00` (481,152 bytes), from `SLUS_202.46`
+in the image or disc folder (`port_elf_read`) and checks its SHA-256, then writes the words below. The player has
+checked the disc before that (P206); a harness run with a missing or changed `SLUS_202.46` stops with exit 2. Cost:
+under 2 ms of a 177 ms headless start to flip 1. What the executable still shares with the ELF is about 3 KB of
+tables and names written in our sources (newlib `two_over_pi` 792 and 264 bytes, pad and GS swizzle tables in the
+shims, short tables and strings in `src/`; runs of 24 bytes or more, for P218).
+
 Written at start-up (`port_guest_image_init`):
 
 - **Function pointers** (10,208 in the block): a host function address is a table index. A word equal to a function
