@@ -31,7 +31,7 @@ class Cases(unittest.TestCase):
         self.assertEqual([c['cat'] for c in by[4]], ['super'] * 3)           # level 1, 2, 3
         self.assertEqual(len(by[9]), 1)                                      # KK: no strength to choose
         self.assertTrue(by[7][0]['p2'] and '|' in by[7][0]['tries'][0])
-        self.assertTrue(all(t.startswith('9') for t in by[3][0]['tries']))   # air only: never tried on the ground
+        self.assertTrue(by[3][0]['tries'][0].startswith('9'))                # air: the jump first
         self.assertEqual([s['sid'] for s in skip], [6])
         for c in out:
             for t in c['tries']:
@@ -43,6 +43,13 @@ class Cases(unittest.TestCase):
             self.assertTrue(t, inp)
             for x in t:
                 cs.fd.encode(x)
+
+    def test_sibling(self):
+        c = lambda sid, st, got: {'cat': 'special', 'name': 'aragemi X', 'sid': sid, 'str': st, 'got': got}  # noqa: E731
+        kyo = [c(3, 0, 'yes'), c(3, 2, None), c(11, 0, None), c(11, 2, 'yes')]
+        self.assertEqual([cs.sibling(x, kyo) for x in (kyo[1], kyo[2])], [11, 3])
+        self.assertIsNone(cs.sibling(kyo[1], kyo[:3]))                       # nothing came out at H: a real miss
+        self.assertIsNone(cs.sibling(kyo[2], kyo[:3]))                       # id 11 never came out at all: a real miss
 
     def test_attempts_end(self):
         c = {'tries': ['a', 'b'], 'gap': 40}
