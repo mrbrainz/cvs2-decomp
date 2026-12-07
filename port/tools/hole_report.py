@@ -6,7 +6,8 @@
   lib-c     matched C in a library TU that is not linked: no shim yet (docs/native-port.md section 5)
   ERROR     anything else, such as matched C of a linked TU that did not reach the link: the build stops
 
-Writes OUT/hole_report.txt. Usage: hole_report.py SRC SYMBOL_ADDRS MAP OUT LLVM_BIN (MAP = the matching build's)"""
+Writes OUT/hole_report.txt. Usage: hole_report.py SRC SYMBOL_ADDRS SPLAT_YAML OUT LLVM_BIN
+(SPLAT_YAML = config/cvs2.yaml, whose C subsegments say which TU holds an address)"""
 import bisect
 import collections
 import os
@@ -16,16 +17,15 @@ import sys
 
 INCLUDE_ASM = re.compile(r'INCLUDE_ASM\("[^"]+", *(\w+)\)')
 STUB = re.compile(r'^int (\w+)\(\) \{', re.M)
-TEXT = re.compile(r'^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*?([^/\s]+)\.c\.o$', re.M)
+SEGMENT = re.compile(r'^ +- \[0x([0-9A-Fa-f]+), (\w+)(?:, (\w+))?', re.M)
+START = re.compile(r'^    start: 0x([0-9A-Fa-f]+)\n    vram: 0x([0-9A-Fa-f]+)', re.M)
 
 
-def text_ranges(map_text):
-    """[(start, end, tu)] of the matching build's C objects."""
-    out = []
-    for start, size, tu in TEXT.findall(map_text):
-        if int(start, 16) and int(size, 16):
-            out.append((int(start, 16), int(start, 16) + int(size, 16), tu))
-    return sorted(out)
+def text_ranges(yaml):
+    """[(start, end, tu)] of the splat config's C subsegments; each ends where the next subsegment starts."""
+    start, vram = (int(v, 16) for v in START.search(yaml).groups())
+    rows = [(int(a, 16) - start + vram, kind, tu) for a, kind, tu in SEGMENT.findall(yaml) if int(a, 16) >= start]
+    return [(a, end, tu) for (a, kind, tu), (end, _, _) in zip(rows, rows[1:]) if kind == 'c']
 
 
 def owner(ranges, address):
@@ -60,7 +60,7 @@ def symbols(llvm, flag, paths):
 
 
 def main(argv):
-    src, symbol_path, map_path, out, llvm = argv
+    src, symbol_path, yaml_path, out, llvm = argv
     sources = {}
     for name in os.listdir(src):
         if name.endswith('.c'):
@@ -69,7 +69,7 @@ def main(argv):
     with open(symbol_path) as f:
         addresses = {m.group(1): int(m.group(2), 16)
                      for m in re.finditer(r'^(\w+)\s*=\s*0x([0-9A-Fa-f]+);.*type:func', f.read(), re.M)}
-    with open(map_path) as f:
+    with open(yaml_path) as f:
         ranges = text_ranges(f.read())
     with open(os.path.join(out, 'game_tus.txt')) as f:
         linked = set(f.read().split())

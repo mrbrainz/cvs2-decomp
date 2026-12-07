@@ -89,16 +89,17 @@ One command, from the repository root:
 ```bash
 python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
 ```
-1. Checks the setup and names what to install if anything is missing: the Python venv with splat
-   (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), the submodules
-   (`git submodule update --init`), the MW PS2 compiler in `tools/compilers/mwcps2-2.4-001213/` and wibo in
-   `tools/bin/` (NOTES.md "Compiler"), `brew install ninja pkg-config sdl3 mipsel-linux-gnu-binutils emscripten
-   wabt`, clang and make (Xcode command line tools), `bsdtar` (shipped with macOS) and, on macOS, tauri-cli for the
-   app. No PS2Recomp.
-2. Extracts the ISO into `disc/` with bsdtar (no mount needed). Before the 200 MB of data it checks the ELF:
-   SHA-256 (`ELF_SHA256` in the script) and SHA-1 from config/cvs2.yaml. Another disc or region stops here.
-3. `configure.py` (splat splits the ELF the first time) and `ninja`: the byte-identical matching build in `build/`,
-   ending with tools/check.py OK. The native build reads its objects, relocations and map.
+1. Checks the setup and names what to install if anything is missing: the newlib submodule (`git submodule update
+   --init port/third_party/newlib`), `brew install pkg-config sdl3 emscripten wabt`, clang and make (Xcode command
+   line tools), `bsdtar` (shipped with macOS) and, on macOS, tauri-cli for the app. No disc, MW compiler or splat:
+   which data words are pointers comes from config/guest_pointers.txt (P217).
+2. With `--iso`, checks the image's ELF: SHA-256 (`ELF_SHA256` in the script) and SHA-1 from config/cvs2.yaml. Another
+   disc or region stops here. Nothing is extracted.
+3. Only with `--matching` (decompilation work): extracts the ISO into `disc/`, then `configure.py` (splat) and `ninja`,
+   the byte-identical matching build in `build/`, ending with tools/check.py OK. This also needs the venv with splat
+   (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), all submodules, the MW PS2 compiler in
+   `tools/compilers/mwcps2-2.4-001213/`, wibo in `tools/bin/` (NOTES.md "Compiler") and `brew install ninja
+   mipsel-linux-gnu-binutils`.
 4. `make -C port bootslice-native` into `port/build/game/wasm` and `port/build/game/native`: every game TU as
    wasm32, translated to C by wasm2c and built for this host with SDL3.
 5. On macOS `make -C port app`: `build/app/CvS2.app`, the launcher with the game inside (docs/native-port.md
@@ -106,13 +107,12 @@ python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
 6. Prints how to play: open the app, or run `port/build/game/native/boot_slice --disc "your disc.iso"` (player
    mode, docs/native-port.md "Native player config and reports").
 
-Re-running the command (with or without `--iso`) keeps extracted files whose size matches, lets ninja skip what is
-built and skips the native game while it is newer than every file in src/, include/, config/, port/{shims,tools,
-game,include} and build/SLUS_202.46.map (`--rebuild` forces it). `--disc DIR` reads another extracted folder (linked
-as `disc/`, which the matching build reads) and `--out DIR` moves the native build. It refuses to rebuild while
-that game binary is running. `port/build/game` is separate from the developer builds in try/scratch.
+Re-running the command skips the native game while it is newer than every file in src/, include/, config/ and
+port/{shims,tools,game,include} (`--rebuild` forces it). `--disc DIR` gives `--matching` another extracted folder
+(linked as `disc/`) and `--out DIR` moves the native build. It refuses to rebuild while that game binary is running.
+`port/build/game` is separate from the developer builds in try/scratch.
 
-Verified 2026-12-06 (macOS arm64) from a fresh clone in a folder with a space in its name, with only the compiler,
+Verified 2026-12-06 (macOS arm64; what `--matching` does now) from a fresh clone in a folder with a space in its name, with only the compiler,
 wibo, the venv and the submodules added (no disc/, asm/, build/ or PS2Recomp): the ISO extracted 39 files, splat
 and ninja ended with check OK (about 2.5 min), the native game built in about 3 min and CvS2.app followed; a second
 run finished in 3 s. That binary passed `make -C port playertest` and the strict P68 comparison against

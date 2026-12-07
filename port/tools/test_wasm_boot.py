@@ -229,12 +229,21 @@ class GameTus(unittest.TestCase):
                          ['flcreatetexturefrommemory', 'pl00'])
 
 
+class LiveArgsHeader(unittest.TestCase):
+    def test_names_come_from_the_tracked_header(self):   # P217: not from port/build, which a fresh checkout lacks
+        self.assertNotIn('build', pathlib.Path(live_args.PLW_H).resolve().relative_to(
+            pathlib.Path(live_args.__file__).resolve().parents[2]).parts)
+        self.assertIn('at_shl_ck', live_args.header_functions())
+
+
 class HoleReport(unittest.TestCase):
     def test_every_kind(self):
         sources = {'game': 'INCLUDE_ASM("a/game", g_asm);\nstatic asm void g_body(void) {\n}\nvoid g_lost(void) {\n}\n',
                    'lib': 'INCLUDE_ASM("a/lib", l_asm);\nvoid l_c(void) {\n}\n'}
-        ranges = hole_report.text_ranges(' .text          0x00100000       0x30 build/src/game.c.o\n'
-                                         ' .text          0x00100030       0x10 build/src/lib.c.o\n')
+        ranges = hole_report.text_ranges('  - [0x0, bin, elf_header]\n    start: 0x80\n    vram: 0x100000\n'
+                                         '      - [0x80, c, game]  # 4 funcs\n      - [0xB0, c, lib]\n'
+                                         '      - [0xC0, data, game]\n')
+        self.assertEqual(ranges, [(0x100000, 0x100030, 'game'), (0x100030, 0x100040, 'lib')])
         addresses = {'g_body': 0x100010, 'g_lost': 0x100020, 'l_c': 0x100030, 'nowhere': 0x200000}
         rows = hole_report.classify(['g_asm', 'g_body', 'g_lost', 'l_asm', 'l_c', 'nowhere'], sources, {'game'},
                                     ranges, addresses)

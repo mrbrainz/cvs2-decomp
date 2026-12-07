@@ -141,7 +141,13 @@ in the image or disc folder (`port_elf_read`) and checks its SHA-256, then write
 checked the disc before that (P206); a harness run with a missing or changed `SLUS_202.46` stops with exit 2. Cost:
 under 2 ms of a 177 ms headless start to flip 1. What the executable still shares with the ELF is about 3 KB of
 tables and names written in our sources (newlib `two_over_pi` 792 and 264 bytes, pad and GS swizzle tables in the
-shims, short tables and strings in `src/`; runs of 24 bytes or more, for P218).
+shims, short tables and strings in `src/`; runs of 24 bytes or more).
+
+**Release check (P218).** `python3 port/tools/release_check.py PACKAGE... [--objects WASM_OUT]` opens packages (folders,
+zip, tar, PBP) and lists every run of 24 bytes or more that a file shares with the disc's files or the unpacked AFS02
+parts, by source file. Any run not in `--allow FILE` fails; there is no allow list until the user decides what may
+ship. `--no-disc` is the CI part: disc file names, PBP sections for disc data, and hashes of pieces of the data block
+(`port/tools/release_anchors.txt`). It cannot see data in a changed form (recoded or compressed another way).
 
 Written at start-up (`port_guest_image_init`):
 
@@ -162,7 +168,17 @@ The old data copies broke the memory-card auto load: with a save on the card the
 loads it as the recomp does (`BOOT_CARDS=tests/cards`: `Sys` equals today's recomp run except the two bytes below,
 including +0x4c = 1). The P70 capture was taken with empty cards, which the test now uses.
 
-Costs: the wasm build needs the matching build (`build/`) and `mipsel-linux-gnu-ld`; the module grew from 0.27 MB
+**No disc, matching build or MW compiler needed to build (P217, 2026-12-07).** `config/guest_pointers.txt` (352 KB,
+generated) lists the pointer words by address and target symbol, with the size and SHA-256 of the initialised bytes;
+no data words. 10,195 point at functions, 5,773 at the start of a data symbol, 659 into one. "Moved" is worked out in
+each build from what C and the shims define. `python3 port/tools/guest_image.py update` writes the list; `wasm_boot.sh`
+runs `check`, which compares it with the matching build where there is one and stops on a difference (after a rename
+in config/symbol_addrs.txt, for example). `hole_report.py` gets TU addresses from config/cvs2.yaml, and `live_args.py`
+reads include/plw.h: it used to read the copy in `port/build/hostinc`, and without that folder `dm` and `pl15` were
+rewritten differently. The relinked ELF is temporary; no build output holds it. The module still depends on the host:
+`hole_stubs.py` asks the host's libc which names exist.
+
+Costs: the module grew from 0.27 MB
 to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). With every game TU
 linked (P161) it is 5.4 MB and 666 stubs. The 64-bit P65 slice
 still uses `data_init.py`.

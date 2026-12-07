@@ -80,3 +80,9 @@ jobs:
 
       - name: Run Tests (no disc data required)
         run: ctest --test-dir port/build -C Release --output-on-failure
+
+      - name: Release check and pointer list (no disc data required)   # P217, P218
+        if: runner.os != 'Windows'
+        run: |
+          python3 port/tools/test_guest_image.py
+          python3 port/tools/test_release_check.py
