@@ -808,9 +808,40 @@ picture will be (P154).
 **Same wasm route as macOS; no `-m32` build.** One ILP32 program with one set of semantics (the adapters, the live
 argument rewrites and the parity evidence apply unchanged), wasm2c's output and runtime are portable C, and shims
 stay ordinary 64-bit code. An i686 build would be a second target to keep in parity, where a mismatched call
-signature is silent undefined behaviour instead of an adapter or a trap, and it needs 32-bit host libraries. Not
-built or tested on either system: `wasm_host.c` is POSIX (Linux directory listing goes through `/proc`,
-UNVERIFIED), and Windows needs its file and time calls rewritten.
+signature is silent undefined behaviour instead of an adapter or a trap, and it needs 32-bit host libraries.
+
+**Built on both (P103, 2026-12-07).** Same module and same `boot.c` as macOS; only the host is compiled per system.
+
+- **Linux x86-64**: `port/tools/wasm_native.sh MODULE.wasm OUT` with `NATIVE_CC=gcc` or `clang`, SDL3 from pkg-config
+  (Debian trixie has it). Take `wasm2c` from a wabt release: Debian's wabt package lacks two runtime `.inc` files.
+- **Windows x86-64** (10 1903 or later): the same script in Git Bash with `NATIVE_CC=clang`, which builds for the MSVC
+  target (the compiler and libraries of clang-cl) with lld. `SDL3_DIR` is an unpacked SDL3-devel-VC; `SDL3.dll` is
+  copied next to `boot_slice.exe`. `wasm_host_win.[ch]` supplies the POSIX calls (files, directory descriptors,
+  threads, clocks); settings and saves go to `%APPDATA%/cvs2`, as the launcher has it; `wasm_host.manifest` makes
+  paths UTF-8. Frame waits use a high-resolution timer, since `Sleep` wakes on the 15.6 ms tick. wabt's fault handler
+  is off there: it turns every access violation in the process into a trap, also those a graphics driver handles
+  itself. Ours (`wasm_host_wasm2c.c`) takes only the main thread's accesses to guest memory.
+- **GPU**: Vulkan on both, with SPIR-V made from the GLSL in `port_hal_shaders.h` (`port/tools/hal_spirv.py`; tracked,
+  so a build needs no shader compiler; CI checks it is current). There is no DXIL, so D3D12 is not used. Without
+  Vulkan the game falls back to the CPU raster.
+
+| P68 script, 2,600 flips, against macOS arm64 | State hashes | Sound PCM | Title frame, 3 fight frames |
+|---|---|---|---|
+| Linux x86-64 GCC, CPU raster | equal | equal | equal |
+| Linux x86-64 Clang, CPU raster | equal | equal | equal |
+| Linux x86-64 GCC, Vulkan (Mesa lavapipe, software) | equal | equal | equal |
+
+These ran in a Debian container under Rosetta on the Mac, not on an x86-64 processor. RAM dumps differ only in clock
+bytes (0x1DA981-0x1DA98B) when the disc path is the same; another path length moves heap pointers. `test_wasm_native.py`
+and `test_texpack.py` pass there too.
+
+At 2X with a texture pack (P198's path, the test fixture pack) the Vulkan target differs slightly from Metal's: title
+at most 4 of 255 levels; fight flip 1800 has 7 of 1,146,880 pixels more than 8 levels off, single pixels (edge coverage,
+UNVERIFIED). Above 1X the shaders use plain float maths, not the exact path (P143).
+
+**Not verified**: nothing has run on Windows (the MSVC-target build is in `port-ci.yml`, not yet run; a MinGW build of
+everything links), and no real x86-64 machine has been tried: sound, pads, window, a hardware Vulkan driver and speed
+are open on P103.
 
 ### Native sound (P155, 2026-12-04)
 
