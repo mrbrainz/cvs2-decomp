@@ -129,6 +129,7 @@ void psp_gu_2d_set_wrap(int clamp_u, int clamp_v);
 void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm, int dirty,
                         int pal_slot, const uint32_t *src_clut, int ncolors, int pal_dirty);
 void psp_gu_2d_unbind_tex(void);
+void psp_gu_2d_bind_raw(const void *t4_pix, int w, int h, const uint32_t *ge_clut16); /* linear T4 in memory, read in place */
 
 /* REGION_CLAMP UV helper (P167): computes 0-bleed UVs for a sub-tile */
 void psp_gu_2d_region_clamp_uv(int u0, int v0, int tile_w, int tile_h, int linear,
@@ -138,6 +139,8 @@ void psp_gu_2d_region_clamp_uv(int u0, int v0, int tile_w, int tile_h, int linea
 void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr);
 void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr);
 void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri);
+/* Corners 0 1 / 2 3 in 12.4 virtual pixels, depth buffer z, GE colour */
+void psp_gu_2d_quad(const int x[4], const int y[4], float z, float u0, float v0, float u1, float v1, uint32_t abgr);
 void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile);
 
 /* Flush any batched vertices immediately */

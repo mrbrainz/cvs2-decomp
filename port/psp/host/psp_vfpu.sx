@@ -218,6 +218,27 @@ vfpu_vec_apply_mat:
     nop
     .end vfpu_vec_apply_mat
 
+/* void vfpu_points(float (*out)[4], const void *src, const float m[16], const unsigned stride_n[2])
+ * out[i] = (x, y, z, 1) * m for n > 0 points, stride bytes apart. out is 16-byte aligned. */
+    .globl vfpu_points
+    .ent vfpu_points
+vfpu_points:
+    LOADM   $a2
+    lw      $v0, 0($a3)
+    lw      $v1, 4($a3)
+1:  lv.s    S100, 0($a1)
+    lv.s    S101, 4($a1)
+    lv.s    S102, 8($a1)
+    vhtfm4.q C110, M000, C100
+    addiu   $v1, $v1, -1
+    addu    $a1, $a1, $v0
+    sv.q    C110, 0($a0)
+    bnez    $v1, 1b
+    addiu   $a0, $a0, 16
+    jr      $ra
+    nop
+    .end vfpu_points
+
 /* void vfpu_vec_apply_mat33(float out[3], const float v[3], const float m[16])
  * out = v * m[3x3]. Aliasing-safe. */
     .globl vfpu_vec_apply_mat33

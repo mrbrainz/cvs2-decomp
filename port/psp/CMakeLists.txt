@@ -56,6 +56,7 @@ add_custom_command(
           "${PSP_DIR}/host/libc_o32.c"
           "${PSP_DIR}/host/psp_stubs.c"
           "${PSP_DIR}/host/psp_clay.c"
+          "${PSP_DIR}/host/psp_ss.c"
           "${PSP_DIR}/host/psp_memprofile.c"
           "${PSP_DIR}/host/psp_memprofile.h"
           "${PSP_DIR}/host/psp_mem.c"
