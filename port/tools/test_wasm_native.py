@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
 """Tests for the native host of the translated wasm module (wasm_host*.c, wasm_native.sh): a synthetic module is
 built with the boot slice's link flags and run under node and natively. Needs emcc and node; a translator that is
-not installed is skipped. No disc data."""
+not installed is skipped. No disc data.
+
+WASM_TEST_MODULE=DIR keeps the synthetic module in DIR, or uses the one already there: the Windows CI job runs the one
+the Linux job built (P103), so it needs no emcc."""
 import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 here = pathlib.Path(__file__).resolve().parent
 W2C2 = pathlib.Path(os.environ.get('W2C2', here.parent.parent / 'tools' / 'compilers' / 'w2c2'))
+
+MODULE = os.environ.get('WASM_TEST_MODULE')
+WINDOWS = sys.platform == 'win32'
+EXE = 'boot_slice.exe' if WINDOWS else 'boot_slice'
 
 GUEST = r'''
 #include <dirent.h>
@@ -105,31 +113,41 @@ def tools():
     return found
 
 
-@unittest.skipUnless(shutil.which('emcc') and shutil.which('node') and tools(), 'needs emcc, node and a translator')
+def built():
+    return bool(MODULE) and pathlib.Path(MODULE, 'boot_slice.wasm').is_file()
+
+
+@unittest.skipUnless((built() or shutil.which('emcc')) and shutil.which('node') and tools(), 'needs emcc, node and a translator')
 class Native(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = pathlib.Path(cls.tmp.name)
-        (cls.dir / 'guest.c').write_text(GUEST)
-        subprocess.run(['emcc', '-O1', 'guest.c', '-o', 'boot_slice.js', '-sENVIRONMENT=node', '-sALLOW_MEMORY_GROWTH=1',
-                        '-sSTACK_OVERFLOW_CHECK=2', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
-                        '--pre-js', str(here / 'wasm_env.js'),
-                        '--js-library', str(here / 'wasm_sleep.js'), '-sEXPORTED_RUNTIME_METHODS=ENV'], cwd=cls.dir, check=True)
-        for t in tools():
-            subprocess.run([str(here / 'wasm_native.sh'), str(cls.dir / 'boot_slice.wasm'), str(cls.dir / t), t], check=True)
+        cls.module = pathlib.Path(MODULE).resolve() if MODULE else cls.dir
+        if not built():
+            cls.module.mkdir(parents=True, exist_ok=True)
+            (cls.module / 'guest.c').write_text(GUEST)
+            subprocess.run(['emcc', '-O1', 'guest.c', '-o', 'boot_slice.js', '-sENVIRONMENT=node', '-sALLOW_MEMORY_GROWTH=1',
+                            '-sSTACK_OVERFLOW_CHECK=2', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
+                            '--pre-js', str(here / 'wasm_env.js'),
+                            '--js-library', str(here / 'wasm_sleep.js'), '-sEXPORTED_RUNTIME_METHODS=ENV'], cwd=cls.module, check=True)
+        for t in tools():   # bash from the PATH: on Windows a bare "bash" can be WSL's
+            subprocess.run([shutil.which('bash'), (here / 'wasm_native.sh').as_posix(), (cls.module / 'boot_slice.wasm').as_posix(),
+                            (cls.dir / t).as_posix(), t], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def run_guest(self, command, *args, **env):
+        if not WINDOWS:   # the Windows C runtime does not know zone names
+            env['TZ'] = 'Asia/Kolkata'
         with tempfile.TemporaryDirectory() as cwd:
             return subprocess.run([*command, *args], cwd=cwd, capture_output=True, text=True,
-                                  env=dict(os.environ, PORT_X='seen', TZ='Asia/Kolkata', **env), stdin=subprocess.DEVNULL)
+                                  env=dict(os.environ, PORT_X='seen', **env), stdin=subprocess.DEVNULL)
 
     def node(self):
-        return ['node', str(self.dir / 'boot_slice.js')]
+        return ['node', str(self.module / 'boot_slice.js')]
 
     def test_same_behaviour_and_memory_as_node(self):
         dump = self.dir / 'node.mem'
@@ -141,7 +159,7 @@ class Native(unittest.TestCase):
                 other = self.dir / ('%s.mem' % t)
                 # same length of path, which lives in guest memory
                 other = other.with_name(('%s.mem' % t).rjust(len(dump.name), '_')[-len(dump.name):])
-                got = self.run_guest([str(self.dir / t / 'boot_slice')], 'one', PORT_BOOT_MEMDUMP=str(other))
+                got = self.run_guest([str(self.dir / t / EXE)], 'one', PORT_BOOT_MEMDUMP=str(other))
                 self.assertEqual((got.returncode, got.stdout), (0, want.stdout), got.stderr)
                 self.assertEqual(other.stat().st_size, dump.stat().st_size)
 
@@ -150,18 +168,19 @@ class Native(unittest.TestCase):
             return dict(l.split()[1:] for l in r.stdout.splitlines() if l.startswith('fp '))
         for t in tools():
             with self.subTest(t):
-                exe = [str(self.dir / t / 'boot_slice')]
+                exe = [str(self.dir / t / EXE)]
                 self.assertEqual(fp(self.run_guest(exe)), NEAREST)
 
+    @unittest.skipIf(WINDOWS, 'no resource module')
     def test_sleep_blocks_without_using_the_processor(self):
         import resource
-        for command in [self.node(), *([str(self.dir / t / 'boot_slice')] for t in tools())]:
+        for command in [self.node(), *([str(self.dir / t / EXE)] for t in tools())]:
             with self.subTest(command[0]):
                 r = self.run_guest(command, 'one')
                 self.assertIn('slept 1\n', r.stdout)
         for t in tools():  # natively the 200 ms sleep must not show up as processor time
             before = resource.getrusage(resource.RUSAGE_CHILDREN)
-            self.run_guest([str(self.dir / t / 'boot_slice')], 'one')
+            self.run_guest([str(self.dir / t / EXE)], 'one')
             after = resource.getrusage(resource.RUSAGE_CHILDREN)
             self.assertLess(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 0.15)
 
@@ -171,7 +190,7 @@ class Native(unittest.TestCase):
         for t in tools():
             with self.subTest(t), tempfile.TemporaryDirectory() as out:
                 pcm = pathlib.Path(out) / 'a.pcm'
-                r = self.run_guest([str(self.dir / t / 'boot_slice')], 'snd', PORT_HEADLESS='1', PORT_SND_PCM_OUT=str(pcm))
+                r = self.run_guest([str(self.dir / t / EXE)], 'snd', PORT_HEADLESS='1', PORT_SND_PCM_OUT=str(pcm))
                 self.assertIn('snd -1\n', r.stdout)
                 self.assertEqual(pcm.read_bytes(), bytes.fromhex('0100ffff0200feff0300fdffff7f0080'))
 
@@ -181,10 +200,10 @@ class Native(unittest.TestCase):
         # answer and that all 16 bytes were written are checked.
         untouched = 'pad -1' + ' ee' * 16 + '\n'
         self.assertIn(untouched, self.run_guest(self.node(), 'pad').stdout)
-        sdl = subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0
+        sdl = bool(os.environ.get('SDL3_DIR')) or subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0
         for t in tools():
             with self.subTest(t):
-                exe = [str(self.dir / t / 'boot_slice')]
+                exe = [str(self.dir / t / EXE)]
                 self.assertIn(untouched, self.run_guest(exe, 'pad', PORT_HEADLESS='1').stdout)
                 r = self.run_guest(exe, 'pad', PORT_HEADLESS='0', PORT_INPUT='keyboard')
                 if not sdl:
@@ -198,14 +217,14 @@ class Native(unittest.TestCase):
     def test_bad_indirect_call_traps(self):
         for t in tools():
             with self.subTest(t):
-                r = self.run_guest([str(self.dir / t / 'boot_slice')], 'trap')
+                r = self.run_guest([str(self.dir / t / EXE)], 'trap')
                 self.assertEqual(r.returncode, 134, r.stderr)
                 self.assertIn('[host] wasm trap', r.stderr)
 
     def test_wasm2c_traps_a_wild_read(self):
         if 'wasm2c' not in tools():
             self.skipTest('wasm2c not installed')
-        r = self.run_guest([str(self.dir / 'wasm2c' / 'boot_slice')], 'wild')
+        r = self.run_guest([str(self.dir / 'wasm2c' / EXE)], 'wild')
         self.assertEqual(r.returncode, 134, r.stderr)
 
 

@@ -86,3 +86,100 @@ jobs:
         run: |
           python3 port/tools/test_guest_image.py
           python3 port/tools/test_release_check.py
+          python3 port/tools/hal_spirv.py --check   # P103: SPIR-V made from the current GLSL
+
+  # P103: the native game itself (docs/native-port.md "Linux and Windows"). No disc and no disc data: the module is
+  # compiled from src/ and port/ (P216, P217), and the runs here stop before they would need the disc. The module goes
+  # to the Windows job as an artifact kept for one day.
+  game-linux:
+    name: Game (Linux x86-64, GCC and Clang)
+    runs-on: ubuntu-latest
+    container: debian:trixie   # has SDL3
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      SDL_VIDEO_DRIVER: dummy
+      SDL_AUDIO_DRIVER: dummy
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates clang curl gcc git libc6-dev libsdl3-dev make pkg-config python3 tzdata xz-utils
+      - uses: actions/checkout@v4
+      - name: newlib submodule, Emscripten and wabt
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git submodule update --init --depth 1 port/third_party/newlib
+          git clone -q --depth 1 --branch "$EMSDK" https://github.com/emscripten-core/emsdk.git /opt/emsdk
+          /opt/emsdk/emsdk install "$EMSDK"
+          /opt/emsdk/emsdk activate "$EMSDK"
+          curl -fsSL -o /tmp/wabt.tgz "https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42-linux-x64.tar.gz"
+          echo "84895407a6bbb80e918f33b16b2fb2206021c150b6bc9ff6f761263a745ab131  /tmp/wabt.tgz" | sha256sum -c
+          mkdir -p /opt/wabt && tar -xzf /tmp/wabt.tgz -C /opt/wabt --strip-components=1
+          echo "/opt/wabt/bin" >> "$GITHUB_PATH"
+          echo "/opt/emsdk" >> "$GITHUB_PATH"
+          echo "/opt/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+          dirname "$(ls /opt/emsdk/node/*/bin/node)" >> "$GITHUB_PATH"
+          echo "EM_CONFIG=/opt/emsdk/.emscripten" >> "$GITHUB_ENV"
+        env:
+          EMSDK: "7.0.0"
+      - name: Host layer test
+        run: WASM_TEST_MODULE="$PWD/ci/test" python3 port/tools/test_wasm_native.py
+      - name: wasm32 module
+        run: make -s -C port bootslice-wasm WASM_BOOT="$PWD/ci/wasm" 2>&1 | grep -v 'prototype-less function'
+      - name: Game with GCC and Clang
+        run: |
+          for cc in gcc clang; do
+            NATIVE_CC=$cc port/tools/wasm_native.sh ci/wasm/boot_slice.wasm ci/$cc
+            ci/$cc/boot_slice --help | grep -q Usage
+            rc=0; PORT_NO_DIALOG=1 PORT_SAVE_DIR="$PWD/ci/save" ci/$cc/boot_slice --disc ci/none.iso 2> ci/out.txt || rc=$?
+            test $rc = 2 && grep 'No disc found' ci/out.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: module
+          retention-days: 1
+          path: |
+            ci/wasm/boot_slice.wasm
+            ci/test/boot_slice.wasm
+            ci/test/boot_slice.js
+
+  game-windows:
+    name: Game (Windows x86-64, clang for the MSVC target)
+    needs: game-linux
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      NATIVE_CC: clang
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: module
+          path: ci
+      - name: wabt and SDL3
+        run: |
+          curl -fsSL -o ci/wabt.tgz "https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42-windows-x64.tar.gz"
+          echo "62f1eb2b51aa57cf0f0b8ba333bf2c72a049930aa9c5de01dcad271c4fe48c88  ci/wabt.tgz" | sha256sum -c
+          mkdir -p ci/wabt && tar -xzf ci/wabt.tgz -C ci/wabt --strip-components=1
+          curl -fsSL -o ci/sdl.zip "https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-devel-3.4.20-VC.zip"
+          echo "1ec3009655ee37b1f73e52b3b120acc5afd8abaf9532f3303b1bf1dfe91b5969  ci/sdl.zip" | sha256sum -c
+          unzip -q ci/sdl.zip -d ci
+          cygpath -w "$PWD/ci/wabt/bin" >> "$GITHUB_PATH"
+          echo "SDL3_DIR=$(cygpath -m "$PWD/ci/SDL3-3.4.20")" >> "$GITHUB_ENV"
+      - name: Host layer test
+        run: WASM_TEST_MODULE="$(cygpath -m "$PWD/ci/test")" python port/tools/test_wasm_native.py
+      - name: Game
+        run: |
+          port/tools/wasm_native.sh ci/wasm/boot_slice.wasm ci/win
+          ci/win/boot_slice.exe --help | grep -q Usage
+          rc=0; PORT_NO_DIALOG=1 PORT_SAVE_DIR=ci/save ci/win/boot_slice.exe --disc ci/none.iso 2> ci/out.txt || rc=$?
+          test $rc = 2 && grep 'No disc found' ci/out.txt
