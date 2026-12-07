@@ -456,7 +456,7 @@
     "order": 24,
     "phase": "Q11",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P165",
      "P199"
@@ -471,7 +471,7 @@
     "title": "Native game applies HD texture packs",
     "description": "The native player reads only gameplay plugins (port/shims/host_gameplay.c); texture packs (P113/P114/P144 format) were read only by the recomp player (texpack.cpp, removed in P202), so the launcher marks them 'not applied by the native game yet'. The pack only shows above 1x, so this follows P199's render scale (user 2026-12-05). The pack loader and PNG reader are rewritten in the native host as C from the recomp's (git show d4da66e3, see read refs). Bring them to the native program: read the enabled texture-pack plugin from <save dir>/plugins.json with the same rules (one active, first by id); its textures replace the game's at upload by the pack's keys, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use). Then the launcher drops the 'not applied' note for texture packs. Split from P154 on 2026-12-05; render scale and filters moved to P199 (game settings). P201 (2026-12-06): tools/hd_pack_index.py and hd_test_pack.py name the recomp's tile hash and scale2x (texpack.cpp, gs_gpu.cpp): point them at the native copy; test_plugins.cpp and test_texpack.cpp move with the loader.",
     "done_when": "With the launcher, enabling the HD texture pack at 4X in Options > VIDEO (P199) draws its textures in menus and the st00 fight of the native game, with no frame late by more than one period from pack decodes; a refused or second pack is logged and skipped as in docs/plugins.md; make -C port test, paritytest (plugins off) and launchertest pass.",
-    "note": "2026-12-06 (P203): recomp paths point at d4da66e3.",
+    "note": "2026-12-06 (P203): recomp paths point at d4da66e3. 2026-12-07: built (92d122e1): port/tools/wasm_host_texpack.c, docs/plugins.md \"Texture packs\". HD pack drawn in menus and the st00 fight at 4X (headless frames); frame times with and without it do not differ; at 1X a pack does nothing. test, launchertest, paritytest, parityfight, savetest, videotest pass. Open: the user's check in the app.",
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
    {
