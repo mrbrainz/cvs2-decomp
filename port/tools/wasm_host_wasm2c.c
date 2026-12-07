@@ -79,4 +79,5 @@ void w2c_env_port_hal_host_texture_update(struct w2c_env *i, u32 t, u32 p) { (vo
 void w2c_env_port_hal_host_texture_destroy(struct w2c_env *i, u32 t) { (void)i; nh_hal_texture_destroy(t); }
 void w2c_env_port_hal_host_begin_frame(struct w2c_env *i, u32 c, u32 r) { (void)i; nh_hal_begin_frame((int32_t)c, r); }
 void w2c_env_port_hal_host_draw(struct w2c_env *i, u32 pr, u32 st, u32 v, u32 n) { (void)i; nh_hal_draw((int32_t)pr, st, v, n); }
+u32 w2c_env_port_hal_host_video(struct w2c_env *i, u32 op, u32 v) { (void)i; return (u32)nh_hal_video((int32_t)op, (int32_t)v); }
 void w2c_env_port_hal_host_end_frame(struct w2c_env *i, u32 o, u32 w, u32 h) { (void)i; nh_hal_end_frame(o, w, h); }

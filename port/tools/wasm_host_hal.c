@@ -51,12 +51,43 @@ static void hs_frame(double end_ms) {
 #define HS_T0 (void)0
 #endif
 
+uint32_t *nh_gpu_last_frame(int *w, int *h);
 static void *at(uint32_t off, uint64_t bytes) {
     if (!off) return NULL;
     if ((uint64_t)off + bytes > nh_mem_size()) { fprintf(stderr, "[hal-host] offset %#x + %llu outside memory\n", off, (unsigned long long)bytes); abort(); }
     return nh_mem() + off;
 }
 
+/* P199: the Options VIDEO settings (port/shims/host_options.c). A change waits for the next begin_frame, as the target
+   can only be remade between frames. A target the module itself scales (PORT_GPU_SCALE) is left alone. */
+static int vid[3] = { 1, 0, 0 }, vid_ok, vid_dirty;
+static const char *vid_from[2] = { "default", "default" };
+#ifdef PORT_HAVE_SDL3_GPU
+static void video_apply(void) {
+    static const char *const f[] = { "native", "nearest", "bilinear", "scale2x", "scale4x" };
+    int n = vid[0] == 6 ? port_hal_sdl3_fit_scale() : vid[0];
+    vid_dirty = 0;
+    if (!port_hal_sdl3_set_video(n, vid[1], vid[2])) { fprintf(stderr, "[video] render scale %dx not applied\n", n); return; }
+    fprintf(stderr, "[video] render scale %dx%s (%s), textures sprite=%s,poly=%s (%s)\n", n, vid[0] == 6 ? " fit" : "", vid_from[0],
+            f[vid[1]], f[vid[2]], vid_from[1]);
+}
+#endif
+int32_t nh_hal_video(int32_t op, int32_t value) {
+    int fit = 1;
+    if (!vid_ok) { nh_video_load(vid, vid_from); vid_ok = 1; }
+    if (op) {
+        const int v[3] = { value & 0xFF, value >> 8 & 0xFF, value >> 16 & 0xFF };
+        if (v[0] < 1 || v[0] > 6 || v[1] > 4 || v[2] > 4) return 0;
+        if (memcmp(v, vid, sizeof v)) { memcpy(vid, v, sizeof v); vid_from[0] = vid_from[1] = "Options"; vid_dirty = 1; }
+        if (op == 2) nh_video_store(vid);
+    }
+#ifdef PORT_HAVE_SDL3_GPU
+    fit = port_hal_sdl3_fit_scale();
+#endif
+    return vid[0] | vid[1] << 8 | vid[2] << 16 | fit << 24;
+}
+
+static int vid_own;
 uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t headless) {
     PortHalTargetDesc d = { w, h, scale, scale_y, headless != 0, "Capcom vs. SNK 2 (native)" };
     if (gpu) return 1;
@@ -64,6 +95,9 @@ uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t
     if (!gpu) { fprintf(stderr, "[hal-host] no GPU backend in this executable\n"); return 0; }
     if (!gpu->create(&d)) { gpu = NULL; return 0; }
     windowed = !headless;
+    vid_own = scale == 1.0f && (scale_y == 0.0f || scale_y == 1.0f);
+    nh_hal_video(0, 0);
+    vid_dirty = 1;
     fprintf(stderr, "[hal-host] %s (%s) %dx%d scale %.2f%s\n", gpu->name, gpu->driver(), w, h, scale, headless ? " headless" : "");
     return 1;
 }
@@ -93,6 +127,9 @@ void nh_hal_texture_update(uint32_t handle, uint32_t rgba) {
 void nh_hal_texture_destroy(uint32_t handle) { if (gpu) gpu->texture_destroy(handle); }
 void nh_hal_begin_frame(int32_t clear, uint32_t rgba) {
     if (getenv("PORT_HAL_TRACE_ALL")) fprintf(stderr, "[hal-host] begin_frame clear %d\n", clear);
+#ifdef PORT_HAVE_SDL3_GPU
+    if (gpu && vid_own && vid_dirty) video_apply();
+#endif
     if (gpu) gpu->begin_frame(clear != 0, rgba);
 }
 void nh_hal_draw(int32_t prim, uint32_t st, uint32_t v, uint32_t count) {
@@ -130,6 +167,31 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
 #ifdef PORT_HAVE_SDL3_GPU
         if (hs_t0) hs_frame(HS_MS);
 #endif
+    }
+    {   /* P199 PORT_HAL_SHOTS=frame,...: the target at its render scale as hal_<frame>.ppm (PORT_BOOT_SHOTS are 640x448) */
+        static const char *shots;
+        static uint32_t done;
+        char key[16];
+        uint32_t f = nh_current_frame();
+        if (!shots) { const char *e = getenv("PORT_HAL_SHOTS"); shots = e ? e : ""; }
+        snprintf(key, sizeof key, "%u", f);
+        for (const char *p = *shots && f && f != done ? shots : NULL; p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) {
+            size_t n = strlen(key);
+            uint32_t *px;
+            int sw, sh;
+            char name[32];
+            FILE *o;
+            if (strncmp(p, key, n) || (p[n] && p[n] != ',')) continue;
+            done = f;
+            snprintf(name, sizeof name, "hal_%u.ppm", f);
+            if ((px = nh_gpu_last_frame(&sw, &sh)) && (o = fopen(name, "wb"))) {
+                fprintf(o, "P6\n%d %d\n255\n", sw, sh);
+                for (int i = 0; i < sw * sh; i++) fwrite(&px[i], 1, 3, o);
+                fclose(o);
+            }
+            free(px);
+            break;
+        }
     }
     if (pw) memcpy(at(pw, 4), &w, 4);
     if (ph) memcpy(at(ph, 4), &h, 4);

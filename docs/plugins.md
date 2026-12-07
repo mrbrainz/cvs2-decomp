@@ -1,6 +1,6 @@
 # Plugins: format, install location, enabled list (P141)
 
-Plugins are add-ons that change how the port looks or plays: the 4K upscale (P141), the 4K sprite and texture
+Plugins are add-ons that change how the port looks or plays: the 4K sprite and texture
 pack (P114) and gameplay packs such as a PRO pack. The vanilla port (no plugins) is the P68 parity reference;
 plugins do not have to keep the P68 hashes (user, 2026-11-27).
 
@@ -18,7 +18,7 @@ texture upload, file open / VFS overlay, HLE override, input) for built-in plugi
 | Path | What |
 |---|---|
 | `<save dir>/plugins/<id>/plugin.json` | an installed plugin; `<save dir>` is the P90 save path (`port_save_dir()`: SDL preference dir, `PORT_SAVE_DIR`, or portable `save/`), on macOS `~/Library/Application Support/cvs2/` |
-| `<save dir>/plugins.json` | which installed plugins are on: `{"format": 1, "enabled": ["cvs2-4k-upscale"]}` |
+| `<save dir>/plugins.json` | which installed plugins are on: `{"format": 1, "enabled": ["my-plugin"]}` |
 | `CVS2_PLUGIN_DIR=<dir>` | searched instead of `<save dir>/plugins` (dev folders) |
 
 The folder name must equal the manifest `id`. An enabled id that is not installed, a refused manifest or a broken
@@ -32,33 +32,35 @@ The folder name must equal the manifest `id`. An enabled id that is not installe
 | `game` | string | must be `SLUS-20246` |
 | `id` | string | lower-case letters, digits, `- _ .`; equals the folder name |
 | `name`, `version` | string | shown by the launcher and in game.log |
-| `kind` | string | `render` (P141), `texture-pack` (P114), `gameplay` (P147, native port only) |
+| `kind` | string | `texture-pack` (P114), `gameplay` (P147, native port only); `render` (P141) is retired (P199) |
 | `min_engine` | number | plugin engine API it needs (this build: 1) |
 | `description`, `author`, `url`, `conflicts` | optional | for the launcher (`url`: the author's page; `conflicts`: list of ids) |
-| `render` | object | `kind: render` only, see below |
 
-At most one render plugin is active: when several are enabled the first by id applies and the others are logged as
-not used. `texture-pack` manifests load as in P114 below. `gameplay` plugins run in the native source port only
-(user, 2026-12-03).
+`texture-pack` manifests load as in P114 below. `gameplay` plugins run in the native source port only (user,
+2026-12-03).
 
-**Status (P202, 2026-12-06).** The recomp player that applied render plugins and texture packs was removed. The
-native game applies gameplay plugins (P188); texture packs come to it in P198, and render scale and filters become
-settings in the game's Options in P199, which retires the render kind. The render and texture-pack text below is the
-recomp's behaviour, kept as the spec those tickets follow (the recomp's sources: commit d4da66e3).
+**Status (P199, 2026-12-07).** The native game applies gameplay plugins (P188); texture packs come to it in P198 (the
+texture-pack text below is the removed recomp's behaviour, kept as that ticket's spec; its sources: commit d4da66e3).
+The `render` kind is retired: the player and the launcher refuse it with "render plugins are retired: set VIDEO in the
+game's Options".
 
-### render
+### Render scale and texture filters (settings, not a plugin)
 
-| Field | Values | Effect |
+Set in the game under Options, VIDEO (docs/native-port.md "VIDEO options"); kept in game.ini.
+
+| game.ini key | Values | Effect |
 |---|---|---|
-| `render_scale` | `1`-`5`, `fit` (default) | GS GPU backend render scale (P143); `fit` = smallest whole multiple of 448 lines covering the window's display, shrunk to fit (3x on 1080 lines, 5x on 2160) |
-| `texture_filter` | object `{ "sprite": mode, "poly": mode }` | per draw class: `sprite` = 2D draws: GS sprites (PRIM 6), UV-addressed (FST) triangles and STQ triangles with one q on all three vertices (the fighters are STQ triangle strips at constant q; HUD, menus, flat backdrop layers); `poly` = perspective triangles (3D stage geometry) |
+| `render_scale` | `auto` (= 1, default), `1`-`5`, `fit` | the picture is drawn at that multiple of 640x448; `fit` = smallest whole multiple of 448 lines covering the window's display (3x on 1080 lines, 5x on 2160), shrunk to fit |
+| `texture_filter` | `sprite=MODE,poly=MODE` | `sprite`: 2D draws (sprites, and triangle batches whose triangles each have one q: fighters, HUD, menus, flat layers); `poly`: the other triangles (3D stage geometry) |
 
-Modes: `native` (the game's own GS filter, default), `nearest`, `bilinear` (GS bilinear, four samples),
-`scale2x` / `scale4x` (the decoded texture is upscaled with Scale2x once or twice when it is decoded, then sampled
-nearest per sub-texel). Textures are decoded per CLUT (the cache key includes the palette contents), so palette
-swaps stay live, and Scale2x only copies existing texel values, so palette colours and alpha tests are exact.
-Upscaled textures are capped at 2048 x 2048 texels (16 MiB); larger ones get fewer passes. The shipped 4K plugin uses 2D `nearest` (user choice: `bilinear` smears sprites and leaves gaps at the edges of
-the 16 x 16 sprite cells), 3D `bilinear`.
+Modes: `native` (the game's own filter, default), `nearest`, `bilinear`, `scale2x` / `scale4x` (the texture upscaled
+with Scale2x once or twice, then sampled nearest; at 1x the same as `nearest`). Textures are cached per palette, so
+palette swaps stay live, and Scale2x only copies existing texel values, so colours and alpha tests are exact. Upscaled
+textures are capped at 2048 x 2048 texels; larger ones get fewer passes. 4K CRISP is `fit`, sprite `nearest`, poly
+`bilinear` (user choice: bilinear smears the fighters).
+
+`--render-scale` (or `PORT_RENDER_SCALE`) sets the scale for one run and `CVS2_GS_TEXFILTER=sprite=MODE,poly=MODE` the
+filters; both win over game.ini at start.
 
 ## Gameplay plugins (P147, P188)
 
@@ -171,11 +173,6 @@ At most one texture pack is active (first enabled by id). The player passes its 
 `CVS2_TEXPACK=assets/hd/pack` directly (player or probe) loads a dev folder, which needs the same `plugin.json`.
 
 
-
-The effective render scale is `--render-scale` for this run, else game.ini `render_scale` above 1, else the active
-render plugin's, else 1. game.ini writes `auto` for 1. `--plugins off` runs once without plugins; `--plugins list`
-prints installed plugins with their state and refusal reasons, then exits. `CVS2_GS_TEXFILTER` (for example
-`sprite=scale4x,poly=bilinear`) set in the environment wins over the plugin's filters.
 
 Tests: the launcher's `make -C port launchertest` and the native `test_host_plugin`, `test_host_wasm` (generated
 fixtures); the recomp's own plugin and texture-pack tests went with it (P202).

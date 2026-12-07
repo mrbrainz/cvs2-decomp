@@ -1079,7 +1079,7 @@ only: the render target, its readback, headless frames and the state trace come 
 unchanged. Key-downs reach the toggle from the host's event loop (wasm_host_hal.c); Enter is Start, so Alt+Enter is not
 a toggle; Escape still quits (host_pad_sdl.c). The window size and fullscreen state are saved by an atexit handler in
 player mode (quit, window close, frame limit; not after a crash signal or freeze). Deinterlace is dropped (native stays
-448 progressive); render scale and texture filters are the game's Options (P199). The window opens at
+448 progressive); render scale and texture filters are the game's Options ("VIDEO options" below). The window opens at
 `[video] window ...` in the log, naming every setting.
 
 Fullscreen at start goes through the same switch as F11, from the windowed size (fixed 2026-12-06, found in the user's
@@ -1116,8 +1116,8 @@ The launcher window has three parts:
   escape the folder are refused.
   - Each mod can be turned on or off (writes `plugins.json`, sorted) or removed (folder deleted after a dialog).
   - The list shows refusals and conflicts both ways. When two gameplay mods are on, it notes that only the first
-    by id applies. Render and texture-pack mods install but are marked "not applied by the native game yet":
-    the native player reads only gameplay plugins; render plugins and texture packs are P198.
+    by id applies. Texture packs install but are marked "not applied by the native game yet" (P198);
+    render plugins are refused (P199: they are the game's VIDEO options).
 - **Play.** Runs `cvs2-game --play` with the `PORT_*` environment cleared (except `PORT_SAVE_DIR`) and
   `PORT_NO_DIALOG=1`, in the game.ini folder, logging to `<save>/last-run.log`. The launcher hides while the game
   runs. When the game exits, the launcher comes back with any new report (crash or freeze kind, a Show report
@@ -1127,17 +1127,37 @@ Folders follow the player: game.ini in `PORT_SAVE_DIR` or the per-user folder; p
 save dir (game.ini `save=`, else the same folder). Tests: `make -C port launchertest` covers game.ini editing, disc
 checks, import from a folder and zips, refusals, unsafe zips, enable, disable, replace, remove and conflicts on
 generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too. Not covered
-yet: render plugins and texture packs in the native game (P198).
+yet: texture packs in the native game (P198).
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
 Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
 - **Storage.** The game still builds and checks its own images (`make_savedata`, `anal_vms_image`, src/vms.c). The bup/Vms calls are answered from plain files in `port_save_dir()` (per-user folder; `PORT_SAVE_DIR` overrides): system.sav (0x13A0: options, records, unlocks, colour and groove edits), replay0-9.sav, network.sav, written as `.tmp` then renamed. One save location; the second PS2 slot reads as absent.
 - **Boot and autosave.** `auto_load` loads system.sav, or writes a fresh one, in one frame with no window. `AutoSave` writes at once and is always on. Unlock notices still show.
-- **Options.** Entry 4 draws RESET SAVE DATA in the other entries' lettering, put together from their own sheets (AFS02 #184, `menu_label_draw`), where the MEMORY CARD model was drawn (`draw_work_model_sub`). It opens a yes/no screen (NO first); YES deletes the files and reloads the image `make_savedata` built before the first load (the boot defaults).
+- **Options.** Entry 4 draws RESET SAVE DATA in the other entries' lettering, put together from their own sheets (AFS02 #184, host_options.c `label_draw`), where the MEMORY CARD model was drawn (`draw_work_model_sub`). It opens a yes/no screen (NO first); YES deletes the files and reloads the image `make_savedata` built before the first load (the boot defaults).
 - **Edits.** `memory_card_move` saves or loads system data and edits at once. Leaving the colour editor (EXIT, CHARACTER CHANGE) with unsaved changes runs the game's own save step (`ce_save`) and then leaves, with no prompt. Leaving the groove editor with changes stores both edit grooves as `mode_save` does and writes system.sav, with no prompt. The mode select EDIT description (`menu_mes_tbl[14]`) says edits are saved on leaving, not that a System File must be on a Memory Card.
 - **Replays.** The card picker goes; the ten slot headers are read and the replay mode's own slot screen follows.
 - **Checks.** `make -C port savetest` (port/tools/save_roundtrip.sh: autosave on leaving Options, reload, RESET YES, reload). Headless frames (`PORT_BOOT_SHOTS`) of boot, Options, reset, colour edit exit and VS replay save/load show no card wording. `paritytest` is unchanged (card flow).
+
+### VIDEO options (P199, 2026-12-07)
+
+port/shims/host_options.c, desktop flow only. Options has a ninth entry, VIDEO, between DISPLAY ADJUST and RESET SAVE
+DATA: cursor value 8, the game's own 0-7 unchanged. While EXTRA is locked the later entries move into its empty row; once
+it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but its offset has no effect in the SDL3 window
+(`flPS2SetDispalyXY` is only read by the old SDL2 path).
+
+- **Screen.** PICTURE (NORMAL, 4K CRISP, or CUSTOM when the rest matches neither), RENDER SCALE (1X-5X, FIT), SPRITES and
+  3D STAGES (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), EXIT. LEFT/RIGHT change a value; cancel or EXIT leaves.
+- **Applied at once.** The host (wasm_host_hal.c `nh_hal_video`, import `port_hal_host_video`) applies a change before the
+  next frame: `port_hal_sdl3_set_video` remakes the colour, copy and depth targets and carries the picture over. The log
+  names scale, filters and their source. Readback (headless frames) stays 640x448; `PORT_HAL_SHOTS=frame,...` writes the
+  target at its own size (hal_N.ppm).
+- **Stored** in game.ini on leaving (keys: docs/plugins.md); every other line stays.
+- **Above 1x** sprites are drawn at their true edges, without the half pixel of the 1x rule, blends are fixed function and
+  Z is not rounded, so a scaled frame is not a bit-exact enlargement. 1X/NATIVE is the vanilla path, unchanged.
+- **Cost.** P68 fight headless (with readback), host time in end_frame: 8.3 ms at 1x, 10.2 ms at 5x 4K CRISP.
+- **Checks.** `make -C port videotest` (4X, 4K CRISP, NORMAL: live, saved, next start; NORMAL equals the vanilla frame; a
+  render plugin is refused), `launchertest`.
 
 ### Native picture acceptance (P154, 2026-12-06)
 

@@ -4,7 +4,7 @@
 //! The folders are the ones the native player uses (port/tools/wasm_host_player.c find_ini_dir, docs/plugins.md):
 //! game.ini in `PORT_SAVE_DIR` or the per-user folder; the save dir is game.ini `save=` or that same folder.
 //! Manifest checks follow port/shims/host_gameplay.c apply_manifest (format 1, game, id = folder, name, version,
-//! min_engine <= 2); the kinds the native game does not apply yet (render, texture-pack) install but say so.
+//! min_engine <= 2); texture packs, which the native game does not apply yet, install but say so; render plugins are refused (P199).
 
 use serde::Serialize;
 use serde_json::Value;
@@ -333,8 +333,8 @@ pub fn check_manifest(m: &Value, folder: Option<&str>) -> Result<(), String> {
     }
     match str_of(m, "kind") {
         "gameplay" if !m.get("gameplay").is_some_and(Value::is_object) => Err("gameplay plugin without a gameplay object".into()),
-        "render" if !m.get("render").is_some_and(Value::is_object) => Err("render plugin without a render object".into()),
-        "gameplay" | "render" | "texture-pack" => Ok(()),
+        "render" => Err("render plugins are retired: set VIDEO in the game's Options".into()),
+        "gameplay" | "texture-pack" => Ok(()),
         k => Err(format!("unknown kind '{k}'")),
     }
 }

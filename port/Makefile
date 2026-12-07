@@ -229,7 +229,7 @@ clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs savetest playertest padrecordtest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs savetest videotest playertest padrecordtest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -428,6 +428,10 @@ parityfight: bootslice-native
 # (tools/save_roundtrip.sh; needs the disc image and a built $(NATIVE_BOOT)/boot_slice).
 savetest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/save_roundtrip.sh
+
+# P199: the Options VIDEO settings, live, saved and at the next start (tools/video_roundtrip.sh; same needs).
+videotest:
+	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/video_roundtrip.sh
 
 # P209: PORT_PAD_RECORD: the P68 script recorded through the live input path replays to the same state trace
 # (tools/pad_record_test.sh; WINDOWED=1 records in a window). Needs the disc folder and a built $(NATIVE_BOOT)/boot_slice.

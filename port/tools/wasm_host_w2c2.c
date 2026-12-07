@@ -72,4 +72,5 @@ void i3_env28_portX5FhalX5FhostX5FtextureX5Fupdate(wasmModuleInstance *i, U32 t,
 void i3_env29_portX5FhalX5FhostX5FtextureX5Fdestroy(wasmModuleInstance *i, U32 t) { (void)i; nh_hal_texture_destroy(t); }
 void i3_env25_portX5FhalX5FhostX5FbeginX5Fframe(wasmModuleInstance *i, U32 c, U32 r) { (void)i; nh_hal_begin_frame((int32_t)c, r); }
 void i3_env18_portX5FhalX5FhostX5Fdraw(wasmModuleInstance *i, U32 pr, U32 st, U32 v, U32 n) { (void)i; nh_hal_draw((int32_t)pr, st, v, n); }
+U32 i3_env19_portX5FhalX5FhostX5Fvideo(wasmModuleInstance *i, U32 op, U32 v) { (void)i; return (U32)nh_hal_video((int32_t)op, (int32_t)v); }
 void i3_env23_portX5FhalX5FhostX5FendX5Fframe(wasmModuleInstance *i, U32 o, U32 w, U32 h) { (void)i; nh_hal_end_frame(o, w, h); }

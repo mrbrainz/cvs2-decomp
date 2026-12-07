@@ -215,6 +215,7 @@ static void usage(void) {
          "  --filter linear|nearest   filter for the scale-up (default linear)\n"
          "  --vsync on|off            wait for the display's refresh when presenting (default on)\n"
          "  --hidpi on|off            draw at the display's pixel density (default on)\n"
+         "  --render-scale auto|1-5|fit   render scale for this run only (the game keeps it under Options, VIDEO)\n"
          "Input (saved in game.ini; buttons and keys are its p1_* and p2_* lines, docs/native-port.md):\n"
          "  --input both|keyboard|gamepad|split   devices that play; split: keyboard P1, first gamepad P2 (default both)\n"
          "Settings: game.ini in the per-user folder (or ./save with ./save or ./portable.txt, or PORT_SAVE_DIR).");
@@ -309,6 +310,68 @@ static void apply_video(void) {
         if (cli_video[k]) { ini_set(video_keys[k].key, v); saved = 1; }
     }
     if (saved) ini_write();
+}
+
+/* ---- Options VIDEO (P199): render_scale=auto|1-5|fit (auto = 1) and texture_filter=sprite=MODE,poly=MODE ---------
+   Order: --render-scale (one run, never saved) and PORT_RENDER_SCALE; CVS2_GS_TEXFILTER; game.ini; 1 and native. */
+static const char *const tf_names[5] = { "native", "nearest", "bilinear", "scale2x", "scale4x" };
+static const char *cli_render_scale;
+
+static int render_scale_value(const char *v) {   /* 1-5, 6 = fit, 0 = bad */
+    if (!strcmp(v, "auto")) return 1;
+    if (!strcmp(v, "fit")) return 6;
+    return v[0] >= '1' && v[0] <= '5' && !v[1] ? v[0] - '0' : 0;
+}
+static int texture_filter_value(const char *v, int f[2]) {   /* classes not named keep native */
+    char buf[128], *p, *next;
+    int out[2] = { 0, 0 };
+    snprintf(buf, sizeof buf, "%s", v);
+    for (p = buf; p && *p; p = next) {
+        char *eq;
+        int c, m;
+        if ((next = strchr(p, ','))) *next++ = 0;
+        if (!(eq = strchr(p, '='))) return 0;
+        *eq = 0;
+        c = !strcmp(trim(p), "sprite") ? 0 : !strcmp(trim(p), "poly") ? 1 : -1;
+        for (m = 0; m < 5 && strcmp(trim(eq + 1), tf_names[m]); m++) {}
+        if (c < 0 || m == 5) return 0;
+        out[c] = m;
+    }
+    f[0] = out[0]; f[1] = out[1];
+    return 1;
+}
+void nh_video_load(int v[3], const char *from[2]) {
+    const char *s, *src;
+    int n;
+    v[0] = 1; v[1] = v[2] = 0;
+    from[0] = from[1] = "default";
+    src = cli_render_scale ? "--render-scale" : "PORT_RENDER_SCALE";
+    s = cli_render_scale ? cli_render_scale : getenv("PORT_RENDER_SCALE");
+    if (!s || !*s) { s = ini_get("render_scale"); src = "game.ini"; }
+    if (s && *s) {
+        if ((n = render_scale_value(s))) { v[0] = n; from[0] = src; }
+        else fprintf(stderr, "[host] %s render_scale=%s ignored (auto, 1 to 5 or fit)\n", src, s);
+    }
+    s = getenv(src = "CVS2_GS_TEXFILTER");
+    if (!s || !*s) { s = ini_get("texture_filter"); src = "game.ini"; }
+    if (s && *s) {
+        if (texture_filter_value(s, v + 1)) from[1] = src;
+        else fprintf(stderr, "[host] %s texture_filter=%s ignored (sprite=MODE,poly=MODE: native, nearest, bilinear, scale2x or scale4x)\n", src, s);
+    }
+}
+void nh_video_store(const int v[3]) {
+    char scale[8], filter[64];
+    const char *s;
+    int same;
+    if (!player) { fprintf(stderr, "[host] VIDEO settings not saved (not a player run)\n"); return; }
+    snprintf(scale, sizeof scale, v[0] == 6 ? "fit" : "%d", v[0]);
+    snprintf(filter, sizeof filter, "sprite=%s,poly=%s", tf_names[v[1]], tf_names[v[2]]);
+    same = (s = ini_get("render_scale")) && !strcmp(s, scale);
+    if (same && (s = ini_get("texture_filter")) && !strcmp(s, filter)) return;
+    ini_set("render_scale", scale);
+    ini_set("texture_filter", filter);
+    ini_write();
+    fprintf(stderr, "[host] saved render_scale=%s texture_filter=%s\n", scale, filter);
 }
 
 /* P100: the p1_* and p2_* lines; from the last up, so the first of two equal keys wins, as in ini_get */
@@ -436,6 +499,12 @@ void nh_player_init(int *argc, char **argv) {
         if (!strcmp(argv[i], "--disc") || !strcmp(argv[i], "--save")) {
             if (i + 1 >= *argc) { fprintf(stderr, "[host] %s needs a value\n", argv[i]); exit(2); }
             if (argv[i][2] == 'd') cli_disc = argv[++i]; else cli_save = argv[++i];
+            continue;
+        }
+        if (!strcmp(argv[i], "--render-scale")) {
+            if (i + 1 >= *argc || !render_scale_value(argv[i + 1])) { fprintf(stderr, "[host] --render-scale: expected auto, 1 to 5 or fit\n"); exit(2); }
+            cli_render_scale = argv[++i];
+            play = 1;
             continue;
         }
         if (video_option(&i, *argc, argv)) { play = 1; continue; }

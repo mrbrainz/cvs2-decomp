@@ -170,7 +170,7 @@ fn import_toggle_remove() {
     let a = install(&save, &plugin_folder(&d.join("src-a"), &manifest("pack-a", "gameplay")));
     plugin_zip(&d.join("b.cvs2plugin"), &manifest("pack-b", "gameplay"), Some("pack-b-1.0"), None);
     let b = install(&save, &d.join("b.cvs2plugin"));
-    plugin_zip(&d.join("c.zip"), &manifest("up4k", "render"), None, None);
+    plugin_zip(&d.join("c.zip"), &manifest("up4k", "texture-pack"), None, None);
     let c = install(&save, &d.join("c.zip"));
     assert_eq!((a.as_str(), b.as_str(), c.as_str()), ("pack-a", "pack-b", "up4k"));
     assert!(plugins_dir(&save).join("pack-b/data/0.bin").is_file());
@@ -256,12 +256,16 @@ fn refusals() {
     let mut m = manifest("c1", "gameplay");
     m["conflicts"] = json!(["up4k"]);
     install(&save, &plugin_folder(&d.join("c1"), &m));
-    install(&save, &plugin_folder(&d.join("u"), &manifest("up4k", "render")));
+    install(&save, &plugin_folder(&d.join("u"), &manifest("up4k", "texture-pack")));
     set_enabled(&save, "c1", true).unwrap();
     set_enabled(&save, "up4k", true).unwrap();
     let l = list(&save).unwrap();
     assert!(l.iter().find(|p| p.id == "c1").unwrap().note.contains("conflicts with up4k"));
     assert!(l.iter().find(|p| p.id == "up4k").unwrap().note.contains("conflicts with c1"));
+    // P199: render plugins are retired: an installed one is listed as refused and can be removed
+    plugin_folder(&plugins_dir(&save).join("old4k"), &manifest("old4k", "render"));
+    let l = list(&save).unwrap();
+    assert_eq!(l.iter().find(|p| p.id == "old4k").unwrap().refused, "render plugins are retired: set VIDEO in the game's Options");
     // a broken plugins.json is an error, not an empty list
     fs::write(save.join("plugins.json"), "{").unwrap();
     assert!(list(&save).is_err());

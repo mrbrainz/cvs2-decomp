@@ -103,7 +103,7 @@ typedef struct PortHalVertex {
     float q;              /* perspective divisor for u, v (1 when not perspective) */
     uint8_t r, g, b, a;   /* GS colour range: 0x80 = 1.0 for both colour (MODULATE) and alpha */
     uint8_t fog;          /* GS F: 255 = no fog, 0 = fog colour (used when PortHalState.fog) */
-    uint8_t pad[3];
+    uint8_t pad[3];       /* pad[0] of a sprite's first vertex (P199): x, y and u, v carry the 1x half-pixel shift */
 } PortHalVertex;
 
 /* Blend: out = ((A - B) * C >> 7) + D per channel, A/B/D in {Cs, Cd, 0}, C in {As, Ad, FIX} (GS ALPHA). */
@@ -205,6 +205,10 @@ int port_hal_sdl3_store(int slot, int fw, int fh);   /* keep the field just draw
 void *port_hal_sdl3_weave(int slot, int fw, int fh, int parity, int mode, int *ow, int *oh);
 int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out);   /* RGBA8 readback; 1 on success */
 void *port_hal_sdl3_last_frame(int *w, int *h);   /* P208: the render target holding the last frame drawn (for _download); NULL before the first */
+/* P199 Options VIDEO: whole render scale 1-5 and the texture filters of 2D and 3D draws; between frames. 1 = applied */
+enum { PORT_TF_NATIVE, PORT_TF_NEAREST, PORT_TF_BILINEAR, PORT_TF_SCALE2X, PORT_TF_SCALE4X };
+int port_hal_sdl3_set_video(int scale, int filter_2d, int filter_3d);
+int port_hal_sdl3_fit_scale(void);   /* the scale FIT stands for on this display */
 int port_hal_sdl3_key(int key, int mod, int repeat);   /* P205: F11 / Cmd+Ctrl+F fullscreen toggle; 1 = taken */
 int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen);   /* P205: windowed size (points), fullscreen; 0 = no window */
 

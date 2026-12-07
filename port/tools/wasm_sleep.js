@@ -10,6 +10,7 @@ addToLibrary({
     port_hal_host_texture_destroy: (handle) => {},
     port_hal_host_begin_frame: (clear, rgba) => {},
     port_hal_host_draw: (prim, st, v, count) => {},
+    port_hal_host_video: (op, value) => 0x01000001,
     port_hal_host_end_frame: (out, w, h) => {},
     // P155: the audio import (shims/host_snd.c port_snd_pump): node plays nothing; -1 = no device, no pacing.
     port_snd_host_push: (pcm, frames) => -1,
