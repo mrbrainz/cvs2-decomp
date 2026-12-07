@@ -2,14 +2,14 @@
 #include "port_log.h"
 
 int FlushCache() { PORT_STUB("FlushCache"); return 0; }
-int SignalSema() { PORT_STUB("SignalSema"); return 0; }
-int WaitSema() { PORT_STUB("WaitSema"); return 0; }
-int PollSema() { PORT_STUB("PollSema"); return 0; }
-int GetThreadId() { PORT_STUB("GetThreadId"); return 0; }
-int AddDmacHandler() { PORT_STUB("AddDmacHandler"); return 0; }
-int SleepThread() { PORT_STUB("SleepThread"); return 0; }
-int SetAlarm() { PORT_STUB("SetAlarm"); return 0; }
-int DIntr() { PORT_STUB("DIntr"); return 0; }
-int EIntr() { PORT_STUB("EIntr"); return 0; }
-int EnableDmac() { PORT_STUB("EnableDmac"); return 0; }
-int iWakeupThread() { PORT_STUB("iWakeupThread"); return 0; }
+int SignalSema() { PORT_REFUSE("SignalSema"); return -1; }
+int WaitSema() { PORT_REFUSE("WaitSema"); return -1; }
+int PollSema() { PORT_REFUSE("PollSema"); return -1; }
+int GetThreadId() { PORT_REFUSE("GetThreadId"); return -1; }
+int AddDmacHandler() { PORT_REFUSE("AddDmacHandler"); return -1; }
+int SleepThread() { PORT_REFUSE("SleepThread"); return -1; }
+int SetAlarm() { PORT_REFUSE("SetAlarm"); return -1; }
+int DIntr() { PORT_REFUSE("DIntr"); return -1; }
+int EIntr() { PORT_REFUSE("EIntr"); return -1; }
+int EnableDmac() { PORT_REFUSE("EnableDmac"); return -1; }
+int iWakeupThread() { PORT_REFUSE("iWakeupThread"); return -1; }
