@@ -290,6 +290,26 @@
   "note": "2026-11-08 WON'T FIX (user). The question P39 was meant to decide (which side owns the P45-P47 colour/hole defects) is answered: P51 fixed them from our code. Re-run of the gated fight capture (try/scratch/p39/cur, md5 b99a81399f97a0ee5bb0f2e06cd3b648, scene gate flip 2043) next to try/scratch/p44/Screenshot.png shows the same stage, HUD and fighters with matching colours and no iceberg holes. Remaining differences are expected: 448 vs 480 lines (the P2 name looked like 'RYO' only because of the squashed height; it renders KYO correctly, user), fighter poses and the ship position differ because the two frames are from different moments (the ship sails in, user). No replay built."
  },
  {
+  "id": "P216",
+  "order": 4,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/guest_image.py",
+   "port/tools/wasm_link.py",
+   "port/psp/tools/psp_build.py (emit_bss_guest_image_s, emit_psp_guest_fixups)",
+   "port/shims/host_iso.c (port_elf_read)"
+  ],
+  "title": "Native game holds no disc data: load the data image from the ISO at start",
+  "description": "The desktop build bakes the ELF's data block (guest_image.py, from 0x37C780) into the wasm module, so the binary is disc-derived. Do as the PSP build does: leave the block zero in the module, read it from SLUS_202.46 in the player's checked ISO before main, then apply the function-pointer and moved-data fixups from generated address lists. Keep the PS2 addresses (P152). Look for any other disc data the build embeds (data_init.py and generated tables).",
+  "done_when": "The wasm module and the native executable contain no block read from the disc at build time; the game starts from an ISO alone and from a disc folder; a missing or wrong disc gives the P206 message; make -C port test, playertest, savetest, strict paritytest and parityfight pass; start-up time before and after recorded.",
+  "note": "2026-12-07 Done (794c6429, night swarm): the block is zeros in the module; port_guest_image_init reads 0x37C780-0x3F1F00 (481,152 bytes) from SLUS_202.46 in the ISO or disc folder, checks its SHA-256, then applies the fixups. Longest run shared with the ELF 481,152 -> 792 bytes. Start-up to flip 1 headless with --disc ISO: 175 -> 177 ms. On the merged tree: make test, savetest, playertest, strict paritytest and parityfight, padrecordtest, fdtest pass. Not checked: a windowed run, CvS2.app.",
+  "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+ },
+ {
   "id": "P29",
   "order": 5,
   "phase": "Q8",
@@ -345,6 +365,29 @@
   "description": "The PCSX2 save state holds vu1Memory.bin (data, with the input and previous output buffers), vu1MicroMem.bin and VIF1 TOP/ITOP/PC in eeHwRegs.bin. Build a small host test that loads those into VU1Interpreter, runs one MSCAL with a GS stub capturing XGKICK packets, and compares the produced GIF packet with the output buffer stored in the save state (PCSX2 ran the same program on the same input). Any difference localises a VU1 interpreter bug (P37, P36); equality moves suspicion to GS handling. Input side already looks right (P37 note).",
   "done_when": "Test runs on the save state; output either matches PCSX2's stored packet or the first differing qword and instruction are named.",
   "note": "2026-11-06 PARTIAL. Harness try/scratch/p40/vu1rerun.cpp (local, not committed) loads the save state vu1Memory/vu1MicroMem into VU1Interpreter with TOP=0xd ITOP=0 (from eeHwRegs VIF1 TOP/ITOP) and diffs data memory after the run. Entry PC is not recorded in the save state and our MSCALs always use PC 0 (every sampled call). From PC 0 the program exits after 14 cycles with 0 differing qwords (tests nothing); PC 0x58 runs 173 cycles and rewrites 22 qwords; PC 0x60/0x80 run until the 2M-cycle limit (the interpreter does not reach an E bit from there). So no verdict yet. Also: our VU1 microcode in the fight differs from the save state in 1,581 of 2,048 slots (ours is stable between calls: 60k vs 120k MSCAL differ in 82 slots), probably different programs loaded at different moments, UNVERIFIED. NEXT: get the real entry PC and microprogram at the save state moment (Internal Structures.dat holds VU1 TPC/CMSAR1) or dump our code at the same game moment before concluding. 2026-11-06 (entry PC resolved) Save state PCSX2 Internal Structures.dat section vuMicroRegs holds VU1 VF/VI at offset 0x3d20 (VF[1]=320.0 camera const; CMSAR1 VI[31]=0 so entry PC 0; TPC VI[26]=0x64). The microcode at PC 0 only runs lq vf1..vf11 from data memory 2..12 then E-bits; the real work is the MSCNT continuation at PC 0x58. Harness now runs MSCAL(0) then one resume with TOP=0xd ITOP=0 and the saved VF/VI loaded: our interpreter reproduces the stored vu1Memory in 1,020 of 1,024 qwords (4 differ: small S/T differences 0.100452 vs 0.100503 and XYZ int bits, in one triangle). Without the saved VF/VI 16 qwords differ (colour 128s and w=1417.24 missing), so VF state persists across runs. CAVEATS: saved VF/VI are END state, not start state, so the 4 diffs may be register-dependent rather than a bug; qwords the program does not write match trivially (a poison test was inconclusive); one batch only. Verdict so far: no evidence of a VU1 interpreter bug on this batch, which moves suspicion to the GS draw path (the XGKICK output did draw triangles in the harness: STQ with RGBA 128, fst=0). 2026-11-08 DONE (VU1 matches PCSX2 on this batch; stock PS2Recomp, no library change). The earlier harness misread PCSX2's vuMicroRegs block (Internal Structures.dat +0x3d20): VF[32] then VI[32] at a 16-byte stride (VI20 R, VI21 I=128.0, VI22 Q, VI23 P), then ACC; it had copied VI as 16 packed ints, so I/Q/R/ACC were never loaded. try/scratch/p40/vu1rerun.cpp (local) now loads them that way and also compares the final registers. Run: MSCAL(0) + one MSCNT, TOP=0xd ITOP=0, 187 cycles, PC ends 0x320. The 4 differing data qwords (204/206/207/209 = one vertex: STQ Q 0.100452 in the save state vs 0.100503 ours, plus its XYZ) are PCSX2's own stale memory, not a VU1 bug. Evidence: with vf12-vf17 zeroed before the run, our final VF[0..31] and VI[1..15] are bit-identical to PCSX2's saved end state, and PCSX2's saved vf12/vf15 (STQ) and vf14/vf17 (XYZ) hold exactly our values. So PCSX2 computed what we computed; the memory copy at qw 204-209 is an older vertex (why the memory lags the registers is UNVERIFIED). Microcode check: DIV Q at 0xdb8 and MULQ at 0xdf0 are 7 instructions apart (DIV latency met, no WAITQ needed). Caveats: one batch; vf18-vf31 start from PCSX2's end values, so registers the program never writes match trivially. The VU1 interpreter is cleared for P36/P37/P45 (all closed via P51)."
+ },
+ {
+  "id": "P217",
+  "order": 5,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P216"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/guest_image.py relocations()",
+   "port/tools/wasm_boot.sh",
+   "port/tools/hole_report.py",
+   "tools/build_game.py",
+   "config/symbol_addrs.txt"
+  ],
+  "title": "Build the native game without the disc or the MW compiler",
+  "description": "The native build reads the matching build (relinked with --emit-relocs, and its map) to learn which data words are pointers, so it needs the disc, splat, MWCC and wibo. Generate that knowledge once on a machine with the matching build into a tracked file of addresses and symbol names only (like config/symbol_addrs.txt, no data words), with a check that it is current when a matching build exists. Find and replace every other read of build/, asm/ and disc/ in the native build.",
+  "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the native game; its module is identical to one built beside the matching build; the tracked file holds no disc bytes and tools/check_commit.sh accepts it; a test covers staleness.",
+  "note": "2026-12-07 Done (c77a3f90, 67c4f4c8, night swarm): config/guest_pointers.txt (addresses, symbol names, size, hash; guest_image.py update/check) replaces the reads of disc/ and build/. A clone without disc/, asm/, build/ and tools/compilers/ builds a byte-identical module. live_args.py now reads include/plw.h (it read an untracked copy, so fresh clones differed). build_game.py extracts the disc and runs ninja only with --matching, which was not run for real. After renaming a listed symbol: guest_image.py update, commit.",
+  "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
  },
  {
   "id": "P30",
@@ -891,6 +934,26 @@
   "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
   "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
   "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
+  "id": "P210",
+  "order": 14,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/determinism.py",
+   "port/tools/test_determinism.py",
+   "docs/native-port.md \"Parity baselines\""
+  ],
+  "title": "determinism.py records and compares the native build",
+  "description": "port/tools/determinism.py record ran only the recomp probe, and that recording side went with it in P202; only comparison is left. Give it a native record mode (the native game with PORT_BOOT_PAD and PORT_BOOT_STATE_HASH, saves from port/tests) so P27 and P63 (cross-host determinism) can run.",
+  "done_when": "determinism.py record --native twice on one host compares equal over the P68 script; test_determinism.py covers the native command line; no default path names port/recomp.",
+  "note": "2026-12-06 (P203): description updated: P202 already removed the probe mode. 2026-12-07 Done (e7c7afb1, night swarm): determinism.py record --native; test_determinism.py passes on the merged tree.",
+  "category": "Testing",
+  "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
  },
  {
   "id": "P26",
