@@ -1,5 +1,6 @@
 /* Minimal stubs for desktop-only hooks referenced by shared shims (P13). */
 #include <stddef.h>
+#include "psp_gpu_bridge.h"
 
 const char *port_plugin_dispatch_file_open(const char *path) { return path; }
 void *port_plugin_dispatch_hle_override(const char *name, unsigned addr) {
@@ -59,7 +60,7 @@ int __wrap_flps0600(const void *p) {
 }
 int __wrap_flClear(int mode, unsigned argb) { return port_psp_fast_boot ? 1 : __real_flClear(mode, argb); }
 void __wrap_port_draw_triangle(const void *v, const void *smp) {
-    if (!port_psp_fast_boot) __real_port_draw_triangle(v, smp);
+    if (!port_psp_fast_boot && !psp_gpu_bridge_triangle(v, smp)) __real_port_draw_triangle(v, smp);
 }
 void __wrap_port_draw_triangle_x(const void *v, const void *smp, const unsigned char *fog, const void *ctx) {
     if (!port_psp_fast_boot) __real_port_draw_triangle_x(v, smp, fog, ctx);

@@ -447,6 +447,12 @@ def build_all(args):
         *psp_inc,
     ]
 
+    def fast_flags(stem):
+        # libc_o32 defines the functions psp_fast_mem.h maps to builtins; host_math's .ll goes through psp-fp-cc.pl
+        if stem in ('libc_o32', 'host_math'):
+            return shim_flags
+        return [*shim_flags, '-include', str(PSP_DIR / 'include' / 'psp_fast_mem.h')]
+
     # Collect units: key -> (src_path, ll_path, obj_path, flags, renames, is_game_tu)
     units = {}
     for tu in tus:
@@ -457,7 +463,7 @@ def build_all(args):
     for s in sorted((PORT_DIR / 'shims').glob('*.c')):
         if s.stem in EXCLUDE_SHIMS:
             continue
-        units[f'shim/{s.stem}'] = [s, out / 'shims' / f'{s.stem}.ll', out / 'shims' / f'{s.stem}.o', shim_flags, [], False]
+        units[f'shim/{s.stem}'] = [s, out / 'shims' / f'{s.stem}.ll', out / 'shims' / f'{s.stem}.o', fast_flags(s.stem), [], False]
     psp_host_srcs = [
         'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c',
         'psp_memprofile.c', 'psp_mem.c',
@@ -471,7 +477,7 @@ def build_all(args):
         psp_host_srcs.append('psp_heapmap.c')
     for h in psp_host_srcs:
         stem = pathlib.Path(h).stem
-        fl = [*game_flags, '-I', str(PSP_DIR / 'host')] if h == 'psp_main.c' else shim_flags
+        fl = [*game_flags, '-I', str(PSP_DIR / 'host')] if h == 'psp_main.c' else fast_flags(stem)
         units[f'host/{stem}'] = [PSP_DIR / 'host' / h, out / 'shims' / f'{stem}.ll', out / 'shims' / f'{stem}.o', fl, [], False]
 
     fp_cc = PSP_DIR / 'cmake' / 'psp-fp-cc.pl'

@@ -17,6 +17,8 @@
 #include "port_gfx.h"
 
 void *flPS2GetSystemBuffAdrs(int h);
+size_t port_sampler_size(void);
+extern unsigned char flPs2State[];
 
 __attribute__((weak)) int psp_prof_fine(void) { return 0; }
 __attribute__((weak)) uint64_t psp_prof_now(void) { return 0; }
@@ -56,6 +58,7 @@ static int16_t       *g_idx_ht;
 static uint32_t g_lru_clock;
 static uint32_t g_draws;
 static uint32_t g_tex_uploads;
+static uint32_t g_invalidations;
 static uint32_t g_flips;
 static uint32_t g_last_bound_tex;
 static int      g_active;
@@ -68,6 +71,8 @@ static uint64_t g_last_gs_alpha;
 static uint32_t g_last_gs_test;
 static int      g_last_abe, g_last_zwrite, g_last_linear, g_last_clamp_u, g_last_clamp_v;
 static int      g_hal_state_valid;
+static int      g_tri_state;    /* the hal state is the last psp_gpu_bridge_triangle's */
+static int      g_mesh_state;   /* the hal state is the last model's */
 
 static int env_truthy(const char *name)
 {
@@ -282,6 +287,7 @@ void port_gpu_flip(void)
 static void invalidate_range(const void *base, size_t size)
 {
     int i;
+    g_invalidations++;
     if (!g_cache) return;
     if (!base || size == 0) {
         for (i = 0; i < TEX_CACHE_SLOTS; i++) {
@@ -730,6 +736,20 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     return (uint32_t)(slot + 1);
 }
 
+static void bind_handle(uint32_t texture)
+{
+    int slot = (int)texture - 1;
+    TexCacheEntry *tex = &g_cache[slot];
+    int pal_slot;
+    if (g_last_bound_tex == texture && !tex->dirty && !tex->pal_dirty) return;
+    pal_slot = (tex->ge_psm == GU_PSM_T8 || tex->ge_psm == GU_PSM_T4) ? (256 + slot) : -1;
+    psp_gu_2d_bind_tex(256 + slot, tex->tex_buf, tex->tw, tex->th, tex->ge_psm, tex->dirty, pal_slot,
+                       (pal_slot >= 0) ? tex->clut_buf : NULL, tex->clut_ncolors, tex->pal_dirty);
+    tex->dirty       = 0;
+    tex->pal_dirty   = 0;
+    g_last_bound_tex = texture;
+}
+
 static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
 {
     uint64_t gs_alpha = (uint64_t)(st->blend_a & 3u)
@@ -746,6 +766,8 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
                      | ((uint32_t)(st->ztst & 3u) << 17);
 
     int abe     = st->blend ? 1 : 0;
+    g_mesh_state = 0;
+    g_tri_state = 0;
     int zwrite  = st->zwrite ? 1 : 0;
     int linear  = st->linear ? 1 : 0;
     int clamp_u = (st->clamp_u || st->wrap_u) ? 1 : 0;
@@ -788,48 +810,52 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
     }
 
     if (tex && st->texture != 0) {
-        if (g_last_bound_tex != st->texture || tex->dirty || tex->pal_dirty) {
-            int slot = (int)st->texture - 1;
-            int ge_tex_slot = 256 + slot;
-            int pal_slot = (tex->ge_psm == GU_PSM_T8 || tex->ge_psm == GU_PSM_T4) ? (256 + slot) : -1;
-            psp_gu_2d_bind_tex(ge_tex_slot, tex->tex_buf, tex->tw, tex->th,
-                               tex->ge_psm, tex->dirty, pal_slot,
-                               (pal_slot >= 0) ? tex->clut_buf : NULL,
-                               tex->clut_ncolors, tex->pal_dirty);
-            g_cache[slot].dirty     = 0;
-            g_cache[slot].pal_dirty = 0;
-            g_last_bound_tex        = st->texture;
-        }
+        bind_handle(st->texture);
     } else {
         psp_gu_2d_unbind_tex();   /* g_last_bound_tex is 0 after a rewrite of the bound slot */
         g_last_bound_tex = 0;
     }
 }
 
-/* Blend, test and scissor state for a 3D model (psp_clay.c): what host_draw.c's
- * gpu_state gives the reference path's triangles. */
+/* The game's current blend, test, filter and scissor state, as host_draw.c's
+ * cur_alpha and gpu_state give it. */
+static void render_state(PortHalState *st)
+{
+    static long long last = 0x44;
+    long long alpha = port_alpha_reg(flSystemRenderOperation & 0xFFF);
+    if (alpha >= 0) last = alpha;
+    memset(st, 0, sizeof *st);
+    port_hal_decode_alpha((uint64_t)last, true, st);
+    if (port_gs_test) {
+        port_hal_decode_test(port_gs_test, st);
+        st->zwrite = (port_gs_test & 0x10000) ? 1 : 0;
+    } else {
+        st->atst = PORT_HAL_ATST_ALWAYS;
+        st->ztst = PORT_HAL_Z_ALWAYS;
+    }
+    st->linear  = (flSystemRenderOperation & 0x10000) ? 0 : 1;
+    st->clamp_u = st->clamp_v = (flSystemRenderOperation & 0x60000) ? 1 : 0;
+    st->sx1 = (int16_t)(flWidth - 1);
+    st->sy1 = (int16_t)(flHeight - 1);
+}
+
+/* Blend, test and scissor state for a 3D model (psp_clay.c). */
 void psp_gpu_bridge_mesh_state(void)
 {
-    static long long last = 0x44;   /* as host_draw.c cur_alpha */
-    long long alpha = port_alpha_reg(flSystemRenderOperation & 0xFFF);
+    static unsigned op, test;
+    static uint32_t gen;
     PortHalState st;
-    if (alpha >= 0) last = alpha;
-    memset(&st, 0, sizeof st);
-    port_hal_decode_alpha((uint64_t)last, true, &st);
-    if (port_gs_test) {
-        port_hal_decode_test(port_gs_test, &st);
-        st.zwrite = (port_gs_test & 0x10000) ? 1 : 0;
-    } else {
-        st.atst = PORT_HAL_ATST_ALWAYS;
-        st.ztst = PORT_HAL_Z_ALWAYS;
-    }
-    st.linear  = (flSystemRenderOperation & 0x10000) ? 0 : 1;
-    st.clamp_u = st.clamp_v = (flSystemRenderOperation & 0x60000) ? 1 : 0;
-    st.sx1 = (int16_t)(flWidth - 1);
-    st.sy1 = (int16_t)(flHeight - 1);
+    if (g_mesh_state && op == flSystemRenderOperation && test == port_gs_test && gen == psp_gu_2d_draw_gen()) return;
+    render_state(&st);
     apply_hal_state(&st, NULL);
     psp_gu_2d_emit_state();
+    g_mesh_state = 1;
+    op   = flSystemRenderOperation;
+    test = port_gs_test;
+    gen  = psp_gu_2d_draw_gen();
 }
+
+static void no_expand(const void *ctx, uint32_t *out) { (void)ctx; (void)out; }   /* 4-bit images are copied */
 
 static void convert_uv(const PortHalState *st, const TexCacheEntry *tex,
                        float u, float v, float q, float *out_u, float *out_v)
@@ -921,6 +947,73 @@ void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVert
         }
     }
     if (pt) psp_prof_add(27, "  bridge port_gpu_submit", psp_prof_now() - pt);
+}
+
+/* host_draw.c's Sampler (opaque outside it; psp_gpu_bridge_triangle checks the size) */
+typedef struct {
+    const unsigned char *pix, *clut;
+    int w, h, psm, cpsm, repeat;
+    int rgn, u0, u1, v0, v1;
+} BridgeSampler;
+
+/* A sprite-set tile triangle (flTransSS: 4-bit palette image, region clamp, no
+ * fog) without the per-triangle state build of host_draw.c's gpu_triangle; the
+ * same texture, state and vertices reach the GE. 0 = not handled. */
+int psp_gpu_bridge_triangle(const PortVtx v[3], const void *smp)
+{
+    static BridgeSampler last;
+    static uint32_t handle, uploads, inval;
+    static unsigned op, test;
+    const BridgeSampler *s = (const BridgeSampler *)smp;
+    const TexCacheEntry *tex;
+    PspGu2dTriT tri;
+    float zs, iz;
+    int k;
+
+    if (!s || !port_gpu_active() || port_sampler_size() != sizeof *s || s->psm != 0x14 || !s->rgn || !s->clut ||
+        s->u1 < s->u0 || s->v1 < s->v0 || (s->w & (s->w - 1)) || (s->h & (s->h - 1)))
+        return 0;
+    if ((v[1].x - v[0].x) * (v[2].y - v[0].y) == (v[1].y - v[0].y) * (v[2].x - v[0].x)) return 1;
+    port_frame_clear();
+
+    if (!handle || uploads != g_tex_uploads || inval != g_invalidations || memcmp(&last, s, sizeof last) != 0) {
+        size_t row = (size_t)s->w / 2u;
+        int rw = s->u1 - s->u0 + 1, rh = s->v1 - s->v0 + 1;
+        handle = port_gpu_texture(s->pix + row * (size_t)s->v0, row * (size_t)rh, s->clut,
+                                  16u * (s->cpsm == 0 ? 4u : s->cpsm == 1 ? 3u : 2u), s->w, s->h, s->psm, s->cpsm,
+                                  s->u0, s->v0, rw, rh, no_expand, NULL);
+        if (!handle) return 1;
+        if (g_cache[handle - 1].ge_psm != GU_PSM_T4) { handle = 0; return 0; }
+        last    = *s;
+        uploads = g_tex_uploads;
+        inval   = g_invalidations;
+    }
+    if (!g_tri_state || op != flSystemRenderOperation || test != port_gs_test) {
+        PortHalState st;
+        render_state(&st);
+        st.texture = handle;
+        st.clamp_u = st.clamp_v = 1;
+        apply_hal_state(&st, &g_cache[handle - 1]);
+        g_tri_state = 1;
+        op   = flSystemRenderOperation;
+        test = port_gs_test;
+    } else {
+        bind_handle(handle);
+    }
+    tex = &g_cache[handle - 1];
+    memcpy(&zs, flPs2State + 0x30, 4);
+    iz = zs > 0.0f ? 1.0f / zs : 1.0f;
+    for (k = 0; k < 3; k++) {
+        tri.x[k]    = v[k].x;
+        tri.y[k]    = v[k].y;
+        tri.z[k]    = (k && v[k].z == v[0].z) ? tri.z[0] : psp_gu_2d_depth(v[k].z * iz) * 65535.0f;
+        tri.argb[k] = gs_col_to_abgr_u32(v[k].c[0], v[k].c[1], v[k].c[2], v[k].c[3]);
+        tri.u[k]    = v[k].s * (float)s->w - (float)tex->rx;
+        tri.v[k]    = v[k].t * (float)s->h - (float)tex->ry;
+    }
+    psp_gu_2d_draw_tri_t(&tri);
+    g_draws++;
+    return 1;
 }
 
 void psp_gpu_bridge_stats(uint32_t *draws, uint32_t *tex_uploads, uint32_t *flips)

@@ -40,6 +40,9 @@ typedef struct {
     int         valid;
     int         proj_valid;
     float       proj[16];
+    int         view_valid;
+    float       view[16];
+    uint32_t    last_th;   /* material texture handle bound last, 0 = none */
     int         fog_on;
     float       fog_start;
     float       fog_end;
@@ -585,6 +588,14 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
     memcpy(&th, md + 0x44, 4);
     ti = th & 0xFFFFu;
     pi = th >> 16;
+    map_mode = env ? 2 : (texmat ? 1 : 0);
+    if (g_exec.valid && g_exec.tex_on == 1 && th && th == g_exec.last_th && g_exec.map_mode == map_mode &&
+        g_exec.linear == g_linear && g_exec.repeat == g_repeat && !flTexture[ti - 1].dirty &&
+        (!pi || pi > FL_TEXTURE_MAX || !flPalette[pi - 1].dirty)) {
+        psp_tex_ge_touch((int)(ti - 1), (int)pi - 1);
+        goto matrix;
+    }
+    g_exec.last_th = 0;
     if (!ti || ti > FL_TEXTURE_MAX || flTexture[ti - 1].flags == 0) {
         if (!g_exec.valid || g_exec.tex_on != 0) {
             psp_gu_disable(GU_TEXTURE_2D);
@@ -696,7 +707,6 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
         g_exec.th = th_dim;
     }
 
-    map_mode = env ? 2 : (texmat ? 1 : 0);
     if (g_exec.map_mode != map_mode) {
         if (map_mode == 2) {
             psp_gu_tex_map_mode(GU_ENVIRONMENT_MAP, 0, 1);
@@ -710,7 +720,9 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
         }
         g_exec.map_mode = map_mode;
     }
+    g_exec.last_th = th;
 
+matrix:
     if (map_mode == 1) {
         /* (s, t, 0, 1) * M; the GE divides by the third component */
         float tm[16];
@@ -837,20 +849,24 @@ static unsigned clip_code(const float c[4])
     return k;
 }
 
-/* 1 when the whole box is inside the clip volume. */
-static int bbox_inside(const float clip[16], const float bb[6])
+/* Box against the six planes of a clip matrix (centre and half size):
+ * -1 = wholly outside one, 1 = wholly inside all, 0 = between. */
+static int bbox_planes(const float m[16], const float bb[6])
 {
-    int k;
-    for (k = 0; k < 8; k++) {
-        float v[4], c[4];
-        v[0] = bb[(k & 1) ? 3 : 0];
-        v[1] = bb[(k & 2) ? 4 : 1];
-        v[2] = bb[(k & 4) ? 5 : 2];
-        v[3] = 1.0f;
-        psp_flvecApplyMat(c, v, (float (*)[4])clip);
-        if (clip_code(c)) return 0;
+    const float cx = (bb[0] + bb[3]) * 0.5f, cy = (bb[1] + bb[4]) * 0.5f, cz = (bb[2] + bb[5]) * 0.5f;
+    const float ex = bb[3] - cx, ey = bb[4] - cy, ez = bb[5] - cz;
+    int inside = 1, j;
+    for (j = 0; j < 3; j++) {
+        float a0 = m[3] - m[j], a1 = m[7] - m[4 + j], a2 = m[11] - m[8 + j];
+        float b0 = m[3] + m[j], b1 = m[7] + m[4 + j], b2 = m[11] + m[8 + j];
+        float da = cx * a0 + cy * a1 + cz * a2 + (m[15] - m[12 + j]);
+        float db = cx * b0 + cy * b1 + cz * b2 + (m[15] + m[12 + j]);
+        float ra = ex * fabsf(a0) + ey * fabsf(a1) + ez * fabsf(a2);
+        float rb = ex * fabsf(b0) + ey * fabsf(b1) + ez * fabsf(b2);
+        if (da < -ra || db < -rb) return -1;
+        if (da < ra || db < rb) inside = 0;
     }
-    return 1;
+    return inside;   /* inside w - |x| >= 0 on both sides: w >= 0 too */
 }
 
 static int clip_vertices(const PspGuMesh *m, const FLClay *c, const float clip[16])
@@ -975,32 +991,45 @@ static uint32_t draw_clipped(const PspGuMesh *m, const PspGuMeshRange *rng, int 
 }
 
 /* g_proj with psp_gu_2d_depth's map. A projection can only be linear in z / w:
- * the line through the map at the mesh's farthest and nearest box depth, which
- * is the map itself unless the mesh spans both of its segments. The 0.9999
- * keeps every depth inside -w..w: the GE drops a triangle with one outside. */
-static void depth_map(float out[16], const float screen[16], const float bb[6])
+ * the line through the map at the mesh's farthest and nearest depth, which is
+ * the map's far segment itself for nearly every mesh. The 0.9999 keeps every
+ * depth inside -w..w: the GE drops a triangle with one outside. */
+static float zdepth(float z, float w)
 {
-    float lo = 1.0f, hi = 0.0f, dlo, k, c;
+    float d = w > 0.0f ? (z / w + 1.0f) * 0.5f : 1.0f;
+    return d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
+}
+
+static void depth_map(float out[16], const float m[16], const float bb[6])
+{
+    const float cx = (bb[0] + bb[3]) * 0.5f, cy = (bb[1] + bb[4]) * 0.5f, cz = (bb[2] + bb[5]) * 0.5f;
+    const float ex = bb[3] - cx, ey = bb[4] - cy, ez = bb[5] - cz;
+    const float w = cx * m[3] + cy * m[7] + cz * m[11] + m[15];
+    const float rw = ex * fabsf(m[3]) + ey * fabsf(m[7]) + ez * fabsf(m[11]);
+    float lo, hi, k, c;
     int r;
     memcpy(out, g_proj, sizeof g_proj);
     if (!g_proj_set) return;
-    for (r = 0; r < 8; r++) {
-        float v[4], p[4], z;
-        v[0] = bb[(r & 1) ? 3 : 0];
-        v[1] = bb[(r & 2) ? 4 : 1];
-        v[2] = bb[(r & 4) ? 5 : 2];
-        v[3] = 1.0f;
-        psp_flvecApplyMat(p, v, (float (*)[4])screen);
-        z = p[3] > 0.0f ? (p[2] / p[3] + 1.0f) * 0.5f : 1.0f;
-        if (z < 0.0f) z = 0.0f;
-        if (z > 1.0f) z = 1.0f;
-        if (z < lo) lo = z;
-        if (z > hi) hi = z;
+    if (g_proj[11] != 0.0f) {   /* perspective: z = a * w + b */
+        float a = g_proj[10] / g_proj[11], b = g_proj[14] - a * g_proj[15];
+        lo = zdepth(a * (w + rw) + b, w + rw);
+        hi = zdepth(a * (w - rw) + b, w - rw);
+    } else {
+        float z = cx * m[2] + cy * m[6] + cz * m[10] + m[14];
+        float rz = ex * fabsf(m[2]) + ey * fabsf(m[6]) + ez * fabsf(m[10]);
+        lo = zdepth(z - rz, w);
+        hi = zdepth(z + rz, w);
     }
-    if (hi - lo < 1e-4f) hi = lo + 1e-4f;   /* flat mesh: the map's own slope there */
-    dlo = psp_gu_2d_depth(lo);
-    k = (psp_gu_2d_depth(hi) - dlo) / (hi - lo);
-    c = 2.0f * (dlo - k * lo) - 1.0f + k;
+    if (hi < lo) { k = lo; lo = hi; hi = k; }
+    if (hi <= PSP_GU_2D_DEPTH_SPLIT) {
+        k = 0.625f / PSP_GU_2D_DEPTH_SPLIT;
+        c = k - 1.0f;
+    } else {
+        float dlo = psp_gu_2d_depth(lo);
+        if (hi - lo < 1e-4f) hi = lo + 1e-4f;   /* flat mesh: the map's own slope there */
+        k = (psp_gu_2d_depth(hi) - dlo) / (hi - lo);
+        c = 2.0f * (dlo - k * lo) - 1.0f + k;
+    }
     for (r = 0; r < 4; r++) out[r * 4 + 2] = (g_proj[r * 4 + 2] * k + g_proj[r * 4 + 3] * c) * 0.9999f;
 }
 
@@ -1011,7 +1040,6 @@ int psp_gu_mesh_execute(FLClay *c)
 {
     const PspGuMesh *m;
     PSP_FMATRIX w_mat, clip_mat;
-    int near_cross = 0;
     uint32_t st, r_idx;
     int lit, matcol, specular, texmat, fog, fade_on, env, clip = 0;
     uint32_t emissive = 0;
@@ -1036,11 +1064,11 @@ int psp_gu_mesh_execute(FLClay *c)
     /* Reject against the screen; test triangles only when the box leaves the guard band */
     if (!g_proj_set) memcpy(g_proj, flPS2CLIPPROJ, sizeof g_proj);
     psp_flmatMul(screen_mat, w_mat, (float (*)[4])g_proj);
-    if (psp_gu_mesh_bbox_reject(&screen_mat[0][0], m->bb, &near_cross)) {
+    if (bbox_planes(&screen_mat[0][0], m->bb) < 0) {
         G_stats.bbox_rejected++;
         return 1;
     }
-    if (!bbox_inside(&clip_mat[0][0], m->bb)) {
+    if (bbox_planes(&clip_mat[0][0], m->bb) <= 0) {
         if (!m->idx_ram || !clip_vertices(m, c, &clip_mat[0][0])) return 0;
         clip = 1;
         G_stats.near_clipped++;
@@ -1064,7 +1092,11 @@ int psp_gu_mesh_execute(FLClay *c)
             memcpy(g_exec.proj, zproj, sizeof(g_exec.proj));
             g_exec.proj_valid = 1;
         }
-        gu_set_matrix(&ma_view);
+        if (!g_exec.view_valid || memcmp(g_exec.view, &flMATRIX[33][0][0], sizeof(g_exec.view)) != 0) {
+            gu_set_matrix(&ma_view);
+            memcpy(g_exec.view, &flMATRIX[33][0][0], sizeof(g_exec.view));
+            g_exec.view_valid = 1;
+        }
         gu_set_matrix(&ma_model);
     }
 

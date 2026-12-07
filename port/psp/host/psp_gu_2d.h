@@ -147,9 +147,10 @@ void psp_gu_2d_flush(void);
  * game keeps nearly all depths at the far end of the GS range (about 1 / w),
  * too fine for the GE's 16-bit buffer: the farthest 1/32 gets 5/8 of it. The
  * map is monotonic, so the GREATER / GEQUAL tests order draws as on the GS. */
+#define PSP_GU_2D_DEPTH_SPLIT (1.0f / 32.0f)
 static inline float psp_gu_2d_depth(float z)
 {
-    const float split = 1.0f / 32.0f;
+    const float split = PSP_GU_2D_DEPTH_SPLIT;
     if (!(z > 0.0f)) return 0.0f;
     if (z >= 1.0f) return 1.0f;
     return z < split ? z * (0.625f / split) : 0.625f + (z - split) * (0.375f / (1.0f - split));
@@ -158,6 +159,7 @@ static inline float psp_gu_2d_depth(float z)
 void psp_gu_2d_sync_midframe(void);
 void psp_gu_2d_reserve(unsigned bytes);
 void psp_gu_2d_emit_state(void);
+uint32_t psp_gu_2d_draw_gen(void); /* changes with every 2D flush, clear and frame */
 void psp_gu_2d_invalidate_hw_state(void);
 
 /* Telemetry */

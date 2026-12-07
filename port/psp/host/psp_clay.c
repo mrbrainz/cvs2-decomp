@@ -29,9 +29,15 @@ extern unsigned char flPs2State[];
  * field mode) and z 0..zscale, larger = nearer; each GE clip column is the
  * inverse of the GE viewport (240, 136, depth 0..65535) on top of that. */
 static void clay_projection(float p[16]) {
+    static float last[16], out[16];   /* the camera rarely changes between models */
+    static int valid, mode;
     PspGu2dMapping m;
     int field, offx, offy, r;
     float zs, ky, kx, cx, cy;
+    if (valid && mode == psp_gu_2d_get_screen_mode() && !memcmp(last, flPS2VIEWPROJ, sizeof last)) {
+        memcpy(p, out, sizeof out);
+        return;
+    }
     memcpy(&field, flPs2State, 4);
     memcpy(&offx, flPs2State + 0x38C, 4);
     memcpy(&offy, flPs2State + 0x390, 4);
@@ -50,6 +56,10 @@ static void clay_projection(float p[16]) {
         p[r * 4 + 2] = s[2] * 2.0f / zs - s[3];   /* psp_gu_mesh.c applies the depth map */
         p[r * 4 + 3] = s[3];
     }
+    memcpy(last, flPS2VIEWPROJ, sizeof last);
+    memcpy(out, p, sizeof out);
+    mode = psp_gu_2d_get_screen_mode();
+    valid = 1;
 }
 
 static FLClay *clay[FL_CLAY_MAX];
@@ -234,15 +244,14 @@ int flExecuteClay(unsigned h) {
         clay_materials(c, 0);
     }
     if (!port_psp_fast_boot) {
-        static uint32_t last_2d_frames, last_2d_flushes;
-        PspGu2dStats s2d;
+        static uint32_t last_gen;
+        uint32_t gen;
         port_frame_clear();   /* the frame's lazy clear, as the reference path's first triangle */
         psp_gu_2d_flush();
-        psp_gu_2d_stats(&s2d);
-        if (s2d.frames != last_2d_frames || s2d.flushes != last_2d_flushes) {
+        gen = psp_gu_2d_draw_gen();
+        if (gen != last_gen) {
             psp_gu_mesh_invalidate_state();
-            last_2d_frames = s2d.frames;
-            last_2d_flushes = s2d.flushes;
+            last_gen = gen;
         }
         {
             float proj[16];

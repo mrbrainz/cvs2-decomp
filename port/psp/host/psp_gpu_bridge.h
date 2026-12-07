@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "port_gfx.h"
 #include "port_hal.h"
 
 #ifdef __cplusplus
@@ -31,6 +32,9 @@ void     port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHal
 
 /* Blend, test and scissor state for a 3D model draw (psp_clay.c) */
 void psp_gpu_bridge_mesh_state(void);
+
+/* Fast path for flTransSS tile triangles (v: PortVtx[3], smp: host_draw.c Sampler); 0 = not handled */
+int psp_gpu_bridge_triangle(const PortVtx v[3], const void *smp);
 
 /* Telemetry */
 void psp_gpu_bridge_stats(uint32_t *draws, uint32_t *tex_uploads, uint32_t *flips);

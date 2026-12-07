@@ -655,6 +655,11 @@ void psp_gu_2d_reserve(unsigned bytes)
     }
 }
 
+uint32_t psp_gu_2d_draw_gen(void)
+{
+    return G.stats.frames + G.stats.flushes + G.stats.clears_z + G.stats.clears_cz;
+}
+
 /* Emit the current blend, alpha and depth state for a draw outside this file. */
 void psp_gu_2d_emit_state(void)
 {
