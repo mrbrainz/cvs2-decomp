@@ -43,6 +43,7 @@ typedef struct {
     uint32_t   *clut_buf;
     size_t      clut_cap;
     uint32_t    last_used;
+    uint32_t    last_draw_seq;
     uint8_t     valid;
     uint8_t     dirty;
     uint8_t     pal_dirty;
@@ -57,6 +58,7 @@ static uint32_t g_lru_clock;
 static uint32_t g_draws;
 static uint32_t g_tex_uploads;
 static uint32_t g_flips;
+static uint32_t g_draw_seq;
 static uint32_t g_last_bound_tex;
 static int      g_active;
 static int      g_drawlog;
@@ -131,6 +133,7 @@ void psp_gpu_bridge_init(int color16)
     g_draws          = 0;
     g_tex_uploads    = 0;
     g_flips          = 0;
+    g_draw_seq       = 1;
     g_last_bound_tex = 0;
     g_scissor_valid  = 0;
     g_hal_state_valid = 0;
@@ -232,6 +235,7 @@ void port_gpu_flip(void)
 
     psp_gu_2d_begin_frame();
     g_flips++;
+    g_draw_seq++;
 }
 
 static void invalidate_range(const void *base, size_t size)
@@ -392,6 +396,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
             c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
             c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
             c->last_used = ++g_lru_clock;
+            c->last_draw_seq = g_draw_seq;
             return g_last_bound_tex;
         }
     }
@@ -411,7 +416,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                     c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                     if (!c->needs_rehash) {
                         c->last_used = ++g_lru_clock;
-                        g_last_bound_tex = (uint32_t)v;
+                        c->last_draw_seq = g_draw_seq;
                         return (uint32_t)v;
                     }
                     key_slot = v - 1;
@@ -434,8 +439,8 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                 c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                 if (!c->needs_rehash) {
                     g_cache[i].last_used = ++g_lru_clock;
+                    g_cache[i].last_draw_seq = g_draw_seq;
                     idx_ht_insert(pix, clut, rx, ry, i);
-                    g_last_bound_tex = (uint32_t)(i + 1);
                     return (uint32_t)(i + 1);
                 }
                 key_slot = i;
@@ -463,12 +468,23 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     if (key_slot >= 0 && g_cache[key_slot].hash == hash) {
         g_cache[key_slot].needs_rehash = 0;
         g_cache[key_slot].last_used    = ++g_lru_clock;
+        g_cache[key_slot].last_draw_seq = g_draw_seq;
         return (uint32_t)(key_slot + 1);
     }
 
+    if (key_slot >= 0 && g_cache[key_slot].last_draw_seq == g_draw_seq) {
+        /* Do not overwrite a slot whose RAM/EDRAM buffer may still be
+         * referenced by an in-flight draw in the current GE display list. */
+        idx_ht_remove(key_slot);
+        key_slot = -1;
+    }
     slot = (key_slot >= 0) ? key_slot : (empty_slot >= 0 ? empty_slot : lru_slot);
-    if (key_slot < 0 && empty_slot < 0 && g_cache[slot].valid) {
+    if (key_slot < 0 && g_cache[slot].valid) {
         idx_ht_remove(slot);
+        if (g_cache[slot].last_draw_seq == g_draw_seq) {
+            psp_gu_2d_sync_midframe();
+            g_draw_seq++;
+        }
     }
     e = &g_cache[slot];
 
@@ -659,6 +675,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     e->ge_psm       = ge_psm;
     e->clut_ncolors = clut_ncolors;
     e->last_used    = ++g_lru_clock;
+    e->last_draw_seq = g_draw_seq;
     e->valid        = 1;
     e->dirty        = 1;
     e->needs_rehash = 0;
