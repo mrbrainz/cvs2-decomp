@@ -473,6 +473,14 @@ fdtest: bootslice-native
 fdmeasure: bootslice-native
 	cd .. && $(PY) tools/framedata_measure.py --bin $(abspath $(NATIVE_BOOT))/boot_slice
 
+# P88: every fighter's walks, jumps, normals, specials and super levels as P1 and P2 from generated input, then the
+# recorded pad scripts again on the game alone with equal state traces (tools/char_sweep.py; hours; resumes in try/char_sweep)
+charsweep: bootslice-native
+	$(PY) tools/test_char_sweep.py
+	$(PY) tools/char_sweep.py run --bin $(NATIVE_BOOT)/boot_slice --jobs 3
+	$(PY) tools/char_sweep.py replay --bin $(NATIVE_BOOT)/boot_slice --jobs 3
+	$(PY) tools/char_sweep.py report -v
+
 boottest-native: boottest-wasm bootslice-native fputest
 	$(PY) tools/test_wasm_native.py
 	$(call boot_run,$(NATIVE_BOOT),"$(abspath $(NATIVE_BOOT))/boot_slice")

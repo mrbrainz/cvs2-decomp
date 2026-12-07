@@ -23,6 +23,13 @@
  *                          (hex): the available-character mask's second word (src/esel.c reads Sys+0x164 + id / 32);
  *                          the harness cards leave 0x2000 (Shin Akuma, 45) and 0x4000 (God Rugal, 46) clear (0x9FFF at
  *                          select, 2026-12-06), so the cursor skips their cells
+ *   PORT_FD_SIDE=1         P88: the attacker is P2 (slot 1, port 1) and the dummy slot 0; everything above that says P1
+ *                          means the attacker, "p1" in the JSON too
+ *   PORT_FD_PLAIN=1        P88: no test aids (turbo, guard bar and stun as the game has them), so the pads alone replay
+ *                          the run; a '|' move still makes the dummy HUMAN
+ *   PORT_FD_PAD=file       P88: "flip mask0 mask1" whenever the pads the harness holds change; the flip is
+ *                          PORT_BOOT_PAD's (port/tools/char_sweep.py writes the pad script from it)
+ *                          and two moves in a row that cannot start end the run ("[fd] stuck at move N")
  *   PORT_FD_SELTRACE=1     D64: while Sys[0..3] = 2 1 1 1 (stage/groove/character/ratio select), one "[fd] sel" line
  *                          per flip: both slots' cursor_point 0x46A980 (x, y) and the 32 bytes of SelectWork 0x470230
  *
@@ -30,7 +37,8 @@
  * P2's guard bar and stun counter reset before each move (begin_input).
  * PLW offsets (include/fields/PLW.txt): +4..7 routine_0..step (1/0/0/x = neutral, D12), +0x3E pos_x, +0x0B2 frm_time, +0x0B8 frame
  * (PL_FRAME, byte 9 atk_idx), +0x0B3 frm_flags, +0x144 vital, +0x14D hitstop, +0x14E hitstop2, +0x153 hit_flag,
- * +0x187 dm_kind, +0x18E guard_flag, +0x1A4 super_freeze, +0x210 anim_kind, +0x23C anim_no, +0x3A0 anim_kinds,
+ * +0x187 dm_kind, +0x18E guard_flag, +0x1A4 super_freeze, +0x042 pos_y,
+ * +0x200 sp_id, strength, +0x210 anim_kind, +0x23C anim_no, +0x3A0 anim_kinds,
  * +0x0A0 cd (CHAR_DATA+0x14 anim file). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,13 +61,14 @@ static unsigned masks[MAX_TOK], counts[MAX_TOK], start_flip = 1950, frames = 150
 static int move_tok[MAX_MOVES], move_end[MAX_MOVES], move_p2[MAX_MOVES], p2_tok, p2_left, human, action0;   /* tokens: P1 [tok, p2), P2 [p2, end) */
 static long dist = -1, guard = -1, move_dist[MAX_MOVES];
 static uint32_t unlock;
-static FILE *out;
+static FILE *out, *padlog;
+static int me, plain, last_skip = -2;        /* P88: the attacker's slot; no test aids; last move skipped in WAIT */
 
 static uint32_t rd32(uintptr_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
 static int16_t rd16(uintptr_t a) { int16_t v; memcpy(&v, (const void *)a, 2); return v; }
 static const unsigned char *plw(int slot) { return (const unsigned char *)player_work + 0x5D0 * slot; }
 static int neutral(const unsigned char *w) { return w[4] == 1 && w[5] == 0 && w[6] == 0; }
-static int gap_x(void) { return rd16((uintptr_t)plw(1) + 0x3E) - rd16((uintptr_t)plw(0) + 0x3E); }
+static int gap_x(void) { return rd16((uintptr_t)plw(!me) + 0x3E) - rd16((uintptr_t)plw(me) + 0x3E); }
 /* D64: distance to the dummy; P1 can end a move on the right (a Shoryuken or a cross-up carries it through), then the
    walk and every pad mask are mirrored (mirror, set at each move's start) */
 static int gap(void) { return mirror ? -gap_x() : gap_x(); }
@@ -80,6 +89,9 @@ static void init(void) {
     if ((p = getenv("PORT_FD_FRAMES"))) frames = (unsigned)atoi(p);
     seltrace = getenv("PORT_FD_SELTRACE") != NULL;
     if ((p = getenv("PORT_FD_UNLOCK"))) unlock = (uint32_t)strtoul(p, NULL, 16);
+    me = (p = getenv("PORT_FD_SIDE")) && *p == '1';
+    plain = (p = getenv("PORT_FD_PLAIN")) && *p == '1';
+    if ((p = getenv("PORT_FD_PAD")) && !(padlog = fopen(p, "w"))) { perror(p); exit(2); }
     p = getenv("PORT_FD_INPUT");
     while (p && *p && nmoves < MAX_MOVES) {
         const char *slash = strchr(p, '/'), *semi = strchr(p, ';');
@@ -112,20 +124,24 @@ static void init(void) {
    carry over (a guard crush or dizzy mid-run): P2 guard_bar +0x1A9 = its max +0x1A8 (gc_init 0x267990), stun counter
    +0x19E = 0 (what timer_dec_sub 0x268130 does after 180 quiet frames) */
 static void begin_input(void) {
-    unsigned char *w1 = (unsigned char *)player_work + 0x5D0;
-    w1[0x1A9] = w1[0x1A8];
-    w1[0x19E] = 0;
+    unsigned char *w1 = (unsigned char *)player_work + 0x5D0 * !me;
+    if (!plain) {
+        w1[0x1A9] = w1[0x1A8];
+        w1[0x19E] = 0;
+    }
     state = INPUT; tok = move_tok[cur]; tok_left = tok_len(tok); quiet = 0;
     p2_tok = move_p2[cur];
     if (p2_tok < move_end[cur]) {
-        unsigned char *w0 = (unsigned char *)player_work;
-        w0[0x1A9] = w0[0x1A8];                               /* P1 guards here: a fresh guard bar too */
+        unsigned char *w0 = (unsigned char *)player_work + 0x5D0 * me;
+        if (!plain) w0[0x1A9] = w0[0x1A8];                               /* P1 guards here: a fresh guard bar too */
         p2_left = tok_len(p2_tok);
     }
 }
 
 static void finish(void) {
     fclose(out);
+    if (padlog) fclose(padlog);
+    fflush(NULL);                                             /* PORT_BOOT_STATE_HASH: exit does not flush (P200) */
     printf("[fd] done at flip %u\n", flip_n);
     exit(0);
 }
@@ -163,20 +179,25 @@ void fd_on_input(void) {
     if (!wait_from) wait_from = flip_n;
     if (state <= SETTLE && flip_n - wait_from > 900) {
         printf("[fd] skip move %d at flip %u: state %d, gap %d\n", cur, flip_n, state, gap());
+        if (padlog && state == WAIT && cur == last_skip + 1) {   /* P88: the move before last_skip holds the fight */
+            printf("[fd] stuck at move %d\n", cur);
+            finish();
+        }
+        last_skip = state == WAIT ? cur : -2;
         next_move();
-        return;
+        goto pads;                                           /* both pads released */
     }
     d = move_dist[cur];
     switch (state) {
     case WAIT:
-        idle = neutral(plw(0)) && neutral(plw(1)) ? idle + 1 : 0;
+        idle = neutral(plw(me)) && neutral(plw(!me)) ? idle + 1 : 0;
         if (idle < 10) break;
         mirror = gap_x() < 0;
         if (d >= 0 && gap() != d) { state = WALK; walk_dir = gap() > d ? 1 : -1; walk_gap = gap(); walk_stall = 0; }
         else begin_input();
         idle = 0;
-        printf("[fd] flip %u: move %d start, gap %d%s, chars %d %d\n", flip_n, cur, gap(), mirror ? " (P1 on the right, mirrored)" : "", (signed char)plw(0)[1],
-               (signed char)plw(1)[1]);   /* PLW+0x001 char_id */
+        printf("[fd] flip %u: move %d start, gap %d%s, chars %d %d\n", flip_n, cur, gap(), mirror ? " (P1 on the right, mirrored)" : "", (signed char)plw(me)[1],
+               (signed char)plw(!me)[1]);   /* PLW+0x001 char_id */
         if (state == INPUT) goto input;
         /* fall through */
     case WALK:
@@ -188,13 +209,13 @@ void fd_on_input(void) {
         p0 = walk_dir > 0 ? 0x20 : 0x80;
         break;
     case SETTLE:
-        idle = neutral(plw(0)) && neutral(plw(1)) ? idle + 1 : 0;
+        idle = neutral(plw(me)) && neutral(plw(!me)) ? idle + 1 : 0;
         if (idle < 10) break;
         begin_input();
         /* fall through */
     case INPUT:
     input:
-        if (counts[tok] == UNTIL_HIT && plw(0)[5] == 1) tok_left = 1;   /* this frame is the last one held */
+        if (counts[tok] == UNTIL_HIT && plw(me)[5] == 1) tok_left = 1;   /* this frame is the last one held */
         p0 = masks[tok];
         if (!--tok_left) {
             if (++tok == move_p2[cur]) { state = RECORD; last_input_flip = (int)flip_n + 1; }   /* the flip of the frame that reads it */
@@ -208,8 +229,21 @@ void fd_on_input(void) {
         p1 = swap_lr(masks[p2_tok]);
         if (!--p2_left && ++p2_tok < move_end[cur]) p2_left = tok_len(p2_tok);
     }
-    port_pad_set_keys(0, mirrored(p0));
-    port_pad_set_keys(1, mirrored(p1));
+pads:
+    p0 = mirrored(p0);
+    p1 = mirrored(p1);
+    port_pad_set_keys(me, p0);
+    port_pad_set_keys(!me, p1);
+    if (padlog) {
+        static unsigned last[2];
+        unsigned now[2];
+        now[me] = p0; now[!me] = p1;
+        if (now[0] != last[0] || now[1] != last[1]) {
+            fprintf(padlog, "%u %x %x\n", flip_n, now[0], now[1]);
+            fflush(padlog);                                   /* a trap must not lose the script that led to it */
+            last[0] = now[0]; last[1] = now[1];
+        }
+    }
 }
 
 static void player(const unsigned char *w) {
@@ -221,12 +255,14 @@ static void player(const unsigned char *w) {
         uintptr_t start = anim + rd32(anim + rd32(kinds + 4 * kind) + 4 * no);
         rec = ((long)frame - (long)start) / 20;
     }
-    fprintf(out, "{\"r\":[%d,%d,%d,%d],\"kind\":%d,\"no\":%d,\"rec\":%ld,\"off\":%ld,\"atk\":%d,\"flags\":%d,\"x\":%d,"
-            "\"tm\":%d,\"vit\":%d,\"hs\":%d,\"hs2\":%d,\"hit\":%d,\"dmk\":%d,\"gf\":%d,\"sf\":%d}",
+    fprintf(out, "{\"r\":[%d,%d,%d,%d],\"kind\":%d,\"no\":%d,\"rec\":%ld,\"off\":%ld,\"atk\":%d,\"flags\":%d,\"x\":%d,\"y\":%d,"
+            "\"tm\":%d,\"vit\":%d,\"hs\":%d,\"hs2\":%d,\"hit\":%d,\"dmk\":%d,\"gf\":%d,\"sf\":%d,"
+            "\"sid\":%d,\"str\":%d}",
             (signed char)w[4], (signed char)w[5], (signed char)w[6], (signed char)w[7], kind, no, rec,
             anim && frame ? (long)(frame - anim) : -1L, frame ? ((const unsigned char *)frame)[9] : 0, w[0xB3],
-            rd16(wa + 0x3E), (signed char)w[0xB2], rd16(wa + 0x144), (signed char)w[0x14D], (signed char)w[0x14E], (signed char)w[0x153],
-            (signed char)w[0x187], (signed char)w[0x18E], (signed char)w[0x1A4]);
+            rd16(wa + 0x3E), rd16(wa + 0x42), (signed char)w[0xB2], rd16(wa + 0x144), (signed char)w[0x14D], (signed char)w[0x14E], (signed char)w[0x153],
+            (signed char)w[0x187], (signed char)w[0x18E], (signed char)w[0x1A4],
+            rd16(wa + 0x200), (signed char)((const PLW *)w)->strength);
 }
 
 /* state after the frame's logic */
@@ -235,7 +271,7 @@ void fd_on_flip(void) {
     if (on <= 0) return;
     flip_n++;                                                 /* numbered from 1, as the parity trace's flips */
     if (SystemWork[0] == 2) {
-        SystemWork[0x117] = 0;                                /* turbo off (D12 test aid) */
+        if (!plain) SystemWork[0x117] = 0;                                /* turbo off (D12 test aid) */
         if (state != WAIT || flip_n >= start_flip) {          /* D82: the dummy is HUMAN only for moves with a P2 pad */
             unsigned char *train = (unsigned char *)&CS_Train_Work;
             int want = move_p2[cur] < move_end[cur];
@@ -243,18 +279,18 @@ void fd_on_flip(void) {
                 if (want) action0 = train[2];
                 train[2] = (unsigned char)(want ? 4 : action0);
                 human = want;
-                printf("[fd] flip %u: P2 training action %d, is_cpu %d\n", flip_n, train[2], plw(1)[0x549]);
+                printf("[fd] flip %u: P2 training action %d, is_cpu %d\n", flip_n, train[2], plw(!me)[0x549]);
             }
         }
-        if (guard >= 0) SystemWork[0x12E + 1] = (unsigned char)guard;   /* P2 guard mode (D59 test aid) */
+        if (guard >= 0) SystemWork[0x12E + !me] = (unsigned char)guard;   /* P2 guard mode (D59 test aid) */
     }
     if (state != INPUT && state != RECORD) return;
     fprintf(out, "{\"flip\":%u,\"m\":%d,\"input\":%d,\"p1\":", flip_n, cur, state == INPUT || (int)flip_n == last_input_flip);
-    player(plw(0));
+    player(plw(me));
     fputs(",\"p2\":", out);
-    player(plw(1));
+    player(plw(!me));
     fputs("}\n", out);
-    quiet = neutral(plw(0)) && neutral(plw(1)) ? quiet + 1 : 0;
+    quiet = neutral(plw(me)) && neutral(plw(!me)) ? quiet + 1 : 0;
     /* a move ends after PORT_FD_FRAMES flips, or once both players have been neutral for 4 flips from 10 flips after
        its last input frame (D64: shorter runs; summary() needs only each side's first neutral flip) */
     if (state == RECORD && (flip_n >= (unsigned)last_input_flip + frames
