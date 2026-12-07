@@ -485,6 +485,12 @@ mode sweep gives the table in "Every mode" below, with the load-latency rows all
 - **Frames.** The recomp PNG of a flip often shows another phase of the screen (title 457: the CRI logo fading; the
   P68 wipe at 1800) while the state is equal: capture timing, UNVERIFIED; allow-listed by pixel count (P154).
 
+**Run against run, host against host (P210, 2026-12-07).** `python3 port/tools/determinism.py record --native --out DIR`
+plays a pad script (default P68, 2,600 flips) on the native executable, headless, strict holes, from a fresh copy of
+`port/tests/cards`, and writes `trace.csv` and `manifest.json` (host, ELF, pad, card and trace hashes; `--env
+PORT_X=VALUE` for a test aid); `determinism.py compare DIR DIR ...` names the first flip and field that differ. Two
+macOS arm64 recordings are equal on all 2,600 flips (fight at 1773).
+
 **Title path (cold boot to `demo_wait00`, 701 flips).** Found and fixed on the way:
 
 | Difference | Cause | Fix |
