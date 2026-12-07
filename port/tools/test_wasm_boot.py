@@ -216,6 +216,13 @@ class GameTus(unittest.TestCase):
                          ['flcreatetexturefrommemory', 'pl00'])
 
 
+class LiveArgsHeader(unittest.TestCase):
+    def test_names_come_from_the_tracked_header(self):   # P217: not from port/build, which a fresh checkout lacks
+        self.assertNotIn('build', pathlib.Path(live_args.PLW_H).resolve().relative_to(
+            pathlib.Path(live_args.__file__).resolve().parents[2]).parts)
+        self.assertIn('at_shl_ck', live_args.header_functions())
+
+
 class HoleReport(unittest.TestCase):
     def test_every_kind(self):
         sources = {'game': 'INCLUDE_ASM("a/game", g_asm);\nstatic asm void g_body(void) {\n}\nvoid g_lost(void) {\n}\n',

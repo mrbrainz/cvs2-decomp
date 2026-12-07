@@ -107,13 +107,12 @@ python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
 6. Prints how to play: open the app, or run `port/build/game/native/boot_slice --disc "your disc.iso"` (player
    mode, docs/native-port.md "Native player config and reports").
 
-Re-running the command (with or without `--iso`) keeps extracted files whose size matches, lets ninja skip what is
-built and skips the native game while it is newer than every file in src/, include/, config/, port/{shims,tools,
-game,include} and build/SLUS_202.46.map (`--rebuild` forces it). `--disc DIR` reads another extracted folder (linked
-as `disc/`, which the matching build reads) and `--out DIR` moves the native build. It refuses to rebuild while
-that game binary is running. `port/build/game` is separate from the developer builds in try/scratch.
+Re-running the command skips the native game while it is newer than every file in src/, include/, config/ and
+port/{shims,tools,game,include} (`--rebuild` forces it). `--disc DIR` gives `--matching` another extracted folder
+(linked as `disc/`) and `--out DIR` moves the native build. It refuses to rebuild while that game binary is running.
+`port/build/game` is separate from the developer builds in try/scratch.
 
-Verified 2026-12-06 (macOS arm64) from a fresh clone in a folder with a space in its name, with only the compiler,
+Verified 2026-12-06 (macOS arm64; what `--matching` does now) from a fresh clone in a folder with a space in its name, with only the compiler,
 wibo, the venv and the submodules added (no disc/, asm/, build/ or PS2Recomp): the ISO extracted 39 files, splat
 and ninja ended with check OK (about 2.5 min), the native game built in about 3 min and CvS2.app followed; a second
 run finished in 3 s. That binary passed `make -C port playertest` and the strict P68 comparison against
