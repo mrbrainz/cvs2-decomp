@@ -10,6 +10,8 @@
 #  7 P205 window keys: game.ini values and --window/--aspect/--vsync/--hidpi reach the PORT_* variables (seen in a trap
 #    report), the options are written back keeping the other lines, a bad game.ini value is ignored with a message,
 #    and an environment variable wins over its option
+#    P100 input keys: --input split reaches PORT_INPUT and game.ini; p1_*/p2_* lines are applied on both launches and
+#    stay in game.ini, a bad one is ignored with a message; gamecontrollerdb.txt next to game.ini is found
 #  8 --scale with a bad value: exit 2 with a message
 #  9-13 P206 disc check: the image is logged as the Redump one (case 1) and the disc folder as retail (when ./disc is
 #    there); a zero-filled file, a copy of the image with one byte of SLUS_202.46 changed, and one whose AFS02 record
@@ -63,18 +65,25 @@ rep=$(ls -d "$OUT/saves/reports/"*-freeze 2>/dev/null | head -1)
 [ -n "$rep" ] || fail "case 6: no freeze report"
 grep -qx "frame: 120" "$rep/report.txt" && grep -q "^build: [0-9a-f]" "$rep/report.txt" || fail "case 6: report lacks frame or build"
 V="$OUT/vid"; mkdir -p "$V"
-printf '# kept comment\ndisc=%s\nfoo=bar\nfullscreen=on\nfilter=bogus\n' "$ISO" > "$V/game.ini"
-rc=$(run r7.log 400 PORT_SAVE_DIR="$V" PORT_FORCE_FAIL=trap@60 PORT_HIDPI=0 -- --window 1280x720 --aspect stretch --vsync off --hidpi on)
+printf '# kept comment\ndisc=%s\nfoo=bar\nfullscreen=on\nfilter=bogus\ninput=keyboard\np1_pad_lp=y | paddle1\np2_key_up=Keypad 8\np1_pad_hp=bogus\np2_gamepad=DualSense\n' "$ISO" > "$V/game.ini"
+: > "$V/gamecontrollerdb.txt"
+rc=$(run r7.log 400 PORT_SAVE_DIR="$V" PORT_FORCE_FAIL=trap@60 PORT_HIDPI=0 -- --window 1280x720 --aspect stretch --vsync off --hidpi on --input split)
 [ "$rc" = 134 ] || fail "case 7 exit $rc ($OUT/r7.log)"
 rep=$(ls -d "$V/reports/"*-trap 2>/dev/null | head -1)
 [ -n "$rep" ] || fail "case 7: no trap report"
-for kv in PORT_WINDOW_SIZE=1280x720 PORT_FULLSCREEN=1 PORT_ASPECT=stretch PORT_VSYNC=0 PORT_HIDPI=0; do
+for kv in PORT_WINDOW_SIZE=1280x720 PORT_FULLSCREEN=1 PORT_ASPECT=stretch PORT_VSYNC=0 PORT_HIDPI=0 PORT_INPUT=split "PORT_GAMEPAD_DB=$V/gamecontrollerdb.txt"; do
     grep -qx "  $kv" "$rep/report.txt" || fail "case 7: report lacks $kv"
 done
 [ -s "$V/system.sav" ] && [ -d "$rep/saves" ] && [ ! -e "$rep/saves/system.sav" ] || fail "case 7: saves/ is not the (empty) folder at start"   # P208
 grep -q "PORT_FILTER" "$rep/report.txt" && fail "case 7: the bad filter value reached PORT_FILTER"
 grep -q "game.ini filter=bogus ignored" "$OUT/r7.log" || fail "case 7: no message for filter=bogus"
-for l in "# kept comment" "foo=bar" "fullscreen=on" "filter=bogus" "window=1280x720" "aspect=stretch" "vsync=off" "hidpi=on"; do
+rc=$(run r7b.log 60 PORT_SAVE_DIR="$V" -- --play)   # relaunch: the same input settings
+[ "$rc" = 1 ] || fail "case 7 relaunch exit $rc"
+for f in r7 r7b; do
+    grep -qx "\[host\] 3 input settings from game.ini" "$OUT/$f.log" || fail "case 7: $f.log lacks the 3 input settings"
+    grep -q 'game.ini p1_pad_hp=bogus ignored ("bogus" is not a gamepad input)' "$OUT/$f.log" || fail "case 7: no message for p1_pad_hp ($f.log)"
+done
+for l in "input=split" "p1_pad_lp=y | paddle1" "p2_key_up=Keypad 8" "p1_pad_hp=bogus" "p2_gamepad=DualSense" "# kept comment" "foo=bar" "fullscreen=on" "filter=bogus" "window=1280x720" "aspect=stretch" "vsync=off" "hidpi=on"; do
     grep -qx -- "$l" "$V/game.ini" || fail "case 7: game.ini lacks $l"
 done
 rc=$(run r8.log 150 PORT_SAVE_DIR="$V" -- --scale huge)
@@ -170,4 +179,4 @@ printf '640:0:20:8080ff80\n1200:0:40:80800080\n1210:1:7:10f08181\n' > "$S/in/sti
 session freeze 3 PORT_NO_PACE=1 PORT_PAD_REPLAY="$S/in/pad.txt" PORT_FORCE_FAIL=freeze@1300
 grep -qx "1200:0:10:80800080" "$rep/sticks.txt" && grep -qx "1210:1:7:10f08181" "$rep/sticks.txt" || fail "case 15: sticks.txt is not the session's input"
 replay freeze
-echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window keys, disc check, reports replay twice: $(grep '^build' "$rep/report.txt"))"
+echo "player_test: OK (game.ini disc/save, per-user folder, missing disc, trap and freeze reports, window and input keys, disc check, reports replay twice: $(grep '^build' "$rep/report.txt"))"

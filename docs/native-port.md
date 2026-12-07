@@ -801,7 +801,7 @@ player would refuse.
 
 ### Native live pad (P190, 2026-12-04)
 
-- **Input.** `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (the recomp's: arrows, Z/X/C =
+- **Input** (bindings, ports and hot-plug: P100 below). `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (the recomp's: arrows, Z/X/C =
   cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, right Shift = Select; first gamepad and the
   keyboard on pad 0, second gamepad on pad 1). The recomp's `host_pad.c` and the native host (`tools/wasm_host_pad.c`)
   both call it. In the module `port_pad_poll` asks the host through the import `port_pad_host_read` for both pads
@@ -816,6 +816,54 @@ player would refuse.
 - **Play.** `<wasm2c>/boot_slice --disc <iso>` once; later just `<wasm2c>/boot_slice` (P160, section "Native player
   config and reports"). Before P160: `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1
   PORT_BOOT_FRAMES=4294967295 <wasm2c>/boot_slice`.
+
+### Controllers and keyboard (P100, 2026-12-07)
+
+port/shims/host_pad_sdl.c turns SDL3 gamepads and the keyboard into the two pads' words. Everything is set in game.ini
+(edit it while the game is closed); there is no settings screen for it.
+
+| Name | PS2 button (bit) | Gamepad default (SDL name) | P1 key | P2 key |
+|---|---|---|---|---|
+| `up` `down` `left` `right` | d-pad (0x10 0x40 0x80 0x20) | `dpup` `dpdown` `dpleft` `dpright`; also the left stick | arrows | `T` `G` `F` `H` |
+| `lp` | square (0x8000) | `x` (left face button) | `C` | `U` |
+| `mp` | triangle (0x1000) | `y` (top) | `A` | `I` |
+| `hp` | R1 (0x800) | `rightshoulder` | `D` | `O` |
+| `lk` | cross (0x4000) | `a` (bottom) | `Z` | `J` |
+| `mk` | circle (0x2000) | `b` (right) | `X` | `K` |
+| `hk` | R2 (0x200) | `righttrigger` | `W` | `L` |
+| `ppp` (all punches) | L1 (0x400) | `leftshoulder` | `S` | `P` |
+| `kkk` (all kicks) | L2 (0x100) | `lefttrigger` | `Q` | `;` |
+| `start` / `select` | 0x8 / 0x1 | `start` / `back` | `Return` / `Right Shift` | `2` / `1` |
+| `l3` / `r3` | 0x2 / 0x4 (the game ignores them) | `leftstick` / `rightstick` | none | none |
+
+- **The layout is the PS2 default.** The game's own button config is `CS_Option_Work`+0x20 (0x517B70, eight u16 a
+  player), filled from `option_init_tbl`+0x20 (0x39A5D0): 0..7 for both players. `sw_data_conv_sub` (0x19F8A0) takes
+  button i of `init_key_tbl` (0x38AEF0) to `key_data_tbl`[config i] (0x38AF00): LP MP HP LK MK HK PPP KKK. The names
+  above hold while that config is the default: the game's Options button config applies after these bindings.
+- **Bindings.** `p1_pad_<name>=` and `p2_pad_<name>=` (the gamepad on that port), `p1_key_<name>=` and
+  `p2_key_<name>=`; up to four inputs separated by `|`, or `none`. Example: `p1_pad_hk=b | rightx+`,
+  `p1_key_start=Space`. Gamepad inputs are SDL's names, by position: those above, `guide`, `misc1`, `paddle1` to
+  `paddle4`, `touchpad`, and stick directions `leftx-` `leftx+` `lefty-` (up) `lefty+` `rightx-` ... . Keys are SDL's
+  key names (`Space`, `Left Shift`, `Keypad 1`, `,`); Escape (quit) and F11 (fullscreen) are refused. A default gives
+  way to an input you bind elsewhere (the same player's gamepad, either player's keys), so a swap needs both lines. A
+  bad line is ignored with a message in the log.
+- **Stick.** The game reads the lever from the left stick when the d-pad is idle (`CS_IORead` 0x13BCD0) through its own
+  eight-way table with a dead zone, so the host passes the stick on unchanged. Binding one of a stick's directions
+  turns that stick into buttons only.
+- **Which devices.** `input=both|keyboard|gamepad|split` (or `--input`, saved; `PORT_INPUT` wins). split: the keyboard
+  plays P1 and the first gamepad goes to P2.
+- **Ports.** The first gamepad is P1, the second P2. `p1_gamepad=` / `p2_gamepad=` keep a port for gamepads whose name
+  contains the text (`auto` any, `none` no gamepad); the log names each one (`[pad] P1: ...`). Unplugged, a gamepad
+  lets go of its buttons and the other player keeps their port; plugged back in (same serial number, else same
+  connection, else same model) it gets its port back. Another gamepad plugged in takes the vacant port; a spare that
+  was already connected takes it when one of its buttons is pressed. The game does not see the disconnection.
+- **Unknown sticks.** SDL's mapping database covers Xbox, PlayStation, Switch Pro and most arcade sticks. For one it
+  does not know the log gives the GUID; a `gamecontrollerdb.txt` (SDL's format) next to game.ini adds it
+  (`PORT_GAMEPAD_DB`).
+- **Tests.** tests/test_pad_sdl.c (`make -C port test`) uses SDL virtual gamepads and a poked keyboard state: each
+  default, the P68 fight script played on two gamepads, keyboard + gamepad and keyboard alone (the words equal the
+  script's every flip), the stick through the pad decoder, remapping, hot-plug, named ports, `input`, the mapping file.
+  `make -C port playertest` case 7: the game.ini lines are applied on two launches and kept.
 
 ### Recording live input as a pad script (P209, 2026-12-06)
 
@@ -871,8 +919,8 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
 - **game.ini** is in `port_save_dir` (where the recomp player kept it): `PORT_SAVE_DIR`, else ./save when ./save or
   ./portable.txt exists, else the per-user folder (macOS ~/Library/Application Support/cvs2, else
   $XDG_DATA_HOME/cvs2 or ~/.local/share/cvs2; what `SDL_GetPrefPath("", "cvs2")` gives). Keys: `disc=` (an .iso or
-  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). The window keys are below (P205). Other lines (the old
-  recomp player's audio and input keys; P100 brings input back natively) are kept as they are. `--disc` and `--save` are saved as
+  a folder holding PS2/) and `save=` (where the saves go; game.ini stays put). The window keys are below (P205), the
+  input keys above (P100). Other lines (the old recomp player's audio key) are kept as they are. `--disc` and `--save` are saved as
   absolute paths once the disc checks out. Precedence: environment, command line, game.ini, default (./disc; the
   game.ini folder). A missing disc exits 2 with a message (and a dialog in a windowed player).
 - **Reports.** A wasm trap, a guest abort or stack overflow, a host signal (SIGABRT/SIGILL/SIGFPE/SIGTRAP; not
