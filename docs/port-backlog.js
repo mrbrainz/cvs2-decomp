@@ -70,7 +70,7 @@
   "activities": [
    {
     "id": "P131",
-    "order": 21,
+    "order": 25,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
@@ -90,7 +90,7 @@
    },
    {
     "id": "P100",
-    "order": 4,
+    "order": 7,
     "phase": "Q9",
     "size": "M",
     "status": "Ready",
@@ -110,7 +110,7 @@
    },
    {
     "id": "P88",
-    "order": 7,
+    "order": 10,
     "phase": "Q9",
     "size": "L",
     "status": "Ready",
@@ -153,17 +153,19 @@
     "title": "macOS app bundle for the locally built native game",
     "description": "Wrap the locally built native program (wasm32 module translated to C, built from the user's own disc) in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by one build command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
     "done_when": "Double-clicking the bundle starts the native game from the configured ISO with sound, controllers and saves working, and the bundle is gitignored and outside tracked paths.",
-    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100). 2026-12-05: started before P191 was Done (user). The user chose a launcher over a one-time ISO picker, so the bundle is the P146 Tauri launcher with the game inside: `make -C port app` (port/tools/make_app.sh) writes build/app/CvS2.app: the launcher (port/launcher: disc picker with the SLUS-20246 check, mods import/enable/disable/remove, Play) with cvs2-game, SDL3 bundled and relinked, Info.plist controller keys and an ad-hoc signature. launchertest, playertest on the bundled game and make -C port test pass (2235ec30); docs/native-port.md section 3 \"macOS app and launcher\". Left: the user double-clicks the bundle: picks the disc, plays with sound and a controller, saves persist."
+    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100). 2026-12-05: started before P191 was Done (user). The user chose a launcher over a one-time ISO picker, so the bundle is the P146 Tauri launcher with the game inside: `make -C port app` (port/tools/make_app.sh) writes build/app/CvS2.app: the launcher (port/launcher: disc picker with the SLUS-20246 check, mods import/enable/disable/remove, Play) with cvs2-game, SDL3 bundled and relinked, Info.plist controller keys and an ad-hoc signature. launchertest, playertest on the bundled game and make -C port test pass (2235ec30); docs/native-port.md section 3 \"macOS app and launcher\". Left: the user double-clicks the bundle: picks the disc, plays with sound and a controller, saves persist. 2026-12-07 (release approach A, user): stays the local macOS app and the play check; the downloadable app is P219."
    },
    {
     "id": "P103",
-    "order": 14,
+    "order": 17,
     "phase": "Q9",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "P155",
-     "P190"
+     "P190",
+     "P216",
+     "P217"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -174,11 +176,11 @@
     "title": "Build and run the native game on Windows and Linux x86-64",
     "description": "CI (P24) builds the shims and headless tests on three OSes, but the game has only run on macOS arm64. Build the native program (wasm32 module from the user's disc, translated by wasm2c, plus port/tools/wasm_host*.c and SDL3) with MSVC or clang-cl on Windows and GCC/Clang on Linux; the translated C needs no sse2neon or PS2Recomp. Determinism on x86-64 is P63; this ticket is the playable build. On Windows the SDL3 GPU backend has never run (D3D12 with DXIL shaders, or Vulkan with SPIR-V): check it here (from P61).",
     "done_when": "The native game reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 script's state hashes match macOS on both. The Windows GPU backend used is recorded and a title and a fight frame are compared with macOS, differences explained.",
-    "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98). 2026-12-07 (backlog triage): took over P61."
+    "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98). 2026-12-07 (backlog triage): took over P61. 2026-12-07 (release approach A, user): waits for P216 and P217, so Windows and Linux builds need no disc data, MW compiler or wibo."
    },
    {
     "id": "P129",
-    "order": 8,
+    "order": 11,
     "phase": "Q9",
     "size": "S",
     "status": "Ready",
@@ -200,7 +202,7 @@
    },
    {
     "id": "P63",
-    "order": 16,
+    "order": 19,
     "phase": "Q8",
     "size": "M",
     "status": "Backlog",
@@ -222,7 +224,7 @@
    },
    {
     "id": "P106",
-    "order": 12,
+    "order": 15,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
@@ -244,7 +246,7 @@
    },
    {
     "id": "P107",
-    "order": 18,
+    "order": 22,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
@@ -260,21 +262,23 @@
      "P100",
      "P106",
      "P146",
-     "P213"
+     "P213",
+     "P214",
+     "P219"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "docs/native-port.md"
     ],
     "title": "Playable desktop acceptance",
-    "description": "Milestone check for 'properly ported and playable on desktop', on the native program: a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
-    "done_when": "The user signs off the checklist on macOS with the native program, and the Windows and Linux native builds from P103 pass the same checklist; results recorded in docs/native-port.md.",
-    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106). 2026-12-07 (backlog triage): final check before going public, so it also waits for input remapping, the recorded playtests, the Windows/Linux launcher and the Rolento crash.",
+    "description": "Milestone check for 'properly ported and playable on desktop': on a machine with no developer tools a player downloads the app, picks their own ISO, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, and saves persist, on macOS, Windows and Linux.",
+    "done_when": "The user signs off the checklist with the P219 packages on macOS, Windows and Linux, installing nothing but the app; results recorded in docs/native-port.md.",
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106). 2026-12-07 (backlog triage): final check before going public, so it also waits for input remapping, the recorded playtests, the Windows/Linux launcher and the Rolento crash. 2026-12-07 (release approach A, user): acceptance is now one app plus the ISO, not a build from source.",
     "category": "Testing"
    },
    {
     "id": "P04",
-    "order": 23,
+    "order": 27,
     "phase": "Q4",
     "size": "M",
     "status": "Backlog",
@@ -294,7 +298,7 @@
    },
    {
     "id": "P146",
-    "order": 15,
+    "order": 18,
     "phase": "Q9",
     "size": "M",
     "status": "Backlog",
@@ -312,12 +316,12 @@
     "title": "Launcher (Tauri) on Windows and Linux",
     "description": "The launcher (port/launcher: disc check, plugin import from zip or folder, enable, disable, remove, conflicts, Play) was built in P105 for macOS. Build and package it with the native game on Windows and Linux x86-64, finding the save dir as port_save_dir() does on each OS.",
     "done_when": "On Windows and Linux the launcher accepts the disc, installs, enables, disables and removes a fixture plugin from a zip, refuses a wrong-game manifest with a message and starts the native game from P103; launchertest passes on both.",
-    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build. 2026-12-07 (backlog triage): rescoped to what only this ticket covers. The HD texture pack through the launcher is in P198's done_when and the retired render plugin refusal in P199's, so those dependencies are dropped and the launcher no longer waits for HD work.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build. 2026-12-07 (backlog triage): rescoped to what only this ticket covers. The HD texture pack through the launcher is in P198's done_when and the retired render plugin refusal in P199's, so those dependencies are dropped and the launcher no longer waits for HD work. 2026-12-07 (release approach A, user): the launcher is all the player installs: it ships with the game inside (P216) and never asks for a compiler or other tool.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
     "id": "P133",
-    "order": 31,
+    "order": 35,
     "phase": "Q10",
     "size": "S",
     "status": "Ready",
@@ -338,7 +342,7 @@
    },
    {
     "id": "P115",
-    "order": 30,
+    "order": 34,
     "phase": "Q10",
     "size": "S",
     "status": "Ready",
@@ -359,7 +363,7 @@
    },
    {
     "id": "P120",
-    "order": 34,
+    "order": 38,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -379,7 +383,7 @@
    },
    {
     "id": "P121",
-    "order": 35,
+    "order": 39,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -398,7 +402,7 @@
    },
    {
     "id": "P122",
-    "order": 36,
+    "order": 40,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -418,7 +422,7 @@
    },
    {
     "id": "P123",
-    "order": 37,
+    "order": 41,
     "phase": "Q10",
     "size": "L",
     "status": "Backlog",
@@ -438,7 +442,7 @@
    },
    {
     "id": "P138",
-    "order": 32,
+    "order": 36,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -461,7 +465,7 @@
    },
    {
     "id": "P135",
-    "order": 33,
+    "order": 37,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -487,7 +491,7 @@
    },
    {
     "id": "P125",
-    "order": 38,
+    "order": 42,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -512,7 +516,7 @@
    },
    {
     "id": "P124",
-    "order": 39,
+    "order": 43,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -539,7 +543,7 @@
    },
    {
     "id": "P150",
-    "order": 22,
+    "order": 26,
     "phase": "Q11",
     "size": "L",
     "status": "Backlog",
@@ -559,7 +563,7 @@
    },
    {
     "id": "P163",
-    "order": 5,
+    "order": 8,
     "phase": "Q11",
     "size": "S",
     "status": "Ready",
@@ -579,7 +583,7 @@
    },
    {
     "id": "P198",
-    "order": 20,
+    "order": 24,
     "phase": "Q11",
     "size": "M",
     "status": "Backlog",
@@ -602,7 +606,7 @@
    },
    {
     "id": "P199",
-    "order": 13,
+    "order": 16,
     "phase": "Q11",
     "size": "M",
     "status": "Backlog",
@@ -627,7 +631,7 @@
    },
    {
     "id": "P159",
-    "order": 6,
+    "order": 9,
     "phase": "Q11",
     "size": "S",
     "status": "Ready",
@@ -645,7 +649,7 @@
    },
    {
     "id": "P179",
-    "order": 26,
+    "order": 30,
     "phase": "Q7",
     "size": "S",
     "status": "In progress",
@@ -667,7 +671,7 @@
    },
    {
     "id": "P22",
-    "order": 25,
+    "order": 29,
     "phase": "Q7",
     "size": "M",
     "status": "In progress",
@@ -695,7 +699,7 @@
    },
    {
     "id": "P180",
-    "order": 27,
+    "order": 31,
     "phase": "Q7",
     "size": "L",
     "status": "Backlog",
@@ -714,7 +718,7 @@
    },
    {
     "id": "P181",
-    "order": 28,
+    "order": 32,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -736,7 +740,7 @@
    },
    {
     "id": "P182",
-    "order": 29,
+    "order": 33,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -757,7 +761,7 @@
    },
    {
     "id": "P145",
-    "order": 24,
+    "order": 28,
     "phase": "Q10",
     "size": "L",
     "status": "Backlog",
@@ -778,7 +782,7 @@
    },
    {
     "id": "P194",
-    "order": 10,
+    "order": 13,
     "phase": "Q11",
     "size": "S",
     "status": "Ready",
@@ -817,7 +821,7 @@
    },
    {
     "id": "P192",
-    "order": 9,
+    "order": 12,
     "phase": "Q11",
     "size": "S",
     "status": "Ready",
@@ -837,7 +841,7 @@
    },
    {
     "id": "P210",
-    "order": 11,
+    "order": 14,
     "phase": "Q11",
     "size": "S",
     "status": "Ready",
@@ -876,15 +880,14 @@
    },
    {
     "id": "P214",
-    "order": 17,
+    "order": 21,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
     "depends": [
      "P100",
-     "P103",
-     "P146",
-     "P199"
+     "P199",
+     "P219"
     ],
     "row": "Docs / Operating manual",
     "read": [
@@ -893,14 +896,15 @@
      "docs/native-port.md section 3",
      "docs/plugins.md"
     ],
-    "title": "Player guide: build, set up and play the native game",
-    "description": "README.md Setup covers only the matching build by hand and never mentions tools/build_game.py or the native game. Write a player guide: what you need (own SLUS-20246 disc, tools per OS), the one-command build, the launcher, controls and remapping, video settings, where saves live, plugins, and how to send a trap/freeze report. D49 is the contributor guide.",
-    "done_when": "Guide linked from README.md and docs/README.md; following it alone on a clean checkout on each supported OS ends in a playable game.",
+    "title": "Player guide: download, pick your ISO and play",
+    "description": "README.md never mentions the native game. Write a player guide for the release: what you need (your own SLUS-20246 ISO, nothing else), download per OS and any first-open warning, picking the ISO, controls and remapping, video settings, where saves live, plugins, and how to send a trap/freeze report. Building from source goes in a short separate section; D49 is the contributor guide.",
+    "done_when": "Guide linked from README.md and docs/README.md; following it alone with a P219 package on each supported OS ends in a playable game.",
+    "note": "2026-12-07 (release approach A, user): rewritten: players download the app, they do not build.",
     "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
    },
    {
     "id": "P215",
-    "order": 19,
+    "order": 23,
     "phase": "Q9",
     "size": "M",
     "status": "Backlog",
@@ -916,10 +920,96 @@
      "tools/check_commit.sh",
      "CONTEXT.md Hard rules"
     ],
-    "title": "Go public: distribution decision, history audit and release checklist",
-    "description": "The GitHub repository is private. (1) The user decides what is released: source only (players build from their own disc, which today needs the MW PS2 compiler) or also some packaged download; the built game holds disc-derived code and is never published as it is. (2) Audit the full git history and tracked files for disc-derived bytes, secrets and personal paths or data, and check third-party licences. (3) Report findings; any history rewrite needs the user's approval. (4) The user makes the repository public.",
-    "done_when": "The distribution decision is recorded; the audit of every reachable commit is clean or each finding is resolved with the user; the user has approved and made the release.",
+    "title": "Go public: history audit and release checklist",
+    "description": "The GitHub repository is private. Decided (user 2026-12-07): release prebuilt apps without disc data (approach A, as mvc2-psp), which publishes the reconstructed game code in compiled form; the rights position is in README.md Scope and licence. (1) Audit the full git history and tracked files for disc-derived bytes, secrets and personal paths or data, and check third-party licences. (2) Report findings; any history rewrite needs the user's approval. (3) Run P218 on the final packages. (4) The user makes the repository public and publishes the draft release.",
+    "done_when": "The audit of every reachable commit is clean or each finding is resolved with the user; the final packages pass P218; the user has made the repository public and published the release.",
+    "note": "2026-12-07 (release approach A, user): distribution decision made.",
     "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
+   },
+   {
+    "id": "P216",
+    "order": 4,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/guest_image.py",
+     "port/tools/wasm_link.py",
+     "port/psp/tools/psp_build.py (emit_bss_guest_image_s, emit_psp_guest_fixups)",
+     "port/shims/host_iso.c (port_elf_read)"
+    ],
+    "title": "Native game holds no disc data: load the data image from the ISO at start",
+    "description": "The desktop build bakes the ELF's data block (guest_image.py, from 0x37C780) into the wasm module, so the binary is disc-derived. Do as the PSP build does: leave the block zero in the module, read it from SLUS_202.46 in the player's checked ISO before main, then apply the function-pointer and moved-data fixups from generated address lists. Keep the PS2 addresses (P152). Look for any other disc data the build embeds (data_init.py and generated tables).",
+    "done_when": "The wasm module and the native executable contain no block read from the disc at build time; the game starts from an ISO alone and from a disc folder; a missing or wrong disc gives the P206 message; make -C port test, playertest, savetest, strict paritytest and parityfight pass; start-up time before and after recorded.",
+    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+   },
+   {
+    "id": "P217",
+    "order": 5,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P216"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/guest_image.py relocations()",
+     "port/tools/wasm_boot.sh",
+     "port/tools/hole_report.py",
+     "tools/build_game.py",
+     "config/symbol_addrs.txt"
+    ],
+    "title": "Build the native game without the disc or the MW compiler",
+    "description": "The native build reads the matching build (relinked with --emit-relocs, and its map) to learn which data words are pointers, so it needs the disc, splat, MWCC and wibo. Generate that knowledge once on a machine with the matching build into a tracked file of addresses and symbol names only (like config/symbol_addrs.txt, no data words), with a check that it is current when a matching build exists. Find and replace every other read of build/, asm/ and disc/ in the native build.",
+    "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the native game; its module is identical to one built beside the matching build; the tracked file holds no disc bytes and tools/check_commit.sh accepts it; a test covers staleness.",
+    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+   },
+   {
+    "id": "P218",
+    "order": 6,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P216"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "~/Sites/mvc2-psp/port/psp/tools/check_release_eboot.py",
+     "port/tools/guest_image.py",
+     "P181"
+    ],
+    "title": "Release check: no disc data in the shipped files",
+    "description": "A tool that compares every file of a release package, unpacked, with the user's disc (ELF data segments and AFS contents) and reports byte runs in common above a set length. mvc2-psp's check only tests that the EBOOT sections are empty. Strings and tables written in src/ will show up: list them and let the user decide the allowed ones. The scan needs the disc, so it runs locally before publishing; a part without the disc (data block is zero, no disc file names packed) runs in CI. Usable for the PSP base EBOOT (P181) too.",
+    "done_when": "The check passes on the P216 game and fails on a pre-P216 one; matches from src/ are listed and the user's decision on them is recorded; a test uses synthetic data.",
+    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
+   },
+   {
+    "id": "P219",
+    "order": 20,
+    "phase": "Q9",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P217",
+     "P218",
+     "P103",
+     "P146"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "~/Sites/mvc2-psp/.github/workflows/psp-release.yml",
+     "~/Sites/mvc2-psp/port/psp/release/package.sh",
+     "port/tools/make_app.sh",
+     ".github/workflows/port-ci.yml"
+    ],
+    "title": "Release packages for macOS, Windows and Linux, built in CI as a draft",
+    "description": "Package the launcher, the game (P216) and SDL3 for macOS, Windows x86-64 and Linux x86-64, built on GitHub runners without a disc (P217) and attached to a draft release on a tag, as mvc2-psp does. Include licences and checksums. Replace make_app.sh's not-for-distribution text for this build. Ask the user whether to sign and notarise (needs a paid Apple developer account, and a certificate on Windows) or ship unsigned with instructions as mvc2-psp did. Publishing is the user's step.",
+    "done_when": "A tag makes a draft with all three packages; each passes P218; on a machine with no developer tools each package opens, accepts the user's ISO and plays; the signing decision is recorded.",
+    "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
    }
   ],
   "completed_ids": [
