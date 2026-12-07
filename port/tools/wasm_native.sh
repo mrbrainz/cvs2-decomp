@@ -25,7 +25,7 @@ MINGW*|MSYS*|CYGWIN*)   # P103: Windows x86-64, Git Bash; clang with the MSVC li
     # WASM_RT_*: the host catches guest faults itself (wasm_host_wasm2c.c) and the depth limit fits the 64 MiB stack
     CF+=(--target=x86_64-pc-windows-msvc -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS
          -DWASM_RT_SKIP_SIGNAL_RECOVERY=1 -DWASM_RT_MAX_CALL_STACK_DEPTH=10000)
-    LIBS=(-fuse-ld=lld -Wl,-stack:67108864 -Wl,-manifest:embed "-Wl,-manifestinput:$here/wasm_host.manifest")
+    LIBS=(-fuse-ld=lld -Wl,-stack:67108864 -Wl,-manifest:embed "-Wl,-manifestinput:$(cygpath -m "$here/wasm_host.manifest")")
     EXE=.exe
     WIN=("$here/wasm_host_win.c") ;;
 *) CF+=(-pthread) ;;
