@@ -46,7 +46,7 @@
   "activities": [
    {
     "id": "D10",
-    "order": 10,
+    "order": 5,
     "phase": "T4",
     "size": "L",
     "status": "Backlog",
@@ -66,10 +66,10 @@
    },
    {
     "id": "D43",
-    "order": 200,
+    "order": 7,
     "phase": "T1",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Library GCC trials (not built)",
     "read": [
@@ -83,10 +83,10 @@
    },
    {
     "id": "D49",
-    "order": 205,
+    "order": 1,
     "phase": "T5",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Docs / Operating manual",
     "read": [
@@ -102,10 +102,10 @@
    },
    {
     "id": "D50",
-    "order": 206,
+    "order": 4,
     "phase": "T5",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Docs / Operating manual",
     "read": [
@@ -121,10 +121,10 @@
    },
    {
     "id": "D52",
-    "order": 208,
+    "order": 3,
     "phase": "T5",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "D45"
     ],
@@ -140,7 +140,7 @@
    },
    {
     "id": "D53",
-    "order": 209,
+    "order": 6,
     "phase": "T5",
     "size": "M",
     "status": "Backlog",
@@ -160,7 +160,7 @@
    },
    {
     "id": "D54",
-    "order": 210,
+    "order": 2,
     "phase": "T5",
     "size": "M",
     "status": "Backlog",

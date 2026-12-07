@@ -23,16 +23,16 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Milestone | Status | Tickets done | |
 |---|---|---:|---|
 | Recomp: reach a fight | ✅ Done | 4 of 4 | `██████████` |
-| Recomp: picture on screen | 🚧 In progress | 1 of 2 | `█████░░░░░` |
+| Recomp: picture on screen | ✅ Done | 1 of 1 | `██████████` |
 | Recomp: sound + input | ✅ Done | 23 of 23 | `██████████` |
-| Accuracy | ✅ Done | 3 of 3 | `██████████` |
-| Native slice | 🚧 In progress | 20 of 21 | `█████████░` |
+| Accuracy | 🚧 In progress | 3 of 4 | `███████░░░` |
+| Native slice | ✅ Done | 20 of 20 | `██████████` |
 | Port 3D | ✅ Done | 4 of 4 | `██████████` |
-| Native source port (target: no PS2Recomp) | 🚧 In progress | 46 of 57 | `████████░░` |
+| Native source port (target: no PS2Recomp) | 🚧 In progress | 47 of 57 | `████████░░` |
 | PSP target (post-decomp) | 🚧 In progress | 10 of 15 | `██████░░░░` |
-| Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
-| Playable desktop game | 🚧 In progress | 23 of 31 | `███████░░░` |
-| 4K presentation and HD art | 🚧 In progress | 16 of 28 | `█████░░░░░` |
+| Cross-platform desktop + plugins | 🚧 In progress | 10 of 11 | `█████████░` |
+| Playable desktop game | 🚧 In progress | 23 of 34 | `██████░░░░` |
+| 4K presentation and HD art | 🚧 In progress | 16 of 27 | `█████░░░░░` |
 
 ### Research milestones
 

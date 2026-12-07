@@ -4,8 +4,8 @@
  "name": "Port",
  "data": {
   "title": "Port backlog",
-  "updated": "2026-11-02",
-  "baseline": "recomp boots to versus screen demo (s84r5); slice 10,312/10,312",
+  "updated": "2026-12-07",
+  "baseline": "native source port plays every mode on macOS; active tickets ordered for a public release",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -77,7 +77,7 @@
     "depends": [
      "P206"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Disc, files and plugins",
     "read": [
      "port/shims/host_iso.c and the native disc check from P206",
      "docs/cvs2-pro-survey.md",
@@ -90,10 +90,10 @@
    },
    {
     "id": "P100",
-    "order": 22,
+    "order": 4,
     "phase": "Q9",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P190"
     ],
@@ -110,15 +110,15 @@
    },
    {
     "id": "P88",
-    "order": 24,
+    "order": 7,
     "phase": "Q9",
     "size": "L",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P86",
      "P87"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Game slice / build",
     "read": [
      "docs/chardata.md",
      "tools/framedata.py export --json",
@@ -134,7 +134,7 @@
    },
    {
     "id": "P105",
-    "order": 53.5,
+    "order": 3,
     "phase": "Q9",
     "size": "S",
     "status": "In progress",
@@ -157,10 +157,10 @@
    },
    {
     "id": "P103",
-    "order": 55,
+    "order": 14,
     "phase": "Q9",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P155",
      "P190"
@@ -172,21 +172,21 @@
      "docs/archive/port-backlog-done.js P24 note"
     ],
     "title": "Build and run the native game on Windows and Linux x86-64",
-    "description": "CI (P24) builds the shims and headless tests on three OSes, but the game has only run on macOS arm64. Build the native program (wasm32 module from the user's disc, translated by wasm2c, plus port/tools/wasm_host*.c and SDL3) with MSVC or clang-cl on Windows and GCC/Clang on Linux; the translated C needs no sse2neon or PS2Recomp. Determinism on x86-64 is P63; this ticket is the playable build.",
-    "done_when": "The native game reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 script's state hashes match macOS on both.",
-    "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98)."
+    "description": "CI (P24) builds the shims and headless tests on three OSes, but the game has only run on macOS arm64. Build the native program (wasm32 module from the user's disc, translated by wasm2c, plus port/tools/wasm_host*.c and SDL3) with MSVC or clang-cl on Windows and GCC/Clang on Linux; the translated C needs no sse2neon or PS2Recomp. Determinism on x86-64 is P63; this ticket is the playable build. On Windows the SDL3 GPU backend has never run (D3D12 with DXIL shaders, or Vulkan with SPIR-V): check it here (from P61).",
+    "done_when": "The native game reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 script's state hashes match macOS on both. The Windows GPU backend used is recorded and a title and a fight frame are compared with macOS, differences explained.",
+    "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98). 2026-12-07 (backlog triage): took over P61."
    },
    {
     "id": "P129",
-    "order": 55.5,
+    "order": 8,
     "phase": "Q9",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P87",
      "P89"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Game slice / build",
     "read": [
      "port/tests/pads/sweep/",
      "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
@@ -200,11 +200,14 @@
    },
    {
     "id": "P63",
-    "order": 56,
+    "order": 16,
     "phase": "Q8",
     "size": "M",
     "status": "Backlog",
-    "depends": [],
+    "depends": [
+     "P103",
+     "P210"
+    ],
     "row": "Port / Game slice / build",
     "read": [
      "docs/native-port.md (Parity baselines, Every mode)",
@@ -214,38 +217,21 @@
     "title": "Native x86-64 Linux and Windows determinism validation",
     "description": "Replay the P68 script and the mode sweep (port/tools/mode_sweep.sh) with the native program on real Linux and Windows x86-64 hosts or x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and fight-node hashes (PORT_BOOT_STATE_HASH) against the macOS arm64 native run.",
     "done_when": "Native Linux x86-64 and Windows x86-64 runs reach the fight and match the macOS state hashes over the full scripted loop and the mode sweep; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
-    "note": "2026-12-04: rescoped from recomp probe builds to the native program. 2026-12-06 (P203): read ref points at the Parity baselines section.",
-    "category": "Testing"
-   },
-   {
-    "id": "P61",
-    "order": 57,
-    "phase": "Q8",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P23"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/port_hal_spike.md Reproduce"
-    ],
-    "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
-    "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
-    "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md.",
+    "note": "2026-12-04: rescoped from recomp probe builds to the native program. 2026-12-06 (P203): read ref points at the Parity baselines section. 2026-12-07 (backlog triage): took over P27 (paused by the user 2026-11-20): its Windows 11 ARM and Debian 13 ARM VMware guests with x64 translation may serve as a first check, recording guest and translator versions, but do not replace the real x86-64 hosts. Needs the P103 builds and the P210 recorder.",
     "category": "Testing"
    },
    {
     "id": "P106",
-    "order": 60.2,
+    "order": 12,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
     "depends": [
      "P208",
-     "P209"
+     "P209",
+     "P213"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Game slice / build",
     "read": [
      "docs/archive/port-backlog-done.js P54 note",
      "docs/native-port.md \"Native player config and reports (P160)\""
@@ -253,12 +239,12 @@
     "title": "Recorded playtest sessions and bug triage",
     "description": "Scripted sweeps miss timing-dependent bugs (P54 was found live). Hold recorded user playtests on the native player at full speed (arcade runs, versus with two pads, long sessions) with PORT_PAD_RECORD (P209); every glitch becomes a ticket with its native report (P208), fixes are checked by replaying the recording.",
     "done_when": "At least three hours of recorded play are triaged, every defect found has a ticket, and no open defect blocks finishing an arcade run.",
-    "note": "2026-12-06 (P203): rescoped from the recomp game target to the native player; depends P208, P209 in place of P95, P96, P102.",
+    "note": "2026-12-06 (P203): rescoped from the recomp game target to the native player; depends P208, P209 in place of P95, P96, P102. 2026-12-07 (backlog triage): waits for P213 (known crash).",
     "category": "Testing"
    },
    {
     "id": "P107",
-    "order": 60.3,
+    "order": 18,
     "phase": "Q9",
     "size": "S",
     "status": "Backlog",
@@ -270,7 +256,11 @@
      "P160",
      "P189",
      "P190",
-     "P191"
+     "P191",
+     "P100",
+     "P106",
+     "P146",
+     "P213"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -279,36 +269,13 @@
     "title": "Playable desktop acceptance",
     "description": "Milestone check for 'properly ported and playable on desktop', on the native program: a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
     "done_when": "The user signs off the checklist on macOS with the native program, and the Windows and Linux native builds from P103 pass the same checklist; results recorded in docs/native-port.md.",
-    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106).",
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106). 2026-12-07 (backlog triage): final check before going public, so it also waits for input remapping, the recorded playtests, the Windows/Linux launcher and the Rolento crash.",
     "category": "Testing"
    },
    {
-    "id": "P84",
-    "order": 61.5,
-    "phase": "Q5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P66",
-     "D13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/title_slice.c menu middleware boundaries",
-     "src/cs_151DB0.c menu_model_set00/menu_model_set01",
-     "src/draw_1788B0.c draw_dm23",
-     "port/FLIB.md render sections"
-    ],
-    "title": "Native menu assets and model drawing",
-    "description": "Replace P66's counted menu resource requests, Work_move passes and model draw passes with native resource loading, menu work animation and CPU/HAL model drawing. Keep the matched MainMenu input and draw callbacks.",
-    "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
-    "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary.",
-    "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
-   },
-   {
     "id": "P04",
-    "order": 63,
-    "phase": "Q2",
+    "order": 23,
+    "phase": "Q4",
     "size": "M",
     "status": "Backlog",
     "depends": [],
@@ -322,41 +289,19 @@
     "title": "Frame compare against PCSX2",
     "description": "Compare native frames (title, menu, char select) with PCSX2 screenshots at the same state, synced by the rule in the note (k flips after Sys[1..3] first equals a,b,c), the native side from PORT_BOOT_SHOTS. tools/pcsx2_frames.py and tools/state_diff.py still describe the recomp probe (CVS2_PROBE_PNG_AFTER, its RAM dumps): point their native side at the native game (PORT_BOOT_SHOTS, PORT_BOOT_RAMDUMP[_FRAMES]); state_diff.py compares native dumps with PCSX2 RAM. Native need not match the PS2 where it does better (448 progressive): report differences, don't force them.",
     "done_when": "pcsx2_frames.py and state_diff.py name only the native game; a per-screen diff report (title, menu, char select) native vs PCSX2, each mismatch listed with the responsible shim or marked intended.",
-    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report. 2026-12-06 (P203): rescoped from recomp frames to the native game (P03 dependency dropped: it was the recomp side). The PCSX2 capture steps above still apply.",
+    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report. 2026-12-06 (P203): rescoped from recomp frames to the native game (P03 dependency dropped: it was the recomp side). The PCSX2 capture steps above still apply. 2026-12-07 (backlog triage): moved from the recomp phase to Accuracy; still paused by the user.",
     "category": "Testing"
    },
    {
-    "id": "P27",
-    "order": 65,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P07",
-     "P24"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "tools/pcsx2dbg.py",
-     "port/tests"
-    ],
-    "title": "Cross-host determinism on translated x64 VMs",
-    "description": "Replay the same recorded input on macOS arm64 and x64 user-mode probe builds in the Windows 11 ARM and Debian 13 ARM VMware Fusion guests. Use Windows built-in x64 emulation and a documented Debian x86-64 user-mode translator. Compare per-flip PLW/Sys state hashes and reference-renderer frame hashes; record executable, translator, guest OS and input identities.",
-    "done_when": "The same scripted boot-to-fight loop produces identical Sys and both PLW hashes on macOS arm64, Windows 11 ARM with x64 translation, and Debian 13 ARM with x86-64 translation. Frame hashes are compared and any differences explained. Record the guest/translator versions and reproducible run commands.",
-    "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only).",
-    "category": "Testing",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P146",
-    "order": 66.7,
-    "phase": "Q10",
+    "order": 15,
+    "phase": "Q9",
     "size": "M",
     "status": "Backlog",
     "depends": [
      "P141",
-     "P198",
-     "P199"
+     "P105",
+     "P103"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -364,18 +309,18 @@
      "docs/native-port.md",
      "docs/matching-dashboard.md (Tauri build)"
     ],
-    "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
-    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active texture pack or gameplay plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
-    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs the HD texture pack from a zip, enables it, launches the native game with it, disables it (vanilla textures), removes it, refuses a retired render plugin with the P199 message pointing at the game's Options, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
-    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build.",
+    "title": "Launcher (Tauri) on Windows and Linux",
+    "description": "The launcher (port/launcher: disc check, plugin import from zip or folder, enable, disable, remove, conflicts, Play) was built in P105 for macOS. Build and package it with the native game on Windows and Linux x86-64, finding the save dir as port_save_dir() does on each OS.",
+    "done_when": "On Windows and Linux the launcher accepts the disc, installs, enables, disables and removes a fixture plugin from a zip, refuses a wrong-game manifest with a message and starts the native game from P103; launchertest passes on both.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL. 2026-12-05: built in P105 (port/launcher, the front of CvS2.app): disc, import from zip/folder with the game's manifest checks, enable/disable/remove, conflicts, Play; fixture tests in make -C port launchertest. Left for this ticket: the 4K render plugin applied natively (P198 texture packs and P199 render settings, dependencies in place of P154; the launcher marks render and texture-pack plugins as not applied natively yet) and a Linux or Windows build. 2026-12-07 (backlog triage): rescoped to what only this ticket covers. The HD texture pack through the launcher is in P198's done_when and the retired render plugin refusal in P199's, so those dependencies are dropped and the launcher no longer waits for HD work.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
     "id": "P133",
-    "order": 67.5,
+    "order": 31,
     "phase": "Q10",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P113"
     ],
@@ -393,10 +338,10 @@
    },
    {
     "id": "P115",
-    "order": 68,
+    "order": 30,
     "phase": "Q10",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P113"
     ],
@@ -414,7 +359,7 @@
    },
    {
     "id": "P120",
-    "order": 73,
+    "order": 34,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -434,7 +379,7 @@
    },
    {
     "id": "P121",
-    "order": 74,
+    "order": 35,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -453,7 +398,7 @@
    },
    {
     "id": "P122",
-    "order": 75,
+    "order": 36,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -473,7 +418,7 @@
    },
    {
     "id": "P123",
-    "order": 75.6,
+    "order": 37,
     "phase": "Q10",
     "size": "L",
     "status": "Backlog",
@@ -493,7 +438,7 @@
    },
    {
     "id": "P138",
-    "order": 76.67,
+    "order": 32,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -516,7 +461,7 @@
    },
    {
     "id": "P135",
-    "order": 76.7,
+    "order": 33,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -535,20 +480,22 @@
      "tools/hd_worker.py"
     ],
     "title": "HD pipeline: unattended full-catalogue run on both Macs",
-    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: 156,278 unique sprite chars, about 1,050 unique textures). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); batching sprite chars per set to cut per-job overhead; a progress view (hd_coord.py report / status or the P134 gallery).",
+    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: about 1,050 unique textures; character sprites are out of scope). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); a progress view (hd_coord.py report / status or the P134 gallery).",
     "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
+    "note": "2026-12-07 (backlog triage): sprite chars removed (out of HD scope, user 2026-12-04).",
     "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
    },
    {
     "id": "P125",
-    "order": 77,
+    "order": 38,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
     "depends": [
      "P113",
      "P114",
-     "P132"
+     "P132",
+     "P198"
     ],
     "row": "Data / Asset tools",
     "read": [
@@ -560,11 +507,12 @@
     "title": "Recipe packs: build an HD pack locally from the user's own disc",
     "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
     "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
+    "note": "2026-12-07 (backlog triage): depends on P198: done_when needs the game to load the pack.",
     "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
    },
    {
     "id": "P124",
-    "order": 78,
+    "order": 39,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
@@ -591,7 +539,7 @@
    },
    {
     "id": "P150",
-    "order": 78.2,
+    "order": 22,
     "phase": "Q11",
     "size": "L",
     "status": "Backlog",
@@ -606,33 +554,15 @@
     "title": "ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes",
     "description": "Replace the spike fixups (port/tools/wasm_fix.py, wasm_link.py adapters) with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, static functions named by asm jump tables, dispatchers calling table[i]() with no argument, wrappers matched void whose callers read the result (bup* in vms; other TUs not audited), and the call signature mismatches (about 194 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting. 2026-12-02: research T5 (D10, D46-D48, D53) also edits src/ for readability under the same byte-identical rule; D46's pilot findings on pointer retyping apply here. Every wasm_fix.py edit this ticket replaces with a source fix also removes a 'stale fix' clash for those sweeps.",
     "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
-    "origin": "P130 native source port plan (2026-11-27)",
-    "note": "2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md."
-   },
-   {
-    "id": "P162",
-    "order": 78.53,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P161"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 5"
-    ],
-    "title": "Native build: the game code inside library-classed TUs",
-    "description": "Link the matched C of the game functions in library-classed TUs (svm, here, sceusbkbsetreadmode sd*N, the ad_* demo TUs; flcreatetexturefrommemory is done in P153) beside the host shims for their library functions. List every game function still asm there against D37.",
-    "done_when": "Every matched game function in those TUs runs from its C in the native build, and each one still asm is listed against D37.",
-    "origin": "Split from P153 (2026-11-27)"
+    "note": "2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md.",
+    "origin": "P130 native source port plan (2026-11-27)"
    },
    {
     "id": "P163",
-    "order": 78.54,
+    "order": 5,
     "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
+    "size": "S",
+    "status": "Ready",
     "depends": [
      "P162",
      "D37"
@@ -641,14 +571,15 @@
     "read": [
      "docs/native-port.md section 5"
     ],
-    "title": "Survival, here-come and attract demo paths run natively",
-    "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
-    "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
+    "title": "Here-come and attract demo paths run natively",
+    "description": "Drive the native build into the here-come (HereDemoMain) and attract demo (AdDemoMain) paths with pad scripts under strict holes. Survival is covered by mode_sweep.sh survival (its CPU Rolento trap is P213).",
+    "done_when": "Scripted runs enter and leave the here-come and attract demo paths with strict holes and reach none.",
+    "note": "2026-12-07 (backlog triage): survival part dropped as a duplicate of the mode sweep; D37 and P162 are done.",
     "origin": "Split from P153 (2026-11-27)"
    },
    {
     "id": "P198",
-    "order": 78.65,
+    "order": 20,
     "phase": "Q11",
     "size": "M",
     "status": "Backlog",
@@ -671,7 +602,7 @@
    },
    {
     "id": "P199",
-    "order": 78.66,
+    "order": 13,
     "phase": "Q11",
     "size": "M",
     "status": "Backlog",
@@ -696,10 +627,10 @@
    },
    {
     "id": "P159",
-    "order": 78.97,
+    "order": 6,
     "phase": "Q11",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P153"
     ],
@@ -714,16 +645,16 @@
    },
    {
     "id": "P179",
-    "order": 87.5,
+    "order": 26,
     "phase": "Q7",
     "size": "S",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P17",
      "P18",
      "P178"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / PSP",
     "read": [
      "src/cs_13B5A0.c",
      "src/cs_151DB0.c",
@@ -736,10 +667,10 @@
    },
    {
     "id": "P22",
-    "order": 88,
+    "order": 25,
     "phase": "Q7",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P17",
      "P18",
@@ -748,7 +679,7 @@
      "P178",
      "P157"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / PSP",
     "read": [
      "docs/native-port.md \"Parity baselines\"",
      "docs/native-port.md Every mode (P157)",
@@ -764,7 +695,7 @@
    },
    {
     "id": "P180",
-    "order": 89,
+    "order": 27,
     "phase": "Q7",
     "size": "L",
     "status": "Backlog",
@@ -772,7 +703,7 @@
      "P22",
      "P179"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / PSP",
     "read": [
      "docs/native-port.md Native fight (P167)"
     ],
@@ -783,7 +714,7 @@
    },
    {
     "id": "P181",
-    "order": 90,
+    "order": 28,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -792,7 +723,7 @@
      "P178",
      "P22"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / PSP",
     "read": [
      "tools/tex.py",
      "tools/snd.py",
@@ -805,14 +736,14 @@
    },
    {
     "id": "P182",
-    "order": 91,
+    "order": 29,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
     "depends": [
      "P181"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / PSP",
     "read": [
      "port/README.md Build the game from your disc (P98)"
     ],
@@ -823,7 +754,7 @@
    },
    {
     "id": "P145",
-    "order": 999,
+    "order": 24,
     "phase": "Q10",
     "size": "L",
     "status": "Backlog",
@@ -844,10 +775,10 @@
    },
    {
     "id": "P194",
-    "order": 78.72,
+    "order": 10,
     "phase": "Q11",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -863,7 +794,7 @@
    },
    {
     "id": "P191",
-    "order": 78.73,
+    "order": 2,
     "phase": "Q11",
     "size": "L",
     "status": "In progress",
@@ -883,10 +814,10 @@
    },
    {
     "id": "P192",
-    "order": 78.74,
+    "order": 9,
     "phase": "Q11",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -903,10 +834,10 @@
    },
    {
     "id": "P210",
-    "order": 78.8,
+    "order": 11,
     "phase": "Q11",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -923,10 +854,10 @@
    },
    {
     "id": "P213",
-    "order": 78.55,
+    "order": 1,
     "phase": "Q11",
     "size": "S",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -939,6 +870,53 @@
     "done_when": "mode_sweep survival runs to flip 54600 with strict holes; every function in the list whose value a caller uses returns the last call's result natively or is shown harmless; a test covers the rewrite.",
     "category": "Bug",
     "origin": "P154 mode sweep (2026-12-06); the build before P154 traps at the same flip with the same trace. The last full survival run was 2026-12-02."
+   },
+   {
+    "id": "P214",
+    "order": 17,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P100",
+     "P103",
+     "P146",
+     "P199"
+    ],
+    "row": "Docs / Operating manual",
+    "read": [
+     "README.md",
+     "tools/build_game.py",
+     "docs/native-port.md section 3",
+     "docs/plugins.md"
+    ],
+    "title": "Player guide: build, set up and play the native game",
+    "description": "README.md Setup covers only the matching build by hand and never mentions tools/build_game.py or the native game. Write a player guide: what you need (own SLUS-20246 disc, tools per OS), the one-command build, the launcher, controls and remapping, video settings, where saves live, plugins, and how to send a trap/freeze report. D49 is the contributor guide.",
+    "done_when": "Guide linked from README.md and docs/README.md; following it alone on a clean checkout on each supported OS ends in a playable game.",
+    "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
+   },
+   {
+    "id": "P215",
+    "order": 19,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P107",
+     "P214",
+     "D49"
+    ],
+    "row": "Docs / Operating manual",
+    "read": [
+     "README.md (Scope and licence)",
+     "LICENSE",
+     "tools/check_commit.sh",
+     "CONTEXT.md Hard rules"
+    ],
+    "title": "Go public: distribution decision, history audit and release checklist",
+    "description": "The GitHub repository is private. (1) The user decides what is released: source only (players build from their own disc, which today needs the MW PS2 compiler) or also some packaged download; the built game holds disc-derived code and is never published as it is. (2) Audit the full git history and tracked files for disc-derived bytes, secrets and personal paths or data, and check third-party licences. (3) Report findings; any history rewrite needs the user's approval. (4) The user makes the repository public.",
+    "done_when": "The distribution decision is recorded; the audit of every reachable commit is clean or each finding is resolved with the user; the user has approved and made the release.",
+    "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
    }
   ],
   "completed_ids": [
@@ -992,6 +970,7 @@
    "P16",
    "P160",
    "P161",
+   "P162",
    "P164",
    "P165",
    "P166",

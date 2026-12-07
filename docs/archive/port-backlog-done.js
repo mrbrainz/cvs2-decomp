@@ -1604,6 +1604,25 @@
   "note": "2026-11-23 (claude-opus-5.5): DONE. tools/recomp_native_bodies.py (+test) classifies the 375 matched P68 fight bodies (asm: leaf, no $gp, no COP1/COP2, memory only through pointer parameters, no pointer escape; C: extracted definition compiles alone against guest-layout plw.h, all 262 PLW_CHECKs pass, nm -u empty) and binds 36 (590 guest instructions; blocking_ck, jd_ck, pl_atck_ck, Set_Interface_Type, oshi_set, ...). port/recomp/native_bodies.cpp: CVS2_NATIVE_BODIES=1 binds, CVS2_NATIVE_CHECK=n shadow-compares RAM and v0. The first shadow run caught pl_at_mv_x writing v0 (C declares s32, body never sets v0); v0 now follows the machine code (void-but-sets-v0 rejected). Final: shadow check 16 calls each, 36 bodies reached, 0 differences; two native-only runs and the check run match P68 run_a over 2,600 flips of state and frame hashes (about 61,000 native calls per run); fog_move always falls back (pointer argument outside RAM). Limitation: caller-saved registers other than v0 are not compared (live-arg sites covered only by whole-run hashes). Commands and lists in port/recomp/README.md."
  },
  {
+  "id": "P61",
+  "order": 57,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "P23"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md Reproduce"
+  ],
+  "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
+  "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
+  "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md.",
+  "note": "2026-12-07 (backlog triage): merged into P103: the Windows build must draw through the same SDL3 GPU backend, and P103 now asks for the backend and frame check.",
+  "category": "Testing"
+ },
+ {
   "id": "P90",
   "order": 58,
   "phase": "Q9",
@@ -1699,6 +1718,29 @@
   "note": "2026-11-24 (claude-opus-5.5, 3b0ac84c): blocker branch of done_when. Two overrides in port/recomp/init_thunks.cpp, PS2Recomp unedited: (1) the flFlip VSINT spin 0x1359D4..0x1359F8 waits through the public eeWaitVSyncTicks (a no-op Dmac event at the flPS2DmaWait 0x123EA0 return 0x135908 makes the spin checkpoint reach the 0x1359D4 slot override; it waits only with VSINT clear, no VBlank since entry and no other EE thread Ready); (2) the six sound IRX modules are stopped at flip 1 via stopIopModule while the sound HLE is bound. P68 loop: menus 43.4 -> 58.8 flips/s (vsync-paced), fight 29.3 -> 38.0; state and frame hashes match run_a; the off switches CVS2_IDLE_VSYNC=0 CVS2_IOP_SOUND=1 give 42.7/28.2 with matching hashes; the cvs2 player starts and stops the modules. IOP share of the fight main thread 30% -> 23% (798/3432 samples); with all ten modules stopped 16% (479/3042, fight 41.4): runCycles still runs at every EE checkpoint (accountCycles -> advanceIopEeCycles), so under 5% needs a PS2Recomp change (P109, user decision). Pad and card modules: P108. Details: port/recomp/README.md, Idle vsync wait and idle IOP modules (P93)."
  },
  {
+  "id": "P84",
+  "order": 61.5,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P66",
+   "D13"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c menu middleware boundaries",
+   "src/cs_151DB0.c menu_model_set00/menu_model_set01",
+   "src/draw_1788B0.c draw_dm23",
+   "port/FLIB.md render sections"
+  ],
+  "title": "Native menu assets and model drawing",
+  "description": "Replace P66's counted menu resource requests, Work_move passes and model draw passes with native resource loading, menu work animation and CPU/HAL model drawing. Keep the matched MainMenu input and draw callbacks.",
+  "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
+  "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary. 2026-12-07 (backlog triage): superseded by the native source port: the wasm32 build runs the real menu resource loading, work animation and model drawing (mode sweep, P154), so the 64-bit title slice's counted menu boundaries no longer matter.",
+  "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
+ },
+ {
   "id": "P109",
   "order": 61.7,
   "phase": "Q9",
@@ -1753,6 +1795,28 @@
   "title": "Game executable separate from the probe",
   "description": "Players run the debug probe today: a watchdog, CVS2_PROBE_* variables, stdout logging and an exit on any Unimplemented. Add a game target (for example port/build/recomp-O1/cvs2) that shares the runtime set-up with the probe but has no watchdog, reads a settings file in port_save_dir() (disc path, window, audio, input) with command-line overrides, logs to a file in the save dir, quits cleanly on window close, and shows SDL message boxes for missing disc data or a wrong ELF hash. The probe keeps all test hooks.",
   "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
+ },
+ {
+  "id": "P27",
+  "order": 65,
+  "phase": "Q8",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P07",
+   "P24"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "tools/pcsx2dbg.py",
+   "port/tests"
+  ],
+  "title": "Cross-host determinism on translated x64 VMs",
+  "description": "Replay the same recorded input on macOS arm64 and x64 user-mode probe builds in the Windows 11 ARM and Debian 13 ARM VMware Fusion guests. Use Windows built-in x64 emulation and a documented Debian x86-64 user-mode translator. Compare per-flip PLW/Sys state hashes and reference-renderer frame hashes; record executable, translator, guest OS and input identities.",
+  "done_when": "The same scripted boot-to-fight loop produces identical Sys and both PLW hashes on macOS arm64, Windows 11 ARM with x64 translation, and Debian 13 ARM with x86-64 translation. Frame hashes are compared and any differences explained. Record the guest/translator versions and reproducible run commands.",
+  "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only). 2026-12-07 (backlog triage): merged into P63, which makes the same comparison; the two ARM VMs are listed there as a possible first host.",
+  "category": "Testing",
+  "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
  },
  {
   "id": "P104",
@@ -2411,6 +2475,25 @@
   "title": "Link every game TU into the native module",
   "description": "The slice links 37 boot TUs. Measured 2026-11-27: 550 of 570 src TUs compile for wasm32 with the slice flags and wasm_fix.py; 20 do not (ad_3591B0 ad_35B320 ad_35F780 ad_3654C0 ad_35E570 ad_363460 adj ce dm15 dm20_1701B0 dm20_170F70 dm22 dm23 ge go mc op_1A4C40 pit01 pl_1B4C80 pls17). Fix them on build copies (source fixes are P150) and link all game TUs, with signature adapters and the list of remaining holes.",
   "done_when": "Every game TU is linked, the holes are listed and are only INCLUDE_ASM functions and functions with no shim yet, and boottest-native passes.",
+  "origin": "Split from P153 (2026-11-27)"
+ },
+ {
+  "id": "P162",
+  "order": 78.53,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P161"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 5"
+  ],
+  "title": "Native build: the game code inside library-classed TUs",
+  "description": "Link the matched C of the game functions in library-classed TUs (svm, here, sceusbkbsetreadmode sd*N, the ad_* demo TUs; flcreatetexturefrommemory is done in P153) beside the host shims for their library functions. List every game function still asm there against D37.",
+  "done_when": "Every matched game function in those TUs runs from its C in the native build, and each one still asm is listed against D37.",
+  "note": "2026-12-07 (backlog triage): already delivered by D37/D44: config/library_tus.txt classes svm, here, sceusbkbsetreadmode, tmsndportstop and the seven ad_* TUs as game, port/tools/game_tus.py lists all 11, and try/scratch/p213/wasm/hole_report.txt (2026-12-07) has no hole from them. No game function is left asm. Checked from the TU list and hole report; nothing rebuilt.",
   "origin": "Split from P153 (2026-11-27)"
  },
  {
