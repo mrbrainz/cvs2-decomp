@@ -36,7 +36,7 @@ for m in ${*:-$ALL}; do
       PORT_BOOT_PAD="$(cat "$R/port/tests/pads/modes/$m.pad")" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=$stop $STRICT_ENV \
       PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_TRACE=1 PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm PORT_BOOT_ONE_HP=$one PORT_BOOT_FULL_HP=$full \
       PORT_BOOT_SHOTS=$((stop - 2)) "$BIN" </dev/null > run.log 2>&1; echo "native rc=$?" >> run.log )
-  grep -a "stopped\|hole\|native rc\|Abort\|out of" nat_$m/run.log | grep -v flLockTexture | tail -4
+  grep -a "stopped\|hole\|^\[refused\]\|native rc\|Abort\|out of" nat_$m/run.log | grep -v flLockTexture | tail -4
   if [ "${NATIVE_ONLY:-0}" != 1 ]; then
     CHECK=(--allow "$ALLOW" --entry modes/$m); [ "${PARITY_STRICT:-0}" = 1 ] && CHECK+=(--strict)
     python3 "$R/port/tools/parity.py" trace nat_$m/trace.csv "$REF/trace.csv" --window 0 "${CHECK[@]}" > nat_$m/parity.txt 2>&1 || FAIL=1

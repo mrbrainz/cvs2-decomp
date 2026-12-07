@@ -16,6 +16,12 @@ void port_stub_hit(const char *name, int *seen) {
     *seen = 1;
 }
 
+void port_refused(const char *name, int *seen) {
+    if (!*seen) fprintf(stderr, "[refused] %s\n", name);
+    *seen = 1;
+    if (getenv("PORT_BOOT_STRICT")) abort();
+}
+
 /* flib math: shims/host_math.c */
 void *flMemcpy(void *d, const void *s, int n) { return memcpy(d, s, n); }
 void *flMemset(void *d, int c, int n) { return memset(d, c, n); }
