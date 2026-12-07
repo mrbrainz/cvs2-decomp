@@ -82,6 +82,13 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 - PSP-2000+ (`MEMSIZE=1`) retains **29,440 KB (28.8 MB)** contiguous free headroom during fights, well above the `>= 6 MB` target for P20/P21 GU/audio allocations.
 
 ## Real PSP-2003 Hardware Profile (`P180`, USB PSPLink)
-- Run over USB `host0:` (`port/psp/tools/psplink.sh`, `-DCVS2_PSP_PROFILE=ON`, `QUIT_AFTER=320`, `PROFILE=1`, `DRAWLOG=1`):
-  - **Before `port_tex_epoch` O(1) cache fast-path (`GU_PSM_T8`/`T4` + 3D trim only):** `Main_Loop` **555.90 ms**, `GameTrans` **1.92 ms**, `flFlip` **2.68 ms**, `frame other` **1.88 ms** (`174s` for 320 frames).
-  - **After `port_tex_epoch` O(1) cache + 32-bit FNV-1a:** `Main_Loop` **430.00 ms** (`-125.90 ms`), `GameTrans` **1.52 ms**, `flFlip` **2.67 ms**, `frame other` **3.62 ms**; `DRAWLOG hits=68 misses=284 clut_uploads=2 edram=131072/442368`; `[gpu] draws=22181 tex_uploads=92 flips=320`; `[audio] fills 5776, mean 421 us, underruns 0`; `0` OOMs (`33,280 KB` largest free block).
+- Run over USB `host0:` (`port/psp/tools/psplink.sh`, `-DCVS2_PSP_PROFILE=ON`, `NO_FRAME_SKIP=1`, `PROFILE=1`, `DRAWLOG=1`, `p68_fight.pad`):
+  - **Initial `QUIT_AFTER=320` baseline (`GU_PSM_T8`/`T4` + 3D trim):** `Main_Loop` **555.90 ms -> 430.00 ms** (`PROFILE=2` pinpointed `404.32 ms` in `fnv1a_bytes` from `flReloadTexture` bumping global `port_tex_epoch`, plus `97.41 ms` in 3D `flExecuteClay` from per-frame `flReloadTexture`).
+  - **Final `QUIT_AFTER=2600` (`color=16` / `COLOR16=1`, ~976 KB EDRAM cache):**
+    - Boot / Title (`0..300`): **8.66 ms/frame** (~115 fps; `Main_Loop 5.42 ms`, `GameTrans 0.27 ms`, `flFlip 1.15 ms`, `other 1.82 ms`)
+    - Menus (`300..600`): **3.98 ms/frame** (~251 fps; `Main_Loop 0.56 ms`, `GameTrans 0.71 ms`, `flFlip 0.92 ms`, `LoadTask 1.79 ms`)
+    - Character Select & Stage Load (`600..1800`): **4.30–8.77 ms/frame** (~114–232 fps; `flExecuteClay 0.92–1.50 ms`)
+    - 3D-Stage 3v3 Fight (`1800..2600`): **14.94–15.40 ms/frame** (~65–67 fps, well under 16.7 ms 60 Hz budget; `Main_Loop 0.41–0.43 ms`, `GameTrans 13.54–14.00 ms` incl. `flExecuteClay 4.87–5.05 ms`, `flFlip 0.86–0.88 ms`, `other 0.11 ms`)
+    - `DRAWLOG hits=135376 misses=6216 (95.6% hit) evictions=76 ram_fallbacks=5459 clut_uploads=4237 edram=999424/999424`; `[gpu] draws=129422 tex_uploads=8060 flips=2600`; `[audio] fills=1108, mean 1579 us, underruns 0`; `0` OOMs (`20,864 KB` min largest free block); release `.bss = 3,053,760` B.
+  - **Final `QUIT_AFTER=2600` (`color=32` / `COLOR16=0`, 432 KB EDRAM cache):**
+    - 3D-Stage 3v3 Fight (`1800..2600`): **16.08–16.59 ms/frame** (~60.3–62.2 fps, also under 16.7 ms; `Main_Loop 0.41–0.44 ms`, `GameTrans 13.66–14.13 ms` incl. `flExecuteClay 4.92–5.10 ms`, `flFlip 1.90–1.92 ms`, `other 0.10–0.11 ms`); `[audio] fills=1265, mean 1517 us, underruns 0`; `0` OOMs.

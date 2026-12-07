@@ -201,7 +201,6 @@ int flExecuteClay(unsigned h) {
     } else if (!(c->flags & 2)) {
         clay_materials(c, 0);
     }
-    if (c->ntex) flReloadTexture(c->ntex, c->tex);
     if (!port_psp_fast_boot) {
         static uint32_t last_2d_frames, last_2d_flushes;
         PspGu2dStats s2d;
@@ -213,6 +212,7 @@ int flExecuteClay(unsigned h) {
             last_2d_flushes = s2d.flushes;
         }
         psp_gu_mesh_execute(c);
+        psp_gu_2d_invalidate_hw_state();
     }
     flMATRIXFLAG = 0;
     return 1;

@@ -39,7 +39,9 @@ if(CVS2_PSP_PROFILE)
     -Wl,--wrap=VBlankInIrq -Wl,--wrap=Main_Loop
     -Wl,--wrap=begin_render -Wl,--wrap=GameTrans -Wl,--wrap=SysTrans
     -Wl,--wrap=Reload_set -Wl,--wrap=end_render -Wl,--wrap=LoadTask
-    -Wl,--wrap=flFlip -Wl,--wrap=flExecuteClay)
+    -Wl,--wrap=flFlip -Wl,--wrap=flExecuteClay
+    -Wl,--wrap=cpsprsyc -Wl,--wrap=nfReload -Wl,--wrap=ADXF_ReadNw
+    -Wl,--wrap=flTransSS -Wl,--wrap=flReloadTexture)
 endif()
 
 add_custom_command(
@@ -241,6 +243,10 @@ add_custom_command(
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
           -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
+          -Wl,--wrap=flCreateTextureHandle -Wl,--wrap=flCreatePaletteHandle
+          -Wl,--wrap=flCreateTextureFromMemory
+          -Wl,--wrap=flUnlockTexture -Wl,--wrap=flUnlockPalette
+          -Wl,--wrap=flReleaseTextureHandle -Wl,--wrap=flReleasePaletteHandle
           ${PSP_HEAPMAP_WRAPS}
           ${PSP_PROF_WRAPS}
           ${PSP_HOT_ORDER_FLAG}
