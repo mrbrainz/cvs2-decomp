@@ -314,6 +314,7 @@ static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0
             st.vmin = (uint16_t)tex->v0; st.vmax = (uint16_t)tex->v1;
         }
     }
+    v[0].pad[0] = st.texel_floor != 2;   /* P199: shifted by half a pixel, as above */
     v[0].z = v[1].z = z / zs; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
     v[1].r = col[0]; v[1].g = col[1]; v[1].b = col[2]; v[1].a = col[3];
     port_gpu_submit(PORT_HAL_SPRITES, &st, v, 2);

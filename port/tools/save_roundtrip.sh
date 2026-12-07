@@ -11,7 +11,8 @@
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 BIN=${BIN:-$R/try/scratch/p151/wasm2c/boot_slice}; OUT=${OUT:-$R/try/scratch/p191/roundtrip}
 ISO=${DISC_IMAGE:-$R/Capcom vs SNK 2 PS2.iso}
-PAD=$(cat "$R/port/tests/pads/modes/option.pad")
+# option.pad steps through the PS2 list; here VIDEO (P199) comes before RESET SAVE DATA, so one more DOWN
+PAD=$(sed 's/2344:40:2:0,/2344:40:2:0,2374:40:2:0,/' "$R/port/tests/pads/modes/option.pad")
 # option.pad enters RESET SAVE DATA with the press at flip 2404; from there: LEFT (YES), then OK
 RESET_PAD="${PAD%%,2504:*},2470:80:2:0,2530:4000:2:0"
 fail() { echo "save_roundtrip: FAIL: $*"; exit 1; }

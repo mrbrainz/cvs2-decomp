@@ -2,7 +2,7 @@
 
 Processes every P113 catalogue key across several local machines, keeps every candidate, and lets only approved candidates into the pack. Everything it reads or writes under `assets/hd/` is disc-derived and gitignored; the tools, recipes and this note are tracked and hold no pixels.
 
-**Scope (user, 2026-12-04): no character sprites.** Do not enqueue class `char_sprite` (the fighters' sprite sets, including the shells and sprite effects drawn from them): the 4K upscale render plugin (`cvs2-4k-upscale`, nearest) draws them well enough. The pack covers `menu`, `portrait`, `stage`, `hud_font`, `effect` and `other`. P116-P119 are Won't fix and P115, P120, P124, P133 and P138 are rescoped to match. The sprite-char recipes, checks and the 30 set-433 pilot keys stay for reference; a pack built for release leaves the class out.
+**Scope (user, 2026-12-04): no character sprites.** Do not enqueue class `char_sprite` (the fighters' sprite sets, including the shells and sprite effects drawn from them): the game's 4K CRISP setting (Options, VIDEO; nearest) draws them well enough. The pack covers `menu`, `portrait`, `stage`, `hud_font`, `effect` and `other`. P116-P119 are Won't fix and P115, P120, P124, P133 and P138 are rescoped to match. The sprite-char recipes, checks and the 30 set-433 pilot keys stay for reference; a pack built for release leaves the class out.
 
 | Part | Where | What |
 |---|---|---|

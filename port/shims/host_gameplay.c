@@ -331,11 +331,16 @@ int port_gameplay_load(const char *save_dir, const char *plugin_root) {
         const char *err;
         snprintf(dir, sizeof dir, "%s/%s", root, ids[i]);
         snprintf(path, sizeof path, "%s/plugin.json", dir);
-        if (!(text = slurp(path, &len))) continue;  /* not applied here: texture packs are P198; render plugins are retired (P199) */
+        if (!(text = slurp(path, &len))) continue;
         m = jparse(text, len);
         free(text);
         if (!m) { fprintf(stderr, "plugins: %s refused: plugin.json is not valid JSON\n", ids[i]); continue; }
-        if (strcmp(jgets(m, "kind"), "gameplay")) { jfree(m); continue; }
+        if (!strcmp(jgets(m, "kind"), "render")) {   /* P199 */
+            fprintf(stderr, "plugins: %s refused: render plugins are retired: set VIDEO in the game's Options\n", ids[i]);
+            jfree(m);
+            continue;
+        }
+        if (strcmp(jgets(m, "kind"), "gameplay")) { jfree(m); continue; }   /* texture packs: P198 */
         if (gp.id[0]) {
             fprintf(stderr, "plugins: %s not used: gameplay plugin %s is already active\n", ids[i], gp.id);
             jfree(m);
