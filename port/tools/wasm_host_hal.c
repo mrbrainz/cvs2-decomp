@@ -138,6 +138,8 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) { fprintf(stderr, "[hal-host] window closed\n"); exit(0); }
+            if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED || e.type == SDL_EVENT_WINDOW_FOCUS_LOST)
+                fprintf(stderr, "[video] keyboard focus %s at %.1f s\n", e.type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "gained" : "lost", SDL_GetTicks() / 1000.0);
             if (e.type == SDL_EVENT_KEY_DOWN) port_hal_sdl3_key((int)e.key.key, (int)e.key.mod, e.key.repeat);   /* P205 */
         }
     }

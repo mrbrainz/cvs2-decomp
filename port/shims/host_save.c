@@ -272,7 +272,7 @@ int bupLoadEditGrooveBuff(int port, int type) {
 /* Mode select: EDIT's description (menu_mes_tbl[14], src/cs_151DB0.c dc00_mes_disp) warned that a System File must
  * exist on a Memory Card; the desktop game always has one. */
 extern char **menu_mes_tbl[];
-static char *edit_mes[3] = { "Your edits are saved automatically", "when you leave the editor.", "" };
+static char *edit_mes[3] = { "Your edits are saved automatically.", "To use an edited character,", "select it with the START button." };   /* esel_sel_col: 0x8000 */
 
 /* ---- boot: auto_load (src/auto.c) in one frame. Loaded: as auto_load04/05 (CS_ConfigSet). No file: a fresh one
  * is written, as answering yes in auto_load07/0a. Then auto_load10, with the auto save left on. ---- */
@@ -385,14 +385,6 @@ void CS_SoundDefault(void);
 void yes_no_disp_yu(int flag, int y);
 void gfDisp_yu(float x, int col, float y, void *str);
 
-void GTrPrint(short x, short y, int col, char *fmt, ...);
-/* GTrPrint colours, as yes_no_disp_yu uses them: 0x10 white, 0x11 yellow (chosen), 0x14 grey. */
-static void tr_c(const char *s, int y, int col) {
-    char buf[64];
-    snprintf(buf, sizeof buf, "%s", s);
-    GTrPrint((short)(320 - (int)strlen(buf) * 5), (short)y, col, buf);
-}
-
 static void text_c(const char *s, int y, int col) {
     char buf[64];
     snprintf(buf, sizeof buf, "%s", s);
@@ -412,6 +404,63 @@ static void panel(float x0, float y0, float x1, float y1) {
     cpBeta(u.f);
 }
 
+/* RESET SAVE DATA in the lettering of the other Options entries, put together from words of their sheets (textures
+ * 0x890 + n of load 0x29; AFS02 #184): letters or words {sheet, u, v, width, gap before}, 20 texels high. The entries'
+ * models draw these sheets about 1.1 times as wide, filtered. y is the top of the letters. Drawn as cpSprPut
+ * (src/draw_13D3E0.c) does, which would turn the filter off. */
+extern signed char TexCtrlWork[];
+extern int TexWork[];
+int flReloadTexture(int, void *);
+int flSetRenderState(int, int);
+int flps0F00(const void *);
+void flmatInit(void *);
+void flvecrRotTransPers(void *, void *);
+int cpSetTrnslMode(int, int);
+void GameTransSet(int *);
+static float label_y;
+static unsigned label_rgb;
+static int menu_label_draw(void) {                         /* int: the type GameTrans calls its functions by */
+    static const short part[][5] = {
+        { 2, 3, 194, 15, 0 }, { 3, 17, 146, 14, 2 }, { 3, 1, 146, 15, 2 }, { 3, 17, 146, 14, 2 }, { 3, 32, 146, 16, 2 },
+        { 4, 132, 234, 14, 10 }, { 4, 147, 234, 49, 2 },
+        { 4, 114, 26, 16, 10 }, { 4, 131, 26, 51, 2 } };
+    enum { N = sizeof part / sizeof part[0] };
+    const float wide = 1.1f, edge = 0.5f;                 /* half a texel around each piece, for the filtered edge */
+    float x = 318, w = 0, m[16], in[4] = { 0, 0, -11.9f, 0 }, out[4];   /* 11.9: in front of panel() */
+    int i, tex;
+    for (i = 0; i < N; i++) w += part[i][4] + part[i][3] * wide;
+    x -= w / 2;
+    flmatInit(m);
+    flSetRenderState(0x19, (int)m);
+    flvecrRotTransPers(out, in);
+    flSetRenderState(0x61, 0);
+    cpSetTrnslMode(4, 5);                                  /* alpha blend, the game's usual state */
+    for (i = 0; i < N; i++) {
+        struct { float x0, y0, z0, w0, x1, y1, z1, w1; unsigned col; float u0, v0, u1, v1; } r;
+        tex = TexWork[TexCtrlWork[0x890 + part[i][0]]];
+        x += part[i][4];
+        r.x0 = x - edge * wide;
+        x += part[i][3] * wide;
+        r.x1 = x + edge * wide;
+        r.y0 = label_y - edge; r.y1 = label_y + 20 + edge;
+        r.z0 = r.z1 = out[2];
+        r.w0 = r.w1 = 1;
+        r.col = 0xFF000000u | label_rgb;
+        r.u0 = (part[i][1] - edge) / 256; r.u1 = (part[i][1] + part[i][3] + edge) / 256;
+        r.v0 = (part[i][2] - edge) / 256; r.v1 = (part[i][2] + 20 + edge) / 256;
+        if (TexCtrlWork[0x890 + part[i][0]] < 0 || tex == -1) continue;
+        flReloadTexture(1, &tex);
+        flSetRenderState(4, tex);
+        flps0F00(&r);
+    }
+    return 0;
+}
+static void menu_label(float y, unsigned rgb) {
+    label_y = y;
+    label_rgb = rgb;
+    GameTransSet((int *)menu_label_draw);
+}
+
 static int reset_yes, reset_done;
 static void reset_draw(void) {
     panel(96, 120, 544, 360);
@@ -419,7 +468,7 @@ static void reset_draw(void) {
         text_c("SAVE DATA HAS BEEN RESET.", 210, 0);
         return;
     }
-    tr_c("RESET SAVE DATA", 140, 0x11);
+    menu_label(140, 0xFFC000);
     text_c("ALL OPTIONS, RECORDS, UNLOCKS,", 200, 0);
     text_c("EDITS AND REPLAYS WILL BE ERASED.", 225, 0);
     text_c("RESET?", 280, 0);
@@ -493,15 +542,27 @@ void memorycard_option_move(void) {
         break;
     }
 }
-/* The Options list draws each entry as a model (op_model_006, dispatched by name from op_mode_move_jp); entry 4's
- * MEMORY CARD art is hidden and its name drawn in the game font: white when the cursor is on it, grey otherwise. */
+/* The Options list draws each entry as a model (op_model_006, dispatched by name from op_mode_move_jp). Entry 4 keeps
+ * its place in the draw order, behind it the list's panel and the red bar, but RESET SAVE DATA is drawn there instead
+ * of the MEMORY CARD model, in the colour the game gave the entry. */
 void op_model_006__matched(void *wk);
+#define WK_MOVE(wk) (*(void **)((unsigned char *)(wk) + 0x010))
+static void *list_move;                                    /* op_mode_move, the Options entries' move function */
 void op_model_006(void *wk) {
-    unsigned char *w = (unsigned char *)wk;
+    list_move = WK_MOVE(wk);
     op_model_006__matched(wk);
-    if (CARD || w[0x22] != 4) return;
-    w[2] = 0;                                              /* disp_on: no MEMORY CARD model */
-    if (w[4] != 0x63) tr_c("RESET SAVE DATA", 262, SYS8(5) == 4 ? 0x10 : 0x14);
+}
+void draw_work_model_sub__matched(void *wk, int kind);
+void draw_work_model_sub(void *wk, int kind) {
+    const unsigned char *w = (const unsigned char *)wk;
+    const float *c = (const float *)(w + 0x64);            /* color_r, color_g, color_b */
+    if (CARD || !list_move || WK_MOVE(wk) != list_move || w[0x23] != 6 || w[0x22] != 4) {   /* 0x23: op_model_006 */
+        draw_work_model_sub__matched(wk, kind);
+        return;
+    }
+    label_y = 259;
+    label_rgb = (unsigned)(c[0] * 255) << 16 | (unsigned)(c[1] * 255) << 8 | (unsigned)(c[2] * 255);
+    menu_label_draw();
 }
 
 /* ---- edits save on leaving (desktop): no "exit without saving?" prompt. ---- */

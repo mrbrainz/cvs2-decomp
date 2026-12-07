@@ -3,6 +3,7 @@
 //! `CVS2_GAME_BIN`) as the player: `--play`, the PORT_* environment cleared (PORT_SAVE_DIR kept for tests),
 //! working directory the game.ini folder, dialogs off (the launcher shows the outcome). The game's output goes to
 //! `<save dir>/last-run.log`. The launcher hides while the game runs and comes back when it exits.
+//! CVS2_LAUNCHER_PLAY=1 presses Play two seconds after the start (tests of the start itself, such as keyboard focus).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use cvs2_launcher as core;
@@ -210,6 +211,19 @@ fn play(app: AppHandle) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            if std::env::var("CVS2_LAUNCHER_PLAY").is_ok() {
+                // tests: press Play once the launcher is up
+                let app = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(2));
+                    if let Err(e) = play(app) {
+                        eprintln!("[launcher] {e}");
+                    }
+                });
+            }
+            Ok(())
+        })
         .on_window_event(|w, e| {
             if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = e {
                 let paths: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into()).collect();
