@@ -203,7 +203,7 @@ static void test_hp_on_flip(void) {
 
 void port_on_guest_init(void) {
     psp_mem_hwm_report("guest_init", 0);
-    if (!frame_limit) finish();
+    if (!live_mode && !frame_limit) finish();
 }
 
 void port_on_flip(void) {
@@ -218,6 +218,8 @@ void port_on_input(void) {
         scripted_pad();
     } else if (live_mode) {
         psp_pad_poll();
+        port_pad_set_keys(0, psp_pad_buttons());
+        port_pad_set_keys(1, 0);
         if (psp_pad_stretch_toggled())
             psp_gu_2d_set_screen_mode(psp_pad_stretch_mode());
     } else {
