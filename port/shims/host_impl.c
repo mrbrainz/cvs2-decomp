@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <sys/time.h>
+#include "port_host.h"
 #include "port_log.h"
 #include "port_plugin.h"
 #include "ee_float.h"
@@ -27,10 +28,14 @@ int flMISCGetMicroSecond(void) {
     MicroSecFn override_fn = (MicroSecFn)port_plugin_dispatch_hle_override("flMISCGetMicroSecond", 0x134B38);
     if (override_fn) return override_fn();
 
+    unsigned usec;
+    if (port_fixed_clock(&usec)) return (int)usec;                /* P194 test aid (host_time.c) */
     struct timeval tv; gettimeofday(&tv, 0);
     return (int)(tv.tv_sec * 1000000LL + tv.tv_usec);
 }
 int flMISCGetTimeOfDay(void) {
+    unsigned usec;
+    if (port_fixed_clock(&usec)) return (int)(usec / 1000000);
     struct timeval tv; gettimeofday(&tv, 0);
     return (int)tv.tv_sec;
 }

@@ -8,6 +8,8 @@
 #      STRICT=0 to let holes through, PARITY_STRICT=1 to exit 1 on a difference the allow list does not accept,
 #      DISC_IMAGE=<iso> to run the native slice from the disc image alone (P189, no PORT_DISC_DIR),
 #      NATIVE_ONLY=1 to skip the parity check.
+# Every run sets PORT_FIXED_CLOCK=1 (P194): the attract demo is timed by flMISCGetMicroSecond, the host's wall clock
+# otherwise, so traces past a return to the title would differ from run to run.
 # Table: mode stop_flip one_hp full_hp cards_from (- = none; cards_from = an earlier mode's saved cards).
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT=${OUT:-$R/try/scratch/modes}; BIN=${BIN:-$R/try/scratch/p151/wasm2c/boot_slice}
@@ -32,7 +34,7 @@ for m in ${*:-$ALL}; do
   rm -rf nat_$m; mkdir -p nat_$m/save
   if [ "$from" = - ]; then cp -R "$R/port/tests/cards/mc0" "$R/port/tests/cards/mc1" nat_$m/save/
   else cp -R nat_$from/save/mc0 nat_$from/save/mc1 nat_$m/save/; fi
-  ( cd nat_$m && env PORT_HEADLESS=1 PORT_SAVE_DIR=save "$NAT_DISC" \
+  ( cd nat_$m && env PORT_HEADLESS=1 PORT_FIXED_CLOCK=1 PORT_SAVE_DIR=save "$NAT_DISC" \
       PORT_BOOT_PAD="$(cat "$R/port/tests/pads/modes/$m.pad")" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=$stop $STRICT_ENV \
       PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_TRACE=1 PORT_SOUND_LOG=1 PORT_SND_PCM_OUT=sound.pcm PORT_BOOT_ONE_HP=$one PORT_BOOT_FULL_HP=$full \
       PORT_BOOT_SHOTS=$((stop - 2)) "$BIN" </dev/null > run.log 2>&1; echo "native rc=$?" >> run.log )
