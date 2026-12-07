@@ -88,6 +88,7 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
   - `port/tests/pads/sweep/` lands in Survival London on the PSP, with or without `PORT_BOOT_PAST_TITLE=1` (cause unknown), so the other stages are not measured.
   - Over half of the CPU time was memory stall, mostly I-cache misses: `hot_order.ld` puts hot functions first. Regenerate: build with `-DCVS2_PSP_HOTPROF=ON`, run, then `tools/hot_order.py ELF hot.txt -o port/psp/hot_order.ld`.
   - `SHOT_AT=1800,2200` with `SHOT_DIR=host0:/` writes those frames; `PROFILE=1` also prints the late-frame count.
+  - Depth is 16-bit: `psp_gu_2d_depth` fits its far part to what the last frames drew (`fit_depth`, `psp_gu_2d.c`). Layers missing or flickering: look for two draws on one depth step.
   - Never call `sceGuSync(0,0)` with a list open and a frame pending (deadlock): use `psp_gu_present_wait()`.
   - After a stop, `pspsh -n -e exprint` gives the exception; `Address` is the offset in `build/port-psp/cvs2_psp`.
 - Run over USB `host0:` (`port/psp/tools/psplink.sh`, `-DCVS2_PSP_PROFILE=ON`, `NO_FRAME_SKIP=1`, `PROFILE=1`, `DRAWLOG=1`, `p68_fight.pad`):
