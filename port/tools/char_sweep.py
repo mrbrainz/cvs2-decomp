@@ -51,6 +51,12 @@ MOVEMENT = [('walk forward', '6*24', 'x+'), ('walk back', '4*24', 'x-'), ('jump 
 HOLD = {'trnp_lmp': 'LP+MP', 'trnp_lhp': 'LP+HP', 'trnp_mhp': 'MP+HP', 'trnp_lmk': 'LK+MK', 'trnp_lhk': 'LK+HK',
         'trnp_mhk': 'MK+HK'}
 
+# the export's input misses what the code asks for: src/pl07.c pl07_nml_p00 plays 3/31 for close MP with left or right held
+NORMAL_TRIES = {(7, 31): ['6+MP', '4+MP']}
+# normals for a state a C groove training fight does not reach (src/pl08.c PLW+0x3C0 == 0; src/pl2b.c oricom_timer != 0)
+STATE = {**{(8, (3, n)): 'Vega without his claw' for n in (32, 33, 34)},
+         **{(43, (3, n)): 'Haohmaru in an A groove custom combo' for n in (30, 31)},
+         (37, (3, 10)): 'src/pl25.c pl25_nml_k00 plays 3/11 for every standing HK'}
 # (character, special id) that only starts inside another move -> (inputs to put before its own, times its own repeats):
 # src/pl1e.c com_kamui, com_eye during the Mamahaha ride 214K; src/pl26.c cmd_sp_shoot_ck during Shining Crystal Bit (its
 # strength goes to another field); src/pl24.c cmd_delta2_ck in the air at the screen edge (PLW+0x1E0); src/pl16.c
@@ -163,7 +169,10 @@ def cases(cid, moves, sp):
         key = (tok, tuple(base['anim']))
         if key not in seen:
             seen.add(key)
-            out.append(dict(base, gap=gaps[0], gaps=gaps, tries=[tok] + p2_waits(tok), input=m['input'], p2='|' in tok))
+            out.append(dict(base, gap=gaps[0], gaps=gaps, tries=NORMAL_TRIES.get((cid, m['no']), [tok]) + p2_waits(tok), input=m['input'], p2='|' in tok))
+    for c in [c for c in out if (cid, tuple(c.get('anim') or ())) in STATE]:
+        out.remove(c)
+        skip.append(dict(c, why=STATE[cid, tuple(c['anim'])]))
     s, k = special_cases(cid, sp)
     return out + s, skip + k
 
