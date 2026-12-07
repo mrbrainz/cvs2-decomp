@@ -400,8 +400,29 @@ void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy)
     if (oy) *oy = vy * G.map.sy + (float)G.map.y_off;
 }
 
+float psp_gu_2d_zfar = 0.999f * PSP_GU_2D_DEPTH_SPLIT, psp_gu_2d_zmax;
+
+/* Fit the far depths to the last frame: room to spare while the scene moves
+ * nearer, tight once it has kept still for a few frames. */
+static void fit_depth(void)
+{
+    static int still;
+    float z = psp_gu_2d_zmax;
+    psp_gu_2d_zmax = 0.0f;
+    if (z > psp_gu_2d_zfar) {
+        z *= 1.5f;
+        still = 0;
+    } else {
+        if (z <= 0.0f || ++still < 8) return;
+        z *= 1.01f;
+        still = 0;
+    }
+    psp_gu_2d_zfar = z < 0.0001f ? 0.0001f : z > 0.999f * PSP_GU_2D_DEPTH_SPLIT ? 0.999f * PSP_GU_2D_DEPTH_SPLIT : z;
+}
+
 void psp_gu_2d_begin_frame(void)
 {
+    fit_depth();
     if (!G.inited) return;
     list_open();
     G.stats.frames++;
