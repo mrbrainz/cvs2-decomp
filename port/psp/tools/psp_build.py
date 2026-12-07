@@ -483,7 +483,7 @@ def build_all(args):
             continue
         units[f'shim/{s.stem}'] = [s, out / 'shims' / f'{s.stem}.ll', out / 'shims' / f'{s.stem}.o', fast_flags(s.stem), [], False]
     psp_host_srcs = [
-        'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c',
+        'psp_main.c', 'libc_o32.c', 'psp_stubs.c', 'psp_clay.c', 'psp_ss.c',
         'psp_memprofile.c', 'psp_mem.c',
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
         'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
@@ -636,7 +636,7 @@ def build_all(args):
         '__real___truncdfsf2',
         'vfpu_mat_mul', 'vfpu_mat_mul33', 'vfpu_mat_transpose',
         'vfpu_vec_dot', 'vfpu_vec_cross', 'vfpu_vec_normalize',
-        'vfpu_vec_apply_mat', 'vfpu_vec_apply_mat33', 'vfpu_vec_apply_mat_trans',
+        'vfpu_vec_apply_mat', 'vfpu_vec_apply_mat33', 'vfpu_points', 'vfpu_vec_apply_mat_trans',
         'psp_disc_io_open', 'psp_disc_io_read', 'psp_disc_io_close', 'psp_disc_io_stats',
         'psp_plat_init', 'psp_plat_exit_requested', 'psp_plat_suspended',
         'psp_plat_sleep_asked', 'psp_plat_woke', 'psp_plat_mark_main_done',

@@ -84,6 +84,7 @@ typedef struct {
     float       fade[4];
     int         md_ok;       /* material ambient made from md_key */
     uint32_t    md_key[4];
+    int         tex_set;     /* texture function, filter and wrap are ours */
     float       zk, zc;      /* depth_map's line for proj */
 } GuMeshExecState;
 
@@ -598,6 +599,14 @@ static COLD const void *bind_direct32(int slot, const void *pix, int w, int h, i
     return r;
 }
 
+/* The three only grow: equal sums mean none moved. */
+static inline uint32_t slot_gen(uint32_t th)
+{
+    const unsigned ti = th & 0xFFFFu, pi = th >> 16;
+    return psp_tex_ge_gen + psp_tex_ge_tgen[(ti - 1u) & (PSP_TEX_GE_MAX_TEX - 1u)] +
+           (pi ? psp_tex_ge_pgen[(pi - 1u) & (PSP_TEX_GE_MAX_PAL - 1u)] : 0u);
+}
+
 /* The words for what bind_material_texture just bound, for the next frames. */
 static void memo_texture(PspGuMeshRange *rng, uint32_t th, const uint32_t *clut, int ncolors)
 {
@@ -623,7 +632,7 @@ static void memo_texture(PspGuMeshRange *rng, uint32_t th, const uint32_t *clut,
     *p++ = GE_W(0xCB, 0);
     rng->nw  = (uint8_t)(p - rng->w);
     rng->th  = th;
-    rng->gen = psp_tex_ge_gen;
+    rng->gen = slot_gen(th);
 }
 
 static OUTLINE void texture_matrix(void)
@@ -647,12 +656,17 @@ static OUTLINE void texture_matrix(void)
 static inline int bind_texture_fast(PspGuMeshRange *rng, uint32_t th, int map_mode)
 {
     const unsigned ti = th & 0xFFFFu, pi = th >> 16;
-    if (!rng->nw || rng->th != th || rng->gen != psp_tex_ge_gen || !g_exec.valid || g_exec.tex_on != 1 ||
+    const int again = th && g_exec.last_th == th;   /* still bound */
+    if ((!again && (!rng->nw || rng->th != th || rng->gen != slot_gen(th))) || !g_exec.valid || !g_exec.tex_set ||
         g_exec.map_mode != map_mode || g_exec.linear != g_linear || g_exec.repeat != g_repeat ||
         flTexture[ti - 1].dirty || flTexture[ti - 1].flags == 0 || (pi && flPalette[pi - 1].dirty))
         return 0;
     psp_tex_ge_touch((int)(ti - 1), (int)pi - 1);
-    if (g_exec.last_th != th) {
+    if (g_exec.tex_on != 1) {
+        *(*psp_gu_curp)++ = GE_W(0x1E, 1);
+        g_exec.tex_on = 1;
+    }
+    if (!again) {
         uint32_t *p = *psp_gu_curp;
         int k;
         for (k = 0; k < rng->nw; k++) *p++ = rng->w[k];
@@ -785,6 +799,7 @@ static OUTLINE void bind_material_texture(const FLClay *c, const unsigned char *
         g_exec.linear = g_linear;
         g_exec.repeat = g_repeat;
         g_exec.tex_on = 1;
+        g_exec.tex_set = 1;
     }
 
     if (tex_dirty || g_exec.tptr != tptr || g_exec.ge_psm != ge_psm ||
@@ -903,31 +918,44 @@ static OUTLINE void setup_lights(const float fade[4], int specular, uint32_t *ou
 /* --------------------------------------------------------------------------
  * CPU clipper (host_clay.c clay_draw / clip_draw)
  *
- * The VU1 programs test every vertex against |x|, |y|, |z| <= w in
- * W * flPS2CLIPPROJ space (the GS guard band, inside the GE's 4096-pixel
- * window): a triangle with a vertex outside is dropped, or clipped when the
- * render state has the 0x40 clipper. The GE itself mangles vertices with
- * w <= 0, so only meshes whose bounding box is inside go to it untested.
+ * The VU1 programs drop a triangle with a vertex outside the GS guard band, or
+ * clip it when the render state has the 0x40 clipper. Here the band is the
+ * GE's: 4096 pixels around the screen, GUARD half screens each way, and w at
+ * least NEAR_W (the GE mangles vertices with w <= 0). Only meshes whose
+ * bounding box is inside go to the GE untested.
  * -------------------------------------------------------------------------- */
 #define CLIP_POLY  9
+#define GUARD      8.2f
+#define NEAR_W     0.1f
 typedef struct { float f[9]; float c[4]; } ClipVtx;   /* GE vertex words (f[2] = packed colour) + clip position */
 
-static uint8_t *cl_code;
-static float   *cl_pos;
-static uint32_t cl_cap;
+/* Codes: bits 0..3 outside the band at x > w, x < -w, y > w, y < -w; 4 nearer
+ * than NEAR_W; 8..11 off the screen on the same four sides. */
+static uint16_t *cl_code;
+static float    *cl_pos;    /* x, y, w / GUARD, w */
+static uint32_t  cl_cap;
 
-static unsigned clip_code(const float c[4])
+void vfpu_points(float *out, const void *src, const float m[16], const unsigned stride_n[2]);
+
+/* Clip matrix of the GE band from W * g_proj. */
+static void guard_matrix(float o[16], const float s[16])
 {
-    float w = fabsf(c[3]);
-    unsigned k = 0;
-    if (c[0] >  w) k |= 1;
-    if (c[0] < -w) k |= 2;
-    if (c[1] >  w) k |= 4;
-    if (c[1] < -w) k |= 8;
-    if (c[2] >  w) k |= 16;
-    if (c[2] < -w) k |= 32;
-    if (c[3] <= 0.0f) k |= 64;
-    return k;
+    int r;
+    for (r = 0; r < 16; r += 4) {
+        o[r]     = s[r] * (1.0f / GUARD);
+        o[r + 1] = s[r + 1] * (1.0f / GUARD);
+        o[r + 2] = s[r + 3];
+        o[r + 3] = s[r + 3];
+    }
+    o[14] -= 2.0f * NEAR_W;   /* z >= -w: w >= NEAR_W */
+}
+
+static COLD unsigned clip_code_near(const float c[4])
+{
+    const float w = c[3], s = c[2];
+    return (c[0] > w ? 1u : 0u) | (c[0] < -w ? 2u : 0u) | (c[1] > w ? 4u : 0u) | (c[1] < -w ? 8u : 0u) |
+           (w < NEAR_W ? 16u : 0u) |
+           (c[0] > s ? 0x100u : 0u) | (c[0] < -s ? 0x200u : 0u) | (c[1] > s ? 0x400u : 0u) | (c[1] < -s ? 0x800u : 0u);
 }
 
 /* Box against the six planes of a clip matrix (centre and half size):
@@ -952,24 +980,40 @@ static OUTLINE int bbox_planes(const float m[16], const float bb[6])
 
 static COLD int clip_vertices(const PspGuMesh *m, const FLClay *c, const float clip[16])
 {
-    const unsigned char *src = (const unsigned char *)c->ml.verts;
-    size_t stride = (c->type & 0x100000u) ? 0x28u : (c->kind == FL_CLAY_KIND_ST ? 0x24u : 0x1Cu);
+    unsigned sn[2];
+    float mt[16];
+    const int32_t *o;
     uint32_t i;
     if (cl_cap < m->nverts) {
         free(cl_code);
         free(cl_pos);
-        cl_code = (uint8_t *)malloc(m->nverts);
-        cl_pos = (float *)malloc((size_t)m->nverts * 4u * sizeof(float));
+        cl_code = (uint16_t *)malloc((size_t)m->nverts * 2u);
+        cl_pos = (float *)memalign(16, (size_t)m->nverts * 4u * sizeof(float));
         cl_cap = (cl_code && cl_pos) ? m->nverts : 0;
         if (!cl_cap) return 0;
     }
-    for (i = 0; i < m->nverts; i++, src += stride) {
-        float x = rd_f32(src, 0), y = rd_f32(src, 4), z = rd_f32(src, 8), *o = &cl_pos[i * 4u];
-        o[0] = x * clip[0] + y * clip[4] + z * clip[8]  + clip[12];
-        o[1] = x * clip[1] + y * clip[5] + z * clip[9]  + clip[13];
-        o[2] = x * clip[2] + y * clip[6] + z * clip[10] + clip[14];
-        o[3] = x * clip[3] + y * clip[7] + z * clip[11] + clip[15];
-        cl_code[i] = (uint8_t)clip_code(o);
+    if (!m->nverts) return 0;
+    for (i = 0; i < 16; i += 4) {
+        mt[i]     = clip[i];
+        mt[i + 1] = clip[i + 1];
+        mt[i + 2] = clip[i + 3] * (1.005f / GUARD);
+        mt[i + 3] = clip[i + 3];
+    }
+    sn[0] = (c->type & 0x100000u) ? 0x28u : (c->kind == FL_CLAY_KIND_ST ? 0x24u : 0x1Cu);
+    sn[1] = m->nverts;
+    vfpu_points(cl_pos, c->ml.verts, mt, sn);
+    o = (const int32_t *)(const void *)cl_pos;
+    for (i = 0; i < m->nverts; i++, o += 4) {
+        /* w > 0: the sizes compare as integers */
+        const int32_t x = o[0], y = o[1], s = o[2], w = o[3], ax = x & 0x7FFFFFFF, ay = y & 0x7FFFFFFF;
+        unsigned k = 0;
+        if (RARE(w < 0x3DCCCCCD)) {   /* NEAR_W */
+            cl_code[i] = (uint16_t)clip_code_near(&cl_pos[i * 4u]);
+            continue;
+        }
+        if (ax > s) k = (ax > w ? 0x101u : 0x100u) << ((uint32_t)x >> 31);
+        if (ay > s) k |= (ay > w ? 0x404u : 0x400u) << ((uint32_t)y >> 31);
+        cl_code[i] = (uint16_t)k;
     }
     return 1;
 }
@@ -1015,7 +1059,8 @@ static COLD uint32_t draw_clipped(const PspGuMesh *m, const PspGuMeshRange *rng,
         psp_gu_2d_reserve((end - k) * 2u + 64u);
         ix = (uint16_t *)psp_gu_get_memory((int)(((end - k) * 2u + 15u) & ~15u));
         for (q = k; q + 2 < end; q += 3) {
-            if (cl_code[idx[q]] | cl_code[idx[q + 1]] | cl_code[idx[q + 2]]) continue;
+            const unsigned c0 = cl_code[idx[q]], c1 = cl_code[idx[q + 1]], c2 = cl_code[idx[q + 2]];
+            if (((c0 | c1 | c2) & 0xFFu) || (c0 & c1 & c2)) continue;
             ix[ni++] = idx[q];
             ix[ni++] = idx[q + 1];
             ix[ni++] = idx[q + 2];
@@ -1034,29 +1079,33 @@ static COLD uint32_t draw_clipped(const PspGuMesh *m, const PspGuMeshRange *rng,
     for (k = 0; k + 2 < rng->count; k += 3) {
         ClipVtx buf[2][CLIP_POLY], *poly;
         unsigned a = cl_code[idx[k]], b = cl_code[idx[k + 1]], c = cl_code[idx[k + 2]];
-        int n = 3, plane, i;
+        int n = 3, plane, cur = 0, i;
         uint8_t *out;
-        if (!(a | b | c) || (a & b & c)) continue;
+        if (!((a | b | c) & 0xFFu) || (a & b & c)) continue;
         for (i = 0; i < 3; i++) {
             const uint8_t *v = (const uint8_t *)m->verts_ge + (size_t)idx[k + (uint32_t)i] * vsize;
             memcpy(buf[0][i].f, v, vsize);
             memcpy(buf[0][i].c, &cl_pos[(size_t)idx[k + (uint32_t)i] * 4u], 16);
         }
-        for (plane = 0; plane < 6 && n >= 3; plane++) {
-            const ClipVtx *in = buf[plane & 1];
-            ClipVtx *o = buf[(plane & 1) ^ 1];
-            int ax = plane >> 1, nn = 0;
-            float sg = (plane & 1) ? -1.0f : 1.0f;
+        for (plane = 0; plane < 5 && n >= 3; plane++) {
+            const ClipVtx *in = buf[cur];
+            ClipVtx *o = buf[cur ^ 1];
+            const int ax = plane >> 1;
+            const float sg = (plane & 1) ? -1.0f : 1.0f;
+            int nn = 0;
+            if (!((a | b | c) >> plane & 1u)) continue;   /* all of it is inside */
             for (i = 0; i < n; i++) {
                 const ClipVtx *p = &in[i], *r = &in[(i + 1) % n];
-                float dp = p->c[3] - sg * p->c[ax], dr = r->c[3] - sg * r->c[ax];
+                float dp = plane == 4 ? p->c[3] - NEAR_W : p->c[3] - sg * p->c[ax];
+                float dr = plane == 4 ? r->c[3] - NEAR_W : r->c[3] - sg * r->c[ax];
                 if (dp >= 0 && nn < CLIP_POLY) o[nn++] = *p;
                 if ((dp >= 0) != (dr >= 0) && nn < CLIP_POLY) clip_lerp(&o[nn++], p, r, dp / (dp - dr), words);
             }
             n = nn;
+            cur ^= 1;
         }
         if (n < 3) continue;
-        poly = buf[0];   /* 6 planes: back in buf[0] */
+        poly = buf[cur];
         psp_gu_2d_reserve((unsigned)((size_t)n * vsize) + 64u);
         out = (uint8_t *)psp_gu_get_memory((int)(((size_t)n * vsize + 15u) & ~(size_t)15u));
         for (i = 0; i < n; i++) memcpy(out + (size_t)i * vsize, poly[i].f, vsize);
@@ -1081,7 +1130,59 @@ static float zdepth(float z, float w)
     return d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
 }
 
-static OUTLINE void depth_map(const float m[16], const float bb[6])
+/* Smallest w of the box inside the guard band, for a mesh that goes through
+ * the clipper: the box of a ground tile under the camera reaches behind it,
+ * what is drawn of the tile does not. 0 when the eye is inside the box. */
+static COLD float near_w(const float m[16], const float bb[6])
+{
+    const float a = m[0], b = m[4], c = m[8], d = m[1], e = m[5], f = m[9], g = m[3], h = m[7], i = m[11];
+    const float det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+    float best = 0.0f;
+    int face;
+    if (det != 0.0f) {   /* the eye: clip x = y = w = 0 */
+        const float r0 = -m[12], r1 = -m[13], r2 = -m[15], k = 1.0f / det;
+        const float x = (r0 * (e * i - f * h) - b * (r1 * i - f * r2) + c * (r1 * h - e * r2)) * k;
+        const float y = (a * (r1 * i - f * r2) - r0 * (d * i - f * g) + c * (d * r2 - r1 * g)) * k;
+        const float z = (a * (e * r2 - r1 * h) - b * (d * r2 - r1 * g) + r0 * (d * h - e * g)) * k;
+        if (x >= bb[0] && x <= bb[3] && y >= bb[1] && y <= bb[4] && z >= bb[2] && z <= bb[5]) return 0.0f;
+    }
+    for (face = 0; face < 6; face++) {
+        float q[2][CLIP_POLY][4];
+        const int ax = face >> 1, u = (ax + 1) % 3, v = (ax + 2) % 3;
+        int n = 4, plane, j;
+        for (j = 0; j < 4; j++) {
+            float o[3];
+            int t;
+            o[ax] = bb[(face & 1) * 3 + ax];
+            o[u] = bb[((j == 1 || j == 2) ? 3 : 0) + u];
+            o[v] = bb[(j >= 2 ? 3 : 0) + v];
+            for (t = 0; t < 4; t++) q[0][j][t] = o[0] * m[t] + o[1] * m[4 + t] + o[2] * m[8 + t] + m[12 + t];
+        }
+        for (plane = 0; plane < 6 && n >= 3; plane++) {
+            float (*in)[4] = q[plane & 1], (*out)[4] = q[(plane & 1) ^ 1];
+            const int pa = plane >> 1;
+            const float sg = (plane & 1) ? -1.0f : 1.0f;
+            int nn = 0;
+            for (j = 0; j < n; j++) {
+                const float *p = in[j], *r = in[(j + 1) % n];
+                const float dp = p[3] - sg * p[pa], dr = r[3] - sg * r[pa];
+                int t;
+                if (dp >= 0 && nn < CLIP_POLY) memcpy(out[nn++], p, 16);
+                if ((dp >= 0) != (dr >= 0) && nn < CLIP_POLY) {
+                    for (t = 0; t < 4; t++) out[nn][t] = p[t] + (r[t] - p[t]) * (dp / (dp - dr));
+                    nn++;
+                }
+            }
+            n = nn;
+        }
+        for (j = 0; n >= 3 && j < n; j++)
+            if (best == 0.0f || q[0][j][3] < best) best = q[0][j][3];
+    }
+    return best;
+}
+
+/* clip: the guard-band matrix of a mesh that goes through the clipper, or NULL */
+static OUTLINE void depth_map(const float m[16], const float bb[6], const float *clip)
 {
     const float cx = (bb[0] + bb[3]) * 0.5f, cy = (bb[1] + bb[4]) * 0.5f, cz = (bb[2] + bb[5]) * 0.5f;
     const float ex = bb[3] - cx, ey = bb[4] - cy, ez = bb[5] - cz;
@@ -1094,6 +1195,10 @@ static OUTLINE void depth_map(const float m[16], const float bb[6])
         if (g_proj[11] != 0.0f) {   /* perspective: z = a * w + b */
             lo = zdepth(g_proj_a * (w + rw) + g_proj_b, w + rw);
             hi = zdepth(g_proj_a * (w - rw) + g_proj_b, w - rw);
+            if (RARE(clip && hi > psp_gu_2d_zfar)) {
+                const float nw = near_w(clip, bb);
+                if (nw > w - rw) hi = zdepth(g_proj_a * nw + g_proj_b, nw);
+            }
         } else {
             float z = cx * m[2] + cy * m[6] + cz * m[10] + m[14];
             float rz = ex * fabsf(m[2]) + ey * fabsf(m[6]) + ez * fabsf(m[10]);
@@ -1350,7 +1455,7 @@ int psp_gu_mesh_execute(FLClay *c)
         return 1;
     }
     if (side == 0) {
-        psp_flmatMul(clip_mat, w_mat, flPS2CLIPPROJ);
+        guard_matrix(&clip_mat[0][0], &screen_mat[0][0]);
         if (bbox_planes(&clip_mat[0][0], m->bb) <= 0) {
             if (!m->idx_ram || !clip_vertices(m, c, &clip_mat[0][0])) return 0;
             clip = 1;
@@ -1364,7 +1469,7 @@ int psp_gu_mesh_execute(FLClay *c)
         psp_gu_disable(GU_CLIP_PLANES);
         psp_gu_disable(GU_CULL_FACE);
     }
-    depth_map(&screen_mat[0][0], m->bb);
+    depth_map(&screen_mat[0][0], m->bb, clip ? &clip_mat[0][0] : NULL);
     p = *psp_gu_curp;
     if (!g_exec.view_valid || !same_words(g_exec.view, flMATRIX[33], 16)) {
         p = ge_mat43(p, 0x3C, &flMATRIX[33][0][0]);

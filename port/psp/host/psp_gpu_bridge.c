@@ -13,6 +13,7 @@
 #include "psp_prof.h"
 #include "psp_gu_shim.h"
 #include "psp_gu_2d.h"
+#include "psp_ss.h"
 #include "psp_tex_ge.h"
 #include "psp_gu_mesh.h"
 #include "psp_platform.h"
@@ -76,6 +77,7 @@ static uint64_t g_last_gs_alpha;
 static uint32_t g_last_gs_test;
 static int      g_last_abe, g_last_zwrite, g_last_linear, g_last_clamp_u, g_last_clamp_v;
 static int      g_hal_state_valid;
+static int      g_ss_state;     /* the hal state is psp_gpu_bridge_ss_state's */
 static int      g_tri_state;    /* the hal state is the last psp_gpu_bridge_triangle's */
 static int      g_mesh_state;   /* the hal state is the last model's */
 
@@ -296,6 +298,7 @@ void port_gpu_flip(void)
     }
 
     psp_gu_2d_begin_frame();
+    psp_ss_frame();
     g_flips++;
 }
 
@@ -789,6 +792,7 @@ static void apply_hal_state(const PortHalState *st, const TexCacheEntry *tex)
     int abe     = st->blend ? 1 : 0;
     g_mesh_state = 0;
     g_tri_state = 0;
+    g_ss_state = 0;
     int zwrite  = st->zwrite ? 1 : 0;
     int linear  = st->linear ? 1 : 0;
     int clamp_u = (st->clamp_u || st->wrap_u) ? 1 : 0;
@@ -874,6 +878,30 @@ void psp_gpu_bridge_mesh_state(void)
     op   = flSystemRenderOperation;
     test = port_gs_test;
     gen  = psp_gu_2d_draw_gen();
+}
+
+/* State for psp_ss.c's tiles, which bind their own textures. */
+void psp_gpu_bridge_ss_state(void)
+{
+    static unsigned op, test;
+    port_frame_clear();
+    if (!g_ss_state || op != flSystemRenderOperation || test != port_gs_test) {
+        PortHalState st;
+        render_state(&st);
+        st.clamp_u = st.clamp_v = 1;
+        apply_hal_state(&st, NULL);
+        g_ss_state = 1;
+        op   = flSystemRenderOperation;
+        test = port_gs_test;
+    }
+    g_last_bound_tex = 0;
+    g_tri_state = 0;
+}
+
+unsigned psp_ss_colour(unsigned r, unsigned g, unsigned b, unsigned a)
+{
+    const uint32_t c = gs_col_to_abgr_u32((uint8_t)r, (uint8_t)g, (uint8_t)b, (uint8_t)a);   /* ARGB */
+    return (c & 0xFF00FF00u) | ((c >> 16) & 0xFFu) | ((c & 0xFFu) << 16);
 }
 
 static void no_expand(const void *ctx, uint32_t *out) { (void)ctx; (void)out; }   /* 4-bit images are copied */

@@ -403,20 +403,23 @@ void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy)
 float psp_gu_2d_zfar = 0.999f * PSP_GU_2D_DEPTH_SPLIT, psp_gu_2d_zmax;
 
 /* Fit the far depths to the last frame: room to spare while the scene moves
- * nearer, tight once it has kept still for a few frames. */
+ * nearer, tight to the last 90 frames once it has not for that long
+ * (8 frames after a cut to a much farther scene). */
 static void fit_depth(void)
 {
     static int still;
+    static float top;   /* largest of this stretch */
     float z = psp_gu_2d_zmax;
     psp_gu_2d_zmax = 0.0f;
     if (z > psp_gu_2d_zfar) {
         z *= 1.5f;
-        still = 0;
     } else {
-        if (z <= 0.0f || ++still < 8) return;
-        z *= 1.01f;
-        still = 0;
+        if (z > top) top = z;
+        if (++still < (top * 3.0f < psp_gu_2d_zfar ? 8 : 90) || top <= 0.0f) return;
+        z = top * 1.01f;
     }
+    still = 0;
+    top = 0.0f;
     psp_gu_2d_zfar = z < 0.0001f ? 0.0001f : z > 0.999f * PSP_GU_2D_DEPTH_SPLIT ? 0.999f * PSP_GU_2D_DEPTH_SPLIT : z;
 }
 
@@ -467,97 +470,48 @@ void psp_gu_2d_clear(int mode, uint32_t argb)
     psp_gu_depth_mask(G.test.depth_write ? GU_FALSE : GU_TRUE);
 }
 
+/* GE factor for one colour of ((A - B) * C >> 7) + D: k = its +-C count, one = it is D too.
+ * Returns the sign. C: 0 source alpha, 1 destination alpha, 2 FIX. */
+static int blend_factor(int k, int one, unsigned c, unsigned fix, int *func, unsigned *val)
+{
+    *func = GU_FIX;
+    if (k == 0 || (k > 0 && one)) {   /* 0, 1 (1 + C saturates: 1) */
+        *val = one ? 0xFFFFFFu : 0u;
+        return 1;
+    }
+    if (c >= 2) {
+        *val = (one ? 255u - fix : fix) * 0x010101u;
+    } else if (one) {
+        *func = c ? GU_ONE_MINUS_DST_ALPHA : GU_ONE_MINUS_SRC_ALPHA;
+    } else {
+        *func = c ? GU_DST_ALPHA : GU_SRC_ALPHA;
+    }
+    return (k < 0 && !one) ? -1 : 1;
+}
+
 void psp_gu_2d_decode_gs_alpha(uint64_t gs_alpha, int abe, PspGu2dBlend *out)
 {
-    unsigned a, b, c, d, fix, fix_u8, fix_rgb, inv_fix_rgb;
+    unsigned a, b, c, d, fix;
+    int sf, df, ss, ds;
+    unsigned sv = 0, dv = 0;
     if (!out) return;
     memset(out, 0, sizeof(*out));
-    if (!abe) {
-        out->enable = 0;
-        return;
-    }
-    out->enable = 1;
-    out->op = GU_ADD;
-
+    if (!abe) return;
     a   = (unsigned)(gs_alpha & 3u);
     b   = (unsigned)((gs_alpha >> 2) & 3u);
     c   = (unsigned)((gs_alpha >> 4) & 3u);
     d   = (unsigned)((gs_alpha >> 6) & 3u);
     fix = (unsigned)((gs_alpha >> 32) & 0xFFu);
+    fix = (fix >= 0x80u) ? 0xFFu : ((fix * 255u + 64u) / 128u);
 
-    fix_u8      = (fix >= 0x80u) ? 0xFFu : ((fix * 255u + 64u) / 128u);
-    fix_rgb     = fix_u8 * 0x010101u;
-    inv_fix_rgb = (255u - fix_u8) * 0x010101u;
-
-    /* ((A - B) * C >> 7) + D */
-    if (a == 0 && b == 1 && c == 0 && d == 1) {
-        /* 0x44: Cs*As + Cd*(1-As) */
-        out->src = GU_SRC_ALPHA;
-        out->dst = GU_ONE_MINUS_SRC_ALPHA;
-    } else if (a == 0 && b == 2 && c == 0 && d == 1) {
-        /* 0x48: Cs*As + Cd */
-        out->src = GU_SRC_ALPHA;
-        out->dst = GU_FIX;
-        out->dstfix = 0xFFFFFFu;
-    } else if (a == 1 && b == 2 && c == 2 && d == 0) {
-        /* 0x29: Cd*FIX + Cs (additive when FIX=0x80) */
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = 0xFFFFFFu;
-        out->dstfix = fix_rgb;
-    } else if (a == 0 && b == 1 && c == 2 && d == 1) {
-        /* 0x64: Cs*FIX + Cd*(1-FIX) */
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = fix_rgb;
-        out->dstfix = inv_fix_rgb;
-    } else if (a == 0 && b == 2 && c == 2 && d == 1) {
-        /* 0x68: Cs*FIX + Cd */
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = fix_rgb;
-        out->dstfix = 0xFFFFFFu;
-    } else if (a == 0 && b == 2 && c == 0 && d == 2) {
-        /* 0x88: Cs*As */
-        out->src = GU_SRC_ALPHA;
-        out->dst = GU_FIX;
-        out->dstfix = 0u;
-    } else if (a == 0 && b == 1 && c == 1 && d == 1) {
-        /* 0x54: Cs*Ad + Cd*(1-Ad) */
-        out->src = GU_DST_ALPHA;
-        out->dst = GU_ONE_MINUS_DST_ALPHA;
-    } else if (a == 0 && b == 2 && c == 1 && d == 1) {
-        /* 0x58: Cs*Ad + Cd */
-        out->src = GU_DST_ALPHA;
-        out->dst = GU_FIX;
-        out->dstfix = 0xFFFFFFu;
-    } else if (a == 2 && b == 0 && c == 0 && d == 1) {
-        /* 0x46: Cd - Cs*As */
-        out->op  = GU_REVERSE_SUBTRACT;
-        out->src = GU_SRC_ALPHA;
-        out->dst = GU_FIX;
-        out->dstfix = 0xFFFFFFu;
-    } else if (a == 0 && b == 2 && c == 2 && d == 2) {
-        /* 0xA8: Cs*FIX */
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = fix_rgb;
-        out->dstfix = 0u;
-    } else if (a == 2 && b == 2 && d == 2) {
-        /* 0xAA: 0 */
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = 0u;
-        out->dstfix = 0u;
-    } else if (c == 2) {
-        out->src = GU_FIX;
-        out->dst = GU_FIX;
-        out->srcfix = (d == 0) ? 0xFFFFFFu : fix_rgb;
-        out->dstfix = (d == 1) ? 0xFFFFFFu : (d == 2 ? 0u : fix_rgb);
-    } else {
-        out->src = GU_SRC_ALPHA;
-        out->dst = GU_ONE_MINUS_SRC_ALPHA;
-    }
+    ss = blend_factor((a == 0) - (b == 0), d == 0, c, fix, &sf, &sv);
+    ds = blend_factor((a == 1) - (b == 1), d == 1, c, fix, &df, &dv);
+    out->enable = 1;
+    out->op     = ss < 0 ? GU_REVERSE_SUBTRACT : ds < 0 ? GU_SUBTRACT : GU_ADD;
+    out->src    = sf;
+    out->dst    = df;
+    out->srcfix = sv;
+    out->dstfix = dv;
 }
 
 void psp_gu_2d_decode_gs_test(uint32_t gs_test, PspGu2dTest *out)
@@ -682,6 +636,22 @@ void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm
     G.clut_ncolors = ncolors;
     if (dirty || pal_dirty)
         G.hw_tex_valid = 0;
+}
+
+void psp_gu_2d_bind_raw(const void *t4_pix, int w, int h, const uint32_t *ge_clut16)
+{
+    if (G.textured && G.tex_ptr == t4_pix && G.clut_ptr == ge_clut16) return;
+    psp_gu_2d_flush();
+    G.textured     = 1;
+    G.tex_slot     = -1;
+    G.pal_slot     = -1;
+    G.tex_ptr      = t4_pix;
+    G.tex_w        = w;
+    G.tex_h        = h;
+    G.tex_psm      = GU_PSM_T4;
+    G.tex_swz      = 0;
+    G.clut_ptr     = ge_clut16;
+    G.clut_ncolors = 16;
 }
 
 void psp_gu_2d_unbind_tex(void)
@@ -884,6 +854,18 @@ void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri)
         v[i].v = tri->v[i];
         v[i].c = argb_to_abgr(tri->argb[i]);
     }
+}
+
+void psp_gu_2d_quad(const int x[4], const int y[4], float z, float u0, float v0, float u1, float v1, uint32_t abgr)
+{
+    const float sx = G.map.sx * (1.0f / 16), sy = G.map.sy * (1.0f / 16), xo = (float)G.map.x_off, yo = (float)G.map.y_off;
+    Gu2dVtx *v = alloc_verts(6);
+    v[0].u = u0; v[0].v = v0; v[0].c = abgr; v[0].x = (float)x[0] * sx + xo; v[0].y = (float)y[0] * sy + yo; v[0].z = z;
+    v[1].u = u1; v[1].v = v0; v[1].c = abgr; v[1].x = (float)x[1] * sx + xo; v[1].y = (float)y[1] * sy + yo; v[1].z = z;
+    v[2].u = u0; v[2].v = v1; v[2].c = abgr; v[2].x = (float)x[2] * sx + xo; v[2].y = (float)y[2] * sy + yo; v[2].z = z;
+    v[3] = v[1];
+    v[4] = v[2];
+    v[5].u = u1; v[5].v = v1; v[5].c = abgr; v[5].x = (float)x[3] * sx + xo; v[5].y = (float)y[3] * sy + yo; v[5].z = z;
 }
 
 void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile)

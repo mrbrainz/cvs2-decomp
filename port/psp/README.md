@@ -82,10 +82,12 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 - PSP-2000+ (`MEMSIZE=1`) retains **29,440 KB (28.8 MB)** contiguous free headroom during fights, well above the `>= 6 MB` target for P20/P21 GU/audio allocations.
 
 ## Real PSP-2003 Hardware Profile (`P180`, USB PSPLink)
-- **Current (2026-12-07, `0af74b63`, 32-bit colour, frames read back and looked at).** The older figures below were taken while the 3D stage drew black; don't compare with them.
-  - p68 fight: 11.5-12.5 ms CPU a frame plus about 1.3 ms audio (was 17 plus audio); GE about 7.5 ms. From the memory stick an estimated 20 late frames in 1,400, 3 audio underruns.
-  - Survival, London: `GameTrans` 13.4-16.9 ms (`flExecuteClay` 6.5-8.2) plus audio: 150-280 late frames in 300, about 31-40 fps. 15 runs, 0 crashes, 0 OOMs, 2-6 underruns where counted.
-  - `port/tests/pads/sweep/` lands in Survival London on the PSP, with or without `PORT_BOOT_PAST_TITLE=1` (cause unknown), so the other stages are not measured.
+- **Current (2026-12-07, `55652de7`, 32-bit colour, frames read back and looked at).** The older figures below were taken while the 3D stage drew black; don't compare with them.
+  - p68 fight: `GameTrans` 9.2 ms a frame (`flExecuteClay` 4.5) with the extra debug counters on; was 11-12.
+  - Nine stages, VS from the sweep pads (2,700-3,600 flips), `GameTrans` ms / late frames in 300, audio (1.5-1.7 ms a fill) not included: festival (st00) 10.3-10.7 / 2-3; Shanghai (st01) 12.1-12.5 / 9-12; desert (st02) 8.4-8.6 / 2-3; windmills (st03) 8.3-8.6 / 2; London (st04) 9.8-10.5 / 4-5; ice (st05) 8.4-8.6 / 2; st06 6.4-6.8, st07 6.6-6.8, st0a 5.0-5.2 / 0-2. No crash. Survival London was 31-40 fps before and has not been run again.
+  - Sprites (`psp_ss.c`): `flTransSS` 3.9 -> 0.8 ms in London. Tiles draw from the game's 128x128 T4 cache textures in batches; filtered or other formats use the shared path.
+  - The clipper cuts only past the GE's 4096-pixel guard band (Shanghai 7.2 -> 3.4 ms).
+  - VS is greyed out on the PSP, so VS pad scripts (`port/tests/pads/sweep/`) need `TWO_PADS=1` in `env.txt`; without it they land in Survival London.
   - Over half of the CPU time was memory stall, mostly I-cache misses: `hot_order.ld` puts hot functions first. Regenerate: build with `-DCVS2_PSP_HOTPROF=ON`, run, then `tools/hot_order.py ELF hot.txt -o port/psp/hot_order.ld`.
   - `SHOT_AT=1800,2200` with `SHOT_DIR=host0:/` writes those frames; `PROFILE=1` also prints the late-frame count.
   - Depth is 16-bit: `psp_gu_2d_depth` fits its far part to what the last frames drew (`fit_depth`, `psp_gu_2d.c`). Layers missing or flickering: look for two draws on one depth step.
