@@ -2,8 +2,8 @@
  *
  * Runs the game from its entry on host types: the guest's own main 0x1450E0 and CS_System_Init 0x144F00 (matched C
  * of the flcreatetexturefrommemory TU, P153) drive the frames through game/guest_main.c; everything they call is
- * matched game C, a port shim, or an INCLUDE_ASM hole. Asm-side data comes from port/tools/guest_image.py (wasm32)
- * or data_init.py (64-bit), both initialised from the ELF.
+ * matched game C, a port shim, or an INCLUDE_ASM hole. Asm-side data comes from port/tools/guest_image.py (wasm32:
+ * read from the disc's SLUS_202.46 at start-up, P216) or data_init.py (64-bit: copied from the ELF at build time).
  *
  * Every hole logs its first call with the frame number; PORT_BOOT_STRICT=1 aborts on the first one instead.
  * The run stops when demo_wait00 (the P70 title-entry boundary, 0x2D64B0) is first entered, or after
@@ -45,6 +45,29 @@ const char *port_gameplay_rules(void);
 int port_rules_hooks(void);
 #define GUEST_IMAGE_LO 0x37C780u                  /* guest_image.py LO/HI: the asm-side data block */
 #define GUEST_IMAGE_HI 0x56B300u
+
+/* P216: the data block's initialised bytes from SLUS_202.46 on the player's disc (port_elf_read: PORT_DISC_IMAGE,
+   PORT_DISC_DIR or PORT_ELF); the module holds none of them. The player has checked the disc by then (P206,
+   wasm_host_player.c); a harness run that names a bad one itself stops here with similar wording. */
+int port_elf_read(uint32_t vaddr, void *out, long n);
+void port_sha256_hex(const void *data, size_t n, char out[65]);
+const char *port_disc_image(void);
+const char *port_disc_dir(void);
+void port_guest_image_load(void *to, unsigned address, unsigned size, const char *sha256) {
+    const char *elf = getenv("PORT_ELF"), *disc = elf && *elf ? elf : port_disc_dir();
+    char hex[65];
+    if (!strncmp(disc, "iso:", 4) && port_disc_image()) disc = port_disc_image();
+    if (port_elf_read(address, to, (long)size)) {
+        fprintf(stderr, "[boot] %s: cannot read its SLUS_202.46: only Capcom vs. SNK 2 (SLUS-20246, NTSC-U) is supported\n", disc);
+        exit(2);
+    }
+    port_sha256_hex(to, size, hex);
+    if (strcmp(hex, sha256)) {
+        fprintf(stderr, "[boot] %s: its SLUS_202.46 is not the retail SLUS-20246 executable (data block SHA-256 %s). "
+                "Patched or other-region discs are not supported\n", disc, hex);
+        exit(2);
+    }
+}
 #endif
 void demo_wait00(void);
 extern void (*demo_wait_jmp__145[])();
@@ -522,7 +545,7 @@ int main(int argc, char **argv) {
     signal(SIGSEGV, crash); signal(SIGBUS, crash);
     capture_path = argc == 2 ? argv[1] : NULL;
 #ifdef __EMSCRIPTEN__
-    port_guest_image_init();                      /* function pointers in the asm-side data (guest_image.py) */
+    port_guest_image_init();                      /* the asm-side data, from the disc (guest_image.py) */
     if (!getenv("PORT_BOOT_PAD")) port_pad_live(1);   /* P190: a pad script keeps the input to itself */
     /* P184, P188: plugins.json in PORT_SAVE_DIR; PORT_PLUGIN_DIR stands for CVS2_PLUGIN_DIR (the guest sees only PORT_*).
        Data patches go over the block at their PS2 addresses. */
