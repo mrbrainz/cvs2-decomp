@@ -14,7 +14,10 @@
    the state on exit is saved), aspect=4:3|stretch, scale=fit|integer, filter=linear|nearest, vsync=on|off,
    hidpi=on|off, each with a command-line override (--window WxH, --fullscreen on, ...) that is written back, and
    passed to the window as PORT_WINDOW_SIZE, PORT_FULLSCREEN, PORT_ASPECT, PORT_SCALE, PORT_FILTER, PORT_VSYNC,
-   PORT_HIDPI (port/shims/host_gpu_sdl3.c). Other keys are kept as they are. --disc and --save are written back too.
+   PORT_HIDPI (port/shims/host_gpu_sdl3.c). Input keys (P100, docs/native-port.md "Controllers and keyboard"):
+   input=both|keyboard|gamepad|split (--input, PORT_INPUT), and p1_* / p2_* bindings and gamepad choice, which go to
+   port_pad_sdl_set; a gamecontrollerdb.txt next to game.ini adds SDL gamepad mappings (PORT_GAMEPAD_DB). Other keys
+   are kept as they are. --disc and --save are written back too.
    Precedence: environment, command line, game.ini, default (disc: ./disc; save: the game.ini folder).
 
    Disc check (P206, port/shims/host_disc_check.c): an image or folder without SLUS_202.46 and PS2/AFS00..03.AFS, or
@@ -34,6 +37,7 @@
    Test aid (in the guest): PORT_FORCE_FAIL=trap@N or freeze@N at frame N. */
 #include "wasm_host.h"
 #include "port_iso.h"
+#include "port_pad_sdl.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -199,7 +203,7 @@ static void player_error(const char *fmt, ...) {
 }
 
 static void usage(void) {
-    puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [window options] [P70 capture]\n"
+    puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [options] [P70 capture]\n"
          "  --play        run as the game (on by default when no PORT_* variable is set)\n"
          "  --disc PATH   your SLUS-20246 disc image (.iso) or its extracted folder (holding PS2/); saved in game.ini\n"
          "  --save DIR    where the saves go; saved in game.ini (which stays in the per-user folder)\n"
@@ -211,14 +215,16 @@ static void usage(void) {
          "  --filter linear|nearest   filter for the scale-up (default linear)\n"
          "  --vsync on|off            wait for the display's refresh when presenting (default on)\n"
          "  --hidpi on|off            draw at the display's pixel density (default on)\n"
+         "Input (saved in game.ini; buttons and keys are its p1_* and p2_* lines, docs/native-port.md):\n"
+         "  --input both|keyboard|gamepad|split   devices that play; split: keyboard P1, first gamepad P2 (default both)\n"
          "Settings: game.ini in the per-user folder (or ./save with ./save or ./portable.txt, or PORT_SAVE_DIR).");
 }
 
-/* ---- window settings (P205) ---------------------------------------------------------------------------- */
+/* ---- window and input settings (P205, P100) ----------------------------------------------------------------- */
 
 /* game.ini key, command-line option, environment variable, allowed values and what each sets the variable to */
 static const struct video_key {
-    const char *key, *env, *values[2], *env_values[2];
+    const char *key, *env, *values[4], *env_values[4];
 } video_keys[] = {
     { "fullscreen", "PORT_FULLSCREEN", { "on", "off" }, { "1", "0" } },
     { "aspect", "PORT_ASPECT", { "4:3", "stretch" }, { "4:3", "stretch" } },
@@ -226,6 +232,7 @@ static const struct video_key {
     { "filter", "PORT_FILTER", { "linear", "nearest" }, { "linear", "nearest" } },
     { "vsync", "PORT_VSYNC", { "on", "off" }, { "1", "0" } },
     { "hidpi", "PORT_HIDPI", { "on", "off" }, { "1", "0" } },
+    { "input", "PORT_INPUT", { "both", "keyboard", "gamepad", "split" }, { "both", "keyboard", "gamepad", "split" } },
 };
 #define N_VIDEO_KEYS (int)(sizeof video_keys / sizeof video_keys[0])
 
@@ -238,9 +245,22 @@ static int window_size_ok(const char *v) {
 /* index of value in key k's values, or -1 */
 static int video_value(int k, const char *v) {
     int i;
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < 4 && video_keys[k].values[i]; i++)
         if (!strcmp(v, video_keys[k].values[i])) return i;
     return -1;
+}
+
+/* key k's values as "a, b or c" */
+static const char *video_choices(int k) {
+    static char buf[64];
+    const char *const *v = video_keys[k].values;
+    int i;
+    buf[0] = 0;
+    for (i = 0; i < 4 && v[i]; i++) {
+        if (i) strcat(buf, i == 3 || !v[i + 1] ? " or " : ", ");
+        strcat(buf, v[i]);
+    }
+    return buf;
 }
 
 static const char *cli_video[N_VIDEO_KEYS], *cli_window;
@@ -260,7 +280,7 @@ static int video_option(int *i, int argc, char **argv) {
         return 1;
     }
     if (video_value(k, v) < 0) {
-        fprintf(stderr, "[host] --%s %s: expected %s or %s\n", name, v, video_keys[k].values[0], video_keys[k].values[1]);
+        fprintf(stderr, "[host] --%s %s: expected %s\n", name, v, video_choices(k));
         exit(2);
     }
     cli_video[k] = v;
@@ -282,14 +302,34 @@ static void apply_video(void) {
         v = cli_video[k] ? cli_video[k] : ini_get(video_keys[k].key);
         if (!v || !*v) continue;
         if ((i = video_value(k, v)) < 0) {
-            fprintf(stderr, "[host] game.ini %s=%s ignored (%s or %s)\n", video_keys[k].key, v, video_keys[k].values[0],
-                    video_keys[k].values[1]);
+            fprintf(stderr, "[host] game.ini %s=%s ignored (%s)\n", video_keys[k].key, v, video_choices(k));
             continue;
         }
         setenv(video_keys[k].env, video_keys[k].env_values[i], 0);
         if (cli_video[k]) { ini_set(video_keys[k].key, v); saved = 1; }
     }
     if (saved) ini_write();
+}
+
+/* P100: the p1_* and p2_* lines; from the last up, so the first of two equal keys wins, as in ini_get */
+static void apply_input(void) {
+    char db[1100], err[128];
+    int i, n = 0;
+    for (i = ini_count - 1; i >= 0; i--) {
+        char tmp[2048], *l, *eq, *v;
+        int rc;
+        snprintf(tmp, sizeof tmp, "%s", ini_lines[i]);
+        l = trim(tmp);
+        if (!*l || *l == '#' || !(eq = strchr(l, '='))) continue;
+        *eq = 0;
+        l = trim(l);
+        v = trim(eq + 1);
+        if ((rc = port_pad_sdl_set(l, v, err, sizeof err)) < 0) fprintf(stderr, "[host] game.ini %s=%s ignored (%s)\n", l, v, err);
+        n += rc > 0;
+    }
+    if (n) fprintf(stderr, "[host] %d input settings from game.ini\n", n);
+    snprintf(db, sizeof db, "%s/gamecontrollerdb.txt", ini_dir);
+    if (is_file(db)) setenv("PORT_GAMEPAD_DB", db, 0);
 }
 
 /* on exit: the windowed size and fullscreen state, as the recomp player kept them; other lines stay */
@@ -425,6 +465,7 @@ void nh_player_init(int *argc, char **argv) {
     if (cli_save) ini_set("save", abs_save);
     if (cli_disc || cli_save) ini_write();
     apply_video();
+    apply_input();
     atexit(save_window_state);
     if (nh_reports_on()) snapshot_saves(getenv("PORT_SAVE_DIR"));
     setenv("PORT_BOOT_PAST_TITLE", "1", 0);

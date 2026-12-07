@@ -44,10 +44,11 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz $(BUILD)/test_pad_script
+test: $(BUILD)/test_pad_sdl $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz $(BUILD)/test_pad_script
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
+	./$(BUILD)/test_pad_sdl
 	./$(BUILD)/test_host_gfx
 	./$(BUILD)/test_host_hal
 	./$(BUILD)/test_host_plugin
@@ -100,6 +101,10 @@ parsetest: $(BUILD)/test_host_parse
 	./$(BUILD)/test_host_parse
 
 $(BUILD)/test_host_parse: tests/test_host_parse.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# P100: bindings, port assignment and hot-plug with SDL virtual gamepads
+$(BUILD)/test_pad_sdl: tests/test_pad_sdl.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 # P209: pad script writer and parser round trip
