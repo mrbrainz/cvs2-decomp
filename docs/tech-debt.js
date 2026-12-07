@@ -98,7 +98,7 @@
      "port/tests/slice_dm.c"
     ],
     "title": "Native build: last 3 TUs (ge, mc, pl15) and slicetest expectations after recent dm matches",
-    "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches.",
+    "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches. 2026-12-07 (P213): slicetest no longer compiles: build/native/serifu_real.c:28, member reference base type 's8[]' is not a structure.",
     "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
     "origin": "2026-11-23 P65 native boot prerequisites"
    },

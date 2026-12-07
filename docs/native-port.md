@@ -560,6 +560,14 @@ lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the s
 - **`$v0` of void handlers** (`wasm_fix.py` `TAIL_RESULTS`): the `cmd` dispatcher reads the result of 29 void check
   handlers, which on the EE is whatever their tail call left in `$v0`; natively they return it. Without it the back
   dash never registered (PLW+0x1AD in vs).
+- **Missing returns** (P213, `wasm_fix.py` `LAST_RESULTS`): a function matched without `return` leaves its last call's
+  result in `$v0`; natively the value is undefined, and clang turned `if (em2f_sp_move() != 0)` into a trap (CPU Rolento,
+  survival flip 27865). clang `-Wreturn-type` lists 83 such functions. Two have a caller that acts on the value and now
+  return it: `em2f_sp_move` (its table's handler) and `efct_set_00280BF0` (Pull_work's effect, which `efct_set_k` links;
+  src/pls1b.c). A third comes from the bare `return;` warnings: `chg_ck_shot` on a timed-out charge (`check_reset`'s
+  result). For the rest no caller uses the value, or only passes it up to one that drops it (`ef_gr_hit_public`,
+  `pl_at_mv_x`, `CpSnd_cm_vo_Req`, `CpSnd_cw_vo_Req`, `sw_data_conv_sub`, `Replay_record_main`, `Replay_play_main`,
+  `sdVolumeSetN`).
 - **Short K&R calls** (`wasm_fix.py` `SHORT_CALLS`): `gp_fko_sub` reads `$a2` that its caller `gp_at_checker` leaves
   holding `keep` (arcade finish bonus 2000 instead of 5000), and `chg_ck_move` gets its caller's `a1`/`a2`.
 - **Parity hash**: `guest_fnv` translates heap addresses only at PLW pointer offsets, now including +0x4C4 and +0x4C8
@@ -583,6 +591,7 @@ flip except the last row, which the native run does not write):
 
 The arcade line in the strict sweep ran on the build before the short-call fix; the same build as the table, without
 strict holes, also reached no hole. Arcade, groove_edit and survival rows are the P177 build (2026-12-02).
+All ten modes ran again to their last frame with strict holes and strict parity on the P213 build (2026-12-07).
 
 **After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
 through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`
