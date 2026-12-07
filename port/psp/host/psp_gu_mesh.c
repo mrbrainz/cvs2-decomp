@@ -23,6 +23,7 @@ extern float flFogStart;
 extern float flFogEnd;
 extern unsigned char flMATERIAL[32][0x4C];
 extern unsigned char flLIGHT[3][0x5C];
+void *flPS2GetSystemBuffAdrs(int h);
 
 /* --------------------------------------------------------------------------
  * Internal state & EDRAM 256 KB static mesh pool
@@ -561,10 +562,39 @@ static void bind_material_texture(const FLClay *c, const unsigned char *md, int 
         pal_dirty = flPalette[pi - 1].dirty;
         if (!g_exec.valid || g_exec.tex_on != 1 || g_exec.pi != pi ||
             g_exec.ge_psm != ge_psm || pal_dirty) {
-            const uint32_t *pal_pix = (const uint32_t *)port_texture_pixels(pi);
-            if (pal_pix) {
+            const void *pal_raw = (flPalette[pi - 1].used && flPalette[pi - 1].mem)
+                                      ? flPS2GetSystemBuffAdrs(flPalette[pi - 1].mem)
+                                      : NULL;
+            if (pal_raw) {
+                int ncolors = (int)flPalette[pi - 1].width * (int)flPalette[pi - 1].height;
+                int ppsm = flPalette[pi - 1].psm;
+                uint32_t tmp_clut[256];
+                const uint32_t *pal_pix = (const uint32_t *)pal_raw;
+                if (ncolors <= 0) ncolors = (ge_psm == GU_PSM_T8) ? 256 : 16;
+                if (ncolors > 256) ncolors = 256;
+                if (ppsm == 2) {
+                    const uint16_t *p16 = (const uint16_t *)pal_raw;
+                    int k;
+                    for (k = 0; k < ncolors; k++) {
+                        uint16_t v = p16[k];
+                        uint32_t r = (uint32_t)((v & 0x1Fu) << 3);
+                        uint32_t g = (uint32_t)(((v >> 5) & 0x1Fu) << 3);
+                        uint32_t b = (uint32_t)(((v >> 10) & 0x1Fu) << 3);
+                        uint32_t a = (v & 0x8000u) ? 0x80u : 0u;
+                        tmp_clut[k] = (a << 24) | (b << 16) | (g << 8) | r;
+                    }
+                    pal_pix = tmp_clut;
+                } else if (ppsm == 1) {
+                    const uint8_t *p8 = (const uint8_t *)pal_raw;
+                    int k;
+                    for (k = 0; k < ncolors; k++) {
+                        tmp_clut[k] = (0x80u << 24) | ((uint32_t)p8[k * 3 + 2] << 16)
+                                    | ((uint32_t)p8[k * 3 + 1] << 8) | (uint32_t)p8[k * 3];
+                    }
+                    pal_pix = tmp_clut;
+                }
                 cptr = psp_tex_ge_bind_pal((int)(pi - 1), pal_pix,
-                                           flPalette[pi - 1].width, ge_psm == GU_PSM_T8,
+                                           ncolors, ge_psm == GU_PSM_T8,
                                            pal_dirty, 1);
                 flPalette[pi - 1].dirty = 0;
                 g_exec.pi = pi;

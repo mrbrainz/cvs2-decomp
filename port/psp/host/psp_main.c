@@ -369,7 +369,9 @@ int cvs2_psp_run(void) {
     psp_mem_report("after guest_image");
 
     if (live_mode) {
-        psp_gpu_bridge_init(psp_settings_color16());
+        const char *c16 = getenv("COLOR16");
+        int color16 = (c16 && *c16) ? (*c16 != '0') : psp_settings_color16();
+        psp_gpu_bridge_init(color16);
         psp_settings_apply_video();
         psp_snd_bridge_init(1);
         psp_vblank_init();

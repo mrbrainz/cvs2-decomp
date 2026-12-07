@@ -43,6 +43,18 @@ static struct {
     PspGu2dBlend  blend;
     PspGu2dTest   test;
     PspGu2dStats  stats;
+
+    /* Last hardware state emitted to the active display list */
+    int           hw_blend_valid;
+    PspGu2dBlend  hw_blend;
+    PspGu2dTest   hw_test;
+    int           hw_tex_valid;
+    int           hw_textured;
+    const void   *hw_tex_ptr;
+    const uint32_t *hw_clut_ptr;
+    int           hw_tex_w, hw_tex_h, hw_tex_psm, hw_tex_swz;
+    int           hw_clut_ncolors;
+    int           hw_linear, hw_clamp_u, hw_clamp_v;
 } G;
 
 static unsigned int *list_ptr(void)
@@ -107,6 +119,8 @@ static void list_open(void)
     if (G.list_open) return;
     psp_gu_start(GU_DIRECT, list_ptr());
     G.list_open = 1;
+    G.hw_blend_valid = 0;
+    G.hw_tex_valid = 0;
     psp_gu_enable(GU_SCISSOR_TEST);
     apply_scissor_hw();
 }
@@ -122,6 +136,12 @@ static void list_close(void)
 
 static void apply_blend_test_hw(void)
 {
+    if (G.hw_blend_valid &&
+        memcmp(&G.hw_blend, &G.blend, sizeof(G.blend)) == 0 &&
+        memcmp(&G.hw_test, &G.test, sizeof(G.test)) == 0) {
+        return;
+    }
+
     if (G.blend.enable) {
         GuBlendArgs b = { G.blend.op, G.blend.src, G.blend.dst, G.blend.srcfix, G.blend.dstfix };
         psp_gu_enable(GU_BLEND);
@@ -144,13 +164,30 @@ static void apply_blend_test_hw(void)
         psp_gu_disable(GU_DEPTH_TEST);
     }
     psp_gu_depth_mask(G.test.depth_write ? GU_FALSE : GU_TRUE);
+
+    G.hw_blend = G.blend;
+    G.hw_test  = G.test;
+    G.hw_blend_valid = 1;
 }
 
 static void apply_tex_hw(void)
 {
     GuTexImageArgs ti;
-    if (!G.textured || !G.tex_ptr) {
+    int textured = (G.textured && G.tex_ptr) ? 1 : 0;
+    if (G.hw_tex_valid && G.hw_textured == textured &&
+        (!textured || (G.hw_tex_ptr == G.tex_ptr && G.hw_clut_ptr == G.clut_ptr &&
+                       G.hw_tex_w == G.tex_w && G.hw_tex_h == G.tex_h &&
+                       G.hw_tex_psm == G.tex_psm && G.hw_tex_swz == G.tex_swz &&
+                       G.hw_clut_ncolors == G.clut_ncolors &&
+                       G.hw_linear == G.linear &&
+                       G.hw_clamp_u == G.clamp_u && G.hw_clamp_v == G.clamp_v))) {
+        return;
+    }
+
+    if (!textured) {
         psp_gu_disable(GU_TEXTURE_2D);
+        G.hw_textured = 0;
+        G.hw_tex_valid = 1;
         return;
     }
     psp_gu_enable(GU_TEXTURE_2D);
@@ -172,6 +209,19 @@ static void apply_tex_hw(void)
     psp_gu_tex_filter(G.linear ? GU_LINEAR : GU_NEAREST, G.linear ? GU_LINEAR : GU_NEAREST);
     psp_gu_tex_wrap(G.clamp_u ? GU_CLAMP : GU_REPEAT, G.clamp_v ? GU_CLAMP : GU_REPEAT);
     psp_gu_tex_flush();
+
+    G.hw_textured     = 1;
+    G.hw_tex_ptr      = G.tex_ptr;
+    G.hw_clut_ptr     = G.clut_ptr;
+    G.hw_tex_w        = G.tex_w;
+    G.hw_tex_h        = G.tex_h;
+    G.hw_tex_psm      = G.tex_psm;
+    G.hw_tex_swz      = G.tex_swz;
+    G.hw_clut_ncolors = G.clut_ncolors;
+    G.hw_linear       = G.linear;
+    G.hw_clamp_u      = G.clamp_u;
+    G.hw_clamp_v      = G.clamp_v;
+    G.hw_tex_valid    = 1;
 }
 
 int psp_gu_2d_init(int color16)
@@ -476,6 +526,15 @@ void psp_gu_2d_bind_tex(int tex_slot, const void *src_pix, int w, int h, int psm
     const uint32_t *cptr = NULL;
     int swz = 0;
 
+    if (G.textured && G.tex_slot == tex_slot && G.pal_slot == pal_slot &&
+        G.tex_w == w && G.tex_h == h && G.tex_psm == psm &&
+        !dirty && !pal_dirty && G.tex_ptr != NULL && src_pix != NULL &&
+        (tex_slot >= 0 || G.tex_ptr == src_pix) &&
+        (pal_slot >= 0 || G.clut_ptr == src_clut) &&
+        G.clut_ncolors == ncolors) {
+        return;
+    }
+
     psp_gu_2d_flush();
     if (!src_pix || w <= 0 || h <= 0) {
         G.textured = 0;
@@ -552,6 +611,12 @@ static Gu2dVtx *alloc_verts(int n)
     return v;
 }
 
+void psp_gu_2d_invalidate_hw_state(void)
+{
+    G.hw_blend_valid = 0;
+    G.hw_tex_valid   = 0;
+}
+
 void psp_gu_2d_flush(void)
 {
     Gu2dVtx *dst;
@@ -595,10 +660,11 @@ void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr)
     uint32_t c;
     float x[2], y[2], u[2], t[2], z;
     int i;
+    float sx = G.map.sx, sy = G.map.sy, xo = (float)G.map.x_off, yo = (float)G.map.y_off;
     if (!spr || !G.inited) return;
 
-    psp_gu_2d_map_xy(spr->x0, spr->y0, &x[0], &y[0]);
-    psp_gu_2d_map_xy(spr->x1, spr->y1, &x[1], &y[1]);
+    x[0] = spr->x0 * sx + xo; y[0] = spr->y0 * sy + yo;
+    x[1] = spr->x1 * sx + xo; y[1] = spr->y1 * sy + yo;
     u[0] = spr->u0; u[1] = spr->u1;
     t[0] = spr->v0; t[1] = spr->v1;
     z    = clamp_z(spr->z);
@@ -645,12 +711,16 @@ void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr)
 void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri)
 {
     Gu2dVtx *v;
+    float sx, sy, xo, yo;
     int i;
     if (!tri || !G.inited) return;
 
+    sx = G.map.sx; sy = G.map.sy;
+    xo = (float)G.map.x_off; yo = (float)G.map.y_off;
     v = alloc_verts(3);
     for (i = 0; i < 3; i++) {
-        psp_gu_2d_map_xy(tri->x[i], tri->y[i], &v[i].x, &v[i].y);
+        v[i].x = tri->x[i] * sx + xo;
+        v[i].y = tri->y[i] * sy + yo;
         v[i].z = clamp_z(tri->z[i]);
         v[i].u = tri->u[i];
         v[i].v = tri->v[i];
