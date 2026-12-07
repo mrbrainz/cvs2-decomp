@@ -30,8 +30,8 @@ extern "C" {
 #define PSP_GE_SCR_H 272
 #define PSP_GE_BUF_W 512
 
-#define PSP_TEX_GE_MAX_TEX 256
-#define PSP_TEX_GE_MAX_PAL 256
+#define PSP_TEX_GE_MAX_TEX 512
+#define PSP_TEX_GE_MAX_PAL 512
 
 /* 2 MB EDRAM partition layout */
 typedef struct {

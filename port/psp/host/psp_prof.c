@@ -30,7 +30,6 @@ uint64_t psp_prof_now(void)
 static void prof_out(const char *s)
 {
     fputs(s, stderr);
-    psp_log(s);
 }
 
 void psp_prof_init(void)
@@ -123,6 +122,80 @@ void __wrap_flExecuteClay(int clay, int mode)
     __real_flExecuteClay(clay, mode);
     acc[11] += psp_prof_now() - t;
     names[11] = "  flExecuteClay (3D)";
+}
+
+/* PROFILE=2 fine-grained nested wrappers (slots 16..24). */
+#define FINE_V0(i, fn, label)                                 \
+    void __real_##fn(void);                                   \
+    void __wrap_##fn(void)                                    \
+    {                                                         \
+        uint64_t t;                                           \
+        if (!psp_prof_fine()) { __real_##fn(); return; }      \
+        t = psp_prof_now();                                   \
+        __real_##fn();                                        \
+        acc[i] += psp_prof_now() - t;                         \
+        names[i] = label;                                     \
+    }
+
+#define FINE_I1P(i, fn, label, T0)                            \
+    int __real_##fn(T0 a0);                                   \
+    int __wrap_##fn(T0 a0)                                    \
+    {                                                         \
+        uint64_t t;                                           \
+        int r;                                                \
+        if (!psp_prof_fine()) return __real_##fn(a0);         \
+        t = psp_prof_now();                                   \
+        r = __real_##fn(a0);                                  \
+        acc[i] += psp_prof_now() - t;                         \
+        names[i] = label;                                     \
+        return r;                                             \
+    }
+
+#define FINE_I2(i, fn, label, T0, T1)                         \
+    int __real_##fn(T0 a0, T1 a1);                            \
+    int __wrap_##fn(T0 a0, T1 a1)                             \
+    {                                                         \
+        uint64_t t;                                           \
+        int r;                                                \
+        if (!psp_prof_fine()) return __real_##fn(a0, a1);     \
+        t = psp_prof_now();                                   \
+        r = __real_##fn(a0, a1);                              \
+        acc[i] += psp_prof_now() - t;                         \
+        names[i] = label;                                     \
+        return r;                                             \
+    }
+
+#define FINE_I3(i, fn, label, T0, T1, T2)                     \
+    int __real_##fn(T0 a0, T1 a1, T2 a2);                     \
+    int __wrap_##fn(T0 a0, T1 a1, T2 a2)                      \
+    {                                                         \
+        uint64_t t;                                           \
+        int r;                                                \
+        if (!psp_prof_fine()) return __real_##fn(a0, a1, a2); \
+        t = psp_prof_now();                                   \
+        r = __real_##fn(a0, a1, a2);                          \
+        acc[i] += psp_prof_now() - t;                         \
+        names[i] = label;                                     \
+        return r;                                             \
+    }
+
+FINE_V0(16, cpsprsyc,        "  cpsprsyc")
+FINE_V0(17, nfReload,        "  nfReload")
+FINE_I3(18, ADXF_ReadNw,     "  ADXF_ReadNw", void *, int, void *)
+FINE_I2(23, flReloadTexture, "  flReloadTexture", int, unsigned *)
+
+int __real_flTransSS(int n, int frame, const void *mtx, unsigned argb, int palbase);
+int __wrap_flTransSS(int n, int frame, const void *mtx, unsigned argb, int palbase)
+{
+    uint64_t t;
+    int r;
+    if (!psp_prof_fine())
+        return __real_flTransSS(n, frame, mtx, argb, palbase);
+    t = psp_prof_now();
+    r = __real_flTransSS(n, frame, mtx, argb, palbase);
+    acc[24] += psp_prof_now() - t;
+    names[24] = "  flTransSS";
+    return r;
 }
 
 void psp_prof_on_flip(void)
