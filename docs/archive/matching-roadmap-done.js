@@ -3388,6 +3388,22 @@
   "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
  },
  {
+  "id": "R190",
+  "order": 141,
+  "phase": "P2",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder.py"
+  ],
+  "title": "Ladder run summary: report only this run's tiers and LLM spend",
+  "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
+  "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it.",
+  "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation). 2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166)."
+ },
+ {
   "id": "R171",
   "order": 142,
   "phase": "P6",
@@ -3520,6 +3536,24 @@
   "description": "Recent interactive matching sessions ran a full `ninja` build (~48 s) and separate commit for every 1-4 matched functions, spending most wall-clock time in link/check gates rather than matching. Streamline the CLI and worker/interactive workflow so multiple candidates across TUs are fast-gated in parallel via `tools/tucmp.py` (~0.3 s/fn) and accumulated in `matching.db` (`status='submitted'`, `result='MATCH'`) before running a single locked `integrate-batch` (`python3 tools/matching.py integrate-batch --all-submitted` or `python3 tools/match_queue_integrate.py integrate --ladder-all`). Add a `tools/match_queue_integrate.py stage <TU/FN> --draft <PATH>` (or `matching.py submit-batch`) subcommand that runs isolated `tucmp.py` verification + whole-TU compile check on a list of `(TU/FN, draft)` pairs in parallel without invoking `ninja`, records passing 0-diff drafts as `submitted` MATCHes in `matching.db`, and reports when the staged batch reaches the integration threshold (or integrates all at once on `--flush`). Update `docs/parallel-matching.md` to document the batch-staging workflow.",
   "done_when": "Parallel `tucmp` staging subcommand added and tested in `tools/test_match_queue_integrate.py`; staging N drafts verifies them in seconds without running `ninja` until `--flush` / `integrate-batch` executes a single full-ELF build and coverage check; docs updated.",
   "note": "2026-11-08: Added parallel isolated tucmp staging subcommand (`match_queue_integrate.py stage`) with flexible draft resolution (explicit, try/am, matching.db), recording 0-diff MATCHes in matching.db as submitted queue tasks, and optional thresholded batch flush integration (`--flush --min-batch M`). Unit tests added to test_match_queue_integrate.py and parallel-matching.md documented."
+ },
+ {
+  "id": "R196",
+  "order": 143,
+  "phase": "P2",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_autopilot.py",
+   "tools/match_supervisor.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Autopilot: wait out a five-hour rate-limit warning and resume instead of ending the run",
+  "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
+  "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
+  "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation). 2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166)."
  },
  {
   "id": "R173",

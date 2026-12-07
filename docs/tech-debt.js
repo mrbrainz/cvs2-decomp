@@ -85,24 +85,6 @@
     "origin": "User request 2026-11-04 after R148-R152: native app now replaces the Python server"
    },
    {
-    "id": "TD-102",
-    "order": 102,
-    "phase": "B3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/test_match_daemon.py",
-     "tools/match_daemon.py"
-    ],
-    "title": "Fix 7 failing test_match_daemon tests (pre-existing on main)",
-    "description": "2026-11-20: python3 tools/test_match_daemon.py on main (78e25400, before R182) gives 2 failures + 5 errors: CheapTierTest early_match_stops_and_records_success and three_calls_retry_best_and_log_each_call, StopTest flush_batch_commits_verified_once, StrongTierTest four_no_progress_calls_shared_across_tiers and progress_resets_streak_and_rejections_count (errors); HandoffTest attempt_usage_survives_scoring_failure_and_transport_unknown and LessonsTest curated_lessons_fit_budget_and_are_in_stable_prefix (failures). Find whether the daemon or the tests drifted and fix whichever is wrong.",
-    "done_when": "test_match_daemon.py passes on main with no skipped cases added; the cause of each failure is named in the note.",
-    "category": "Matching",
-    "origin": "Found while verifying R182 (2026-11-20)"
-   },
-   {
     "id": "TD-103",
     "order": 103,
     "phase": "B3",
@@ -119,98 +101,6 @@
     "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches.",
     "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
     "origin": "2026-11-23 P65 native boot prerequisites"
-   },
-   {
-    "id": "TD-104",
-    "order": 104,
-    "phase": "B2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match: Matching tools",
-    "read": [
-     "tools/draft_gate.py (strip_tu_duplicates)",
-     "tools/match_queue_integrate.py (verify_target)",
-     "tools/matching.py (recover)"
-    ],
-    "title": "Stage drops the splice marker with TU-duplicate declarations; recover cannot return ownerless blocked tasks",
-    "description": "Found in D27 (2026-11-24). (1) draft_gate.strip_tu_duplicates, called by match_queue_integrate.verify_target when a draft repeats a TU typedef, also removed the draft's leading `/* splice: unprototyped */` marker (automatch.SPLICE_UNPROTO) and include lines, so pls29/type03_pos_set (tucmp MATCH) staged as `compile` (TU declaration `type03_pos_set()` vs the PLW * definition); worked around by dropping the duplicate V3f typedef from the draft by hand. (2) matching.py recover requires --expected-owner and compares it to the task owner, so a blocked task whose owner is None (6 D27 targets after unpark) can never be recovered; match_swarm.py claim reports `owner changed`; the D27 orchestrator applied recover's state change directly with a history entry.",
-    "done_when": "strip_tu_duplicates keeps the splice marker (unit test with a marker + duplicate typedef draft that still compiles in tucmp); matching.py recover accepts an ownerless blocked task (e.g. --expected-owner none) with a unit test; match_swarm.py claim recovers such tasks.",
-    "category": "Correctness",
-    "origin": "2026-11-24 D27 closeout"
-   },
-   {
-    "id": "TD-105",
-    "order": 105,
-    "phase": "B2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match: Matching tools",
-    "read": [
-     "tools/tucmp.py",
-     "tools/draft_gate.py",
-     "try/scratch/d26_seeded/cand/em_184520__eye_mekuri_ck/f677b276c2.c"
-    ],
-    "title": "tucmp and stage accept drafts whose declarations clash with the TU; ninja then fails",
-    "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (af718b12). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
-    "done_when": "draft_gate or stage rejects that draft with a named conflict; regression test added.",
-    "origin": "2026-11-24 D26 run 6"
-   },
-   {
-    "id": "TD-107",
-    "order": 107,
-    "phase": "B2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match: Matching tools",
-    "read": [
-     "tools/strip_c_data.py",
-     "asm/data/body.rodata.s (anon_1534 cut)"
-    ],
-    "title": "strip_c_data on already-stripped asm/data leaves .space padding relative to the previous cut",
-    "description": "2026-11-24 (body/edit_player_set, 36a1a235): adding anon_1534 to config/c_data.txt and running strip_c_data.py on asm/data that already had anon_1255 cut kept `.space (-((. - .Lafter_anon_1255) + 3981504)) & 15` inside the new .rodata.after_anon_1534 section, so the cross-section expression padded 4 bytes and the ELF grew by 0x10. Hand-fixed to `.Lafter_anon_1534 + 0x3CC104`. A fresh splat split is correct (the .align lines are converted in one pass); only incremental runs, which configure.py does not repeat, break. strip_c_data should rewrite earlier .space padding lines that fall after a new cut, or the workflow should re-split.",
-    "done_when": "An incremental strip of a second table in one asm/data file gives the same file as a one-pass strip; regression test added.",
-    "category": "Correctness",
-    "origin": "2026-11-24 D29 leftovers"
-   },
-   {
-    "id": "TD-109",
-    "order": 109,
-    "phase": "B2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match: Matching tools",
-    "read": [
-     "tools/match_daemon.py _tier0",
-     "tools/match_ladder.py tier_t0",
-     "try/am/"
-    ],
-    "title": "Ladder tier 0 reuses try/am drafts, so automatch fixes never reach targets that already have one",
-    "description": "D16: _tier0 runs automatch only when try/am/<fn>.c is missing, then scores that file in isolation (match_bundle.diff, not tucmp). After the automatch context fixes (021205b3) the ladder still scored the Oct 31 esel drafts, and its 'improved' counts compare isolated scores with TU-context best_diff. D16 regenerated into try/scratch/d16/am_all and stored the TU-scored wins in matching.db by hand (try/scratch/d16/store_all.py); try/am still holds the old drafts.",
-    "done_when": "A tier-0 rerun regenerates a draft when the automatch pipeline or TU context changed (or on a flag), scores it in TU context and keeps the better of old and new; test added.",
-    "category": "Correctness",
-    "origin": "2026-11-25 D16"
-   },
-   {
-    "id": "TD-110",
-    "order": 110,
-    "phase": "B2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match: Matching tools",
-    "read": [
-     "tools/tucmp.py",
-     "tools/diff_causes.py"
-    ],
-    "title": "tucmp reports a compile failure under parallel load for a draft that compiles",
-    "description": "D16 sweep (6 jobs plus hand tucmp runs): dm09_16F640/dm09_02_0000 scored as not compiling, so the sweep overwrote its diff-10 draft with a diff-113 one; scored alone it was 10 again (restored). Scorers that replace a stored draft after a failed score (store, rescore --apply) should retry a compile failure once, alone, before trusting it.",
-    "done_when": "A failed compile is retried before a stored draft is replaced; regression test with a flaky compile stub.",
-    "category": "Correctness",
-    "origin": "2026-11-25 D16"
    },
    {
     "id": "TD-115",
