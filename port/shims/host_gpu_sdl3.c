@@ -129,9 +129,16 @@ static bool open_window(const char *title) {
     vo_win_w = ww; vo_win_h = wh;
     /* As F11 does, from the windowed size: created with SDL_WINDOW_FULLSCREEN, macOS showed a screen-wide window for the
        first 20 frames (SDL 3.4.20), which was saved as the windowed size and came back on leaving fullscreen. */
+    /* Only once the window has the keyboard: going fullscreen while macOS is still activating the game gave the
+       keyboard back to the app used before, and no key worked until a click. The window is invisible meanwhile. */
     if (vo_fs) {
+        Uint64 until = SDL_GetTicks() + 1500;
+        SDL_SetWindowOpacity(win, 0.0f);
+        SDL_RaiseWindow(win);
+        while (!(SDL_GetWindowFlags(win) & SDL_WINDOW_INPUT_FOCUS) && SDL_GetTicks() < until) { SDL_PumpEvents(); SDL_Delay(5); }
         if (SDL_SetWindowFullscreen(win, true)) SDL_SyncWindow(win);
         else { fprintf(stderr, "[video] fullscreen: %s\n", SDL_GetError()); vo_fs = 0; }
+        SDL_SetWindowOpacity(win, 1.0f);
     }
     if (!vsync) {
         SDL_GPUPresentMode m = SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
