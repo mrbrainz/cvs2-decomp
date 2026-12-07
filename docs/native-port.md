@@ -1208,7 +1208,7 @@ already; it is compiled only where a group says so.
 - **Refused services.** The generated stubs of the modem, SIF, USB keyboard and kernel groups (`tools/gen_stubs.py`
   `REFUSED`) print `[refused] name` at their first call, fail (-1; `modem_module_initialize` 1, a failure with a dialog
   in `nwSetMenu_ModemRealize`, where 0 would wait for ever) and abort a strict run. `FlushCache` stays a no-op.
-- **Strict runs.** The P68 fight and every mode of the sweep but survival (P213), `PORT_BOOT_STRICT=1`, on the traced
+- **Strict runs.** The P68 fight and every mode of the sweep, `PORT_BOOT_STRICT=1`, on the traced
   build below: 0 holes, no `[refused]` line, parity accepted. The same runs enter none of 254 functions of the linked
   kana-kanji dictionary TUs (0x34CE70-0x358390), its key input, `ave`, `dialing` and `adns` (`WATCHED`; `OFFLINE` names
   the three functions of those TUs that do run offline and have nothing to do with the network or the dictionary:
@@ -1230,7 +1230,7 @@ python3 port/tools/native_trace.py formats ; python3 port/tools/native_trace.py 
   %6d %8u %c %d %s`. No float, pointer or `long` conversion (a `long` is 64 bits on the EE, 32 here). Each format with
   edge arguments (0, limits, long and Shift-JIS strings with 0x5C bytes), 1,199 cases, gives the same bytes and count
   in musl and in newlib 1.9.0's own `vfprintf` (third_party/newlib, tools/newlib_fmt.c).
-- **check** (what ran): over P68 and the sweep (not survival), 29 callers, 51 formats, 100 distinct calls: the text the game got
+- **check** (what ran): over P68 and the sweep, 32 callers, 55 formats, 24,705 distinct calls: the text the game got
   equals newlib's every time. `PORT_GPU=1 PORT_NO_PACE=1` (still headless) makes the sweep several times faster.
 - **protos**: all 236 calls of a variadic function in the guest IR are varargs calls, also where an adapter sits between.
   Through a `()` declaration with as many arguments as the callee has wasm parameters there would be no signature clash,
