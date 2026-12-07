@@ -295,13 +295,17 @@ static void ram_dump(const char *tag) {
    at heap_ptrs offsets: packed bytes such as Sys mode 0x01020102 or PLW+0x520 0x00FFFF03 fall inside the host heap's
    address range too. plw_ptrs = the pointer fields of include/fields/PLW.txt (types with '*', function pointers
    left out: those are table indices) and the em_read script pointers +0x4B4-0x4C8 (0x185060; 0x4C4 the read pointer,
-   0x4C8 UNVERIFIED, both seen holding heap script addresses in arcade CPU fights, P157), 0-terminated. */
+   0x4C8 UNVERIFIED, both seen holding heap script addresses in arcade CPU fights, P157), 0-terminated. Eagle (char_id
+   35) also keeps his last voiced frame pointer at +0x3C0 (pl23_se_set, src/pl23.c), where others keep bytes (P88). */
 static const uint16_t plw_ptrs[] = {
     0x014, 0x018, 0x02C, 0x0A0, 0x0B8, 0x160, 0x164, 0x168, 0x16C, 0x170, 0x174, 0x178, 0x384, 0x388, 0x38C, 0x390,
     0x394, 0x398, 0x39C, 0x3A0, 0x3A4, 0x3A8, 0x3AC, 0x3B0, 0x4B4, 0x4B8, 0x4BC, 0x4C0, 0x4C4, 0x4C8, 0x4EC, 0x4F0, 0x54C, 0};
 static int heap_ptr_at(const uint16_t *list, size_t off) {
     for (; *list; list++) if (*list == off) return 1;
     return 0;
+}
+static int plw_ptr_at(const unsigned char *plw, const uint16_t *list, size_t off) {
+    return heap_ptr_at(list, off) || (off == 0x3C0 && plw[1] == 35);
 }
 /* P200: Sys words that hold numbers which can fall inside a host copy: Sys+0xC 0xB30000 (P68 flip 1620, arcade 2023)
    and Sys+0x10 0xB3003B (arcade 2688) lay in the host copy of flPalette and hashed as its PS2 address; the bytes are
@@ -317,7 +321,7 @@ static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
         const struct port_guest_shadow *sh;
         uint32_t w;
         memcpy(&w, copy + i, 4);
-        if (heap_ptrs && !heap_ptr_at(heap_ptrs, i)) continue;   /* a PLW number can fall in a live range (P157) */
+        if (heap_ptrs && !plw_ptr_at(copy, heap_ptrs, i)) continue;   /* a PLW number can fall in a live range (P157) */
         if (!heap_ptrs && heap_ptr_at(sys_numbers, i)) continue; /* so can a Sys number (P200) */
         for (sh = port_guest_shadows; sh->at; sh++)
             if (w >= (uint32_t)(uintptr_t)sh->live && w < (uint32_t)(uintptr_t)sh->live + sh->size) {
@@ -325,11 +329,11 @@ static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
                 memcpy(copy + i, &w, 4);
                 break;
             }
-        if (!sh->at && heap_ptrs && heap_ptr_at(heap_ptrs, i) && (w = (uint32_t)port_mem_guest_addr(w)) != 0)
+        if (!sh->at && heap_ptrs && (w = (uint32_t)port_mem_guest_addr(w)) != 0)
             memcpy(copy + i, &w, 4);                                     /* frame heap (P176) */
     }
 #else
-    (void)i; (void)heap_ptrs; (void)heap_ptr_at;
+    (void)i; (void)heap_ptrs; (void)plw_ptr_at; (void)sys_numbers;
 #endif
     return fnv(copy, n);
 }
