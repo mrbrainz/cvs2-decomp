@@ -177,6 +177,25 @@
     "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
     "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D83",
+    "order": 232,
+    "phase": "T3",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md",
+     "src/pl07.c pl07_nml_p00",
+     "src/pl25.c pl25_nml_k00"
+    ],
+    "title": "Frame data inputs: Kyosuke close HK and Blanka 3/31",
+    "description": "Found by P88: the export lists Kyosuke close HK (3/10) as playable, but pl25_nml_k00 plays 3/11 for every standing HK; and it gives Blanka 3/31 as 5MP, which is close MP with left or right held.",
+    "done_when": "The export marks or labels both as the code plays them, with addresses, and the frame data tests pass.",
+    "category": "Bug",
+    "origin": "P88 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [

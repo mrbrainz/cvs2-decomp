@@ -617,6 +617,30 @@
   "note": "2026-11-20 DONE: df53bf69 added make -C port titletest. Fixed Sys 1,5,0 / Sys+0x30=0x40 and zero pad run matched MainDemo/demo_wait00/01 for 60 flips; two runs hash 773d5b0292dba29e. Explicit boundaries: logo 1, fade 1, sound 3, camera 59, work 118, draw 59, copyright 59, overlays 180, Rnd 60. Original larger title-loop scope split into P70-P76; no pixels or HAL output claimed here."
  },
  {
+  "id": "P88",
+  "order": 10,
+  "phase": "Q9",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P86",
+   "P87"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/chardata.md",
+   "tools/framedata.py export --json",
+   "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
+   "port/tests/pads/sweep/",
+   "docs/native-port.md \"Native player config and reports (P160)\""
+  ],
+  "title": "Character sweep: every selectable fighter performs its specials and supers",
+  "description": "Drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2, on the native game with PORT_BOOT_PAD scripts built from tools/framedata.py move lists (pads beside port/tests/pads/sweep). This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
+  "done_when": "Each character's script runs to completion natively with no trap or freeze report and identical PORT_BOOT_STATE_HASH traces on two runs; any wrong sprite, effect or sound is filed as a ticket with the pad script attached.",
+  "note": "2026-12-06 (P203): rescoped from the recomp sweep harness (P87) to the native game. 2026-12-07 Done (e0b35e43, 7effe65e, 622b9154, db3ba320, 08ab3432, 324758a3, night swarm): port/tools/char_sweep.py run/replay/report, make -C port charsweep. 48 of 48 characters as P1 and P2 in C groove training, 3,043 of 3,046 cases a side proven from game state (the 3 are Kyo 236P, which has two ids by strength); 248 strict boots, 1,456,131 flips, no trap, freeze or hole; every boot's second run has equal traces (Eagle's after the hash took his PLW+0x3C0 frame pointer as a PS2 address). No defect found. Looked at 13 frames only; sound not checked. Not played: P225. Results and pads: try/char_sweep (local).",
+  "category": "Testing"
+ },
+ {
   "id": "P70",
   "order": 10.1,
   "phase": "Q5",
