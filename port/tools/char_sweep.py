@@ -51,6 +51,20 @@ MOVEMENT = [('walk forward', '6*24', 'x+'), ('walk back', '4*24', 'x-'), ('jump 
 HOLD = {'trnp_lmp': 'LP+MP', 'trnp_lhp': 'LP+HP', 'trnp_mhp': 'MP+HP', 'trnp_lmk': 'LK+MK', 'trnp_lhk': 'LK+HK',
         'trnp_mhk': 'MK+HK'}
 
+# (character, special id) that only starts inside another move -> (inputs to put before its own, times its own repeats):
+# src/pl1e.c com_kamui, com_eye during the Mamahaha ride 214K; src/pl26.c cmd_sp_shoot_ck during Shining Crystal Bit (its
+# strength goes to another field); src/pl24.c cmd_delta2_ck in the air at the screen edge (PLW+0x1E0); src/pl16.c
+# com_dead_sw and src/pl29.c cmd_sp_rave_ck2 after Deadly Rave's parts; src/pl2f.c cmd_feint2_ck falling, at most 0x20
+# above the ground
+_RAVE = [fm.tokens('632146LK', 0) + ''.join(',5*2,5+' + b for _ in range(n) for b in ('LP', 'LK', 'MP', 'MK', 'HP', 'HK'))
+         for n in (7, 9, 11, 13, 5)]
+_RIDE = [fm.tokens('214K', 0) + ',5*%d' % n for n in (20, 28, 14, 36)]
+_BIT = [fm.tokens('6321463214P', 0) + ',5*%d' % n for n in (60, 90, 40, 120)]
+_WALL = ['4*170,5*4,7*3,5*%d' % n for n in (12, 18, 24, 8)]
+_LAND = ['9*2,5*%d' % n for n in (28, 30, 26, 32, 24, 34, 22)]
+PARENT = {(47, 12): (_LAND, 1), (38, 7): (_BIT, 4), (36, 3): (_WALL, 1), (30, 7): (_RIDE, 1), (30, 8): (_RIDE, 1),
+          (22, 'dead_sw'): (_RAVE, 6), (41, 'sp_rave_ck2'): (_RAVE, 6)}
+
 
 def special_tokens(inp, st):
     """Inputs (fd_harness.encode notation), in the order to try, for a special's motion at strength st; [] = none."""
@@ -59,8 +73,13 @@ def special_tokens(inp, st):
         b = (PUNCH if m.group(2) == 'P' else KICK)[st]
         n = 2 if m.group(1) == '720' else 1
         slow, fast = '6*2,3*2,2*2,1*2,4*2,7,8', '6,3,2,1,4,7,8,9'
-        return [','.join([turn] * n) + ',5+' + b for turn in (fast, slow)] + \
-               [','.join(['6,2,4,8'] * n) + ',9+' + b]
+        if n == 1:
+            return ['%s,5+%s' % (turn, b) for turn in (fast, slow)] + ['6,2,4,8,9+' + b]
+        # two turns from neutral jump before the button: turn during a normal's recovery or a jump, then press until it is over
+        press = ',' + ','.join(['5+%s*2,5' % b] * 8)
+        return [start + ',' + ','.join([fast] * 2) + press for start in
+                ('5+HK,5*8', '2+HK,5*10', '5+HP,5*8', '8*3,5*24', '8*3,5*30', '5+HK,5*16', '2+HK,5*20')] + \
+               [','.join([fast] * 2) + ',5+' + b]                # in the air: Maki's Ajaratengu
     m = re.fullmatch(r'([PK]) \(rapid\)', inp)
     if m:
         b = (PUNCH if m.group(1) == 'P' else KICK)[st]
@@ -69,7 +88,12 @@ def special_tokens(inp, st):
         return ['5+LP*2,5*%d,5+LP*2,5*2,6*2,6+LK*2,5+HP*2' % k for k in (2, 4)] + \
                ['5+LP,5,5+LP,5,6,5+LK,5+HP*2']
     t = fm.tokens(inp, st)
-    return [t] if t else []
+    if inp in ('PP', 'KK'):                                      # Blanka's Surprise Back / Forward: the lever picks the id
+        return [t] + [d + t[1:] for d in '46']
+    if not t:
+        return []
+    late = re.sub(r',(\d)(\+[^,]+)$', r',\1*2,\1\2', t)          # the button after the last direction (Kim 22K), not with it
+    return [t, late] if late != t else [t]
 
 
 def special_cases(cid, sp):
@@ -95,13 +119,16 @@ def special_cases(cid, sp):
             out.append(dict(base, cat='guard cancel', str=None, input=inp, gap=40, p2=True,
                             tries=['4*w,4*%d,6+MP+MK|5*4,5+LP' % n for n in (4, 13, 8)]))
         else:
-            lv3 = i in sp.get('level3', ())                      # super3_ck: needs a full gauge, level 3 only
+            lv3 = i in sp.get('level3', ()) or (cid, i) == (38, 7)                      # super3_ck: needs a full gauge, level 3 only
             one = lv3 or not re.search(r'(?<![PKLMH])[PK]( \(rapid\))?$', inp)      # PP, KK, LP...: no strength to choose
             for st in (2,) if lv3 else (0,) if one else (0, 1, 2):
                 air = [t for d in (10, 16, 6) for t in air_tokens(inp, st, d)]
                 ground = special_tokens(inp, st)
-                tries = air if sp['air'].get(i) else ground + air
-                out.append(dict(base, str=None if one else st, input=inp, gap=GAPS[st], tries=tries))
+                first, n = PARENT.get((cid, i)) or PARENT.get((cid, sp['ids'][i])) or (None, 0)
+                if first:
+                    ground, air = [f + (',5*2,' + ground[0]) * n for f in first], []
+                tries = air + ground if sp['air'].get(i) else ground + air
+                out.append(dict(base, str=None if one else st, input=inp, gap=40 if first else GAPS[st], tries=tries))
     return out, skip
 
 
@@ -131,13 +158,24 @@ def cases(cid, moves, sp):
         tok, gap, _ = p
         if m['kind'] != 3 and tok.startswith('4*w'):
             continue                                             # guard cancels: by special id
-        gaps = fm.GAPS[gap] if gap else [130]
+        gaps = list(fm.GAPS[gap] if gap else [130])
+        gaps += [g for g in (130, 110, 75, 50, 160) if g not in gaps]
         key = (tok, tuple(base['anim']))
         if key not in seen:
             seen.add(key)
-            out.append(dict(base, gap=gaps[0], gaps=gaps, tries=[tok], input=m['input'], p2='|' in tok))
+            out.append(dict(base, gap=gaps[0], gaps=gaps, tries=[tok] + p2_waits(tok), input=m['input'], p2='|' in tok))
     s, k = special_cases(cid, sp)
     return out + s, skip + k
+
+
+def p2_waits(tok):
+    """A counter's input with the dummy attacking sooner: FOLLOWUP's waits were measured with turbo off."""
+    m = re.search(r'\|5\*(\d+)', tok)
+    if m and tok.startswith('2*2,5*2,2+'):                        # 22KK: the buttons after the second down
+        tok = tok.replace('2*2,5*2,2+', '2*2,5*2,2*2,2+', 1)
+        m = re.search(r'\|5\*(\d+)', tok)
+        return [tok[:m.start()] + '|5*%d' % n + tok[m.end():] for n in (8, 10, 13, 17)]
+    return [tok[:m.start()] + '|5*%d' % (int(m.group(1)) * k // 100) + tok[m.end():] for k in (88, 76, 64, 112)] if m else []
 
 
 def came_out(case, rows):
@@ -397,20 +435,35 @@ def load_moves(work):
     return out
 
 
+def sibling(case, cs):
+    """The special id the same input checker picks at this strength instead (Kyo 236P: 3 at L and M, 11 at H), if it came
+    out there and case's own id did at another strength."""
+    if case.get('str') is None or 'sid' not in case:
+        return None
+    same = [c for c in cs if c['cat'] == case['cat'] and c['name'].split()[0] == case['name'].split()[0] and c['got'] == 'yes']
+    if any(c['sid'] == case['sid'] for c in same):
+        return next((c['sid'] for c in same if c['sid'] != case['sid'] and c['str'] == case['str']), None)
+    return None
+
+
 def report(work, verbose):
     results = [json.loads(p.read_text()) for p in sorted(pathlib.Path(work).glob('*_p?/result.json'))]
     total = {}
     for r in results:
         print(line(r))
         for c in r['cases']:
-            t = total.setdefault((r['side'], c['cat']), [0, 0])
+            t = total.setdefault((r['side'], c['cat']), [0, 0, 0])
+            sib = None if c['got'] == 'yes' else sibling(c, r['cases'])
             t[0] += c['got'] == 'yes'
-            t[1] += 1
-            if verbose and c['got'] != 'yes':
+            t[1] += sib is not None
+            t[2] += 1
+            if verbose and sib is not None:
+                print('     %-12s %s: id %d is never %s: id %d there' % (c['cat'], c['name'], c['sid'], 'LMH'[c['str']], sib))
+            elif verbose and c['got'] != 'yes':
                 print('     %-12s %s: %s %s' % (c['cat'], c['name'], c.get('input', ''), '' if c.get('str') is None else 'LMH'[c['str']]),
                       '-> %s' % (c.get('problem') or c['got'] or 'never came out'))
-    for (side, cat), (ok, n) in sorted(total.items()):
-        print('P%d %-12s %d/%d came out' % (side, cat, ok, n))
+    for (side, cat), (ok, sib, n) in sorted(total.items()):
+        print('P%d %-12s %d/%d came out, %d another id at that strength, %d did not' % (side, cat, ok, n, sib, n - ok - sib))
     return results
 
 
