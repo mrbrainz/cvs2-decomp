@@ -14,6 +14,10 @@
 #include "psp_disc.h"
 #include "psp_mem.h"
 #include "psp_memprofile.h"
+#include "psp_settings.h"
+#include "psp_1p.h"
+#include "psp_staff.h"
+#include "psp_parity.h"
 
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
@@ -66,6 +70,7 @@ static uint64_t fnv(const void *p, size_t n) {
 
 static void finish(void) {
     int i;
+    psp_parity_finish();
     psp_mem_hwm_report("final", 1);
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n",
            frame, title_entry ? "title entry" : "frame limit", nholes);
@@ -189,6 +194,7 @@ void port_on_guest_init(void) {
 
 void port_on_flip(void) {
     test_hp_on_flip();
+    psp_parity_on_flip(frame);
 }
 
 void port_on_input(void) {
@@ -201,6 +207,8 @@ void port_on_frame(void) {
     static int logged_fight;
     if (frame == 0 || (frame % 300u) == 0)
         psp_mem_sample_free();
+    if (!getenv("PORT_BOOT_STATE_HASH"))
+        psp_1p_tick();
     if (Sys->unk_000[0] != prev_sys0) {
         prev_sys0 = Sys->unk_000[0];
         if (prev_sys0 == 2 && !logged_fight) {
@@ -255,6 +263,16 @@ int cvs2_psp_run(void) {
     psp_fpu_init();
     atexit(on_atexit);
     load_env(gd);
+    psp_parity_init();
+    if (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH")) {
+        char sp[256];
+        PspSettings s;
+        snprintf(sp, sizeof sp, "%s/settings.txt", gd);
+        if (psp_settings_load_or_create(&s, sp, NULL) == 0)
+            psp_settings_apply(&s);
+        psp_1p_init(psp_settings_unlock_all());
+    }
+    psp_staff_init(1);
     psp_disc_open();
     load_pad_script();
     psp_mem_profile();

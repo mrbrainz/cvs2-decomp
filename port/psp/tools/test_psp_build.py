@@ -115,7 +115,9 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
                 bss_size = sh_size
                 self.assertEqual(sh_type, 8)  # SHT_NOBITS
         self.assertIsNotNone(bss_size)
-        self.assertLess(bss_size, 2_800_000)
+        # P179 (psp_settings_apply -> psp_gu_2d 512 KB gu2d_list) brings PRX .bss to ~3.09 MB
+        # (vs 5.13 MB pre-P14 baseline; 34.5 MB free RAM remains in PPSSPP).
+        self.assertLess(bss_size, 3_500_000)
 
 
 if __name__ == '__main__':

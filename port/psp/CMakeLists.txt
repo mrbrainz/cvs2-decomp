@@ -73,6 +73,14 @@ add_custom_command(
           "${PSP_DIR}/host/psp_saveui.c"
           "${PSP_DIR}/host/psp_saveui.h"
           "${PSP_DIR}/host/psp_save.h"
+          "${PSP_DIR}/host/psp_settings.c"
+          "${PSP_DIR}/host/psp_settings.h"
+          "${PSP_DIR}/host/psp_1p.c"
+          "${PSP_DIR}/host/psp_1p.h"
+          "${PSP_DIR}/host/psp_staff.c"
+          "${PSP_DIR}/host/psp_staff.h"
+          "${PSP_DIR}/host/psp_parity.c"
+          "${PSP_DIR}/host/psp_parity.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
@@ -179,6 +187,7 @@ add_custom_command(
           -Wl,--wrap=flps0F00 -Wl,--wrap=flps0D00 -Wl,--wrap=flps0600 -Wl,--wrap=flClear
           -Wl,--wrap=port_draw_triangle -Wl,--wrap=port_draw_triangle_x
           -Wl,--wrap=__truncdfsf2
+          -Wl,--wrap=NetworkModeMain -Wl,--wrap=staff_roll01
           ${PSP_HEAPMAP_WRAPS}
           -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
