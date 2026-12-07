@@ -34,6 +34,7 @@ unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
 u16 Psw[0x50 / 2];
 
+extern CS_OPTION_WORK CS_Option_Work;
 extern const char *const port_data_unresolved[];
 #ifdef __EMSCRIPTEN__
 void port_guest_image_init(void);
@@ -350,9 +351,19 @@ static void test_hp_on_flip(void) {
     }
 }
 
+/* P129 test aid: PORT_BOOT_UNLOCK_STAGES=mask (1 stage 8, 2 stage 9, 3 both) ORs the mask into CS_Option_Work+0x1F
+   0x517B6F, what auto_save00 0x33E400 sets after the arcade boss is beaten (docs/native-port.md "Stages 8 and 9");
+   CS_GameConfigSet 0x1A1AF0 copies it to Sys+0x179, which stage select reads. */
+static void unlock_stages_on_flip(void) {
+    static int mask = -1;
+    if (mask < 0) { const char *e = getenv("PORT_BOOT_UNLOCK_STAGES"); mask = e ? atoi(e) & 3 : 0; }
+    if (mask) CS_Option_Work.unk_1F |= mask;
+}
+
 static void parity_on_flip(void) {
     unsigned n = frame + 1;
     test_hp_on_flip();
+    unlock_stages_on_flip();
     if (getenv("PORT_BOOT_RAMDUMP") && listed(getenv("PORT_BOOT_RAMDUMP_FRAMES"), n)) {
         char tag[16];
         snprintf(tag, sizeof tag, "%u", n);
