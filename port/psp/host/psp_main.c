@@ -23,6 +23,7 @@
 #include "psp_pad.h"
 #include "psp_vblank.h"
 #include "psp_platform.h"
+#include "psp_power.h"
 #include "psp_prof.h"
 
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
@@ -243,6 +244,7 @@ void port_on_frame(void) {
         psp_mem_hwm_report(tag, 0);
     }
     ++frame;
+    if (live_mode) psp_power_tick();
     if (live_mode && psp_plat_exit_requested()) finish();
     if (frame_limit > 0 && frame >= frame_limit) finish();
 }

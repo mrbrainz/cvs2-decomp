@@ -91,6 +91,8 @@ void psp_prx_image_report(void) {
               "[mem] prx image: total %u KB (.text %u KB, .rodata %u KB, .data %u KB, .bss %u KB)\n",
               tot_kb, text_kb, ro_kb, data_kb, bss_kb);
     psp_log(b);
+    sniprintf(b, sizeof b, "[host] code base 0x%08x\n", (unsigned)(uintptr_t)_ftext);
+    psp_log(b);
 }
 
 void psp_mem_report(const char *when) {

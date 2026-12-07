@@ -22,7 +22,13 @@ mkdir -p "$H"
 ln -sf "$ROOT/build/port-psp/cvs2_psp.prx" "$H/cvs2_psp.prx"
 [ ! -e "$ROOT/build/port-psp-exc/cvs2exc.prx" ] || ln -sf "$ROOT/build/port-psp-exc/cvs2exc.prx" "$H/cvs2exc.prx"
 [ -e "$H/DATA.PSAR" ] || [ ! -e "$ROOT/build/port-psp/DATA.PSAR" ] || ln -sf "$ROOT/build/port-psp/DATA.PSAR" "$H/DATA.PSAR"
+[ -e "$H/cvs2.iso" ] || [ ! -e "$ROOT/Capcom vs SNK 2 PS2.iso" ] || ln -sf "$ROOT/Capcom vs SNK 2 PS2.iso" "$H/cvs2.iso"
 [ -e "$H/SLUS_202.46" ] || [ ! -e "$ROOT/disc/SLUS_202.46" ] || ln -sf "$ROOT/disc/SLUS_202.46" "$H/SLUS_202.46"
+[ -e "$H/p68_fight.pad" ] || [ ! -e "$ROOT/port/tests/pads/p68_fight.pad" ] || ln -sf "$ROOT/port/tests/pads/p68_fight.pad" "$H/p68_fight.pad"
+if [ ! -d "$H/save/mc0" ] && [ -d "$ROOT/port/tests/cards/mc0" ]; then
+    mkdir -p "$H/save"
+    cp -R "$ROOT/port/tests/cards/mc0" "$ROOT/port/tests/cards/mc1" "$H/save/"
+fi
 [ -e "$H/env.txt" ] || printf 'PROFILE=1\n' > "$H/env.txt"
 
 case "$1" in

@@ -119,6 +119,13 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
         # (vs 5.13 MB pre-P14 baseline; 34.5 MB free RAM remains in PPSSPP).
         self.assertLess(bss_size, 3_500_000)
 
+    def test_parse_args_function_sections_flag(self):
+        base = ['--out', '/tmp/out', '--clang', '/tmp/clang', '--pspdev', '/tmp/pspdev']
+        args_default = psp_build.parse_args(base)
+        self.assertFalse(args_default.function_sections)
+        args_enabled = psp_build.parse_args([*base, '--function-sections'])
+        self.assertTrue(args_enabled.function_sections)
+
 
 if __name__ == '__main__':
     unittest.main()
