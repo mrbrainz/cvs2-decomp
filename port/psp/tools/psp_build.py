@@ -447,6 +447,7 @@ def build_all(args):
         'psp_memprofile.c', 'psp_mem.c',
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
         'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
+        'psp_settings.c', 'psp_1p.c', 'psp_staff.c', 'psp_parity.c',
         'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):
@@ -616,6 +617,7 @@ def build_all(args):
         'psp_save_dialog_start', 'psp_save_dialog_frame', 'psp_save_dialog_result',
         'psp_save_dialog_selected_name', 'psp_save_last_param_size',
         'psp_save_get_icon', 'psp_save_get_fallback_icon',
+        '__real_NetworkModeMain', '__real_staff_roll01',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
