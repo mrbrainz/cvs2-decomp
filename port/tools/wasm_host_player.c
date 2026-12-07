@@ -378,6 +378,8 @@ static void set_disc(const char *disc, const char *from) {
         if (!is_dir(ps2)) player_error("Missing disc data in %s (expected a PS2 folder) (%s)", disc, from);
         check_disc(disc, from);
         setenv("PORT_DISC_DIR", ps2, 1);
+        snprintf(ps2, sizeof ps2, "%s/SLUS_202.46", disc);   /* P216: the checked one, also when PS2 is a link elsewhere */
+        setenv("PORT_ELF", ps2, 0);
         return;
     }
     player_error("No disc found at %s (%s): pass --disc with your SLUS-20246 disc image (.iso) or its extracted folder",
