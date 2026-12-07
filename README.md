@@ -31,7 +31,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Native source port (target: no PS2Recomp) | 🚧 In progress | 53 of 59 | `████████░░` |
 | PSP target (post-decomp) | 🚧 In progress | 14 of 16 | `████████░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 11 | `█████████░` |
-| Playable desktop game | 🚧 In progress | 26 of 38 | `██████░░░░` |
+| Playable desktop game | 🚧 In progress | 27 of 39 | `██████░░░░` |
 | 4K presentation and HD art | 🚧 In progress | 17 of 28 | `██████░░░░` |
 
 ### Research milestones
@@ -40,7 +40,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 |---|---|---:|---|
 | Matching targets | 🚧 In progress | 36 of 37 | `█████████░` |
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
-| Mechanics follow-ups | ✅ Done | 24 of 24 | `██████████` |
+| Mechanics follow-ups | 🚧 In progress | 24 of 25 | `█████████░` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
 | Open-source readiness | 🚧 In progress | 11 of 16 | `██████░░░░` |
 <!-- progress:end -->

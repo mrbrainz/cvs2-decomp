@@ -89,30 +89,6 @@
     "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96). 2026-12-06 (P203): recomp ref points at d4da66e3. 2026-12-07 (af2e17c2, night swarm): code done; game.ini input=, p1_/p2_ pad_ and key_ bindings, p1_/p2_gamepad, hot-plug, gamecontrollerdb.txt, default P2 keys (docs/native-port.md \"Controllers and keyboard\"). SDL virtual-pad tests, playertest, paritytest, parityfight, fdtest and padrecordtest pass. Left: the user's check with two real gamepads (every button in menus and a fight, unplug/replug mid-match, a remap kept over a relaunch), and the user's answers: a remapping screen (launcher or Options)?, P2 keys on by default?, a tidier P1 six-button keyboard layout?, should an unplug pause the match?"
    },
    {
-    "id": "P88",
-    "order": 10,
-    "phase": "Q9",
-    "size": "L",
-    "status": "Ready",
-    "depends": [
-     "P86",
-     "P87"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/chardata.md",
-     "tools/framedata.py export --json",
-     "port/tools/boot_slice.c (PORT_BOOT_PAD, PORT_BOOT_STATE_HASH)",
-     "port/tests/pads/sweep/",
-     "docs/native-port.md \"Native player config and reports (P160)\""
-    ],
-    "title": "Character sweep: every selectable fighter performs its specials and supers",
-    "description": "Drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2, on the native game with PORT_BOOT_PAD scripts built from tools/framedata.py move lists (pads beside port/tests/pads/sweep). This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
-    "done_when": "Each character's script runs to completion natively with no trap or freeze report and identical PORT_BOOT_STATE_HASH traces on two runs; any wrong sprite, effect or sound is filed as a ticket with the pad script attached.",
-    "note": "2026-12-06 (P203): rescoped from the recomp sweep harness (P87) to the native game.",
-    "category": "Testing"
-   },
-   {
     "id": "P105",
     "order": 3,
     "phase": "Q9",
@@ -796,6 +772,25 @@
     "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
     "category": "Testing",
     "origin": "P129 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P225",
+    "order": 93,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P88"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/char_sweep.py"
+    ],
+    "title": "Character sweep: taunts, custom combo normals and Vega without his claw",
+    "description": "P88 plays training mode in C groove, where Start pauses. Left out: 53 Start moves (taunts, Dan's two rolling taunts and Chohatsu Densetsu), Haohmaru's 2 A groove custom combo normals and Vega's 3 normals without his claw. Play them in a versus fight. Also check whether Kim's 22K missing after a walk is input timing (UNVERIFIED).",
+    "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
+    "category": "Testing",
+    "origin": "P88 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [
@@ -963,6 +958,7 @@
    "P85",
    "P86",
    "P87",
+   "P88",
    "P89",
    "P90",
    "P91",
