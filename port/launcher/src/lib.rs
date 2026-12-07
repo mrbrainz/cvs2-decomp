@@ -11,6 +11,7 @@ use serde_json::Value;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::process::{Command, Stdio};
 
 pub const GAME: &str = "SLUS-20246";
 pub const FORMAT: i64 = 1; // plugin.json format the game reads (host_gameplay.c GP_FORMAT)
@@ -271,8 +272,20 @@ pub fn set_disc(ini_dir: &Path, disc: &Path) -> Result<(), String> {
     check_disc(disc)?;
     let disc = disc.canonicalize().map_err(|e| format!("{}: {e}", disc.display()))?;
     let mut ini = Ini::load(ini_dir);
-    ini.set("disc", &disc.to_string_lossy());
+    ini.set("disc", &plain_path(&disc.to_string_lossy()));
     ini.save()
+}
+
+/// Windows' canonicalize gives `\\?\C:\x` (or `\\?\UNC\server\share`), which takes no '/': the game adds "/PS2/..." to a
+/// disc folder, so game.ini gets the ordinary form. Other paths are unchanged.
+pub fn plain_path(p: &str) -> String {
+    if let Some(unc) = p.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{unc}");
+    }
+    match p.strip_prefix(r"\\?\") {
+        Some(r) if r.as_bytes().get(1) == Some(&b':') => r.into(),
+        _ => p.into(),
+    }
 }
 
 // ---- plugins ------------------------------------------------------------------------------------------------
@@ -294,8 +307,12 @@ pub struct Plugin {
     pub note: String,
 }
 
+/// An id is a folder name on every system: no dot at either end ("..", hidden, dropped by Windows), no Windows device.
 fn valid_id(s: &str) -> bool {
-    !s.is_empty() && s.len() <= ID_MAX && s.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || b"-_.".contains(&c))
+    let stem = s.split('.').next().unwrap_or("");
+    let device = matches!(stem, "con" | "prn" | "aux" | "nul")
+        || (stem.len() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")) && stem.as_bytes()[3].is_ascii_digit());
+    !s.is_empty() && !s.starts_with('.') && !s.ends_with('.') && !device && s.len() <= ID_MAX && s.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || b"-_.".contains(&c))
 }
 
 fn str_of<'a>(m: &'a Value, k: &str) -> &'a str {
@@ -594,6 +611,31 @@ fn unzip(zip_path: &Path, to: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+// ---- the game -----------------------------------------------------------------------------------------------
+
+/// The game next to the launcher: `cvs2-game`, `cvs2-game.exe` on Windows.
+pub fn game_name() -> String {
+    format!("cvs2-game{}", std::env::consts::EXE_SUFFIX)
+}
+
+/// The command that starts the game as the player: `--play` in the game.ini folder, the PORT_* environment cleared
+/// (PORT_SAVE_DIR kept for tests), dialogs off, output to `log`, no console window on Windows.
+pub fn game_command(bin: &Path, ini_dir: &Path, log: &Path) -> Result<Command, String> {
+    let err = |e: std::io::Error| format!("cannot write {}: {e}", log.display());
+    let out = fs::File::create(log).map_err(err)?;
+    let mut cmd = Command::new(bin);
+    cmd.arg("--play").current_dir(ini_dir).stdin(Stdio::null()).stdout(out.try_clone().map_err(err)?).stderr(out);
+    for (k, _) in std::env::vars_os() {
+        if k.to_str().is_some_and(|k| k.starts_with("PORT_") && k != "PORT_SAVE_DIR") {
+            cmd.env_remove(k);
+        }
+    }
+    cmd.env("PORT_NO_DIALOG", "1");
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW
+    Ok(cmd)
 }
 
 // ---- reports ------------------------------------------------------------------------------------------------

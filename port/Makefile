@@ -454,7 +454,7 @@ playertest:
 # publish or commit it. launchertest: the launcher's file operations (cargo test, generated fixtures; the P206 disc check also accepts
 # the real disc when it is at the repo root).
 app:
-	tools/make_app.sh
+	if [ "$$(uname -s)" = Darwin ]; then tools/make_app.sh; else tools/make_package.sh; fi
 launchertest:
 	iso="$(CURDIR)/../Capcom vs SNK 2 PS2.iso"; if [ -f "$$iso" ]; then export PORT_REAL_ISO="$$iso"; fi; \
 	  cd launcher && cargo test --offline -q
