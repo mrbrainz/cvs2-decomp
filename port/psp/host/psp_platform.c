@@ -92,6 +92,7 @@ int psp_plat_sleep_asked(void) {
 int psp_plat_woke(void) {
     int r = woke;
     woke = 0;
+    if (r) scePowerSetClockFrequency(333, 333, 166);
     return r;
 }
 

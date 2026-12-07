@@ -28,15 +28,17 @@ extern unsigned char flPs2State[];
  * its vertices. flPS2VIEWPROJ gives GS window x, y (2048-centred, y halved in
  * field mode) and z 0..zscale, larger = nearer; each GE clip column is the
  * inverse of the GE viewport (240, 136, depth 0..65535) on top of that. */
-static void clay_projection(float p[16]) {
-    static float last[16], out[16];   /* the camera rarely changes between models */
+static void clay_projection(void) {
+    static float last[16];   /* the camera rarely changes between models */
     static int valid, mode;
+    float p[16];
     PspGu2dMapping m;
     int field, offx, offy, r;
     float zs, ky, kx, cx, cy;
-    if (valid && mode == psp_gu_2d_get_screen_mode() && !memcmp(last, flPS2VIEWPROJ, sizeof last)) {
-        memcpy(p, out, sizeof out);
-        return;
+    if (valid && mode == psp_gu_2d_get_screen_mode()) {
+        const uint32_t *a = (const uint32_t *)last, *b = (const uint32_t *)flPS2VIEWPROJ;
+        for (r = 0; r < 16 && a[r] == b[r]; r++) {}
+        if (r == 16) return;
     }
     memcpy(&field, flPs2State, 4);
     memcpy(&offx, flPs2State + 0x38C, 4);
@@ -57,7 +59,7 @@ static void clay_projection(float p[16]) {
         p[r * 4 + 3] = s[3];
     }
     memcpy(last, flPS2VIEWPROJ, sizeof last);
-    memcpy(out, p, sizeof out);
+    psp_gu_mesh_set_projection(p);
     mode = psp_gu_2d_get_screen_mode();
     valid = 1;
 }
@@ -137,7 +139,7 @@ static void clay_texlist(FLClay *c) {
     }
 }
 
-static void clay_materials(FLClay *c, int force) {
+static __attribute__((noinline)) void clay_materials(FLClay *c, int force) {
     int i, changed = force;
     for (i = 0; i < c->nmat; i++) {
         if (force || memcmp(c->mats[i], flMATERIAL[c->mat[i]], 0x4C) != 0) {
@@ -231,15 +233,21 @@ int flReleaseClayHandle(unsigned h) {
 
 int flCompactClay(void) { return 1; }
 
+/* out of the per-model path (16 KB I-cache) */
+static __attribute__((noinline)) int clay_restate(FLClay *c) {
+    c->state = flSystemRenderState;
+    c->shader = clay_shader(c->state, c->type, c->kind);
+    if (c->shader < 0) return 0;
+    clay_size(c);
+    clay_materials(c, 1);
+    return 1;
+}
+
 int flExecuteClay(unsigned h) {
     FLClay *c = port_clay(h);
     if (!c) return 0;
     if (!(c->flags & 4) && c->state != flSystemRenderState) {
-        c->state = flSystemRenderState;
-        c->shader = clay_shader(c->state, c->type, c->kind);
-        if (c->shader < 0) return 0;
-        clay_size(c);
-        clay_materials(c, 1);
+        if (!clay_restate(c)) return 0;
     } else if (!(c->flags & 2)) {
         clay_materials(c, 0);
     }
@@ -253,14 +261,10 @@ int flExecuteClay(unsigned h) {
             psp_gu_mesh_invalidate_state();
             last_gen = gen;
         }
-        {
-            float proj[16];
-            clay_projection(proj);
-            psp_gu_mesh_set_projection(proj);
-            psp_gpu_bridge_mesh_state();
-            psp_gu_mesh_set_sampler((flSystemRenderOperation & 0x10000) ? 0 : 1,
-                                    (flSystemRenderOperation & 0x60000) ? 0 : 1);
-        }
+        clay_projection();
+        psp_gpu_bridge_mesh_state();
+        psp_gu_mesh_set_sampler((flSystemRenderOperation & 0x10000) ? 0 : 1,
+                                (flSystemRenderOperation & 0x60000) ? 0 : 1);
         psp_gu_mesh_execute(c);
         psp_gu_2d_invalidate_hw_state();
     }

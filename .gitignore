@@ -12,6 +12,8 @@ build/
 expected/
 *.o
 *.ld
+# function names only (port/psp/tools/hot_order.py)
+!port/psp/hot_order.ld
 undefined_*.txt
 # Ghidra local project
 ghidra/

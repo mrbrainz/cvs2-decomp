@@ -10,6 +10,8 @@
 #include <string.h>
 
 #include "psp_gpu_bridge.h"
+#include "psp_prof.h"
+#include "psp_gu_shim.h"
 #include "psp_gu_2d.h"
 #include "psp_tex_ge.h"
 #include "psp_gu_mesh.h"
@@ -44,7 +46,6 @@ typedef struct {
     size_t      buf_cap;
     uint32_t   *clut_buf;
     size_t      clut_cap;
-    uint32_t    last_used;
     uint8_t     valid;
     uint8_t     dirty;
     uint8_t     pal_dirty;
@@ -55,11 +56,15 @@ extern int port_psp_fast_boot;
 
 static TexCacheEntry *g_cache;
 static int16_t       *g_idx_ht;
+/* Image and palette address of each slot (0 = empty): the scans read these 2 KB, not the 25 KB of entries. */
+static uint32_t       g_key[TEX_CACHE_SLOTS][2];
+static uint32_t       g_used[TEX_CACHE_SLOTS];   /* g_lru_clock of the last use */
 static uint32_t g_lru_clock;
 static uint32_t g_draws;
 static uint32_t g_tex_uploads;
 static uint32_t g_invalidations;
 static uint32_t g_flips;
+static uint32_t g_late;   /* frames shown a vblank or more late */
 static uint32_t g_last_bound_tex;
 static int      g_active;
 static int      g_drawlog;
@@ -163,6 +168,8 @@ void psp_gpu_bridge_shutdown(void)
     }
     free(g_idx_ht);
     g_idx_ht = NULL;
+    memset(g_key, 0, sizeof g_key);
+    memset(g_used, 0, sizeof g_used);
 
     psp_gu_mesh_shutdown();
     psp_gu_2d_shutdown();
@@ -240,6 +247,7 @@ static void shot_frame(void)
         if (!*e) return;
     }
     if (!*e) return;
+    psp_gu_sync(0, 0);
     psp_tex_ge_get_layout(&l);
     dir = getenv("SHOT_DIR");
     snprintf(name, sizeof name, "%sshot_%u.raw", dir ? dir : "", (unsigned)g_flips);
@@ -277,7 +285,14 @@ void port_gpu_flip(void)
     }
 
     if (!g_no_frame_skip) {
+        static unsigned last;
+        unsigned vc;
         psp_plat_wait_vblank();
+        psp_gu_present_vblank();
+        vc = psp_plat_vcount();
+        if (g_flips && vc - last > 1u) g_late++;
+        last = vc;
+        if (g_flips % 300u == 299u && psp_prof_on()) printf("[gpu] flip %u: %u frames late\n", (unsigned)g_flips + 1u, (unsigned)g_late);
     }
 
     psp_gu_2d_begin_frame();
@@ -295,16 +310,9 @@ static void invalidate_range(const void *base, size_t size)
         }
         return;
     }
-    uintptr_t r_start = (uintptr_t)base;
-    uintptr_t r_end   = r_start + (uintptr_t)size;
-    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
-        TexCacheEntry *c = &g_cache[i];
-        if (!c->valid || c->needs_rehash) continue;
-        if (((uintptr_t)c->pix >= r_start && (uintptr_t)c->pix < r_end) ||
-            (c->clut && (uintptr_t)c->clut >= r_start && (uintptr_t)c->clut < r_end)) {
-            c->needs_rehash = 1;
-        }
-    }
+    uint32_t r_start = (uint32_t)(uintptr_t)base, n = (uint32_t)size;
+    for (i = 0; i < TEX_CACHE_SLOTS; i++)
+        if (g_key[i][0] - r_start < n || g_key[i][1] - r_start < n) g_cache[i].needs_rehash = 1;
 }
 
 static void invalidate_tex_handle(unsigned h)
@@ -410,13 +418,13 @@ static inline uint32_t cache_key_hash(const void *pix, const void *clut, int rx,
 
 static void idx_ht_remove(int slot)
 {
+    const TexCacheEntry *c = &g_cache[slot];
+    uint32_t b;
     int p;
     if (!g_idx_ht) return;
-    for (p = 0; p < IDX_HT_SIZE; p++) {
-        if (g_idx_ht[p] == (int16_t)(slot + 1)) {
-            g_idx_ht[p] = 0;
-        }
-    }
+    b = cache_key_hash(c->pix, c->clut, c->rx, c->ry);
+    for (p = 0; p < 8; p++)   /* idx_ht_insert's places */
+        if (g_idx_ht[(b + (uint32_t)p) & IDX_HT_MASK] == (int16_t)(slot + 1)) g_idx_ht[(b + (uint32_t)p) & IDX_HT_MASK] = 0;
 }
 
 static void idx_ht_insert(const void *pix, const void *clut, int rx, int ry, int slot)
@@ -456,7 +464,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
             c->pix == pix && c->clut == clut &&
             c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
             c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
-            c->last_used = ++g_lru_clock;
+            g_used[g_last_bound_tex - 1] = ++g_lru_clock;
             return g_last_bound_tex;
         }
     }
@@ -475,7 +483,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
                     c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
                     c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                     if (!c->needs_rehash) {
-                        c->last_used = ++g_lru_clock;
+                        g_used[v - 1] = ++g_lru_clock;
                         return (uint32_t)v;
                     }
                     key_slot = v - 1;
@@ -489,23 +497,29 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     if (key_slot < 0) {
         for (i = 0; i < TEX_CACHE_SLOTS; i++) {
             const TexCacheEntry *c = &g_cache[i];
-            if (!c->valid) {
-                if (empty_slot < 0) empty_slot = i;
-                continue;
+            if (!g_key[i][0]) {
+                empty_slot = i;
+                break;   /* slots fill in order and stay filled */
             }
+            if (g_key[i][0] != (uint32_t)(uintptr_t)pix || g_key[i][1] != (uint32_t)(uintptr_t)clut) continue;
             if (c->pix == pix && c->clut == clut &&
                 c->rx == rx && c->ry == ry && c->rw == rw && c->rh == rh &&
                 c->w == w && c->h == h && c->psm == psm && c->cpsm == cpsm) {
                 if (!c->needs_rehash) {
-                    g_cache[i].last_used = ++g_lru_clock;
+                    g_used[i] = ++g_lru_clock;
                     idx_ht_insert(pix, clut, rx, ry, i);
                     return (uint32_t)(i + 1);
                 }
                 key_slot = i;
+                break;
             }
-            if (c->last_used < min_lru) {
-                min_lru  = c->last_used;
-                lru_slot = i;
+        }
+        if (key_slot < 0 && empty_slot < 0) {
+            for (i = 0; i < TEX_CACHE_SLOTS; i++) {
+                if (g_used[i] < min_lru) {
+                    min_lru  = g_used[i];
+                    lru_slot = i;
+                }
             }
         }
     }
@@ -514,7 +528,12 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         uint64_t pt = psp_prof_fine() ? psp_prof_now() : 0;
         int meta[8] = { w, h, psm, cpsm, rx, ry, rw, rh };
         hash = fnv1a_bytes(2166136261u, meta, sizeof(meta));
-        if (src_bytes > 0) {
+        if (psm == 0x14 && !(rx & 1) && !(rw & 1) && src_bytes == (size_t)(w >> 1) * (size_t)rh) {
+            /* only the region: a neighbour tile's change is not a change of this one */
+            const uint8_t *row = (const uint8_t *)pix + (rx >> 1);
+            int y;
+            for (y = 0; y < rh; y++, row += w >> 1) hash = fnv1a_bytes(hash, row, (size_t)(rw >> 1));
+        } else if (src_bytes > 0) {
             hash = fnv1a_bytes(hash, pix, src_bytes);
         }
         if (clut && clut_bytes > 0) {
@@ -525,7 +544,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
 
     if (key_slot >= 0 && g_cache[key_slot].hash == hash) {
         g_cache[key_slot].needs_rehash = 0;
-        g_cache[key_slot].last_used    = ++g_lru_clock;
+        g_used[key_slot] = ++g_lru_clock;
         return (uint32_t)(key_slot + 1);
     }
 
@@ -721,8 +740,10 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     e->th           = th;
     e->ge_psm       = ge_psm;
     e->clut_ncolors = clut_ncolors;
-    e->last_used    = ++g_lru_clock;
+    g_used[slot]    = ++g_lru_clock;
     e->valid        = 1;
+    g_key[slot][0]  = (uint32_t)(uintptr_t)pix;
+    g_key[slot][1]  = (uint32_t)(uintptr_t)clut;
     e->dirty        = 1;
     e->needs_rehash = 0;
     idx_ht_insert(pix, clut, rx, ry, slot);

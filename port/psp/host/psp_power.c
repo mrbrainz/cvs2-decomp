@@ -7,7 +7,9 @@
 #include "psp_power.h"
 
 #include "psp_audio_hw.h"
+#include "psp_disc.h"
 #include "psp_gu_2d.h"
+#include "psp_gu_mesh.h"
 #include "psp_platform.h"
 #include "psp_tex_ge.h"
 
@@ -29,7 +31,13 @@ void psp_power_tick(void) {
     }
 
     if (woke) {
+        unsigned char b;
+        (void)psp_disc_read_at(0, &b, 1);   /* returns once the memory stick is back and the image open again */
+        /* EDRAM may not survive: textures and models upload again */
+        psp_gu_2d_sync_midframe();
         psp_tex_ge_invalidate_all();
+        psp_gu_mesh_shutdown();
+        psp_gu_mesh_init();
         if (psp_power_sleeping && !psp_power_was_paused)
             psp_audio_hw_pause(0);
         psp_power_sleeping = 0;

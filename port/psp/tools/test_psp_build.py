@@ -12,6 +12,11 @@ import psp_build  # noqa: E402
 
 
 class TestPspBuild(unittest.TestCase):
+    def test_narrow_variadic_prototypes_only(self):
+        src = 's32 P(s64, s8, const char *, ...);\nvoid q(s64, s32);\nvoid r(u64 *, ...);\n'
+        self.assertEqual(psp_build.narrow_variadic(src),
+                         's32 P(s32, s8, const char *, ...);\nvoid q(s64, s32);\nvoid r(u64 *, ...);\n')
+
     def test_emit_bss_guest_image_s_no_disc_bytes(self):
         with tempfile.TemporaryDirectory() as d:
             s_path = pathlib.Path(d) / 'guest_image.s'

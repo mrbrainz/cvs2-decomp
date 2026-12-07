@@ -3,8 +3,12 @@
  * identical between o32 and EABI32.
  */
 #include <pspgu.h>
+#include <pspge.h>
+#include <pspthreadman.h>
+#include <pspdisplay.h>
 #include <psputils.h>
 #include "psp_gu_shim.h"
+#include "psp_ge_emit.h"
 
 void gu_blend(const GuBlendArgs *a)
 {
@@ -35,9 +39,97 @@ void psp_gu_copy_image(const GuCopyImageArgs *a)
 
 int psp_gu_init(void) { return sceGuInit(); }
 void psp_gu_term(void) { sceGuTerm(); }
-int psp_gu_start(int ctype, void *list) { return sceGuStart(ctype, list); }
-int psp_gu_finish(void) { return sceGuFinish(); }
+/* libgu moves the direct list's stall address after every draw: a system call
+ * whose kernel code evicts the renderer from the 16 KB I-cache. Pass on one in
+ * GE_STALL_EVERY, and always the one sceGuFinish makes. */
+extern struct { unsigned int *start, *current; } *gu_list;   /* libgu's open list */
+extern int ge_list_executed[];
+uint32_t **psp_gu_curp;
+int        psp_gu_draws;
+static int stall_skip = 1;
+int __real_sceGeListUpdateStallAddr(int qid, void *stall);
+int __wrap_sceGeListUpdateStallAddr(int qid, void *stall)
+{
+    if (stall_skip && ++psp_gu_draws < GE_STALL_EVERY) return 0;
+    psp_gu_draws = 0;
+    return __real_sceGeListUpdateStallAddr(qid, stall);
+}
+
+void psp_gu_kick(void)
+{
+    psp_gu_draws = 0;
+    __real_sceGeListUpdateStallAddr(ge_list_executed[0], gu_list->current);
+}
+
+int psp_gu_start(int ctype, void *list)
+{
+    int r = sceGuStart(ctype, list);
+    psp_gu_curp = (uint32_t **)&gu_list->current;
+    return r;
+}
+
+int psp_gu_finish(void)
+{
+    int r;
+    stall_skip = 0;
+    r = sceGuFinish();
+    stall_skip = 1;
+    return r;
+}
 int psp_gu_sync(int mode, int what) { return sceGuSync(mode, what); }
+
+/* Present without waiting for the GE: the frame's last list shows its buffer
+ * from the GE's finish interrupt, so the CPU can start the next frame while
+ * the GE ends this one. Done before the vblank, the flip happens at it; done
+ * after it, at once (a GE a little late then costs the top lines, not a frame). */
+extern struct { int pixel_size, frame_width; void *frame_buffer, *disp_buffer; } gu_draw_buffer;   /* libgu's */
+static volatile int present_pending;
+static void        *present_fb;
+static unsigned     present_vc;
+
+static void present_set(int sync)
+{
+    sceDisplaySetFrameBuf(present_fb, gu_draw_buffer.frame_width, gu_draw_buffer.pixel_size, sync);
+}
+
+static void present_done(int id)
+{
+    (void)id;
+    if (!present_pending) return;
+    present_set(sceDisplayGetVcount() == present_vc ? PSP_DISPLAY_SETBUF_NEXTFRAME : PSP_DISPLAY_SETBUF_IMMEDIATE);
+    present_pending = 0;
+}
+
+int psp_gu_presenting(void) { return present_pending; }
+
+/* Until the GE is done with the presented frame. Not sceGuSync: that waits
+ * for the next list too, which may be open and stalled. */
+void psp_gu_present_wait(void)
+{
+    while (present_pending) sceKernelDelayThread(50);
+}
+
+/* End the open list and show what it drew; the next list draws to the other buffer. */
+void psp_gu_present(void)
+{
+    void *drawn = gu_draw_buffer.frame_buffer;
+    psp_gu_present_wait();
+    sceGuSetCallback(GU_CALLBACK_FINISH, present_done);
+    present_fb = (char *)sceGeEdramGetAddr() + (unsigned)drawn;
+    present_vc = sceDisplayGetVcount();
+    present_pending = 1;
+    psp_gu_finish();
+    gu_draw_buffer.frame_buffer = gu_draw_buffer.disp_buffer;
+    gu_draw_buffer.disp_buffer  = drawn;
+}
+
+/* After the vblank wait: a vblank between present_done's count and its call
+ * would leave the flip for the next one. */
+void psp_gu_present_vblank(void)
+{
+    if (!present_pending && present_fb) present_set(PSP_DISPLAY_SETBUF_IMMEDIATE);
+}
+
 void *psp_gu_swap_buffers(void) { return sceGuSwapBuffers(); }
 int psp_gu_display(int state) { return sceGuDisplay(state); }
 

@@ -56,10 +56,18 @@ static int      g_low_util_frames = 0;
  * names the stretch of list since the last GE sync; memory bound in the
  * current stretch may only be rewritten after g_sync has drained the list. */
 static unsigned g_use_seq = 1;
+uint32_t psp_tex_ge_gen = 1;   /* moves whenever a slot's GE address or CLUT may have changed */
 static void   (*g_sync)(void);
 
 void psp_tex_ge_set_sync(void (*sync)(void)) { g_sync = sync; }
-void psp_tex_ge_synced(void) { g_use_seq++; }
+void psp_tex_ge_synced(void) { g_use_seq += 2; }
+
+/* The presented frame's stretch is g_use_seq - 1 until the GE is done with it. */
+__attribute__((weak)) int psp_gu_presenting(void) { return 0; }
+static int in_use(unsigned seq)
+{
+    return g_sync && (seq == g_use_seq || (seq == g_use_seq - 1u && psp_gu_presenting()));
+}
 
 /* ---------------- EDRAM partition ---------------- */
 
@@ -326,6 +334,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 
     if (dirty_flag || !s->valid || s->dirty ||
         s->src_pix != src_pix || s->width != width || s->height != height || s->psm != psm) {
+        psp_tex_ge_gen++;
         s->src_pix = src_pix;
         s->width = width;
         s->height = height;
@@ -336,7 +345,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
         s->valid = 1;
         s->tex_epoch = port_tex_epoch;
 
-        if (s->ram_seq == g_use_seq && g_sync) g_sync();
+        if (in_use(s->ram_seq)) g_sync();
         if (can_swz) {
             uint8_t *ram = ensure_ram_swz(s, bytes);
             if (ram) {
@@ -381,6 +390,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
             memcpy(dst_edram, upload_src, bytes);
             if (pt) psp_prof_add(29, "  tex_ge edram memcpy", psp_prof_now() - pt);
         }
+        psp_tex_ge_gen++;
         s->voff = g_layout.tex_next;
         s->vbytes = aligned_bytes;
         s->vused = g_vr_epoch;
@@ -398,8 +408,10 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 
 void psp_tex_ge_touch(int tex_slot, int pal_slot)
 {
-    if (g_tex && tex_slot >= 0 && tex_slot < PSP_TEX_GE_MAX_TEX && g_tex[tex_slot].voff == 0u)
-        g_tex[tex_slot].ram_seq = g_use_seq;
+    if (g_tex && tex_slot >= 0 && tex_slot < PSP_TEX_GE_MAX_TEX) {
+        if (g_tex[tex_slot].voff == 0u) g_tex[tex_slot].ram_seq = g_use_seq;
+        else g_tex[tex_slot].vused = g_vr_epoch;
+    }
     if (g_pal && pal_slot >= 0 && pal_slot < PSP_TEX_GE_MAX_PAL) g_pal[pal_slot].use_seq = g_use_seq;
 }
 
@@ -433,6 +445,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
 
     if (dirty_flag || !p->valid || p->dirty ||
         p->src_clut != src_clut || p->ncolors != ncolors || p->is_t8 != (is_t8 != 0)) {
+        psp_tex_ge_gen++;
         p->src_clut = src_clut;
         p->ncolors = ncolors;
         p->is_t8 = (is_t8 != 0);
@@ -440,7 +453,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
         p->dirty = 0;
         p->valid = 1;
 
-        if (p->use_seq == g_use_seq && g_sync) {
+        if (in_use(p->use_seq)) {
             /* bound by a draw still in the list: rewrite only a real change */
             uint32_t now[256];
             int i;
@@ -471,6 +484,7 @@ void psp_tex_ge_invalidate_tex(int slot)
     if (g_tex && slot >= 0 && slot < PSP_TEX_GE_MAX_TEX && g_tex[slot].valid) {
         g_tex[slot].dirty = 1;
         g_tex[slot].voff = 0;
+        psp_tex_ge_gen++;
     }
 }
 
@@ -478,12 +492,14 @@ void psp_tex_ge_invalidate_pal(int slot)
 {
     if (g_pal && slot >= 0 && slot < PSP_TEX_GE_MAX_PAL && g_pal[slot].valid) {
         g_pal[slot].dirty = 1;
+        psp_tex_ge_gen++;
     }
 }
 
 void psp_tex_ge_invalidate_all(void)
 {
     int i;
+    psp_tex_ge_gen++;
     if (g_tex) {
         for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
             if (g_tex[i].valid) {
@@ -506,7 +522,7 @@ void psp_tex_ge_frame_end(int force_drop)
     int i;
     uint32_t allocated = g_layout.tex_next - g_layout.tex_base;
 
-    psp_tex_ge_synced();
+    g_use_seq++;
     if (!g_tex) {
         g_vr_epoch++;
         g_log.epoch = g_vr_epoch;
@@ -537,6 +553,8 @@ void psp_tex_ge_frame_end(int force_drop)
     g_log.epoch = g_vr_epoch;
 
     if (!g_vr_full && !force_drop) return;
+    if (psp_gu_presenting() && g_sync) g_sync();   /* the next uploads overwrite what it reads */
+    psp_tex_ge_gen++;
 
     for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
         if (g_tex[i].voff != 0u) {

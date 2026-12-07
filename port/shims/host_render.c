@@ -47,7 +47,7 @@ static unsigned *stage_slot(int s) { return s < 6 ? &flTextureStage[s - 4] : &vr
 int flSetRenderState(int s, uintptr_t value) {
     unsigned v = (unsigned)value;
     if (s >= 0x19 && s < 0x39) {                 /* world matrices: copy + flag bit, NULL clears the bit */
-        if (value) { memcpy(flMATRIX[s - 0x19], (void *)value, 0x40); flMATRIXFLAG |= 1u << (s - 0x19); }
+        if (value) { memcpy(flMATRIX[s - 0x19], (const float *)value, 0x40); flMATRIXFLAG |= 1u << (s - 0x19); }
         else flMATRIXFLAG &= ~(1u << (s - 0x19));
         return 1;
     }
