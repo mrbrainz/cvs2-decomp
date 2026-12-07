@@ -4,7 +4,7 @@
 //! The folders are the ones the native player uses (port/tools/wasm_host_player.c find_ini_dir, docs/plugins.md):
 //! game.ini in `PORT_SAVE_DIR` or the per-user folder; the save dir is game.ini `save=` or that same folder.
 //! Manifest checks follow port/shims/host_gameplay.c apply_manifest (format 1, game, id = folder, name, version,
-//! min_engine <= 2); texture packs, which the native game does not apply yet, install but say so; render plugins are refused (P199).
+//! min_engine <= 2); one gameplay plugin and one texture pack apply; render plugins are refused (P199).
 
 use serde::Serialize;
 use serde_json::Value;
@@ -290,7 +290,7 @@ pub struct Plugin {
     pub enabled: bool,
     /// why the game refuses it (empty when it is accepted)
     pub refused: String,
-    /// a note for this setup: not applied by the native game, or not used because another one wins
+    /// a note for this setup: not used because another one wins, or a conflict
     pub note: String,
 }
 
@@ -334,7 +334,11 @@ pub fn check_manifest(m: &Value, folder: Option<&str>) -> Result<(), String> {
     match str_of(m, "kind") {
         "gameplay" if !m.get("gameplay").is_some_and(Value::is_object) => Err("gameplay plugin without a gameplay object".into()),
         "render" => Err("render plugins are retired: set VIDEO in the game's Options".into()),
-        "gameplay" | "texture-pack" => Ok(()),
+        "texture-pack" => match m.get("texture_pack").and_then(|t| t.get("scale")).and_then(Value::as_f64) {
+            Some(s) if (2.0..=8.0).contains(&s) && s.fract() == 0.0 => Ok(()),
+            _ => Err("texture pack without a texture_pack object with scale 2-8".into()),
+        },
+        "gameplay" => Ok(()),
         k => Err(format!("unknown kind '{k}'")),
     }
 }
@@ -390,19 +394,21 @@ pub fn list(save: &Path) -> Result<Vec<Plugin>, String> {
             description: str_of(&m, "description").to_string(),
             url: str_of(&m, "url").to_string(),
             enabled: on.contains(&folder),
-            note: if refused.is_empty() && kind != "gameplay" { "not applied by the native game yet".into() } else { String::new() },
+            note: String::new(),
             kind,
             refused,
             folder,
         });
     }
     out.sort_by(|a, b| a.folder.cmp(&b.folder));
-    // the game applies the first accepted, enabled gameplay plugin by id; manifest conflicts are flagged both ways
-    let mut winner: Option<String> = None;
-    for p in out.iter_mut().filter(|p| p.enabled && p.refused.is_empty() && p.kind == "gameplay") {
-        match &winner {
-            None => winner = Some(p.id.clone()),
-            Some(w) => p.note = format!("not used: only one gameplay plugin applies ({w} is first)"),
+    // the game applies the first accepted, enabled plugin of each kind by id; manifest conflicts are flagged both ways
+    for (kind, what) in [("gameplay", "gameplay plugin"), ("texture-pack", "texture pack")] {
+        let mut winner: Option<String> = None;
+        for p in out.iter_mut().filter(|p| p.enabled && p.refused.is_empty() && p.kind == kind) {
+            match &winner {
+                None => winner = Some(p.id.clone()),
+                Some(w) => p.note = format!("not used: only one {what} applies ({w} is first)"),
+            }
         }
     }
     let active: Vec<(String, Vec<String>)> = out

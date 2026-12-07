@@ -1115,9 +1115,8 @@ The launcher window has three parts:
   `plugins/.staging-N` and installed after a confirm, which names any version it replaces. Zip entries that
   escape the folder are refused.
   - Each mod can be turned on or off (writes `plugins.json`, sorted) or removed (folder deleted after a dialog).
-  - The list shows refusals and conflicts both ways. When two gameplay mods are on, it notes that only the first
-    by id applies. Texture packs install but are marked "not applied by the native game yet" (P198);
-    render plugins are refused (P199: they are the game's VIDEO options).
+  - The list shows refusals and conflicts both ways. When two gameplay mods or two texture packs are on, it notes
+    that only the first by id applies; render plugins are refused (P199: they are the game's VIDEO options).
 - **Play.** Runs `cvs2-game --play` with the `PORT_*` environment cleared (except `PORT_SAVE_DIR`) and
   `PORT_NO_DIALOG=1`, in the game.ini folder, logging to `<save>/last-run.log`. The launcher hides while the game
   runs. When the game exits, the launcher comes back with any new report (crash or freeze kind, a Show report
@@ -1126,8 +1125,8 @@ The launcher window has three parts:
 Folders follow the player: game.ini in `PORT_SAVE_DIR` or the per-user folder; plugins and plugins.json in the
 save dir (game.ini `save=`, else the same folder). Tests: `make -C port launchertest` covers game.ini editing, disc
 checks, import from a folder and zips, refusals, unsafe zips, enable, disable, replace, remove and conflicts on
-generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too. Not covered
-yet: texture packs in the native game (P198).
+generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too.
+Texture packs: docs/plugins.md "Texture packs" (P198).
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
@@ -1156,6 +1155,7 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 - **Above 1x** sprites are drawn at their true edges, without the half pixel of the 1x rule, blends are fixed function and
   Z is not rounded, so a scaled frame is not a bit-exact enlargement. 1X/NATIVE is the vanilla path, unchanged.
 - **Cost.** P68 fight headless (with readback), host time in end_frame: 8.3 ms at 1x, 10.2 ms at 5x 4K CRISP.
+- **Texture packs** (P198) show above 1x only (docs/plugins.md "Texture packs").
 - **Checks.** `make -C port videotest` (4X, 4K CRISP, NORMAL: live, saved, next start; NORMAL equals the vanilla frame; a
   render plugin is refused), `launchertest`.
 

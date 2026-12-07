@@ -230,6 +230,7 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
     uint32_t handle = s_gpu->texture_create(rw, rh, rgba);
     free(rgba);
     if (!handle) return 0;
+    if (clut && s_gpu->texture_source) s_gpu->texture_source(handle, pix, w, psm, rx, ry, rw, rh, clut, cpsm);   /* P198 */
     CacheEnt e = { hash, handle, rw, rh, s_frame };
     s_cache[s_ncache++] = e;
     return handle;

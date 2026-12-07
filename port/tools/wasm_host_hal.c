@@ -11,6 +11,7 @@
 
 #include "wasm_host.h"
 #include "port_hal.h"
+#include "wasm_host_texpack.h"
 
 _Static_assert(sizeof(PortHalVertex) == 32, "PortHalVertex layout crosses the module boundary");
 _Static_assert(sizeof(PortHalState) == 56 && offsetof(PortHalState, umin) == 42 && offsetof(PortHalState, tex_scale) == 51 &&
@@ -98,6 +99,10 @@ uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t
     vid_own = scale == 1.0f && (scale_y == 0.0f || scale_y == 1.0f);
     nh_hal_video(0, 0);
     vid_dirty = 1;
+    {   /* P198 */
+        const char *save = getenv("PORT_SAVE_DIR");
+        if (save && *save) texpack_load(save, getenv("CVS2_PLUGIN_DIR"));
+    }
     fprintf(stderr, "[hal-host] %s (%s) %dx%d scale %.2f%s\n", gpu->name, gpu->driver(), w, h, scale, headless ? " headless" : "");
     return 1;
 }
@@ -125,6 +130,21 @@ void nh_hal_texture_update(uint32_t handle, uint32_t rgba) {
 #endif
 }
 void nh_hal_texture_destroy(uint32_t handle) { if (gpu) gpu->texture_destroy(handle); }
+/* P198: the palette indices behind a texture; the enabled texture pack's images for it, if any, go to the backend. */
+void nh_hal_texture_source(uint32_t handle, uint32_t pix, int32_t stride, int32_t psm, int32_t rx, int32_t ry, int32_t rw, int32_t rh,
+                           uint32_t clut, int32_t cpsm) {
+#ifdef PORT_HAVE_SDL3_GPU
+    static PortHalHires ops = { 0, texpack_make, texpack_drop };
+    const int t8 = psm == 0x13;
+    TexPackTex *t;
+    if (!gpu || !(ops.scale = texpack_scale()) || (!t8 && psm != 0x14) || rx < 0 || ry < 0 || rw < 1 || rh < 1 || stride < rx + rw) return;
+    t = texpack_match(at(pix, ((uint64_t)stride * rh + 1) / (t8 ? 1 : 2)), stride, psm, rx, ry, rw, rh,
+                      at(clut, (t8 ? 256u : 16u) * (cpsm == 0 ? 4u : cpsm == 1 ? 3u : 2u)), cpsm);
+    if (t) port_hal_sdl3_hires(handle, t, &ops);
+#else
+    (void)handle; (void)pix; (void)stride; (void)psm; (void)rx; (void)ry; (void)rw; (void)rh; (void)clut; (void)cpsm;
+#endif
+}
 void nh_hal_begin_frame(int32_t clear, uint32_t rgba) {
     if (getenv("PORT_HAL_TRACE_ALL")) fprintf(stderr, "[hal-host] begin_frame clear %d\n", clear);
 #ifdef PORT_HAVE_SDL3_GPU

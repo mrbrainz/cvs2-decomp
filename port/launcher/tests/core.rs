@@ -18,6 +18,7 @@ fn manifest(id: &str, kind: &str) -> serde_json::Value {
     match kind {
         "gameplay" => m["gameplay"] = json!({}),
         "render" => m["render"] = json!({"render_scale": 4}),
+        "texture-pack" => m["texture_pack"] = json!({"scale": 4}),
         _ => {}
     }
     m
@@ -178,7 +179,7 @@ fn import_toggle_remove() {
     let l = list(&save).unwrap();
     assert_eq!(l.iter().map(|p| p.folder.as_str()).collect::<Vec<_>>(), ["pack-a", "pack-b", "up4k"]);
     assert!(l.iter().all(|p| !p.enabled && p.refused.is_empty()));
-    assert!(l[2].note.contains("not applied by the native game"));
+    assert!(l[2].note.is_empty());
 
     // enable both gameplay packs: the first by id wins, the other says so; plugins.json is sorted
     set_enabled(&save, "pack-b", true).unwrap();
@@ -262,6 +263,14 @@ fn refusals() {
     let l = list(&save).unwrap();
     assert!(l.iter().find(|p| p.id == "c1").unwrap().note.contains("conflicts with up4k"));
     assert!(l.iter().find(|p| p.id == "up4k").unwrap().note.contains("conflicts with c1"));
+    // P198: one texture pack applies, the first by id; a pack needs its scale
+    install(&save, &plugin_folder(&d.join("v"), &manifest("zz-pack", "texture-pack")));
+    set_enabled(&save, "zz-pack", true).unwrap();
+    let l = list(&save).unwrap();
+    assert!(l.iter().find(|p| p.id == "zz-pack").unwrap().note.contains("only one texture pack applies (up4k is first)"));
+    let mut m = manifest("no-scale", "texture-pack");
+    m["texture_pack"] = json!({"scale": 1});
+    assert!(check_manifest(&m, None).unwrap_err().contains("scale 2-8"));
     // P199: render plugins are retired: an installed one is listed as refused and can be removed
     plugin_folder(&plugins_dir(&save).join("old4k"), &manifest("old4k", "render"));
     let l = list(&save).unwrap();

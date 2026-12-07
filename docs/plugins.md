@@ -39,8 +39,7 @@ The folder name must equal the manifest `id`. An enabled id that is not installe
 `texture-pack` manifests load as in P114 below. `gameplay` plugins run in the native source port only (user,
 2026-12-03).
 
-**Status (P199, 2026-12-07).** The native game applies gameplay plugins (P188); texture packs come to it in P198 (the
-texture-pack text below is the removed recomp's behaviour, kept as that ticket's spec; its sources: commit d4da66e3).
+**Status (P198, 2026-12-07).** The native game applies one gameplay plugin (P188) and one texture pack (P198).
 The `render` kind is retired: the player and the launcher refuse it with "render plugins are retired: set VIDEO in the
 game's Options".
 
@@ -141,38 +140,47 @@ edited by hand. Pack pixels are disc-derived: a pack is never committed.
 reads `post_sha256` (sha256 of the PNG file) and ignores the other fields. Keys are relative paths of
 `[A-Za-z0-9_.-/]` with no `..`.
 
-The recomp's loader (texpack.cpp) refused the whole pack, with a message in game.log, when `plugin.json` is
-missing or invalid, the game is not SLUS-20246, the kind is not texture-pack, the manifest is missing, not JSON, of
-a newer schema, without `entries`, or has a bad key or `post_sha256`. Otherwise it answers per key, reading and
-hashing each PNG on its first lookup: `hd` (path and size), or a fallback to the original: `not in pack`, `file
-missing`, `sha256 differs from the manifest`, `not a PNG`, `wrong size` (not scale x the original). The first five
-fallbacks of each kind are logged. Drawing the HD images is P144.
+The host (port/tools/wasm_host_texpack.c, P198) refuses the whole pack, with a message in the log, when `plugin.json`
+fails the checks every plugin gets or has no `scale` 2-8, the manifest is missing, not JSON, of a newer schema, without
+`entries`, or has a bad key or `post_sha256`, or `index.json` is missing or of another schema. Otherwise an image is
+read, hashed (first time) and decoded when the game first draws its texture; one that cannot be used (`file missing`,
+`sha256 differs from the manifest`, `not a PNG`, `wrong size`, ...) leaves the original texture, and the first ten are
+logged. Entries of class `char_sprite` are skipped: fighters stay the game's own (user, 2026-12-04).
 
-### Finding pack images in GS memory (P144)
+**When it shows.** Above 1X (Options, VIDEO, RENDER SCALE). At 1X a pack does nothing: the picture is the vanilla one,
+bit for bit. The texture filters apply to pack images as to the game's textures.
 
-The game uploads raw palette indices, so the pack carries `index.json` (written by `tools/hd_pack_index.py` from the
-disc; run it after approvals change the pack). Per key it lists tiles `[x, y, w, h, hash]`: hash = FNV-1a 64 over the
-tile's indices, one byte a texel, after `w & 255, w >> 8, h & 255, h >> 8`; one-index (blank) tiles are left out.
-- `tex/...` TIM2 pictures: one tile, the whole picture, found at the texture's origin (TEX0 points at the picture).
+### Finding pack images in the game's textures (P144, P198)
+
+A pack carries `index.json` (written by `tools/hd_pack_index.py` from the disc; run it after approvals change the pack).
+Per key it lists tiles `[x, y, w, h, hash]`: hash = FNV-1a 64 over the tile's palette indices, one byte a texel, after
+`w & 255, w >> 8, h & 255, h >> 8`; one-index (blank) tiles are left out.
+- `tex/...` TIM2 pictures: one tile, the whole picture, found at the texture's origin.
 - `ss/...` sprite chars: one tile per 16 x 16 cell (8 x 8 when the char is not a multiple of 16). The sprite cache
-  stores chars as cells in its T4 128 x 128 pages, each aligned to its size (st00 fight: 8 x 8 cells of the Ryu and
-  Kyo chars covered every non-blank block of 60 dumped pages; whole 32/64 chars only about half).
+  stores chars as cells in its T4 128 x 128 pages, each aligned to its size.
 
-In present mode (`CVS2_GS_GPU=on`) the GS GPU backend decodes each T4/T8 texture's indices (identity CLUT), hashes
-the origin regions (sizes w, h with w <= TW < 2w, likewise h) and, for T4, every aligned 16 and then 8 block, and on
-a hit draws the pack image's tile at scale x over a scale x copy of the texture (the class filter's Scale2x, then
-nearest). Indexed pack PNGs take the draw's CLUT, so palette swaps stay live; RGBA PNGs get alpha `(a + 1) / 2` back
-in the GS range (exports wrote `min(255, 2a)`). Tiles whose key falls back keep the original texels. Decoded images
-are cached (`CVS2_TEXPACK_CACHE_MB`, default 768). `CVS2_TEXPACK_DEBUG=<dir>` dumps the first 400 decoded index pages
-and logs hits per texture. Compare mode and the CPU raster never use the pack.
+After creating a T4/T8 texture the module tells the host what it came from (`port_hal_host_texture_source`: pixels,
+rectangle, CLUT). The host hashes the origin regions (sizes w, h with w <= W < 2w, likewise h) and, for T4, every aligned
+cell. On a hit the pack image is drawn over a scale x copy of the texture (the SCALE filter's passes, then nearest):
+- Indexed PNGs take the live CLUT, so palette swaps stay live.
+- RGB(A) PNGs keep their own colours. Several keys can share the same indices with other palettes (258 sets in the HD
+  pack): the image nearest the live texture's colours (a 4 x 4 grid of means) is drawn, or the original when none is near.
+- Their alpha follows the live texture. The exports wrote the disc's CLUT alpha a as min(255, 2a), but the game halves it
+  on loading (`flPS2ConvertAlpha`), so translucent panels came out twice as opaque; each texel's block is now scaled to
+  the live alpha around it.
+
+Images are decoded on 1-4 worker threads; until one is ready the original is drawn. Making and uploading enlarged
+textures stops after 5 ms in a frame and goes on in the next. Decoded images are cached (`CVS2_TEXPACK_CACHE_MB`, default
+512), enlarged textures up to 1 GB on the GPU. P68 fight at 4X: frame times with and without the HD pack do not differ.
+`CVS2_TEXPACK_DEBUG=1` logs each match and its colour difference; `CVS2_TEXPACK_SYNC=1` waits for the images (tests). The
+CPU raster never uses a pack.
 
 `tools/hd_test_pack.py --out DIR --sets 349,397 --classes stage,hud_font,effect [--drop-every N]` builds a test
 pack from the disc (Scale2x twice on the indices, indexed PNGs) for checking substitution without AI art.
 
-At most one texture pack is active (first enabled by id). The player passes its folder as `CVS2_TEXPACK`; setting
-`CVS2_TEXPACK=assets/hd/pack` directly (player or probe) loads a dev folder, which needs the same `plugin.json`.
+At most one texture pack is active: the first enabled by id that loads; others are logged as not used. For a pack in a
+dev folder, set `CVS2_PLUGIN_DIR` to the folder that holds it.
 
-
-
-Tests: the launcher's `make -C port launchertest` and the native `test_host_plugin`, `test_host_wasm` (generated
-fixtures); the recomp's own plugin and texture-pack tests went with it (P202).
+Tests: `make -C port test` (port/tools/test_texpack.py: PNG reader, matching, colours, alpha, refusals on generated
+packs, with sanitizers), `videotest` (a pack changes the 2X picture, not the 1X one), `launchertest`, and the native
+`test_host_plugin`, `test_host_wasm`.
