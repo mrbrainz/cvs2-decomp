@@ -74,11 +74,11 @@ SELECT_FROM = 1028
 SELECT_ID = {'ryu': 0, 'sakura': 11, 'terry': 18, 'guile': 3, 'sagat': 9, 'cammy': 12}   # PLW+0x001 char_id
 
 
-def select_steps(cid):
-    """Shortest hold sequence from Ryu's cell to character cid's: full steps through valid cells (and the half cell a
-    Down/Up passes), then a 6-frame half step when the target is on the other parity."""
+def select_steps(cid, start=0):
+    """Shortest hold sequence from character start's cell (0 Ryu: P1's cursor; 16 Kyo: P2's, P88) to character cid's: full
+    steps through valid cells (and the half cell a Down/Up passes), then a 6-frame half step when the target is on the other parity."""
     valid = set(SELECT_CELLS.values())
-    start, goal = SELECT_CELLS[0], SELECT_CELLS[cid]
+    start, goal = SELECT_CELLS[start], SELECT_CELLS[cid]
     prev, todo = {start: None}, [start]
     for c in todo:
         for k, (_, (dc, dr), mid) in SELECT_STEPS.items():
@@ -107,13 +107,14 @@ def select_steps(cid):
 UNLOCK = {45: 0x2000, 46: 0x4000}
 
 
-def select_pad(p1):
-    """--p1: '' / a SELECT_ID name / a character id -> pad-0 presses 'flip:mask:frames,...'; anything else is raw."""
+def select_pad(p1, start=0):
+    """--p1: '' / a SELECT_ID name / a character id -> pad-0 presses 'flip:mask:frames,...'; anything else is raw.
+    start: the character whose cell the cursor starts on (select_steps)."""
     cid = SELECT_ID.get(p1, int(p1) if str(p1).isdigit() else None)
     if cid is None:
         return p1
     toks, f = [], SELECT_FROM
-    for k, n in select_steps(cid):
+    for k, n in select_steps(cid, start):
         toks.append('%d:%x:%d' % (f, SELECT_STEPS[k][0], n))
         f += n
     return ','.join(toks)
