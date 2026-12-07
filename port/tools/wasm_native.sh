@@ -28,7 +28,7 @@ MINGW*|MSYS*|CYGWIN*)   # P103: Windows x86-64, Git Bash; clang with the MSVC li
     LIBS=(-fuse-ld=lld -Wl,-stack:67108864 -Wl,-manifest:embed "-Wl,-manifestinput:$(cygpath -m "$here/wasm_host.manifest")")
     EXE=.exe
     WIN=("$here/wasm_host_win.c") ;;
-Linux) CF+=(-pthread); LIBS+=('-Wl,-rpath,$ORIGIN') ;;   # P146: an SDL3 beside the game comes first (make_package.sh)
+Linux) CF+=(-pthread '-Wl,-rpath,$ORIGIN') ;;   # P146: an SDL3 beside the game comes first (make_package.sh)
 *) CF+=(-pthread) ;;
 esac
 # P165: the module's renderer HAL imports (wasm_host_hal.c), served by the SDL3 GPU backend when SDL3 is installed

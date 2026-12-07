@@ -34,9 +34,9 @@ if [ $os = linux ]; then
     cp -L "$sdl" "$D/libSDL3.so.0"
     # SDL3 loads its drivers itself: it must link only the C library
     if ldd "$sdl" | awk '{print $1}' | grep -vE '^(linux-vdso|libc\.|libm\.|/lib)' | grep .; then
-        say "SDL3 links the libraries above"; exit 1
+        say "SDL3 links the libraries above: use the one port/tools/sdl3_linux.sh builds"; exit 1
     fi
-    ldd "$D/cvs2-game" | grep -F "$D/libSDL3.so.0" >/dev/null || { say "cvs2-game does not use the SDL3 beside it"; exit 1; }
+    env -u LD_LIBRARY_PATH ldd "$D/cvs2-game" | grep -F "$D/libSDL3.so.0" >/dev/null || { say "cvs2-game does not use the SDL3 beside it"; exit 1; }
     start='Start cvs2-launcher. It needs WebKitGTK 4.1 (Debian and Ubuntu: libwebkit2gtk-4.1-0).'
 else
     cp "$(dirname "$GAME_BIN")/SDL3.dll" "$D/"
