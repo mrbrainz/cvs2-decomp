@@ -82,6 +82,14 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 - PSP-2000+ (`MEMSIZE=1`) retains **29,440 KB (28.8 MB)** contiguous free headroom during fights, well above the `>= 6 MB` target for P20/P21 GU/audio allocations.
 
 ## Real PSP-2003 Hardware Profile (`P180`, USB PSPLink)
+- **Current (2026-12-07, `0af74b63`, 32-bit colour, frames read back and looked at).** The older figures below were taken while the 3D stage drew black; don't compare with them.
+  - p68 fight: 11.5-12.5 ms CPU a frame plus about 1.3 ms audio (was 17 plus audio); GE about 7.5 ms. From the memory stick an estimated 20 late frames in 1,400, 3 audio underruns.
+  - Survival, London: `GameTrans` 13.4-16.9 ms (`flExecuteClay` 6.5-8.2) plus audio: 150-280 late frames in 300, about 31-40 fps. 15 runs, 0 crashes, 0 OOMs, 2-6 underruns where counted.
+  - `port/tests/pads/sweep/` lands in Survival London on the PSP, with or without `PORT_BOOT_PAST_TITLE=1` (cause unknown), so the other stages are not measured.
+  - Over half of the CPU time was memory stall, mostly I-cache misses: `hot_order.ld` puts hot functions first. Regenerate: build with `-DCVS2_PSP_HOTPROF=ON`, run, then `tools/hot_order.py ELF hot.txt -o port/psp/hot_order.ld`.
+  - `SHOT_AT=1800,2200` with `SHOT_DIR=host0:/` writes those frames; `PROFILE=1` also prints the late-frame count.
+  - Never call `sceGuSync(0,0)` with a list open and a frame pending (deadlock): use `psp_gu_present_wait()`.
+  - After a stop, `pspsh -n -e exprint` gives the exception; `Address` is the offset in `build/port-psp/cvs2_psp`.
 - Run over USB `host0:` (`port/psp/tools/psplink.sh`, `-DCVS2_PSP_PROFILE=ON`, `NO_FRAME_SKIP=1`, `PROFILE=1`, `DRAWLOG=1`, `p68_fight.pad`):
   - **Initial `QUIT_AFTER=320` baseline (`GU_PSM_T8`/`T4` + 3D trim):** `Main_Loop` **555.90 ms -> 430.00 ms** (`PROFILE=2` pinpointed `404.32 ms` in `fnv1a_bytes` from `flReloadTexture` bumping global `port_tex_epoch`, plus `97.41 ms` in 3D `flExecuteClay` from per-frame `flReloadTexture`).
   - **Final `QUIT_AFTER=2600` (`color=16` / `COLOR16=1`, ~976 KB EDRAM cache):**
