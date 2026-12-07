@@ -748,25 +748,6 @@
     "origin": "P201 (2026-12-06): the recomp is being removed (P202); this is a gap the audit found."
    },
    {
-    "id": "P213",
-    "order": 1,
-    "phase": "Q11",
-    "size": "S",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "src/pl2f.c em2f_sp_move (2759)",
-     "port/tools/live_args.py",
-     "port/tools/wasm_fix.py"
-    ],
-    "title": "CPU Rolento crashes the native game: functions that return the callee's $v0 without a return statement trap",
-    "description": "mode_sweep survival traps at flip 27865 (\"Unreachable instruction executed\"): em2f_special -> pl2f_sp3 -> pl2f_sp31 -> sp3_cmd_check -> em2f_sp_move. em2f_sp_move is declared s32 but only calls em2f_sp_move_jmp__1591[lever_act & 0xF]() with no return; on the PS2 the callee's $v0 passes through, clang emits unreachable once the caller uses the value. clang -Wreturn-type over the generated sources lists 83 warnings in 41 TUs (try/scratch/p154/acc/noret.log); which of them have a caller that uses the value is not checked. Rewrite the pattern in the native copy (return the last call's result), not in src/.",
-    "done_when": "mode_sweep survival runs to flip 54600 with strict holes; every function in the list whose value a caller uses returns the last call's result natively or is shown harmless; a test covers the rewrite.",
-    "category": "Bug",
-    "origin": "P154 mode sweep (2026-12-06); the build before P154 traps at the same flip with the same trace. The last full survival run was 2026-12-02."
-   },
-   {
     "id": "P214",
     "order": 21,
     "phase": "Q9",
@@ -998,6 +979,7 @@
    "P21",
    "P211",
    "P212",
+   "P213",
    "P22",
    "P23",
    "P24",

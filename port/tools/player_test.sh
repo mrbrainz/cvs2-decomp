@@ -21,6 +21,8 @@
 #    sticks.txt), saves/ byte-equal to the start saves, last_frame.png (640x448, not one colour) and game.log.tail; two
 #    replays give the same kind and frame, record the same input and end on the same picture. The sessions
 #    draw on the CPU and the replays on the GPU (when there is one), so both ways to the last frame are covered
+# 16 P216 the data block comes from the disc at start-up: a zero-filled image or one with a changed data byte, named
+#    by PORT_DISC_IMAGE (no player check), stops the game itself with exit 2 and the reason
 # Cases 1-3 end at the frame limit (boot_slice exits 1 there). Usage: port/tools/player_test.sh   env: BIN (default try/scratch/p151/wasm2c/boot_slice), OUT (default
 # try/scratch/p160/player), DISC_IMAGE (default <repo>/Capcom vs SNK 2 PS2.iso)
 R="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -105,12 +107,13 @@ def records(f, lba, size):
         f.seek((lba + s) * 2048); sec = f.read(2048); at = 0
         while at < 2048 and sec[at]:
             n = sec[at]; yield (lba + s) * 2048 + at, sec[at:at + n]; at += n
-with open(sys.argv[1], "r+b") as f:   # flip one byte of SLUS_202.46
+with open(sys.argv[1], "r+b") as f:   # flip a code byte and a byte of the data block (P216) of SLUS_202.46
     f.seek(16 * 2048 + 156); root = f.read(34)
     for off, r in records(f, struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0]):
         if r[33:33 + r[32]].startswith(b"SLUS_202.46"):
-            f.seek(struct.unpack_from("<I", r, 2)[0] * 2048 + 0x1000); b = f.read(1)
-            f.seek(-1, 1); f.write(bytes([b[0] ^ 0xFF]))
+            for at in (0x1000, 0x80 + 0x37C780 - 0x100000):
+                f.seek(struct.unpack_from("<I", r, 2)[0] * 2048 + at); b = f.read(1)
+                f.seek(-1, 1); f.write(bytes([b[0] ^ 0xFF]))
 with open(sys.argv[2], "r+b") as f:   # rename PS2/AFS02.AFS
     f.seek(16 * 2048 + 156); root = f.read(34)
     for off, r in records(f, struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0]):
@@ -124,6 +127,10 @@ rc=$(run r12.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/elf.iso")
 rc=$(run r13.log 60 PORT_SAVE_DIR="$OUT/bad" -- --disc "$OUT/afs.iso")
 [ "$rc" = 2 ] && grep -q "has no PS2/AFS02.AFS" "$OUT/r13.log" || fail "case 13 exit $rc"
 [ -f "$OUT/bad/game.ini" ] && grep -q "^disc=" "$OUT/bad/game.ini" && fail "cases 11-13: a refused disc was saved in game.ini"
+rc=$(run r16.log 60 PORT_SAVE_DIR="$OUT/bad" PORT_DISC_IMAGE="$OUT/zero.iso" --)
+[ "$rc" = 2 ] && grep -q "zero.iso: cannot read its SLUS_202.46" "$OUT/r16.log" || fail "case 16 (unreadable image) exit $rc"
+rc=$(run r16b.log 60 PORT_SAVE_DIR="$OUT/bad" PORT_DISC_IMAGE="$OUT/elf.iso" --)
+[ "$rc" = 2 ] && grep -q "its SLUS_202.46 is not the retail SLUS-20246 executable" "$OUT/r16b.log" || fail "case 16 (changed data block) exit $rc"
 rm -f "$OUT/zero.iso" "$OUT/elf.iso" "$OUT/afs.iso"
 PAD="$(tr -d '\n' < "$R/port/tests/pads/modes/training.pad")"; S="$OUT/p208"; PY=${PYTHON:-python3}
 png() {  # png <file>: 640x448 and more than one colour; prints the pixels' hash

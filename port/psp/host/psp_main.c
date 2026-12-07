@@ -18,6 +18,12 @@
 #include "psp_1p.h"
 #include "psp_staff.h"
 #include "psp_parity.h"
+#include "psp_gpu_bridge.h"
+#include "psp_snd_bridge.h"
+#include "psp_pad.h"
+#include "psp_vblank.h"
+#include "psp_platform.h"
+#include "psp_prof.h"
 
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
@@ -33,7 +39,7 @@ void port_pad_set_keys(int port, unsigned buttons);
 void port_snd_pump(void);
 
 static unsigned frame, frame_limit = 800;
-static int title_entry, past_title;
+static int title_entry, past_title, live_mode;
 static jmp_buf exit_jmp;
 
 #define MAX_HOLES 512
@@ -70,6 +76,13 @@ static uint64_t fnv(const void *p, size_t n) {
 
 static void finish(void) {
     int i;
+    if (live_mode) {
+        uint32_t draws = 0, tex_up = 0, flips = 0;
+        psp_gpu_bridge_stats(&draws, &tex_up, &flips);
+        printf("[gpu] draws=%u tex_uploads=%u flips=%u\n", draws, tex_up, flips);
+        psp_snd_bridge_shutdown();
+        psp_gpu_bridge_shutdown();
+    }
     psp_parity_finish();
     psp_mem_hwm_report("final", 1);
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n",
@@ -198,8 +211,17 @@ void port_on_flip(void) {
 }
 
 void port_on_input(void) {
-    port_snd_pump();
-    scripted_pad();
+    if (!live_mode)
+        port_snd_pump();
+    if (pad_count > 0) {
+        scripted_pad();
+    } else if (live_mode) {
+        psp_pad_poll();
+        if (psp_pad_stretch_toggled())
+            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode());
+    } else {
+        scripted_pad();
+    }
 }
 
 void port_on_frame(void) {
@@ -221,7 +243,8 @@ void port_on_frame(void) {
         psp_mem_hwm_report(tag, 0);
     }
     ++frame;
-    if (frame >= frame_limit) finish();
+    if (live_mode && psp_plat_exit_requested()) finish();
+    if (frame_limit > 0 && frame >= frame_limit) finish();
 }
 
 static void on_atexit(void) {
@@ -261,9 +284,23 @@ int cvs2_psp_run(void) {
     const char *const *u;
 
     psp_fpu_init();
+    psp_plat_init();
     atexit(on_atexit);
     load_env(gd);
     psp_parity_init();
+
+    /* Default to live playable mode unless running headless parity/boot tests. */
+    {
+        const char *live_env = getenv("LIVE");
+        const char *hash_env = getenv("PORT_BOOT_STATE_HASH");
+        const char *fr_env = getenv("FRAMES");
+        const char *bf_env = getenv("PORT_BOOT_FRAMES");
+        int has_frames = (fr_env && *fr_env) || (bf_env && *bf_env);
+        int is_headless_run = (hash_env && *hash_env) ||
+                              (has_frames && !(live_env && *live_env && *live_env != '0'));
+        live_mode = !is_headless_run;
+    }
+
     if (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH")) {
         char sp[256];
         PspSettings s;
@@ -276,13 +313,24 @@ int cvs2_psp_run(void) {
     psp_disc_open();
     load_pad_script();
     psp_mem_profile();
+    psp_prof_init();
 
-    if ((e = getenv("FRAMES")) != NULL && *e)
-        frame_limit = (unsigned)strtoul(e, NULL, 10);
-    else if ((e = getenv("PORT_BOOT_FRAMES")) != NULL && *e)
-        frame_limit = (unsigned)strtoul(e, NULL, 10);
-
-    past_title = (e = getenv("PORT_BOOT_PAST_TITLE")) != NULL && *e && *e != '0';
+    if (live_mode) {
+        frame_limit = 0;
+        if ((e = getenv("QUIT_AFTER")) != NULL && *e)
+            frame_limit = (unsigned)strtoul(e, NULL, 10);
+        else if ((e = getenv("FRAMES")) != NULL && *e)
+            frame_limit = (unsigned)strtoul(e, NULL, 10);
+        else if ((e = getenv("PORT_BOOT_FRAMES")) != NULL && *e)
+            frame_limit = (unsigned)strtoul(e, NULL, 10);
+        past_title = 1;
+    } else {
+        if ((e = getenv("FRAMES")) != NULL && *e)
+            frame_limit = (unsigned)strtoul(e, NULL, 10);
+        else if ((e = getenv("PORT_BOOT_FRAMES")) != NULL && *e)
+            frame_limit = (unsigned)strtoul(e, NULL, 10);
+        past_title = (e = getenv("PORT_BOOT_PAST_TITLE")) != NULL && *e && *e != '0';
+    }
 
     snprintf(def_elf, sizeof def_elf, "%s/SLUS_202.46", gd);
     snprintf(def_disc, sizeof def_disc, "%s/PS2", gd);
@@ -290,12 +338,24 @@ int cvs2_psp_run(void) {
 
     elf = getenv("DISC_ELF");
     if (!elf || !*elf) elf = def_elf;
-    if (!getenv("PORT_DISC_DIR")) setenv("PORT_DISC_DIR", getenv("DISC_DIR") ? getenv("DISC_DIR") : def_disc, 1);
+    if (!getenv("PORT_DISC_DIR")) {
+        const char *dd = getenv("DISC_DIR");
+        if (dd && *dd)
+            setenv("PORT_DISC_DIR", dd, 1);
+        else if (!port_disc_image())
+            setenv("PORT_DISC_DIR", def_disc, 1);
+    }
     if (!getenv("PORT_SAVE_DIR")) setenv("PORT_SAVE_DIR", getenv("SAVE_DIR") ? getenv("SAVE_DIR") : def_save, 1);
-    setenv("PORT_HEADLESS", "1", 1);
 
-    port_gfx_set_headless(1);
-    port_psp_fast_boot = 1;
+    if (live_mode) {
+        unsetenv("PORT_HEADLESS");
+        port_gfx_set_headless(0);
+        port_psp_fast_boot = 0;
+    } else {
+        setenv("PORT_HEADLESS", "1", 1);
+        port_gfx_set_headless(1);
+        port_psp_fast_boot = 1;
+    }
 
     psp_mem_report("before guest_image");
     if (port_guest_image_init(elf) != 0) {
@@ -306,11 +366,20 @@ int cvs2_psp_run(void) {
         printf("[boot] data unresolved %s\n", *u);
     psp_mem_report("after guest_image");
 
+    if (live_mode) {
+        psp_gpu_bridge_init(psp_settings_color16());
+        psp_settings_apply_video();
+        psp_snd_bridge_init(1);
+        psp_vblank_init();
+    }
+
     /* Install after port_guest_image_init so relocation does not overwrite it. */
     if (!past_title)
         demo_wait_jmp__145[0] = title_entry_wrapper;
 
     if (setjmp(exit_jmp) == 0)
         port_guest_main();
+    if (live_mode)
+        return (psp_mem_oom_total() == 0) ? 0 : 1;
     return ((title_entry || (past_title && frame >= frame_limit)) && psp_mem_oom_total() == 0) ? 0 : 1;
 }
