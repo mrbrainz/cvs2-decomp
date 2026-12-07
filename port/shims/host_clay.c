@@ -433,7 +433,7 @@ static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind) {
         }
         col[3] = (st & VU_MATCOL) ? u->md[3] : vc[3];
         if (st & VU_SPECULAR) {
-            float v[3], sp[3], e[3];
+            float v[3], sp[3], e[4];
             int k;
             vmul(e, p, (float (*)[4])u->mv);   /* view-space position (e[3] unused) */
             for (j = 0; j < 3; j++) v[j] = -e[j];
