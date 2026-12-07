@@ -21,7 +21,9 @@ row() { case $1 in
   groove_edit) echo "39000 p2 p1 -";;
   attract) echo "12000 - - -";; here_come) echo "8000 - - -";; here_come_select) echo "6000 - - -";; *) echo "unknown mode $1" >&2; exit 2;; esac; }
 ALL="training color_edit option option_then_vs vs vs_replay_save replay arcade survival groove_edit"
+EXTRA="attract here_come here_come_select"   # no baseline (P163)
 [ "$1" = --list ] && { echo $ALL; exit 0; }
+[ "$1" = --list-extra ] && { echo $EXTRA; exit 0; }
 NAT_DISC="PORT_DISC_DIR=$R/disc/PS2"; [ -n "$DISC_IMAGE" ] && NAT_DISC="PORT_DISC_IMAGE=$DISC_IMAGE"
 BASE=${PARITY_BASE:-$R/try/parity_baseline}; ALLOW=$R/port/tools/parity_allow.txt; FAIL=0
 STRICT_ENV=$([ "${STRICT-1}" = 1 ] && echo PORT_BOOT_STRICT=1 || echo PORT_BOOT_NONSTRICT=1)

@@ -272,7 +272,8 @@ class ModeSweep(unittest.TestCase):
     def test_every_mode_has_a_pad_and_unknown_modes_fail(self):
         tools = pathlib.Path(__file__).resolve().parent
         script = tools / 'mode_sweep.sh'
-        modes = subprocess.run([script, '--list'], capture_output=True, text=True, check=True).stdout.split()
+        modes = [m for flag in ('--list', '--list-extra')   # with a baseline, without one (P163)
+                 for m in subprocess.run([script, flag], capture_output=True, text=True, check=True).stdout.split()]
         pads = sorted(p.stem for p in (tools.parent / 'tests' / 'pads' / 'modes').glob('*.pad'))
         self.assertEqual(sorted(modes), pads)
         with tempfile.TemporaryDirectory() as out:
