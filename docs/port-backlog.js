@@ -475,31 +475,6 @@
     "origin": "User 2026-12-05 (P105): asked why render and texture-pack mods are not applied natively; split from P154."
    },
    {
-    "id": "P199",
-    "order": 16,
-    "phase": "Q11",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P191",
-     "P105"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 3 (Saves like a desktop app: the Options entry; Native player config and reports)",
-     "port/shims/host_save.c (Options entry override, yes/no screen in the game font)",
-     "port/tools/wasm_host_hal.c",
-     "docs/plugins.md (render: render_scale, texture_filter modes)",
-     "port/launcher/src/lib.rs",
-     "the recomp's render_scale fit rule, removed in P202: git show d4da66e3:port/recomp/game_config.cpp"
-    ],
-    "title": "Render scale and texture filters in the game's Options (VIDEO); the render plugin kind is retired",
-    "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
-    "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player and the launcher with the retirement message; tests: launchertest (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
-    "note": "2026-12-06 (P203): recomp ref points at d4da66e3. 2026-12-07 (79ed3fc3): built. VIDEO is a ninth Options entry (nothing replaced); changes apply at once (target remade between frames) and are stored on leaving. docs/native-port.md \"VIDEO options\". Gate, videotest pass. Left: the user sets 4K CRISP in a window and confirms.",
-    "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
-   },
-   {
     "id": "P180",
     "order": 31,
     "phase": "Q7",
@@ -842,6 +817,7 @@
    "P195",
    "P196",
    "P197",
+   "P199",
    "P20",
    "P200",
    "P201",
