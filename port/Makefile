@@ -61,6 +61,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_pad_script
 	$(PY) tools/test_rule_hooks.py
 	$(PY) tools/test_guest_image.py
+	$(PY) tools/test_release_check.py
 	$(PY) tools/test_report_replay.py
 	$(MAKE) wasmtest
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
