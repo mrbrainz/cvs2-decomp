@@ -770,6 +770,27 @@
     "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
     "category": "Testing",
     "origin": "P88 (2026-12-07, night swarm)"
+   },
+   {
+    "id": "P226",
+    "order": 94,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P178"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/host/psp_save.h",
+     "port/psp/host/psp_saveui.h",
+     "port/shims/host_file.c"
+    ],
+    "title": "PSP: Native sceUtilitySavedata saving and Options 'Reset save data'",
+    "description": "Wire psp_save.c / psp_saveui.c (P178) into the live PSP runtime so saves use ms0:/PSP/SAVEDATA/CVS2PSP00{SYS,RD0..RD9}/ via sceUtilitySavedata (matching mvc2-psp) instead of the desktop save/ directory in ms0:/PSP/GAME/CVS2/. Include silent boot autoload, autosave, replay slot load/save/delete dialogs, and a 'Reset save data' option in the Options menu (as in the native PC port).",
+    "done_when": "Live PSP EBOOT loads and saves system data and replays to ms0:/PSP/SAVEDATA/CVS2PSP00* with no GAME/CVS2/save/ folder created, 'Reset save data' in Options clears saved data cleanly, and psp_parity.sh + savetest pass.",
+    "category": "PSP",
+    "origin": "User request (2026-12-07)"
    }
   ],
   "completed_ids": [
