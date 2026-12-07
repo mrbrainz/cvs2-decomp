@@ -201,6 +201,26 @@
   "origin": "user live run report 2026-11-06 after P35"
  },
  {
+  "id": "P191",
+  "order": 2,
+  "phase": "Q11",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/shims/host_mcglue.c",
+   "port/shims/stubs_mc.c",
+   "docs/native-port.md section 4"
+  ],
+  "title": "Native saves like a desktop app: silent autosave, reset in Options, no memory cards",
+  "description": "The user decided (2026-12-05) that native saves must not mimic the PS2 memory card. Saves live in a per-user desktop folder (macOS ~/Library/Application Support, Windows %APPDATA%, Linux XDG data; PORT_SAVE_DIR still overrides for tests) as plain files, not a card image. The game loads silently at boot and autosaves silently whenever it would have saved (no auto-save window, no auto-save toggle). Options: the MEMORY CARD entry becomes RESET SAVE DATA with a yes/no confirm in the game font. Colour and groove edits save silently on leaving the editor and load at boot; replays keep the game save-replay choice and its 10 slots without the card picker or card messages. No memory-card wording anywhere in the native game. Recomp card sharing is dropped (the recomp keeps its own mc0/mc1). Done in port/ by overriding game functions from shims (shim wins), never src/. Split from P155 on 2026-12-04.",
+  "done_when": "Options and unlocks saved in one native boot load silently in the next with no card screen or message; RESET SAVE DATA in Options clears them after a confirm; colour/groove edits and replays persist across boots; no frame of a native boot, options, edit or replay flow shows memory-card text (checked on PORT_BOOT_SHOTS frames); a headless round-trip test covers save, reload and reset; make -C port test and paritytest pass.",
+  "note": "2026-12-05: re-scoped with the user (desktop save flow, see description). First milestone 8dca30f6 (port/shims/host_save.c, native wasm32 only; PORT_SAVE_FLOW=card or any PORT_BOOT_PAD keeps the PS2 flow for parity/sweeps): storage is plain files in port_save_dir() (system.sav 0x13A0, replay0-9.sav, network.sav), written via .tmp + rename (wasm host gained renameat); boot loads or creates system.sav in one frame, no card warning or prompt; AutoSave writes at once with no window, always on, unlock notices kept; Options item 4 draws RESET SAVE DATA (GTrPrint) instead of the MEMORY CARD art and opens a yes/no screen that restores the boot-defaults image (make_savedata before the first load) and deletes the files; memory_card_move for system data and colour/groove edits saves/loads at once; replays skip the card picker (slot headers read, the replay mode slot screen is unchanged and has no card wording). Checked headless: boot frames, Options list and reset screens, VS replay save (replay0.sav) and replay load/play; make -C port savetest (autosave on leaving Options, reload, RESET YES, reload: OK) and make -C port test pass. Left: (1) check the last build visuals (label grey when not selected, yellow title, YES/NO highlight now follows the cursor: flag 0 = YES in yes_no_disp_yu); (2) mode select EDIT description still says a System File must exist on a Memory Card (menu_mes0e_tbl: anon_60_003CB2C0/anon_61_003CB2F0/anon_62_003CB320) - replace at boot in desktop mode; (3) edits save on leaving: ce_exit/ce_ccng route to ce_save (Sys[5]=4) when color_edit_work.bytes[9] is set, then exit from ce_menu; groove edit exit (groove_edit03 prompt ge_chg_mes) to run mode_save for Sys[6] then exit; (4) paritytest; docs/native-port.md section; (5) the user plays: boot, Options reset, an edit, a replay save/load, and confirms no card wording. 2026-12-05 (second milestone, 55a66759): (1) checked on headless frames: label grey off the cursor and white on it, yellow title, NO first, highlight follows LEFT to YES, 'SAVE DATA HAS BEEN RESET.' then back to the list (the label is the small game font, not the large art of the other entries); (2) done: menu_mes_tbl[14] repointed at boot (desktop) to 'Your edits are saved automatically / when you leave the editor.', seen on mode select; (3) done: colour edit EXIT/CHARACTER CHANGE with changes run ce_save then leave (checked headless: NAME confirmed, EXIT, fade, system.sav written, the game's 'colour and name can be used' note, back to mode select, no prompt); groove edit state 1 (the exit prompt) stores both grooves into CS_Groove_Work/gr_diff_w and writes system.sav, then leaves as YES - NOT checked headless (groove edit is locked on a fresh save and port/recomp/modes/groove_edit.pad desyncs in desktop flow); (4) done: paritytest equal (701 flips), make -C port test and savetest pass, docs/native-port.md section 3 'Saves like a desktop app'. Left: (5) the user plays: boot, Options reset, a colour edit and a groove edit left with changes (both kept next boot), a replay save/load, no card wording. 2026-12-07 (user's play check): a colour edit seemed lost; it was saved and loads, but the game shows an edit only when the character is selected with START (esel_sel_col), which the EDIT message now says. RESET SAVE DATA now uses the Options lettering. No keys until a click: going fullscreen during activation lost the keyboard; host_gpu_sdl3.c now waits for focus first. Left for the user: Options reset, a groove edit, a replay save/load. 2026-12-07 Done: the user play-checked the rebuilt CvS2.app (edits kept, RESET lettering, keyboard at launch): \"All working\".",
+  "category": "Testing",
+  "origin": "P155 split (2026-12-04)"
+ },
+ {
   "id": "P03",
   "order": 3,
   "phase": "Q2",
@@ -250,6 +270,29 @@
   "done_when": "Cause identified with evidence; fight stage, HUD and font render recognisably (exported frame PNG compared with a PCSX2 screenshot).",
   "note": "2026-11-08 DONE (user closed). Cause: the VIF1 PATH2 image-upload defect in stock PS2Recomp (REF-tag VIFcodes consumed as image data, P45-P47); worked around in our code by the P51 flPS2VIF1MakeLoadImage 0x123290 / sceDmaSend 0x1024C8 wrappers. Gated fight capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 shows stage, HUD and fonts clean. Not compared side by side with a PCSX2 screenshot (closed by the user without that step); gated replay PNG only.",
   "origin": "user live run screenshot 2026-11-06"
+ },
+ {
+  "id": "P105",
+  "order": 3,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P155",
+   "P160",
+   "P189",
+   "P190",
+   "P191"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 3",
+   "port/tools/wasm_native.sh"
+  ],
+  "title": "macOS app bundle for the locally built native game",
+  "description": "Wrap the locally built native program (wasm32 module translated to C, built from the user's own disc) in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by one build command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
+  "done_when": "Double-clicking the bundle starts the native game from the configured ISO with sound, controllers and saves working, and the bundle is gitignored and outside tracked paths.",
+  "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100). 2026-12-05: started before P191 was Done (user). The user chose a launcher over a one-time ISO picker, so the bundle is the P146 Tauri launcher with the game inside: `make -C port app` (port/tools/make_app.sh) writes build/app/CvS2.app: the launcher (port/launcher: disc picker with the SLUS-20246 check, mods import/enable/disable/remove, Play) with cvs2-game, SDL3 bundled and relinked, Info.plist controller keys and an ad-hoc signature. launchertest, playertest on the bundled game and make -C port test pass (2235ec30); docs/native-port.md section 3 \"macOS app and launcher\". Left: the user double-clicks the bundle: picks the disc, plays with sound and a controller, saves persist. 2026-12-07 (release approach A, user): stays the local macOS app and the play check; the downloadable app is P219. 2026-12-07 Done: the user confirmed the rebuilt CvS2.app: \"All working\"."
  },
  {
   "id": "P25",

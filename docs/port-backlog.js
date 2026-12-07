@@ -89,29 +89,6 @@
     "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96). 2026-12-06 (P203): recomp ref points at d4da66e3. 2026-12-07 (af2e17c2, night swarm): code done; game.ini input=, p1_/p2_ pad_ and key_ bindings, p1_/p2_gamepad, hot-plug, gamecontrollerdb.txt, default P2 keys (docs/native-port.md \"Controllers and keyboard\"). SDL virtual-pad tests, playertest, paritytest, parityfight, fdtest and padrecordtest pass. Left: the user's check with two real gamepads (every button in menus and a fight, unplug/replug mid-match, a remap kept over a relaunch), and the user's answers: a remapping screen (launcher or Options)?, P2 keys on by default?, a tidier P1 six-button keyboard layout?, should an unplug pause the match?"
    },
    {
-    "id": "P105",
-    "order": 3,
-    "phase": "Q9",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P155",
-     "P160",
-     "P189",
-     "P190",
-     "P191"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 3",
-     "port/tools/wasm_native.sh"
-    ],
-    "title": "macOS app bundle for the locally built native game",
-    "description": "Wrap the locally built native program (wasm32 module translated to C, built from the user's own disc) in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by one build command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
-    "done_when": "Double-clicking the bundle starts the native game from the configured ISO with sound, controllers and saves working, and the bundle is gitignored and outside tracked paths.",
-    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100). 2026-12-05: started before P191 was Done (user). The user chose a launcher over a one-time ISO picker, so the bundle is the P146 Tauri launcher with the game inside: `make -C port app` (port/tools/make_app.sh) writes build/app/CvS2.app: the launcher (port/launcher: disc picker with the SLUS-20246 check, mods import/enable/disable/remove, Play) with cvs2-game, SDL3 bundled and relinked, Info.plist controller keys and an ad-hoc signature. launchertest, playertest on the bundled game and make -C port test pass (2235ec30); docs/native-port.md section 3 \"macOS app and launcher\". Left: the user double-clicks the bundle: picks the disc, plays with sound and a controller, saves persist. 2026-12-07 (release approach A, user): stays the local macOS app and the play check; the downloadable app is P219."
-   },
-   {
     "id": "P103",
     "order": 17,
     "phase": "Q9",
@@ -502,7 +479,7 @@
     "order": 16,
     "phase": "Q11",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P191",
      "P105"
@@ -519,7 +496,7 @@
     "title": "Render scale and texture filters in the game's Options (VIDEO); the render plugin kind is retired",
     "description": "User 2026-12-05: plugins must be self-contained (gameplay: their own rule code and data; texture packs: their own images). cvs2-4k-upscale carries nothing of its own (a plugin.json setting render_scale fit and texture_filter sprite=nearest,poly=bilinear on engine features that are always in the game), so these become settings, set in the game's own Options menu, not the launcher (user). Native port only, done like P191 by overriding game functions from shims, never src/; desktop flow only (PORT_SAVE_FLOW=card or a PORT_BOOT_PAD script keeps the PS2 Options, so parity scripts are unchanged). (1) Options gets a VIDEO entry in the game font, as RESET SAVE DATA does. First list the Options entries and where VIDEO can go; if it can only replace an entry, ask the user which. (2) The VIDEO screen, in the game font and the game's cursor style: RENDER SCALE 1X-5X and FIT (smallest whole multiple of 448 lines covering the display, as the recomp's fit), SPRITES and 3D filters (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), and a '4K CRISP' choice equal to the old plugin (FIT, NEAREST, BILINEAR); LEFT/RIGHT change a value, the game's cancel leaves. A change applies at once if the HAL target can be resized between frames; otherwise it applies at the next start and the screen says so (find out which and record it). (3) Stored in game.ini (render_scale auto|1-5|fit, existing key; texture_filter sprite=MODE,poly=MODE, new), written on leaving VIDEO, keeping every other line; read at start by the native player, which applies render_scale at the HAL target (nh_hal_create takes a scale) and texture_filter in the HAL sampling; defaults 1x/NATIVE (the vanilla reference); --render-scale for one run and CVS2_GS_TEXFILTER stay as dev overrides. (4) Retire the render kind: the native player and the launcher refuse render manifests with 'render plugins are retired: set VIDEO in the game's Options'; the launcher shows it on the installed plugin with its Remove button and has no video controls. (5) docs/plugins.md: the render section becomes these settings; plugin kinds are gameplay and texture-pack.",
     "done_when": "In a native desktop boot, Options shows VIDEO; on headless frames (PORT_BOOT_SHOTS) the VIDEO screen draws in the game font with no wording outside it; a pad script sets 4X (and 4K CRISP), leaves, and game.ini holds render_scale and texture_filter; the same or next start draws at that scale with those filters (boot log names scale, filters and their source), and resetting to 1X/NATIVE returns to the vanilla picture; a render plugin is refused by the native player and the launcher with the retirement message; tests: launchertest (refusal), the VIDEO round trip headless; make -C port test, savetest and paritytest (card flow, defaults) pass; then the user sets 4K CRISP in a windowed run and confirms it.",
-    "note": "2026-12-06 (P203): recomp ref points at d4da66e3.",
+    "note": "2026-12-06 (P203): recomp ref points at d4da66e3. 2026-12-07 (79ed3fc3): built. VIDEO is a ninth Options entry (nothing replaced); changes apply at once (target remade between frames) and are stored on leaving. docs/native-port.md \"VIDEO options\". Gate, videotest pass. Left: the user sets 4K CRISP in a window and confirms.",
     "origin": "User 2026-12-05 (P105): the 4K plugin is only a switch; make render scale a game setting in the Options menu, planned as a ticket first."
    },
    {
@@ -562,26 +539,6 @@
     "done_when": "In the native program with the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, paritytest and the P68 hashes are unchanged.",
     "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend).",
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
-   },
-   {
-    "id": "P191",
-    "order": 2,
-    "phase": "Q11",
-    "size": "L",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/shims/host_mcglue.c",
-     "port/shims/stubs_mc.c",
-     "docs/native-port.md section 4"
-    ],
-    "title": "Native saves like a desktop app: silent autosave, reset in Options, no memory cards",
-    "description": "The user decided (2026-12-05) that native saves must not mimic the PS2 memory card. Saves live in a per-user desktop folder (macOS ~/Library/Application Support, Windows %APPDATA%, Linux XDG data; PORT_SAVE_DIR still overrides for tests) as plain files, not a card image. The game loads silently at boot and autosaves silently whenever it would have saved (no auto-save window, no auto-save toggle). Options: the MEMORY CARD entry becomes RESET SAVE DATA with a yes/no confirm in the game font. Colour and groove edits save silently on leaving the editor and load at boot; replays keep the game save-replay choice and its 10 slots without the card picker or card messages. No memory-card wording anywhere in the native game. Recomp card sharing is dropped (the recomp keeps its own mc0/mc1). Done in port/ by overriding game functions from shims (shim wins), never src/. Split from P155 on 2026-12-04.",
-    "done_when": "Options and unlocks saved in one native boot load silently in the next with no card screen or message; RESET SAVE DATA in Options clears them after a confirm; colour/groove edits and replays persist across boots; no frame of a native boot, options, edit or replay flow shows memory-card text (checked on PORT_BOOT_SHOTS frames); a headless round-trip test covers save, reload and reset; make -C port test and paritytest pass.",
-    "note": "2026-12-05: re-scoped with the user (desktop save flow, see description). First milestone 8dca30f6 (port/shims/host_save.c, native wasm32 only; PORT_SAVE_FLOW=card or any PORT_BOOT_PAD keeps the PS2 flow for parity/sweeps): storage is plain files in port_save_dir() (system.sav 0x13A0, replay0-9.sav, network.sav), written via .tmp + rename (wasm host gained renameat); boot loads or creates system.sav in one frame, no card warning or prompt; AutoSave writes at once with no window, always on, unlock notices kept; Options item 4 draws RESET SAVE DATA (GTrPrint) instead of the MEMORY CARD art and opens a yes/no screen that restores the boot-defaults image (make_savedata before the first load) and deletes the files; memory_card_move for system data and colour/groove edits saves/loads at once; replays skip the card picker (slot headers read, the replay mode slot screen is unchanged and has no card wording). Checked headless: boot frames, Options list and reset screens, VS replay save (replay0.sav) and replay load/play; make -C port savetest (autosave on leaving Options, reload, RESET YES, reload: OK) and make -C port test pass. Left: (1) check the last build visuals (label grey when not selected, yellow title, YES/NO highlight now follows the cursor: flag 0 = YES in yes_no_disp_yu); (2) mode select EDIT description still says a System File must exist on a Memory Card (menu_mes0e_tbl: anon_60_003CB2C0/anon_61_003CB2F0/anon_62_003CB320) - replace at boot in desktop mode; (3) edits save on leaving: ce_exit/ce_ccng route to ce_save (Sys[5]=4) when color_edit_work.bytes[9] is set, then exit from ce_menu; groove edit exit (groove_edit03 prompt ge_chg_mes) to run mode_save for Sys[6] then exit; (4) paritytest; docs/native-port.md section; (5) the user plays: boot, Options reset, an edit, a replay save/load, and confirms no card wording. 2026-12-05 (second milestone, 55a66759): (1) checked on headless frames: label grey off the cursor and white on it, yellow title, NO first, highlight follows LEFT to YES, 'SAVE DATA HAS BEEN RESET.' then back to the list (the label is the small game font, not the large art of the other entries); (2) done: menu_mes_tbl[14] repointed at boot (desktop) to 'Your edits are saved automatically / when you leave the editor.', seen on mode select; (3) done: colour edit EXIT/CHARACTER CHANGE with changes run ce_save then leave (checked headless: NAME confirmed, EXIT, fade, system.sav written, the game's 'colour and name can be used' note, back to mode select, no prompt); groove edit state 1 (the exit prompt) stores both grooves into CS_Groove_Work/gr_diff_w and writes system.sav, then leaves as YES - NOT checked headless (groove edit is locked on a fresh save and port/recomp/modes/groove_edit.pad desyncs in desktop flow); (4) done: paritytest equal (701 flips), make -C port test and savetest pass, docs/native-port.md section 3 'Saves like a desktop app'. Left: (5) the user plays: boot, Options reset, a colour edit and a groove edit left with changes (both kept next boot), a replay save/load, no card wording. 2026-12-07 (user's play check): a colour edit seemed lost; it was saved and loads, but the game shows an edit only when the character is selected with START (esel_sel_col), which the EDIT message now says. RESET SAVE DATA now uses the Options lettering. No keys until a click: going fullscreen during activation lost the keyboard; host_gpu_sdl3.c now waits for focus first. Left for the user: Options reset, a groove edit, a replay save/load.",
-    "category": "Testing",
-    "origin": "P155 split (2026-12-04)"
    },
    {
     "id": "P214",
@@ -806,6 +763,7 @@
    "P101",
    "P102",
    "P104",
+   "P105",
    "P109",
    "P11",
    "P110",
@@ -877,6 +835,7 @@
    "P189",
    "P19",
    "P190",
+   "P191",
    "P192",
    "P193",
    "P194",
