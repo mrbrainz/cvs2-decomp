@@ -1163,9 +1163,9 @@ already; it is compiled only where a group says so.
 
 | Group | TUs | Native treatment | Ticket |
 |---|---|---|---|
-| Host C runtime: newlib stdio/string/malloc | `abort abs assert calloc close quorem errno fclose fflush cleanup fiprintf sflags fopen fputc fputs free_117340 fseek fstat sfvwrite fwalk setlocale lseek smakebuf malloc_1183D0 malloc_118408 mbtowc memchr memcmp memcpy memmove memset malloc_119208 balloc open printf read lflush sbrk init_11A580 kill sprintf sread strcasecmp strcat strchr strcmp strcpy strcspn strlen strncat strncmp strncpy strstr strupr vfiprintf vfprintf vsprintf swbuf write swsetup` | host libc; check Shift-JIS and float formatting where output matters | P155 |
+| Host C runtime: newlib stdio/string/malloc | `abort abs assert calloc close quorem errno fclose fflush cleanup fiprintf sflags fopen fputc fputs free_117340 fseek fstat sfvwrite fwalk setlocale lseek smakebuf malloc_1183D0 malloc_118408 mbtowc memchr memcmp memcpy memmove memset malloc_119208 balloc open printf read lflush sbrk init_11A580 kill sprintf sread strcasecmp strcat strchr strcmp strcpy strcspn strlen strncat strncmp strncpy strstr strupr vfiprintf vfprintf vsprintf swbuf write swsetup` | host libc; text formatting equals newlib's for every format the game has (below) | P155, P192 |
 | libm and libgcc soft float / 64-bit | `ieee754_1102B0 ieee754_1105E8 ieee754_110B08 ieee754_110E10 ieee754_1116A0 ieee754_111A80 kernel_111BB8 kernel_111E08 kernel_112970 kernel_112B48 kernel_112CA0 kernel_1135F0 kernel_1136F8 atan copysign cos fabs floor isinf isnan matherr rint scalbn sin atanf copysignf cosf fabsf finitef floorf isnanf scalbnf sinf tanf atan2 sqrt powf sqrtf divdi3 fixunsdfdi floatdidf moddi3 muldi3 udivdi3 umoddi3 pack fpadd fpcmp` | compiler runtime for integer and double helpers; float libm is newlib with EE float operations (section 3) | P156 |
-| Not needed: boot, kernel, SIF/IOP, debug (used only beneath replaced APIs) | `crt0 rfu000 sceresetttyinit scesdc disableintc topthread scedeci2open queueinit kputchar scesifsendcmd request scefs scesifinitiopheap lf scesifresetiop dintr supplement` | not linked; `FlushCache` no-op; `sceSifCallRpc` game callers belong to the hidden groups (UNVERIFIED per caller) | P159 |
+| Not needed: boot, kernel, SIF/IOP, debug (used only beneath replaced APIs) | `crt0 rfu000 sceresetttyinit scesdc disableintc topthread scedeci2open queueinit kputchar scesifsendcmd request scefs scesifinitiopheap lf scesifresetiop dintr supplement` | not linked; `FlushCache` no-op; `sceSifCallRpc`'s only linked caller is `Ave_SifCallRpc` (src/ave.c, the TCP/IP wrapper), never entered offline (below) | P159 |
 | libgraph, libdma, libvu0 | `scegsresetgraph scegsresetpath scegssetdefdispenv scegsputdispenv scegszbufaddr scegssetdefdrawenv scegssetdefclear scegsputdrawenv scegssyncv scegssyncpath scegssetdefloadimage scegssetdefstoreimage scegsexecloadimage scegsexecstoreimage scegssyncvcallback scegssethalfoffset scegssetdefdrawenv2 scegssethalfoffset2 scegssetdefdbuffdc scegsswapdbuffdc memclr scevu0applymatrix` | `stubs_graph`, `stubs_dma`, `stubs_vu0`, `host_math`, `host_time`; bodies only where the game calls them | P154 |
 | libcdvd, libpad, libmc | `scecd scecdread scecdgeterror scecdbreak scecdreadclock send scemcinit` | `host_file`/`host_iso`, `host_pad`, `host_mcglue` | P155 |
 | flib (graphics, memory, math, asset parsing) | `flupdatesspalette flps2dmasend flmatmul33 flgethierarchynum flps2sendrenderstate flps2setmaterialdata flreleaseclayhandle flps2addmatrix flcreatetexturehandle flps2vraminit plahigetmodelnum convertmodelmeshamo plbmpsetcontextfromimage plbmpgetpixeladdressfromimage plmatinit plvertexgetsize` | host shims at the `fl*`/`pl*` API; missing today: `flPS2CreateTextureHandle`, `flPS2CreatePaletteHandle`, `plAMOGetMaterialList`, `plAMOCreateClayFromImage`, `plTIM2Set*`, `plPIC*`, `plVertexGetSize` | P154 |
@@ -1175,7 +1175,43 @@ already; it is compiled only where a group says so.
 | Game code inside library-classed TUs | `flcreatetexturefrommemory` (`main`, `CS_System_Init`, `Palette_Init`, `Texture_Init`, render begin/end), `svm` (`SurvivalDemoMain`, `dc13_*`), `here` (`HereDemoMain`), `sceusbkbsetreadmode` (`sd*N`), `ad_3591B0 ad_35B320 ad_35E570 ad_35F780 ad_363460 ad_3654C0 ad_3675B0` (`AdDemoMain`) | matched C compiled; reclassify as game code and match it (user decision 2026-11-27, D37); host bodies only until then. `flcreatetexturefrommemory` is done (P153) | P162, P163 |
 | USB keyboard | `sceusbkbinit setresult usbkbdm` | hidden: no keyboard connected | P159 |
 | Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (P89) | P159 |
-| Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; that no offline path calls it is UNVERIFIED | P159 |
+| Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; no offline path enters it (below) | P159 |
+
+### Refused calls (P159, 2026-12-07)
+
+- **Nothing hidden is linked.** The link takes `tools/game_tus.py`'s TUs; `HIDDEN` in port/tools/native_trace.py lists
+  the TUs of the four hidden or not-needed rows above, and test_native_trace.py fails if one is linked. What the linked
+  network code names in them resolves to asm-hole stubs (logged, 0, abort under `PORT_BOOT_STRICT=1`).
+- **Refused services.** The generated stubs of the modem, SIF, USB keyboard and kernel groups (`tools/gen_stubs.py`
+  `REFUSED`) print `[refused] name` at their first call, fail (-1; `modem_module_initialize` 1, a failure with a dialog
+  in `nwSetMenu_ModemRealize`, where 0 would wait for ever) and abort a strict run. `FlushCache` stays a no-op.
+- **Strict runs.** The P68 fight and every mode of the sweep but survival (P213), `PORT_BOOT_STRICT=1`, on the traced
+  build below: 0 holes, no `[refused]` line, parity accepted. The same runs enter none of 254 functions of the linked
+  kana-kanji dictionary TUs (0x34CE70-0x358390), its key input, `ave`, `dialing` and `adns` (`WATCHED`; `OFFLINE` names
+  the three functions of those TUs that do run offline and have nothing to do with the network or the dictionary:
+  `kbd_reset_ck` answers 0 unless Sys+0x46 is 5, `plClayGetPrimitiveSize`, `AutoSaveInit`).
+
+### Text formatting (P192, 2026-12-07)
+
+port/tools/native_trace.py builds a traced copy of the native slice (the generated C is patched on its way to the
+compiler; the normal build is untouched) and checks what it logged:
+
+```
+python3 port/tools/native_trace.py build <wasm>/boot_slice.wasm OUT     # then mode_sweep.sh with BIN=OUT/boot_slice PORT_NATIVE_TRACE=trace.txt
+python3 port/tools/native_trace.py check try/scratch/modes/nat_*/trace.txt
+python3 port/tools/native_trace.py formats ; python3 port/tools/native_trace.py protos <wasm>
+```
+
+- **formats** (static): 241 call sites of `sprintf`, `printf`, `GTrPrint`, `pause_pr`, `plReport` and `MMSG` in src/,
+  109 formats read from the ELF. Conversions: `% 3d % 4d %+3d %02X %02d %03d %04d %08d %10u %1c %1d %2d %3d %3s %4d %5d
+  %6d %8u %c %d %s`. No float, pointer or `long` conversion (a `long` is 64 bits on the EE, 32 here). Each format with
+  edge arguments (0, limits, long and Shift-JIS strings with 0x5C bytes), 1,199 cases, gives the same bytes and count
+  in musl and in newlib 1.9.0's own `vfprintf` (third_party/newlib, tools/newlib_fmt.c).
+- **check** (what ran): over P68 and the sweep (not survival), 29 callers, 51 formats, 100 distinct calls: the text the game got
+  equals newlib's every time. `PORT_GPU=1 PORT_NO_PACE=1` (still headless) makes the sweep several times faster.
+- **protos**: all 236 calls of a variadic function in the guest IR are varargs calls, also where an adapter sits between.
+  Through a `()` declaration with as many arguments as the callee has wasm parameters there would be no signature clash,
+  so tools/adapter_scan.py would not see it.
 
 ## 6. Order of work
 
