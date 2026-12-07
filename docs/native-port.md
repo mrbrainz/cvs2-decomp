@@ -135,6 +135,14 @@ same addresses: one block, first in the link with `-sGLOBAL_BASE` at its address
 moved), and an alias symbol for every asm-side data name the C uses. A data pointer, a packed number that looks
 like one and an index past the end of a symbol all mean what they meant on the PS2, so no table needs typing.
 
+**The module holds no disc data (P216, 2026-12-07).** The block is zeros in the wasm module and the executable. At
+start-up `port_guest_image_init` reads its initialised part, `0x37C780`-`0x3F1F00` (481,152 bytes), from `SLUS_202.46`
+in the image or disc folder (`port_elf_read`) and checks its SHA-256, then writes the words below. The player has
+checked the disc before that (P206); a harness run with a missing or changed `SLUS_202.46` stops with exit 2. Cost:
+under 2 ms of a 177 ms headless start to flip 1. What the executable still shares with the ELF is about 3 KB of
+tables and names written in our sources (newlib `two_over_pi` 792 and 264 bytes, pad and GS swizzle tables in the
+shims, short tables and strings in `src/`; runs of 24 bytes or more, for P218).
+
 Written at start-up (`port_guest_image_init`):
 
 - **Function pointers** (10,208 in the block): a host function address is a table index. A word equal to a function
@@ -485,6 +493,12 @@ mode sweep gives the table in "Every mode" below, with the load-latency rows all
 - **Frames.** The recomp PNG of a flip often shows another phase of the screen (title 457: the CRI logo fading; the
   P68 wipe at 1800) while the state is equal: capture timing, UNVERIFIED; allow-listed by pixel count (P154).
 
+**Run against run, host against host (P210, 2026-12-07).** `python3 port/tools/determinism.py record --native --out DIR`
+plays a pad script (default P68, 2,600 flips) on the native executable, headless, strict holes, from a fresh copy of
+`port/tests/cards`, and writes `trace.csv` and `manifest.json` (host, ELF, pad, card and trace hashes; `--env
+PORT_X=VALUE` for a test aid); `determinism.py compare DIR DIR ...` names the first flip and field that differ. Two
+macOS arm64 recordings are equal on all 2,600 flips (fight at 1773).
+
 **Title path (cold boot to `demo_wait00`, 701 flips).** Found and fixed on the way:
 
 | Difference | Cause | Fix |
@@ -560,6 +574,14 @@ lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the s
 - **`$v0` of void handlers** (`wasm_fix.py` `TAIL_RESULTS`): the `cmd` dispatcher reads the result of 29 void check
   handlers, which on the EE is whatever their tail call left in `$v0`; natively they return it. Without it the back
   dash never registered (PLW+0x1AD in vs).
+- **Missing returns** (P213, `wasm_fix.py` `LAST_RESULTS`): a function matched without `return` leaves its last call's
+  result in `$v0`; natively the value is undefined, and clang turned `if (em2f_sp_move() != 0)` into a trap (CPU Rolento,
+  survival flip 27865). clang `-Wreturn-type` lists 83 such functions. Two have a caller that acts on the value and now
+  return it: `em2f_sp_move` (its table's handler) and `efct_set_00280BF0` (Pull_work's effect, which `efct_set_k` links;
+  src/pls1b.c). A third comes from the bare `return;` warnings: `chg_ck_shot` on a timed-out charge (`check_reset`'s
+  result). For the rest no caller uses the value, or only passes it up to one that drops it (`ef_gr_hit_public`,
+  `pl_at_mv_x`, `CpSnd_cm_vo_Req`, `CpSnd_cw_vo_Req`, `sw_data_conv_sub`, `Replay_record_main`, `Replay_play_main`,
+  `sdVolumeSetN`).
 - **Short K&R calls** (`wasm_fix.py` `SHORT_CALLS`): `gp_fko_sub` reads `$a2` that its caller `gp_at_checker` leaves
   holding `keep` (arcade finish bonus 2000 instead of 5000), and `chg_ck_move` gets its caller's `a1`/`a2`.
 - **Parity hash**: `guest_fnv` translates heap addresses only at PLW pointer offsets, now including +0x4C4 and +0x4C8
@@ -583,6 +605,7 @@ flip except the last row, which the native run does not write):
 
 The arcade line in the strict sweep ran on the build before the short-call fix; the same build as the table, without
 strict holes, also reached no hole. Arcade, groove_edit and survival rows are the P177 build (2026-12-02).
+All ten modes ran again to their last frame with strict holes and strict parity on the P213 build (2026-12-07).
 
 **After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
 through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`

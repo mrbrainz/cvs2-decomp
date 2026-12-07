@@ -9,6 +9,8 @@
                           them): every extern after the first gets its own C name bound to the same symbol
   dropped return values       a wrapper matched as `void f() { g(); }` whose callers read g's result from $v0
                           (the bup* memory-card wrappers) returns it
+  missing returns         a function matched without `return` whose callers read $v0 returns its last call's result
+                          (LAST_RESULTS)
   static functions        a guest function that is `static` in its TU is exported: asm-side jump tables name it, and
                           it would otherwise be replaced by a hole
   dispatcher arguments    `table[i]();` inside a function with parameters relies on $a0 still holding the first one;
@@ -242,8 +244,31 @@ SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hi
                + tuple(('pet1e_%s_jmp__%s[' % (mv, n), None, p0) for mv, n, p0 in PET1E_MV)}
 
 
+# P213: functions matched without a `return` whose callers read $v0. Natively the value is undefined: clang turned the
+# caller's test into a trap (CPU Rolento). The PS2 value is the last call's, untouched to the end (object code):
+#   pl2f   em2f_sp_move -> em2f_sp_move_jmp: the handlers return s32, the table is declared void
+#   pls1b  efct_set_00280BF0 (pls1b.c.o): v0 keeps Pull_work's work; efct_set_k links the two effects with it
+#   cmd    chg_ck_shot +0x24: a timed-out charge leaves check_reset's result
+# Every other function clang's -Wreturn-type lists (83 in all) has no caller that uses the value: docs/native-port.md.
+CHG_CK_SHOT = ('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
+               '    u16 c;\n'
+               '    s32 lev;\n'
+               '    u16 var_v0;\n'
+               '    s8 temp_v0;\n'
+               '\n'
+               '    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;\n'
+               '    M2C_FIELD(arg1, s8 *, 3) = temp_v0;\n'
+               '    if ((s8) temp_v0 == 0) {\n')
+LAST_RESULTS = {'pl2f': (('extern void (*em2f_sp_move_jmp__1591[])();', 'extern s32 (*em2f_sp_move_jmp__1591[])();'),
+                         ('    em2f_sp_move_jmp__1591[', '    return em2f_sp_move_jmp__1591[')),
+                'pls1b': (('        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n}\n\nextern u8 efct_mv_tbl__77[];',
+                           '        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n    return temp_v0;\n}\n\nextern u8 efct_mv_tbl__77[];'),),
+                'cmd': ((CHG_CK_SHOT + '        check_reset(arg1);\n        return;\n',
+                         CHG_CK_SHOT + '        return check_reset(arg1);\n'),)}
+
+
 def short_calls(tu, text):
-    for old, new, *p0 in SHORT_CALLS.get(tu, ()):
+    for old, new, *p0 in SHORT_CALLS.get(tu, ()) + LAST_RESULTS.get(tu, ()):
         if new is None:   # `tbl[index](p0);`: forward the second register too
             m = re.findall(r'%s[^;]*\]\(%s\);' % (re.escape(old), p0[0]), text)
             if len(m) != 1:

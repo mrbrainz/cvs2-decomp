@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Tests for port/tools/guest_image.py; synthetic words and symbols, no disc data."""
+import hashlib
 import os
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,15 +69,34 @@ class PointerWords(unittest.TestCase):
 
 class Output(unittest.TestCase):
     def test_aliases(self):
-        text = guest_image.assembly('/x.bin', SYMBOLS, {'record'}, 64, LO)
-        self.assertIn('\t.incbin\t"/x.bin"', text)
+        text = guest_image.assembly(SYMBOLS, {'record'}, 64, LO)
+        self.assertIn('port_guest_image:\n\t.skip\t64\n', text)   # P216: no bytes of the block
         self.assertIn('\t.set\trecord, port_guest_image+8\n\t.size\trecord, 12', text)
 
     def test_fixups_declare_and_write(self):
-        text = guest_image.fixups({LO: 'f'}, {LO + 4: 'moved'}, ['a: b'], LO)
-        for part in ('extern void f();', 'extern unsigned char moved[];', '{0x400000, f},', '{0x400004, moved},',
+        text = guest_image.fixups({LO: 'f'}, {LO + 4: 'moved'}, ['a: b'], LO, size=48, sha256='ab12')
+        for part in ('port_guest_image_load(port_guest_image, 0x400000u, 48u, "ab12");', 'extern void f();', 'extern unsigned char moved[];', '{0x400000, f},', '{0x400004, moved},',
                      'port_data_unresolved[] = {"a: b", 0};'):
             self.assertIn(part, text)
+
+    def test_generate_writes_no_block_bytes(self):
+        data = bytes(range(1, 49))
+        header = bytearray(0x54)
+        struct.pack_into('<I', header, 0x1C, 0x34)
+        struct.pack_into('<H', header, 0x2C, 1)
+        struct.pack_into('<6I', header, 0x34, 1, 0x54, guest_image.LO - 16, 0, 64, guest_image.HI - guest_image.LO + 16)
+        with tempfile.TemporaryDirectory() as out:
+            elf, names = os.path.join(out, 'in.elf'), os.path.join(out, 'names.txt')
+            with open(elf, 'wb') as f:
+                f.write(header + bytes(16) + data)
+            with open(names, 'w') as f:
+                f.write('table = 0x%X; // type:data size:0x10\n' % guest_image.LO)
+            guest_image.generate(elf, names, set(), ['table'], [], [], out)
+            self.assertEqual(sorted(os.listdir(out)), ['guest_fixups.c', 'guest_image.s', 'in.elf', 'names.txt'])
+            with open(os.path.join(out, 'guest_image.s')) as f:
+                self.assertIn('\t.skip\t%d\n' % (guest_image.HI - guest_image.LO), f.read())
+            with open(os.path.join(out, 'guest_fixups.c')) as f:
+                self.assertIn('48u, "%s"' % hashlib.sha256(data).hexdigest(), f.read())
 
     def test_relocation_words_only(self):
         rel = words(LO, (5 << 8) | 2, LO + 4, (5 << 8) | 4)
