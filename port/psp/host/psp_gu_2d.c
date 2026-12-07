@@ -1,8 +1,11 @@
 /* PSP sceGu 2D backend (clang o32, P18). */
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "psp_gu_2d.h"
 #include "psp_gu_2d_eabi.h"
+#include "psp_gu_3d_eabi.h"
 #include "psp_gu_shim.h"
 #include "psp_tex_ge.h"
 
@@ -206,6 +209,8 @@ static void apply_tex_hw(void)
     ti.tbp    = G.tex_ptr;
     gu_teximage(&ti);
     psp_gu_tex_func(GU_TFX_MODULATE, GU_TCC_RGBA);
+    psp_gu_tex_map_mode(GU_TEXTURE_COORDS, 0, 0);
+    psp_gu_tex_proj_map_mode(GU_UV);
     psp_gu_tex_filter(G.linear ? GU_LINEAR : GU_NEAREST, G.linear ? GU_LINEAR : GU_NEAREST);
     psp_gu_tex_wrap(G.clamp_u ? GU_CLAMP : GU_REPEAT, G.clamp_v ? GU_CLAMP : GU_REPEAT);
     psp_gu_tex_flush();
@@ -617,6 +622,16 @@ void psp_gu_2d_invalidate_hw_state(void)
 {
     G.hw_blend_valid = 0;
     G.hw_tex_valid   = 0;
+}
+
+void psp_gu_2d_sync_midframe(void)
+{
+    if (!G.inited || !G.list_open) return;
+    psp_gu_2d_flush();
+    psp_gu_finish();
+    psp_gu_sync(0, 0);
+    G.list_open = 0;
+    list_open();
 }
 
 void psp_gu_2d_flush(void)

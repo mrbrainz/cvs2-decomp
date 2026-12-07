@@ -142,6 +142,7 @@ void psp_gu_2d_draw_ss_tile(const PspGu2dSsTile *tile);
 
 /* Flush any batched vertices immediately */
 void psp_gu_2d_flush(void);
+void psp_gu_2d_sync_midframe(void);
 void psp_gu_2d_invalidate_hw_state(void);
 
 /* Telemetry */
