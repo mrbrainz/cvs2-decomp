@@ -54,7 +54,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus/night swarm 2 2026-12-08 | claimed |
-| Port | Disc, files and plugins | docs/plugins.md, host_iso/host_disc_check/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | – | free |
+| Port | Disc, files and plugins | docs/plugins.md, host_iso/host_disc_check/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | opus/P180 2026-12-08 | claimed |
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | opus/P180 2026-12-08 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | opus/night swarm 2 2026-12-08 | claimed |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
