@@ -7,8 +7,8 @@
 #define COBJMACROS
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <d3d11.h>   /* before d3d10.h: the Windows SDK rejects the other order */
 #include <d3d10.h>   /* ID3D10Multithread */
-#include <d3d11.h>
 #include <dxgi1_2.h>
 #include <SDL3/SDL.h>
 #include <stdio.h>
