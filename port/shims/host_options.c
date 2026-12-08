@@ -197,27 +197,29 @@ void memorycard_option_move(void) {
  * leaving the screen stores them in game.ini. ---- */
 __attribute__((import_module("env"), import_name("port_hal_host_video"))) int port_hal_host_video(int op, int value);
 enum { VIDEO_GET, VIDEO_SET, VIDEO_STORE };
-/* value: scale (1-5, 6 = FIT) | 2D filter << 8 | 3D filter << 16 (PORT_TF_*); GET adds FIT's scale here << 24 */
+/* value: scale (1-5, 6 = FIT) | widescreen (P145) << 7 | 2D filter << 8 | 3D filter << 16 (PORT_TF_*); GET adds FIT's scale here << 24 */
 #define VIDEO(sc, f2, f3) ((sc) | (f2) << 8 | (f3) << 16)
 #define VIDEO_NORMAL VIDEO(1, 0, 0)
 #define VIDEO_CRISP VIDEO(6, 1, 2)
-enum { V_PRESET, V_SCALE, V_2D, V_3D, V_EXIT, V_ROWS };
-static int video, video_fit, video_row;
+#define VIDEO_WIDE 0x80
+enum { V_PRESET, V_SCALE, V_2D, V_3D, V_WIDE, V_EXIT, V_ROWS };
+static int video, video_wide, video_fit, video_row;   /* video: without VIDEO_WIDE */
 
 static void video_change(int row, int d) {
     int sc = video & 0xFF, f2 = video >> 8 & 0xFF, f3 = video >> 16 & 0xFF;
-    if (row == V_PRESET) video = video == VIDEO_NORMAL ? VIDEO_CRISP : VIDEO_NORMAL;
+    if (row == V_WIDE) video_wide ^= VIDEO_WIDE;
+    else if (row == V_PRESET) video = video == VIDEO_NORMAL ? VIDEO_CRISP : VIDEO_NORMAL;
     else {
         if (row == V_SCALE) sc = (sc - 1 + d + 6) % 6 + 1;
         if (row == V_2D) f2 = (f2 + d + 5) % 5;
         if (row == V_3D) f3 = (f3 + d + 5) % 5;
         video = VIDEO(sc, f2, f3);
     }
-    port_hal_host_video(VIDEO_SET, video);
+    port_hal_host_video(VIDEO_SET, video | video_wide);
 }
 
 static void video_draw(void) {
-    static const char *const name[V_ROWS] = { "PICTURE", "RENDER SCALE", "SPRITES", "3D STAGES", "EXIT" };
+    static const char *const name[V_ROWS] = { "PICTURE", "RENDER SCALE", "SPRITES", "3D STAGES", "WIDESCREEN", "EXIT" };
     static const char *const filter[5] = { "NATIVE", "NEAREST", "BILINEAR", "SCALE2X", "SCALE4X" };
     char buf[V_ROWS][32];
     int i;
@@ -228,8 +230,9 @@ static void video_draw(void) {
     else snprintf(buf[V_SCALE], sizeof buf[0], "%dX", video & 0xFF);
     strcpy(buf[V_2D], filter[video >> 8 & 0xFF]);
     strcpy(buf[V_3D], filter[video >> 16 & 0xFF]);
+    strcpy(buf[V_WIDE], video_wide ? "16:9" : "OFF");
     for (i = 0; i < V_ROWS; i++) {
-        int y = 190 + i * 32, col = i == video_row ? 4 : 0;
+        int y = 184 + i * 28, col = i == video_row ? 4 : 0;
         if (i == V_EXIT) { text_c(name[i], y, col); break; }
         gfDisp_yu(140, col, (float)y, (void *)name[i]);
         gfDisp_yu(360, col, (float)y, buf[i]);
@@ -247,7 +250,8 @@ static void video_option_move(void) {
         load(7);
         video = port_hal_host_video(VIDEO_GET, 0);
         video_fit = video >> 24;
-        video &= 0xFFFFFF;
+        video_wide = video & VIDEO_WIDE;
+        video &= 0xFFFF3F;
         video_row = 0;
         break;
     case 1:
@@ -282,7 +286,7 @@ static void video_option_move(void) {
         }
         break;
     case 7:
-        port_hal_host_video(VIDEO_STORE, video);
+        port_hal_host_video(VIDEO_STORE, video | video_wide);
         SYS8(6) = 8;
         SYS16(8) = 21;
         screen_fade_set(-1, 20, 1);
@@ -369,7 +373,10 @@ void op_model_008(void *wk) {
 static unsigned rgb_of(const float *c) {
     return (unsigned)(c[0] * 255) << 16 | (unsigned)(c[1] * 255) << 8 | (unsigned)(c[2] * 255);
 }
-void draw_work_model_sub(void *wk, int kind) {
+void port_wide_work(void *wk, int kind, void (*draw)(void *, int));   /* host_wide.c */
+static void work_model(void *wk, int kind);
+void draw_work_model_sub(void *wk, int kind) { port_wide_work(wk, kind, work_model); }
+static void work_model(void *wk, int kind) {
     const unsigned char *w = (const unsigned char *)wk;
     int entry = w[0x22];
     float y;

@@ -96,7 +96,15 @@ int flFlip(int mode);
 int flInitialize(void);
 void flPS2SetDispalyXY(int x, int y);
 
-/* host frame buffer: flWidth x flHeight RGBA8888 (R in the low byte), presented by flFlip */
+/* P145 16:9 (host_wide.c, desktop module with the GPU path only): the frame is port_wide pixels wider than flWidth on each
+   side. Elsewhere constant 0. */
+#if defined(__wasm__)
+extern int port_wide;
+void port_wide_begin_frame(void);                   /* after the host's begin_frame: takes over its width */
+#else
+enum { port_wide };
+#endif
+/* host frame buffer: flWidth (+ 2 port_wide) x flHeight RGBA8888 (R in the low byte), presented by flFlip */
 uint32_t *port_framebuffer(void);
 void port_display_offset(int *x, int *y);
 void port_gfx_set_headless(int on);   /* no window (tests / PORT_HEADLESS=1) */

@@ -1049,7 +1049,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         if (SDL_WaitAndAcquireGPUSwapchainTexture(cmd, win, &sw, &sw_w, &sw_h) && sw) {
             SDL_GPUBlitInfo bi = {0};
             int r[4];
-            port_gfx_fit_rect((int)sw_w, (int)sw_h, vw, vh, vo_aspect43, vo_integer, r);   /* P205: in 448-line units */
+            port_gfx_fit_rect((int)sw_w, (int)sw_h, vw, vh, vo_aspect43 && vw > 640 ? 2 : vo_aspect43, vo_integer, r);   /* P205: in 448-line units */
             bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
             bi.destination.texture = sw; bi.destination.x = (Uint32)r[0]; bi.destination.y = (Uint32)r[1];
             bi.destination.w = (Uint32)r[2]; bi.destination.h = (Uint32)r[3];
@@ -1207,15 +1207,31 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     if (!dev || cmd || n < 1 || n > 5) return 0;
     if (tfilter[0] != filter_2d || tfilter[1] != filter_3d) for (int i = 1; i < MAX_TEX; i++) drop_pk(i);   /* P198: made for the old filter */
     tfilter[0] = filter_2d; tfilter[1] = filter_3d;
-    if (tw_ == vw * n && th_ == vh * n) return 1;
+    return port_hal_sdl3_set_width(vw, n);
+}
+/* P145: the same for the virtual width; a frame of another width starts black. The window follows when it had the old
+ * frame's shape. */
+int port_hal_sdl3_set_width(int w, int n) {
+    const int old = vw;
+    if (!dev || cmd || n < 1 || n > 5) return 0;
+    if (w == vw && tw_ == vw * n && th_ == vh * n) return 1;
     SDL_GPUTextureCreateInfo tci = {0};
     SDL_GPUTexture *nrt, *nrtc, *nd;
     tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
     tci.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci.layer_count_or_depth = 1; tci.num_levels = 1;
-    tci.width = (Uint32)vw; tci.height = (Uint32)vh;
+    tci.width = (Uint32)w; tci.height = (Uint32)vh;
+    if (w != old) {
+        SDL_GPUTransferBufferCreateInfo dn = { SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (Uint32)(w * vh * 4), 0 };
+        SDL_GPUTransferBuffer *nb = SDL_CreateGPUTransferBuffer(dev, &dn);
+        SDL_GPUTexture *nt = nb ? SDL_CreateGPUTexture(dev, &tci) : NULL;
+        if (!nt) { if (nb) SDL_ReleaseGPUTransferBuffer(dev, nb); return 0; }
+        SDL_ReleaseGPUTransferBuffer(dev, rdback);
+        if (rbt) SDL_ReleaseGPUTexture(dev, rbt);
+        rdback = nb; rbt = nt;
+    }
     if (!rbt && !(rbt = SDL_CreateGPUTexture(dev, &tci))) return 0;
-    tci.width = (Uint32)(vw * n); tci.height = (Uint32)(vh * n);
+    tci.width = (Uint32)(w * n); tci.height = (Uint32)(vh * n);
     nrt = SDL_CreateGPUTexture(dev, &tci);
     tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     nrtc = SDL_CreateGPUTexture(dev, &tci);
@@ -1223,13 +1239,18 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     nd = SDL_CreateGPUTexture(dev, &tci);
     if (!nrt || !nrtc || !nd) {   /* keep the old target */
         fprintf(stderr, "[video] render scale %dx: %s\n", n, SDL_GetError());
+        if (w != old) { SDL_ReleaseGPUTexture(dev, rbt); rbt = NULL; }
         if (nrt) SDL_ReleaseGPUTexture(dev, nrt);
         if (nrtc) SDL_ReleaseGPUTexture(dev, nrtc);
         if (nd) SDL_ReleaseGPUTexture(dev, nd);
         return 0;
     }
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
-    if (s_depth_valid) {
+    if (w != old) {
+        SDL_GPUColorTargetInfo ct = {0};
+        ct.texture = nrt; ct.clear_color.a = 1.0f; ct.load_op = SDL_GPU_LOADOP_CLEAR; ct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_EndGPURenderPass(SDL_BeginGPURenderPass(c, &ct, 1, NULL));
+    } else if (s_depth_valid) {
         SDL_GPUBlitInfo bi = {0};
         bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
         bi.destination.texture = nrt; bi.destination.w = (Uint32)(vw * n); bi.destination.h = (Uint32)(vh * n);
@@ -1240,7 +1261,13 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, rtc); SDL_ReleaseGPUTexture(dev, depth);
     rt = nrt; rtc = nrtc; depth = nd;
     s_depth_valid = false;
+    vw = w;
     tw_ = vw * n; th_ = vh * n;
+    if (w != old && win && !vo_fs) {
+        int ww, wh;
+        if (SDL_GetWindowSize(win, &ww, &wh) && abs(ww * 3 * 640 - wh * 4 * old) < 8 * 640)
+            SDL_SetWindowSize(win, (wh * 4 * w + 960) / (3 * 640), wh);
+    }
     scale = scale_y = (float)n;
     rb_virtual = n > 1;
     { const char *e = getenv("CVS2_GS_EXACT"); fast_math = n > 1 && !(e && *e == '1'); }
