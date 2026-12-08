@@ -1201,7 +1201,7 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 (`flPS2SetDispalyXY` is only read by the old SDL2 path).
 
 - **Screen.** PICTURE (NORMAL, 4K CRISP, or CUSTOM when the rest matches neither), RENDER SCALE (1X-5X, FIT), SPRITES and
-  3D STAGES (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), EXIT. LEFT/RIGHT change a value; cancel or EXIT leaves.
+  3D STAGES (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), WIDESCREEN (OFF, 16:9; P145, below), EXIT. LEFT/RIGHT change a value; cancel or EXIT leaves.
 - **Applied at once.** The host (wasm_host_hal.c `nh_hal_video`, import `port_hal_host_video`) applies a change before the
   next frame: `port_hal_sdl3_set_video` remakes the colour, copy and depth targets and carries the picture over. The log
   names scale, filters and their source. Readback (headless frames) stays 640x448; `PORT_HAL_SHOTS=frame,...` writes the
@@ -1213,6 +1213,46 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 - **Texture packs** (P198) show above 1x only (docs/plugins.md "Texture packs").
 - **Checks.** `make -C port videotest` (4X, 4K CRISP, NORMAL: live, saved, next start; NORMAL equals the vanilla frame; a
   render plugin is refused), `launchertest`.
+
+### Widescreen (P145, 2026-12-08)
+
+A true 16:9 picture: Options, VIDEO, WIDESCREEN or `widescreen=on` in game.ini; off by default. Desktop program with the GPU
+path only: the CPU raster and the PSP stay 4:3 (`port_wide` is the constant 0 outside the wasm module).
+
+- **Frame.** 854x448: 107 columns more on each side of the game's 640, same pixel shape (854/640 x 4/3 = 1.779). The game
+  keeps its screen coordinates and projections; port/shims/host_wide.c adds the offset when a vertex goes to the HAL and
+  opens the scissor. Clip space (`flPS2CLIPPROJ`) and the effect cull (`cpExecuteClay`, x -200 to 840) reach past the new
+  edges. `port_hal_sdl3_set_width` remakes the targets live; a window of the old frame's shape follows.
+- **Game state is untouched.** Only drawing functions are replaced: camera (`camera_move` 0x145DB0: x = 1.625 x scroll),
+  scroll limits (`ScrollInit` 0x2C0D00: x +-0xC0, y 0 to 0x20) and fighters' walls (`pl_range_ck` 0x274A10: scroll +-0xA0)
+  are the game's, so fighters still turn at the 4:3 edges. The P68 state trace is the same with the option on and off.
+- **Fight HUD.** Drawn on the gauge grid (`draw_game`, src/draw_1788B0.c): each work moves to the frame edge on its side; the
+  timer and round calls stay in the middle. Names go with their bars (`FontPut` from `draw_playe_name`).
+- **Fades, super flash.** A flat `flps0D00` quad over 0 to 640 covers the frame.
+- **Diamond wipe and menu backdrop.** Enlarged evenly by 854/640 (wipe: chain 9, src/screen.c, about the centre; backdrop:
+  permanent model set `model_work`+0x60 ids 0-6, about the bottom edge). Menus and text are centred at their own size; the
+  mode select's and character select's bars and panels run out to the frame edge. Logo and system message screens are black at the sides.
+- **Story scenes.** Arcade scenes built for 640 columns (dm20, the stage behind panels, and dm21 to dm25) stay 4:3 with black
+  sides; the TV noise before the ranking does too. Opening, champion scene, staff roll and ranking fill the frame.
+- **Stages** (`stage_type`). Where a stage's art ends inside the frame, the same art stretched to 854/640 of its width is
+  drawn first and the Z buffer cleared (`stage_under`). The 4:3 picture is always covered, so the stretched one covers the
+  frame. Widest strip filled this way, of 107 columns, measured with `PORT_BOOT_SCROLL` over the whole scroll range:
+
+| Stage | Left | Right | What shows |
+|---|---|---|---|
+| st00, st01, st0a, training | 0 | 0 | own art everywhere |
+| st02 desert | 79 | 78 | sky both sides; at the right end the dunes' mirror image, over torn mesh |
+| st03 windmills | 76 | 61 | clouds left, ground at the right end |
+| st04 London | 58 | 78 | fog, street front at the right end |
+| st05 ice | 97 | 74 | ice wall at the left end, sky and a second iceberg right |
+| st06 rooftop | 99 | 78 | building at each end, sky in the top corners |
+| st07 arena | 87 | 67 | sky, at most 32 lines in the top corners |
+| st08 castle roof | 71 | 71 | sky and town |
+| st09 burning city | 85 | 79 | dark buildings, sky |
+
+The fill is the stage's own art, not new art: its joint shows at the ends of the scroll on st04, st05 and st08 (and faintly
+in st08's sky elsewhere). Test aid: `PORT_BOOT_SCROLL=frame:ff00ff` steps the fight camera through its range and draws the
+stage alone over that colour. `make -C port videotest` covers the option (live, saved, next start, off again).
 
 ### Native picture acceptance (P154, 2026-12-06)
 
