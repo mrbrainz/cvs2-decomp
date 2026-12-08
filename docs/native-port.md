@@ -1191,7 +1191,7 @@ message, `PORT_HIDPI=0` in the environment wins over `--hidpi on`, and `--scale 
 `make -C port bootslice-native` built (it does not rebuild it) and prints that the bundle contains code derived from
 the user's disc, so it is never published, uploaded or committed. The bundle has these parts:
 - `Contents/MacOS/cvs2-launcher` is the launcher, a Tauri app in port/launcher. Its build output goes to
-  build/launcher. `icons/` is generated from icon.svg, our own art.
+  build/launcher. `icons/` is generated from docs/images/app-icon.png (the user's art, 2026-12-08).
 - `Contents/MacOS/cvs2-game` is the native game. It is relinked to `Contents/Frameworks/libSDL3.0.dylib`, a copy
   of Homebrew's library. The build checks that SDL3 needs only system libraries.
 - `Contents/Resources/NOT-FOR-DISTRIBUTION.txt` is a notice saying the bundle must not be shared.

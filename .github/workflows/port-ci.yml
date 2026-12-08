@@ -147,7 +147,7 @@ jobs:
           chmod +x /tmp/rustup-init
           /tmp/rustup-init -y --profile minimal
           export PATH="$HOME/.cargo/bin:$PATH"
-          (cd port/launcher && npx -y @tauri-apps/cli@2 icon icon.svg >/dev/null)
+          (cd port/launcher && npx -y @tauri-apps/cli@2 icon ../../docs/images/app-icon.png >/dev/null)
           port/tools/sdl3_linux.sh ci/sdl
           export LD_LIBRARY_PATH="$PWD/ci/sdl/sdl3/lib"
           GAME_BIN="$PWD/ci/gcc/boot_slice" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
@@ -205,7 +205,7 @@ jobs:
           test $rc = 2 && grep 'No disc found' ci/out.txt
       - name: Launcher tests and package
         run: |
-          (cd port/launcher && npx -y @tauri-apps/cli@2 icon icon.svg >/dev/null)
+          (cd port/launcher && npx -y @tauri-apps/cli@2 icon ../../docs/images/app-icon.png >/dev/null)
           GAME_BIN="$PWD/ci/win/boot_slice.exe" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
           P="$PWD/ci/app/CvS2-windows-x86_64"
           (cd port/launcher && CVS2_GAME_BIN="$(cygpath -m "$P/cvs2-game.exe")" cargo test --locked)
