@@ -53,23 +53,50 @@ class Source(unittest.TestCase):
                 wb.split(bad)
 
 
+class Drafts(unittest.TestCase):
+    """Draft text cannot make the compiler, mwccgap or the assembler read another file."""
+    def test_refused(self):
+        for bad in ('#include "/etc/passwd"', '#include "../../x.h"', '#include <stdio.h>', '# include "a.txt"', '#/**/include "/a.h"',
+                    '#inc\\\nlude "/a.h"', '??=include "/a.h"', '%:include "/a.h"', '#include "Z:\\\\x.h"', '#define H "/a.h"\n#include H',
+                    '#include_next "/a.h"', 'char *s = "/*";\n#include "/a.h"\nchar *e = "*/";', 'int x;\r#include "/a.h"',
+                    'INCLUDE_ASM("../../../etc", passwd);', 'INCLUDE_RODATA("asm", x);', 'asm(".incbin \\"/etc/passwd\\"");', '  .include "x"', 'a\0b'):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                wb.check_draft(bad)
+            with self.subTest(bad), mock.patch.object(wb.subprocess, 'run', side_effect=AssertionError('started a process')), self.assertRaises(ValueError):
+                wb.compile_diff(dict(target='alpha/one', text=bad))
+
+    def test_accepted(self):
+        wb.check_draft('#include "common.h"\n#include "m2c.h" /* macros */\n#define A 1\nvoid f(S *p) { p->include = s.inc; }\n')
+
+    def test_background_actions_check_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'x.c'
+            f.write_text('#include "/etc/passwd"\n')
+            a = SimpleNamespace(target='alpha/one', draft=str(f), work=d + '/w', time=1, j=1, row_owner=None)
+            for op in (wb.permute, wb.promote):
+                with mock.patch.object(wb.subprocess, 'Popen', side_effect=AssertionError('started a process')), self.assertRaisesRegex(ValueError, 'project headers'):
+                    op(a)
+
+
 class Promote(unittest.TestCase):
     """The draft only ever goes to match_queue_integrate, and only its own target is integrated."""
     def promote(self, staged, target='alpha/one', src='INCLUDE_ASM("asm/nonmatchings/alpha", one);\n'):
         import match_queue_integrate as mqi
         with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
+            root, draft = Path(d), Path(d) / 'd.c'
+            draft.write_text('void one(void) {\n}\n')
             (root / 'src').mkdir()
             (root / 'src/alpha.c').write_text(src)
             with mock.patch.object(mqi, 'stage_targets', return_value=dict(dict(staged=[], near_misses=[], compile_failures=[], gate_rejected=[]), **staged)) as stage, \
                     mock.patch.object(mqi, 'integrate_queue', return_value=dict(integrated=[target], commit='c', failed={})) as go:
-                out = wb.promote(SimpleNamespace(target=target, draft='d.c', row_owner='me'), root)
+                out = wb.promote(SimpleNamespace(target=target, draft=str(draft), row_owner='me'), root)
+            self.draft = str(draft)
             return out, stage, go
 
     def test_only_this_target(self):
         out, stage, go = self.promote(dict(staged=['alpha/one']))
         self.assertEqual(out['integrated'], ['alpha/one'])
-        self.assertEqual(stage.call_args.args, (['alpha/one=d.c'],))
+        self.assertEqual(stage.call_args.args, (['alpha/one=' + self.draft],))
         self.assertNotIn('flush', stage.call_args.kwargs)
         go.assert_called_once_with(['alpha/one'], row_owner='me')
 

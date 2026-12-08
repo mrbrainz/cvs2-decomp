@@ -75,6 +75,24 @@ def definition_span(source, fn):
     return None
 
 
+def check_draft(text):
+    """A draft may only read the project's own headers: anything that makes the preprocessor, mwccgap or the assembler
+    open another file is refused before a compiler sees it."""
+    if '\0' in text:
+        raise ValueError('The draft is not text.')
+    for a, b in (('??=', '#'), ('??/', '\\'), ('%:', '#')):  # trigraphs, digraph
+        text = text.replace(a, b)
+    text = re.sub(r'\\[ \t]*\r?\n', '', text).replace('\r', '\n')
+    bare = re.sub(r'/\*[\s\S]*?\*/', ' ', text)
+    for version in (text, bare):  # both: a comment marker inside a string hides nothing
+        for m in re.finditer(r'#\s*(?:include\w*|import|embed)\b([^\n]*)', version):
+            name = re.match(r'\s*"([\w./-]+\.h)"\s*(?:$|/[/*])', m[1])
+            if not name or name[1].startswith('/') or '..' in name[1]:
+                raise ValueError('A draft can include only project headers, as #include "name.h".')
+        if re.search(r'INCLUDE_(?:ASM|RODATA)|\.\s*inc(?:bin|lude)\b', version):
+            raise ValueError('A draft cannot pull in assembly or binary files.')
+
+
 def include_asm(source, fn):
     return re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
 
@@ -328,6 +346,7 @@ def compile_diff(req, root=ROOT):
     text = req.get('text')
     if not isinstance(text, str) or not text.strip():
         raise ValueError('The draft is empty.')
+    check_draft(text)
     source = head_source(tu, root)
     path, origin = target_asm(tu, fn, source, root)
     with tempfile.TemporaryDirectory(prefix='workbench-') as folder:
@@ -423,6 +442,7 @@ def refs(req, root=ROOT, limit=6):
 
 def permute(a, root=ROOT):
     tu, fn = split(a.target)
+    check_draft(Path(a.draft).read_text())
     child = subprocess.Popen([sys.executable, 'tools/permute.py', fn, '--draft', a.draft, '--time', str(a.time), '-j', str(a.j),
                         '--work-dir', a.work, '--extra=--stop-on-zero'], cwd=root, stdin=subprocess.DEVNULL)
     stopped = False
@@ -447,6 +467,7 @@ def permute(a, root=ROOT):
 def promote(a, root=ROOT):
     """One draft through the normal integration: nothing here writes src/ itself."""
     tu, fn = split(a.target)
+    check_draft(Path(a.draft).read_text())
     from library import is_library
     import match_queue_integrate as mqi
     if is_library(tu, fn):
