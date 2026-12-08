@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 import hd_catalogue as hc
+import hd_scroll as hs
 import tex
 from test_assets import opaque_palette, synthetic_set, tim2
 
@@ -126,6 +127,59 @@ class Tiles(unittest.TestCase):
         with mock.patch.object(hc.tex, "try_melt", return_value=arc):
             hc.add_tiles([hit], [(497, 498)], read)
         self.assertEqual(hit["tile"], "u")
+
+
+def with_tree(model, flags, nodes, roots):
+    """model_file with render flags at +0x20 and an AHI: nodes = [(child, sibling, mesh)], roots = node per tree."""
+    block = lambda kind, body: struct.pack("<3I", kind, 1, 12 + len(body)) + body
+    ahi = block(0, struct.pack(f"<{len(roots)}I", *roots))
+    ahi = bytearray(ahi); struct.pack_into("<I", ahi, 4, len(roots))
+    for i, (child, sib, mesh) in enumerate(nodes):
+        body = bytearray(0x48)
+        struct.pack_into("<HHiii", body, 0, i, 0, -1, child, sib); struct.pack_into("<H", body, 0x40, mesh)
+        ahi += block(0x40000002, bytes(body))
+    amo = model[16:]
+    head = struct.pack("<4I", 0x40, 0x40 + len(amo), 0x20, len(flags)) + bytes(16) + struct.pack(f"<{len(flags)}I", *flags)
+    return head.ljust(0x40, b"\0") + amo + struct.pack("<3I", 0xC0000000, 1 + len(nodes), 0) + bytes(ahi)
+
+
+class Scroll(unittest.TestCase):
+    MODEL = model_file([(0, 0), (1, 0), (0, 1), (1, 1)], 0, [0])
+    ARC = struct.pack("<hhIII", 64, 64, 0x10001, 0x20, 0) + struct.pack("<hhIII", -1, -1, 0, 0, 0)
+
+    def scroll(self, flags, site_ids, key="tex/afs02_498_20_0"):
+        d = with_tree(self.MODEL, [flags], [(-1, -1, 0)], [0])
+        pair = {hc.STG_BIN_ENG + 4 * 3: 497, hc.STG_BIN_ENG + 4 * 3 + 2: 498}
+        items = [{"key": key}, {"key": "tex/afs02_498_99_0"}]
+        hc.add_scroll(items, [("fn", 0x123ABC, ("st3",), [site_ids])], pair.get, {497: d, 498: self.ARC}.get)
+        return [t.get("scroll") for t in items]
+
+    def test_marks_the_drawn_picture_with_the_store_address(self):
+        self.assertEqual(self.scroll(2, {0}), [["fn 0x123ABC"], None])
+        self.assertEqual(self.scroll(1, {0}), [None, None])   # render flag bit 1 clear: no ST shift
+
+    def test_a_site_that_names_nothing_fails_the_build(self):
+        with self.assertRaises(ValueError):
+            self.scroll(2, {1})                               # no such tree
+        with mock.patch.object(hc.tex, "try_melt", return_value=self.ARC), self.assertRaises(ValueError):
+            self.scroll(2, {0}, "tex/afs02_498_77_0")         # record without a catalogue picture
+
+    def test_tree_walk_takes_the_child_then_never_climbs_back(self):
+        nodes = [(1, 3, 0xFFFF), (-1, 2, 5), (-1, -1, 6), (-1, -1, 7)]
+        self.assertEqual(hs.tree_meshes(with_tree(self.MODEL, [2], nodes, [0, 3]), 0), [5, 6])
+        self.assertEqual(hs.tree_meshes(with_tree(self.MODEL, [2], nodes, [0, 3]), 1), [7])
+
+    def test_rows_filter_by_handler_and_follow_the_pointer(self):
+        mem = struct.pack("<I", 0x1008) + bytes(4) + bytes((7, 1, 8, 2, 9, 1))
+        read = lambda a, n: mem[a - 0x1000:a - 0x1000 + n]
+        rows = hs.Rows(0x1000, 3, "2B", lambda r: r[1] == 1, deref=True)
+        self.assertEqual(hs.site_models(("fn", 0, (), [rows, {3}]), read), {3, 7, 9})
+
+    def test_every_site_has_its_own_address_and_a_place(self):
+        stores = [s[1] for s in hs.SITES]
+        self.assertEqual(len(stores), len(set(stores)))
+        self.assertTrue(all(0x100000 <= a < 0x370000 and a % 4 == 0 for a in stores))
+        self.assertTrue(all(s[2] and s[3] and not set(s[2]) & set(hc.LOAD_IDS_DEAD) for s in hs.SITES))
 
 
 class SpriteSets(unittest.TestCase):
