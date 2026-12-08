@@ -178,6 +178,9 @@ CPU raster never uses a pack.
 `tools/hd_test_pack.py --out DIR --sets 349,397 --classes stage,hud_font,effect [--drop-every N]` builds a test
 pack from the disc (Scale2x twice on the indices, indexed PNGs) for checking substitution without AI art.
 
+`tools/hd_build_pack.py RECIPE.toml --iso IMAGE` builds a pack (content `recipe-built`) on the player's computer from a
+recipe pack, a text file without pixels (P125, docs/hd-pipeline.md "Recipe packs").
+
 At most one texture pack is active: the first enabled by id that loads; others are logged as not used. For a pack in a
 dev folder, set `CVS2_PLUGIN_DIR` to the folder that holds it.
 
