@@ -130,6 +130,19 @@ void psp_gu_present_vblank(void)
     if (!present_pending && present_fb) present_set(PSP_DISPLAY_SETBUF_IMMEDIATE);
 }
 
+/* 1 = the vblank after `last` went by less than PRESENT_LATE lines ago: the
+ * frame is shown at once (the top lines may tear) and the caller starts the
+ * next one without a wait, so one slow frame is caught up instead of costing
+ * a whole vblank. */
+#define PRESENT_LATE 100   /* of 286, about 6 ms */
+int psp_gu_present_late(unsigned last)
+{
+    if (sceDisplayGetVcount() != last + 1u || sceDisplayGetCurrentHcount() >= PRESENT_LATE) return 0;
+    present_vc = last;
+    psp_gu_present_vblank();
+    return 1;
+}
+
 void *psp_gu_swap_buffers(void) { return sceGuSwapBuffers(); }
 int psp_gu_display(int state) { return sceGuDisplay(state); }
 

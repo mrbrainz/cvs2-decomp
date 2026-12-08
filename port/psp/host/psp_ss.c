@@ -18,6 +18,7 @@ void *flPS2GetSystemBuffAdrs(int h);
 int check_cache(unsigned char *table, int n, int key);
 unsigned char *port_ss_melt(const unsigned char *ch, int bytes);   /* host_ss.c */
 void psp_dcache_writeback_range(const void *p, unsigned n);
+void psp_gu_present_wait(void);
 void psp_gpu_bridge_ss_state(void);
 
 /* Sub-tile place in a slot: 4x4 Morton order (host_ss.c tst). */
@@ -97,6 +98,7 @@ static __attribute__((noinline)) int melt(const unsigned char *ch, unsigned ti, 
     PLContext l;
     int t, row;
     if (!src) return 0;
+    psp_gu_present_wait();   /* the GE may still read it */
     flLockTexture(0, ti, &l, 0);   /* the other path keys its copies on this */
     for (t = 0; t < tiles; t++) {
         unsigned char *d = dst + ts * my[t] * 64 + ts * mx[t] / 2;
