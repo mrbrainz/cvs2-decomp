@@ -214,3 +214,9 @@ jobs:
           sleep 15
           kill -0 $pid
           kill $pid
+      - uses: actions/upload-artifact@v4   # the package that was just tested, to try on a Windows machine
+        with:
+          name: CvS2-windows-x86_64
+          if-no-files-found: error
+          retention-days: 7
+          path: ci/app/CvS2-windows-x86_64/
