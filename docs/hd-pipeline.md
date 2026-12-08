@@ -177,7 +177,42 @@ Reviewing every candidate does not scale (178,440 keys). A **policy** per class 
 - `seedvr2-smooth` (P136): `seedvr2-lab-bleed` with `seedvr2_4x_smooth.json`, where the 4x input is Lanczos-scaled instead of nearest-neighbour.
 - `hd_coord.py try RECIPE KEY..` queues one job with a named recipe for keys that already exist and have no open job, whatever the ladder says. The new candidate arrives in review beside the earlier ones, so the gallery strip compares them directly. Approved pack files stay until another candidate is approved.
 - Pre ops: `edge_bleed px` (transparent pixels take the colour of their opaque neighbours, so a model never sees a white or black matte), `wrap_pad px` (tiled textures are padded by wrapping so the model sees across the seam). Post ops: `wrap_crop`, `exact_scale` (crop/resize to exactly 4x, noted when needed), `alpha_from_source mode` (`nearest`: 4x4 blocks; `smooth`: Lanczos-upscaled alpha thresholded, still binary; partial alpha: bilinear inside the source silhouette), `dematte ring` (edge pixels much brighter than the colour just inside take that colour), `reindex` (sprite chars: nearest palette colour among the non-zero indices in the 3x3 source neighbourhood, index 0 exactly where the source is 0), `png_rgba`, `png_indexed`.
-- Methods today: `nearest-index` (sprite chars, exact), `seedvr2` (local ComfyUI, `seedvr2_4x.json`), `lanczos` (Pillow), `manual` (import). A new processor is a new method name in hd_recipes.METHODS plus an upscaler callable in hd_worker.
+- Methods today: `nearest-index` (sprite chars, exact), `seedvr2` (local ComfyUI, `seedvr2_4x.json`), `lanczos` (Pillow), `command` (any installed upscaler, recipe packs only), `manual` (import). A new processor is a new method name in hd_recipes.METHODS plus an upscaler callable in hd_worker.
+
+## Recipe packs (P125)
+
+A recipe pack is one text file that builds an HD texture pack on the player's own computer from the player's own disc, so no derived art is shared. Hand-made art cannot be a recipe: it stays a separate art pack (`content: art`). The upscaler is the user's own install. Nothing here needs the coordinator or a review: the recipe decides, and an image that fails a hard check is left out (the game then draws the original).
+
+```bash
+.venv/bin/python3 tools/hd_build_pack.py tools/hd_recipes/sample-pack.toml --iso "PATH/TO/your disc.iso"
+```
+
+Needs a Python with numpy and Pillow, and bsdtar for `--iso` (without it the extracted `disc/` is read). The pack goes to `<save dir>/plugins/<pack id>/` (`--plugins DIR` for elsewhere) and is turned on in the launcher. A folder of that name which the tool did not make is never overwritten.
+
+The file is recipes.toml (schema 1, above) with a `[pack]` table and stricter checks (`hd_recipes.load_pack`):
+
+| Part | Meaning |
+|---|---|
+| `scale` | 2 to 8; every image is exactly scale x its original |
+| `[pack]` | `id` (folder name), `name`, `version`, optional `author`, `description`; `classes` and/or `keys` (catalogue keys or key prefixes, `tex/` only) select the textures. `char_sprite` is refused; unused and direct-colour textures are passed over |
+| `[recipe.NAME]` | `method` `command`, `lanczos` or `seedvr2`. A pack uses the first recipe of each ladder |
+| `params` of `command` | `command`: program and arguments, run without a shell, one image at a time, RGB PNG in and out; `{in}`, `{out}`, `{scale}`, `{model}` and `{python}` are filled in. `version_command` must print a line that equals `version` or has it as a word. Optional `model`, `timeout` (seconds, 600) |
+| `[ladder]`, `[[rule]]`, `[override."KEY"]` | per-class and per-key settings as above; `tiles` (`true`, `"u"`, `"v"`, `"uv"`, `"none"`) overrides the catalogue's `tile` for a key |
+
+Rules the chain enforces for textures (the art direction, P115, is left to the recipe's parameters):
+
+- **Exact size**: `exact_scale` is required; an upscaler with another fixed factor is resized to scale x.
+- **Original palette**: `reindex` + `png_indexed` give each pixel one of the palette indices in the 3x3 source texels around it (nearest premultiplied RGBA; the texel's own index on a tie), so the game's palette changes still apply. The PNG's own palette holds the entries the picture uses; the game takes colours from the live palette.
+- **Index 0**: `index0 = "clamp"` (default) keeps index 0 exactly where the original has it; `"free"` treats it as any other index.
+- **Wrap seam**: `wrap_pad` with `axes = "source"` (or `u`, `v`, `uv`) lets the upscaler see round the edge along the axes that tile, and alpha and indices wrap too; `wrap_crop` cuts it off again. A texture that does not tile is not padded.
+
+**No disc bytes.** A pack file over 64 KB, not plain text, with a run of over 64 hex or base64 characters, a string over 400 characters, a long list of numbers or an unknown table or field is refused.
+
+**Recipes run programs.** `command` is whatever its author wrote. Recipes outside `tools/hd_recipes/` only run with `--trust`, after the tool has printed their commands.
+
+**Same build, same pack.** The tool prints one sha256 over all files; no time, host name or path goes in. It changes with the recipe file, the upscaler or model, this repo's catalogue or post-processing, and the Python, numpy, Pillow and zlib versions (all but the repo recorded in `manifest.json` under `build`). `--any-version` accepts another upscaler version. Generative models on a GPU need not repeat exactly between machines. The `seedvr2` method goes through hd_worker.py's ComfyUI client; building a pack with it is UNVERIFIED.
+
+Test: `tools/test_hd_build_pack.py` (parsing, the rules above, two equal builds; synthetic data).
 
 ## Validation
 
