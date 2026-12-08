@@ -653,21 +653,51 @@ first call of each function:
 
 **Stages 8 and 9 (P129, 2026-12-07).** Stage select offers stage 8 with Sys+0x179 bit 0 and stage 9 with bit 1
 (`esel_sel_stg` 0x2E5970); `CS_GameConfigSet` 0x1A1AF0 copies the byte from `CS_Option_Work`+0x1F (0x517B6F), which the
-save keeps. The unlock route, read from the code (not played):
+save keeps. The unlock route, read from the code and played by pad (P224):
 
-1. `BossBattleCheck` 0x14DF10 runs after the win at the fifth arcade stage and grants the final boss for two of three
-   conditions. Akuma (13) or Rugal (25), on stage 8: PLW+0x54B bit 0 (the midboss, M. Bison 10 or Geese 22, met: `CpuHereCheck` 0x14DD10); GP
-   (PLW+0x530 + PLW+0x4E4) of 1,000,000; finish counters Sys+0x14A + Sys+0x14C of 4 or Sys+0x17C of 2 (per slot;
-   what counts as one UNVERIFIED). Shin Akuma (45) or God Rugal (46), on stage 9: the midboss beaten (bit 0x20 as
-   well); GP of 1,500,000; Sys+0x14C above 0. `BossBattleSet` 0x14E170 sets the stage.
-2. Beating the boss: `ending_set` 0x195BC0 sets Sys+0x176 bit 0 (13 or 25, while `CS_Option_Work`+0xD is 0) or bit 1
-   (45 or 46, while that character is locked in Sys+0x168).
-3. After the ending `auto_save00` 0x33E400 turns bit 0 into `CS_Option_Work`+0x1F bit 0 and bit 1 into bit 1.
+1. The midboss, M. Bison (10) or Geese (22): after the fourth stage win `CpuHereCheck` 0x14DD10 puts him in (Sys+0x11E)
+   when the human has no time over (PLW+0x545, set by `pl_time_over` 0x272640, won or lost), was hit first by the CPU in
+   fewer than 6 rounds (PLW+0x543, `no_guard_set` 0x1477E0 and `catch_out` 0x2968F0) and lost fewer than 3 rounds to a
+   super (Sys+0x17A, below). Sys+0x17E picks the pair, random without a taunt, else (taunts PLW+0x544 - 1) & 3: 0 Bison
+   and Akuma, 1 Geese and Akuma, 2 Bison and Rugal, 3 Geese and Rugal. PLW+0x54B bit 0 = met (`win_demo01` 0x14E660), 0x20 and 0x40 = beaten (`body_exit` 0x1931A0).
+2. `BossBattleCheck` 0x14DF10 runs after the win at the fifth arcade stage and grants the final boss for two of three
+   conditions. Shin Akuma (45) or God Rugal (46), on stage 9, is tried first: the midboss beaten; GP (PLW+0x530 +
+   PLW+0x4E4) of 1,500,000; a Finest KO (Sys+0x14C above 0). Else Akuma (13) or Rugal (25), on stage 8: the midboss met;
+   GP of 1,000,000; Sys+0x14A + Sys+0x14C of 4 or Sys+0x17C of 2. `BossBattleSet` 0x14E170 sets the stage.
+3. Beating the boss: `ending_set` 0x195BC0 sets Sys+0x176 bit 0 (13 or 25, while `CS_Option_Work`+0xD is 0) or bit 1
+   (45 or 46, while that character is locked in Sys+0x168). One run meets one boss, so both stages take two runs.
+4. After the ending, the staff roll and the game over screen `auto_save00` 0x33E400 turns bit 0 into
+   `CS_Option_Work`+0x1F bit 0 and bit 1 into bit 1.
+
+**The finish counters** (P224), one byte per slot, counted by `sign_control` 0x2C89C0 at each round's KO, capped at 99,
+cleared by `to_game_init` 0x19F5F0. `fko_mark_add` 0x147060 leaves the finish in PLW+0x53B: 5 (a Finest KO) when the KO
+bonus is over 50,000, else the last hit's ATKBOX.kind (2 super), or 4 in a custom combo.
+- Sys+0x14A: KOs by a super or in a custom combo that are not a Finest KO. Sys+0x14C: Finest KOs.
+- Sys+0x17C: both kinds, K groove only. Sys+0x17A: both kinds scored by the CPU against this slot.
+- The bonus is `fko_level_tbl` 0x3C6940 [finish][what the loser was doing]. The column comes from `keep_p1`/`keep_p2`,
+  the loser's routine before the combo began (`hit_check_sub` 0x146800 does not update it while he is being hit), so over
+  50,000 means: a level 3 super on an opponent in a special move; a super of any level or a custom combo on an
+  opponent in a super; a special move on a super whose attack box is out.
+
+**Played by pad (P224, 2026-12-08).** `PORT_GPU=1 make -C port stageunlocktest` (`port/tools/arcade_bot.py check`) starts
+from an empty save folder in the desktop save flow, with no test aid:
+
+| Boot | Arcade run | Saved +0x1F |
+|---|---|---|
+| port/tests/pads/unlock/st08.pad, empty save | Bison, 4 super finishes, then Rugal (25) on stage 8 | 1 |
+| port/tests/pads/unlock/st09.pad, from that save | Bison, 1 Finest KO, then God Rugal (46) on stage 9 | 3 |
+
+The next boot's training stage select offers 0-11 and starts a fight on 8 and on 9; an empty save offers neither. Both
+pads play Ryu, C groove, SINGLE MATCH; the first sets DIFFICULTY lowest, TIME LIMIT none and ROUNDS (1P SINGLE) 1 in
+Options. `arcade_bot.py play` made them: a player program that reads the fighters through `port/tools/pad_pipe.c`
+(`PORT_PAD_PIPE`, no command writes memory) and holds the pad. The pads hold about 43,000 flips each of fixed input: a
+change to the game's random numbers or load timing breaks them, and `play` has to make them again
+(st08 took seed 10, st09 seed 1).
 
 `download_data_set(0)` 0x1A21E0 also opens everything (`CS_SecretOpen` 0x1A1FA0); it is network code. Survival plays
 Evil Ryu (15) and Orochi Iori (31) on stage 8 and 45 and 46 on stage 9 without the unlock (`suv_stage_set` 0x300CE0).
 
-The sweep does not earn it: `PORT_BOOT_UNLOCK_STAGES=3` (test aid, `boot_slice.c`) sets the two bits of 0x517B6F, and
+The sweep does not earn it, to stay short: `PORT_BOOT_UNLOCK_STAGES=3` (test aid, `boot_slice.c`) sets the two bits of 0x517B6F, and
 `port/tests/pads/sweep/st08_S.pad` and `st09_N.pad` pick the stages (three and two Ups from RANDOM; both need the
 aid at 3, or they pick other stages). Run: `python3 port/tools/determinism.py record --native --pad
 port/tests/pads/sweep/st08_S.pad --env PORT_BOOT_UNLOCK_STAGES=3 --stop-flip 8000 --min-fight-nodes 1 --seconds 3600
