@@ -5,6 +5,7 @@ process(job, upscalers) turns one coordinator job (source PNG, catalogue facts, 
   pre ops   edge_bleed (fill transparent pixels with nearby colour so a model never sees a white matte),
             wrap_pad (tiled textures: pad by wrapping so the model sees the neighbours across the seam)
   method    nearest-index (sprite chars), lanczos (Pillow), seedvr2 (callable from hd_worker: local ComfyUI)
+            command (P125 recipe packs: callable from hd_build_pack, runs the recipe's upscaler)
   post ops  wrap_crop, exact_scale, alpha_from_source, dematte, reindex, png_rgba, png_indexed
   checks    hard gates (a candidate failing one is not reviewable) and soft metrics/flags for review;
             text check (P136): words macOS Vision reads in the source must read the same in the candidate
@@ -59,6 +60,24 @@ def encode_indexed(idx, palette):
             + chunk(b"tRNS", trns) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
 
 
+def encode_palette(idx, palette, depth):
+    """Colour type 3 PNG of a texture (P125), depth 4 or 8: PLTE and tRNS = the texture's own RGBA palette in order."""
+    if idx.max(initial=0) >= len(palette) or len(palette) > 1 << depth:
+        raise ValueError("index above the palette")
+    h, w = idx.shape
+    rows = np.zeros((h, 1 + (w * depth + 7) // 8), np.uint8)   # filter byte 0, then the packed row
+    if depth == 8:
+        rows[:, 1:] = idx
+    else:
+        rows[:, 1:] = idx[:, 0::2] << 4
+        rows[:, 1:1 + w // 2] |= idx[:, 1::2]
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, depth, 3, 0, 0, 0))
+            + chunk(b"PLTE", b"".join(bytes(c[:3]) for c in palette)) + chunk(b"tRNS", bytes(c[3] for c in palette))
+            + chunk(b"IDAT", zlib.compress(rows.tobytes(), 6)) + chunk(b"IEND", b""))
+
+
 def decode_indexed(data):
     img = Image.open(io.BytesIO(data))
     if img.mode != "P":
@@ -98,6 +117,21 @@ def box_down(a, s):
 
 def lum(rgb):
     return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+def pad_axes(a, px, axes):
+    """a grown by px on every side: wrapped round along the axes it tiles in ("u" = x, "v" = y), edge-repeated else."""
+    rest = ((0, 0),) * (a.ndim - 2)
+    a = np.pad(a, ((px, px), (0, 0), *rest), mode="wrap" if "v" in axes else "edge")
+    return np.pad(a, ((0, 0), (px, px), *rest), mode="wrap" if "u" in axes else "edge")
+
+
+def tile_axes(job):
+    """"", "u", "v" or "uv": the key's override `tiles` (true = uv), else the catalogue's `tile`."""
+    t = job["recipe"]["override"].get("tiles")
+    if t is None:
+        t = job.get("tile")
+    return {None: "", False: "", "none": "", True: "uv"}.get(t, t)
 
 
 # ------------------------------------------------------------------ pre ops
@@ -190,7 +224,46 @@ def reindex(rgb, src_idx, palette, s):
     return pick
 
 
+def reindex_texture(rgba, src_idx, palette, s, clamp0=True, axes=""):
+    """Palette indices for an upscaled texture (P125): each pixel takes the nearest palette colour (premultiplied
+    RGBA, whole numbers) among the indices in the 3x3 source neighbourhood, the pixel's own first on a tie, round the
+    edge along `axes`. clamp0: index 0 exactly where the source pixel is 0 (block level)."""
+    def premultiply(c):
+        c = c.astype(np.int64)
+        return np.concatenate([c[..., :3] * c[..., 3:4], c[..., 3:4] * 255], axis=-1)
+    pal, out = premultiply(np.array(palette)), premultiply(rgba)
+    h, w = src_idx.shape
+    around = pad_axes(src_idx, 1, axes)
+    best = np.full(rgba.shape[:2], np.iinfo(np.int64).max); pick = nearest(src_idx, s)
+    for dy, dx in sorted(((y, x) for y in (0, 1, 2) for x in (0, 1, 2)), key=lambda p: p != (1, 1)):
+        cand = nearest(around[dy:dy + h, dx:dx + w], s)
+        better = ((out - pal[cand]) ** 2).sum(axis=2)
+        if clamp0:
+            better[cand == 0] = np.iinfo(np.int64).max
+        mask = better < best
+        best[mask] = better[mask]; pick[mask] = cand[mask]
+    if clamp0:
+        pick[nearest(src_idx == 0, s)] = 0
+    return pick
+
+
 # ------------------------------------------------------------------ checks
+def indexed_texture_hard(png, chunks, depth, job):
+    """Hard failures of a colour type 3 texture: it must keep the original's palette, in order, with its alpha."""
+    if "indices" not in job:
+        return ["indexed PNG, but the job has no source indices"]
+    d, pal = dict(chunks), job["palette"]
+    if depth != (4 if job["format"] == "psmt4" else 8):
+        return [f"bit depth {depth} for a {job['format']} texture"]
+    if d.get(b"PLTE") != b"".join(bytes(c[:3]) for c in pal) or d.get(b"tRNS") != bytes(c[3] for c in pal):
+        return ["PLTE/tRNS are not the original palette in order"]
+    if any(o["op"] == "reindex" and o.get("index0", "clamp") == "clamp" for o in job["recipe"]["post"]):
+        src_idx = np.frombuffer(job["indices"], dtype=np.uint8).reshape(job["h"], job["w"])
+        if not np.array_equal(decode_indexed(png) == 0, nearest(src_idx == 0, job["recipe"]["scale"])):
+            return ["index 0 differs from the source at block level"]
+    return []
+
+
 # ------------------------------------------------------------------ text check (P136)
 OCR_SWIFT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hd_ocr.swift")
 OCR_CACHE = os.path.expanduser("~/Library/Caches/cvs2-hd/bin")
@@ -312,8 +385,8 @@ def text_check(src, out, s, read=ocr):
     return {"words": len(ws), "changed": damaged(ws, words(lines_out))}
 
 
-def checks(png, job, notes=(), read_text=ocr):
-    """{"hard": [...], "soft": {...}, "flags": [...]} for a candidate PNG against its job."""
+def checks(png, job, notes=(), read_text=ocr, full=True):
+    """{"hard": [...], "soft": {...}, "flags": [...]} for a candidate PNG against its job. full=False: hard checks only."""
     hard, soft, flags = [], {}, []
     s = job["recipe"]["scale"]; w, h = job["w"] * s, job["h"] * s
     try:
@@ -360,15 +433,19 @@ def checks(png, job, notes=(), read_text=ocr):
             flags.append(f"sprite_seam: border indices match the source on {soft['border_index_match']:.0%}")
         out = np.array(pal, dtype=np.uint8)[idx]
     else:
+        if ctype == 3 and "indices" in job:
+            hard += indexed_texture_hard(png, chunks, depth, job)
         out = decode_rgba(png)
         if job["alpha"] != "opaque":
-            if ctype not in (4, 6):
+            if ctype not in (4, 6) and not (ctype == 3 and "indices" in job):
                 hard.append(f"colour type {ctype} has no alpha, the source has {job['alpha']} transparency")
             outside = (out[..., 3] > 0) & ~dilate(nearest(src[..., 3] > 0, s), s)
             if outside.any():
                 hard.append(f"{int(outside.sum())} opaque pixels outside the source silhouette (+1 source pixel)")
         if hard:
             return {"hard": hard, "soft": soft, "flags": flags}
+    if not full:
+        return {"hard": hard, "soft": soft, "flags": flags}
     soft.update(metrics(src, out, s, job))
     if soft["shift_src_px"] >= 0.5:
         flags.append(f"shift_crop: best alignment shift {soft['shift_src_px']} source px")
@@ -438,14 +515,14 @@ def metrics(src, out, s, job):
 
 
 # ------------------------------------------------------------------ the whole job
-def process(job, upscalers):
+def process(job, upscalers, full=True):
     """Run one job. upscalers: {"seedvr2": fn(rgb uint8 HxWx3, recipe) -> rgb uint8}. Returns (raw png bytes,
-    post png bytes, meta dict). Raises on a hard processing error (the worker reports it as a failure)."""
+    post png bytes, meta dict); full=False: hard checks only. Raises on a hard processing error (the worker reports it as a failure)."""
     rc = job["recipe"]; s = rc["scale"]; notes = []; t0 = time.monotonic(); times = {}
     src = decode_rgba(job["source_png"])
     if src.shape[:2] != (job["h"], job["w"]):
         raise ValueError(f"source PNG {src.shape[1]}x{src.shape[0]}, catalogue {job['w']}x{job['h']}")
-    pad = 0
+    pad, axes = 0, None   # axes: set by wrap_pad with `axes` (P125), then alpha and indices wrap too
     if rc["method"] == "nearest-index":
         if job["class"] != "char_sprite":
             raise ValueError("nearest-index is for sprite chars")
@@ -457,7 +534,11 @@ def process(job, upscalers):
         work = src
         for op in rc["pre"]:
             if op["op"] == "wrap_pad":
-                pad = op["px"]; work = np.pad(work, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")
+                if "axes" in op:
+                    axes = tile_axes(job) if op["axes"] == "source" else op["axes"]
+                    if not axes:
+                        continue   # does not tile: opposite edges must not bleed into each other
+                pad = op["px"]; work = pad_axes(work, pad, axes or "uv")
             elif op["op"] == "edge_bleed":
                 work = np.dstack([edge_bleed(work, op["px"]), np.full(work.shape[:2], 255, np.uint8)])
         rgb = work[..., :3].copy()
@@ -474,26 +555,36 @@ def process(job, upscalers):
         for op in rc["post"]:
             k = op["op"]
             if k == "wrap_crop":
+                up = exact_scale(up, (job["w"] + 2 * pad) * s, (job["h"] + 2 * pad) * s, notes)
                 p = pad * s; up = up[p:up.shape[0] - p, p:up.shape[1] - p]
             elif k == "exact_scale":
                 up = exact_scale(up, job["w"] * s, job["h"] * s, notes)
             elif k == "alpha_from_source":
                 kind = job["alpha"] if job["class"] != "char_sprite" else "binary"
-                out_rgba = np.dstack([up, alpha_from_source(src[..., 3], kind, s, op.get("mode", "nearest"))])
+                if axes:
+                    p = pad * s
+                    a = alpha_from_source(pad_axes(src[..., 3], pad, axes), kind, s, op.get("mode", "nearest"))[p:-p, p:-p]
+                else:
+                    a = alpha_from_source(src[..., 3], kind, s, op.get("mode", "nearest"))
+                out_rgba = np.dstack([up, a])
             elif k == "dematte":
                 out_rgba = dematte(out_rgba if out_rgba is not None else np.dstack([up, np.full(up.shape[:2], 255, np.uint8)]),
                                    op["ring"], notes)
             elif k == "reindex":
                 src_idx = np.frombuffer(job["indices"], dtype=np.uint8).reshape(job["h"], job["w"])
-                idx = reindex(up, src_idx, job["palette"], s)
+                if job["class"] == "char_sprite":
+                    idx = reindex(up, src_idx, job["palette"], s)
+                else:
+                    idx = reindex_texture(out_rgba, src_idx, job["palette"], s, op.get("index0", "clamp") == "clamp", axes or "")
             elif k == "png_indexed":
-                post = encode_indexed(idx, job["palette"])
+                post = (encode_indexed(idx, job["palette"]) if job["class"] == "char_sprite" else
+                        encode_palette(idx, job["palette"], 4 if job["format"] == "psmt4" else 8))
             elif k == "png_rgba":
                 rgba = out_rgba if out_rgba is not None else np.dstack([up, np.full(up.shape[:2], 255, np.uint8)])
                 post = encode_rgba(rgba, alpha=job["alpha"] != "opaque")
         times["post"] = time.monotonic() - t2
     t3 = time.monotonic()
-    result = checks(post, job, notes)
+    result = checks(post, job, notes, full=full)
     times["checks"] = time.monotonic() - t3
     meta = {"notes": notes, "checks": result, "seconds": {k: round(v, 3) for k, v in times.items()},
             "raw_sha256": hashlib.sha256(raw).hexdigest(), "post_sha256": hashlib.sha256(post).hexdigest()}
