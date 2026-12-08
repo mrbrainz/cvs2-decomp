@@ -627,6 +627,23 @@ impl Controller {
         base
     }
 
+    /// R163: the end of each worker's live output (`GET /api/pipeline/log`), newest run per worker in this app session.
+    pub fn logs(&self, lines: usize) -> Value {
+        let st = self.st.lock().unwrap();
+        let alive = |p: &Option<Proc>| p.as_ref().map_or(false, Proc::running);
+        let all = [
+            ("pipeline", st.ladder_folder.as_ref().map(|f| f.join("ladder.log")), alive(&st.ladder)),
+            ("local Qwen", st.qwen_manifest.as_ref().and_then(|m| m.parent()).map(|f| f.join("daemon.log")), alive(&st.qwen)),
+            ("integration", st.integ_log.clone(), alive(&st.integ)),
+        ];
+        drop(st);
+        let logs: Vec<Value> = all.into_iter().filter_map(|(worker, path, running)| {
+            let path = path.filter(|p| p.is_file())?;
+            Some(json!({ "worker": worker, "running": running, "path": path.display().to_string(), "text": log_tail(&path, lines) }))
+        }).collect();
+        json!({ "logs": logs })
+    }
+
     // ------------------------------------------------------------ routes
 
     fn object(body: &[u8]) -> Result<Value, String> {
@@ -653,8 +670,8 @@ impl Controller {
             };
         }
         let Some(max_diff) = int_in(data.get("max_diff"), 8, 1, 40) else { return err(400, "Gate diff 1-40.") };
-        match helper(&self.root, "ladder-targets", &json!({ "data": data, "max_diff": max_diff })) {
-            Ok(v) => (200, json!({ "plan": { "mode": mode, "targets": v["targets"], "tiers": if mode == "llm" { "0-5" } else { "0-3" } } })),
+        match helper(&self.root, "ladder-targets", &json!({ "data": data, "max_diff": max_diff, "llm": mode == "llm" })) {
+            Ok(v) => (200, json!({ "plan": { "mode": mode, "targets": v["targets"], "tiers": v["tiers"] } })),
             Err(e) => err(400, redact(&e).chars().take(500).collect::<String>()),
         }
     }
@@ -889,7 +906,7 @@ impl Controller {
         let (Some(perm), Some(max_diff)) = (perm_v.as_i64().filter(|n| is_int(&perm_v) && (0..=900).contains(n)), diff_v.as_i64().filter(|n| is_int(&diff_v) && (1..=40).contains(n))) else {
             return err(400, "Permuter 0-900 s, gate diff 1-40.");
         };
-        let prep = match helper(&self.root, "ladder-prepare", &json!({ "data": data, "max_diff": max_diff })) {
+        let prep = match helper(&self.root, "ladder-prepare", &json!({ "data": data, "max_diff": max_diff, "llm": llm })) {
             Ok(v) => v,
             Err(e) => return err(400, redact(&e).chars().take(500).collect::<String>()),
         };
@@ -912,7 +929,10 @@ impl Controller {
         stored["folder"] = json!(folder.display().to_string());
         stored["mode"] = json!(if llm { "llm" } else { "cpu" });
         let _ = runs_upsert(&self.store, &run_id, &[("purpose", json!("pipeline-ladder")), ("owner", json!("dashboard")), ("status", json!("running")), ("started_at", json!(started)), ("settings", stored)]);
-        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), "--run".into(), run_id.clone(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), if llm { "0-5" } else { "0-3" }.into()];
+        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), "--run".into(), run_id.clone(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), prep["tiers"].as_str().unwrap_or("0-3").into()];
+        if data.get("set") == Some(&json!("picked")) {
+            args.push("--rerun".into()); // picked by hand: run the chosen steps even where they already ran
+        }
         if llm {
             args.extend(["--llm".into(), "--llm-calls".into(), calls.unwrap().to_string(), "--llm-provider".into(), provider.clone()]);
             if let Some(m) = &model {
@@ -1162,6 +1182,20 @@ impl Controller {
             crate::errlog::record(&self.root, &format!("qwen run {run_id}"), None, &format!("run failed; manifest {}", manifest.display()));
         }
     }
+}
+
+/// The last `lines` lines of a log (at most its last 64 KB), with secrets and home paths redacted.
+pub fn log_tail(path: &Path, lines: usize) -> String {
+    use std::io::{Seek, SeekFrom};
+    let mut buf = vec![];
+    if let Ok(mut f) = File::open(path) {
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let _ = f.seek(SeekFrom::Start(len.saturating_sub(64 << 10)));
+        let _ = f.read_to_end(&mut buf);
+    }
+    let text = String::from_utf8_lossy(&buf);
+    let all: Vec<&str> = text.lines().collect();
+    redact(&all[all.len().saturating_sub(lines)..].join("\n"))
 }
 
 fn pipeline_mode(data: &Value) -> Result<&'static str, String> {
