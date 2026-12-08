@@ -91,6 +91,9 @@ impl Ini {
         }
         self.lines.push(line);
     }
+    pub fn remove(&mut self, key: &str) {
+        self.lines.retain(|l| key_of(l) != Some(key));
+    }
     pub fn save(&self) -> Result<(), String> {
         let dir = self.path.parent().unwrap();
         fs::create_dir_all(dir).map_err(|e| format!("cannot make {}: {e}", dir.display()))?;
@@ -107,6 +110,122 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
         let _ = fs::remove_file(&tmp);
         format!("cannot write {}: {e}", path.display())
     })
+}
+
+// ---- keyboard keys (P100) -------------------------------------------------------------------------------------
+
+/// The actions of the Controls page with P1's and P2's default keys (SDL key names): the table of
+/// port/shims/host_pad_sdl.c without l3 and r3, which the game ignores. tests/core.rs compares the two.
+pub const KEY_ACTIONS: [(&str, [&str; 2]); 17] = [
+    ("up", ["W", "Up"]),
+    ("down", ["S", "Down"]),
+    ("left", ["A", "Left"]),
+    ("right", ["D", "Right"]),
+    ("lp", ["U", "Keypad 4"]),
+    ("mp", ["I", "Keypad 5"]),
+    ("hp", ["O", "Keypad 6"]),
+    ("lk", ["J", "Keypad 1"]),
+    ("mk", ["K", "Keypad 2"]),
+    ("hk", ["L", "Keypad 3"]),
+    ("ppp", ["P", "Keypad +"]),
+    ("kkk", [";", "Keypad Enter"]),
+    ("lplk", ["none", "none"]),
+    ("mpmk", ["none", "none"]),
+    ("hphk", ["none", "none"]),
+    ("start", ["Return", "Keypad 0"]),
+    ("select", ["Right Shift", "Keypad ."]),
+];
+
+/// One action's keys in effect, P1 then P2 (none: empty).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct KeyRow {
+    pub action: &'static str,
+    pub keys: [Vec<String>; 2],
+}
+
+/// A game.ini key list ("U | Keypad 4", "none"); None when the game would ignore the line for its shape.
+fn parse_keys(value: &str) -> Option<Vec<String>> {
+    if value.eq_ignore_ascii_case("none") {
+        return Some(vec![]);
+    }
+    let keys: Vec<String> = value.split('|').map(|k| k.trim().to_string()).collect();
+    (keys.len() <= 4 && keys.iter().all(|k| !k.is_empty())).then_some(keys)
+}
+
+fn has_key(keys: &[String], key: &str) -> bool {
+    keys.iter().any(|k| k.eq_ignore_ascii_case(key))
+}
+
+fn ini_key(player: usize, action: &str) -> String {
+    format!("p{}_key_{action}", player + 1)
+}
+
+/// The keys as the game resolves them: a game.ini line, else the default unless a line gives that key to another action.
+pub fn get_keys(ini: &Ini) -> Vec<KeyRow> {
+    let chosen = |p: usize, a: &str| ini.get(&ini_key(p, a)).and_then(|v| parse_keys(&v));
+    let mut taken = vec![];
+    for p in 0..2 {
+        for a in KEY_ACTIONS.iter().map(|a| a.0).chain(["l3", "r3"]) {
+            taken.extend(chosen(p, a).unwrap_or_default());
+        }
+    }
+    let keys = |p: usize, a: &str, default: &str| {
+        chosen(p, a).unwrap_or_else(|| parse_keys(default).unwrap().into_iter().filter(|k| !has_key(&taken, k)).collect())
+    };
+    KEY_ACTIONS.iter().map(|(a, d)| KeyRow { action: a, keys: [keys(0, a, d[0]), keys(1, a, d[1])] }).collect()
+}
+
+/// Gives `action` of `player` (0, 1) the one key `key`, or none. The key leaves every other action of both players.
+/// game.ini then holds only the actions that differ from the defaults.
+pub fn set_key(ini_dir: &Path, player: usize, action: &str, key: Option<&str>) -> Result<(), String> {
+    if player > 1 || !KEY_ACTIONS.iter().any(|a| a.0 == action) {
+        return Err("no such control".into());
+    }
+    if key.is_some_and(|k| k.trim().is_empty() || k.contains(['|', '\n', '\r'])) {
+        return Err("no such key".into());
+    }
+    let mut ini = Ini::load(ini_dir);
+    let mut rows = get_keys(&ini);
+    for r in &mut rows {
+        for p in 0..2 {
+            if p == player && r.action == action {
+                r.keys[p] = key.iter().map(|k| k.to_string()).collect();
+            } else if let Some(k) = key {
+                r.keys[p].retain(|o| !o.eq_ignore_ascii_case(k));
+            }
+        }
+    }
+    if let Some(k) = key {
+        for name in (0..2).flat_map(|p| ["l3", "r3"].map(|a| ini_key(p, a))) {
+            if ini.get(&name).and_then(|v| parse_keys(&v)).is_some_and(|keys| has_key(&keys, k)) {
+                ini.remove(&name);
+            }
+        }
+    }
+    for (r, (_, default)) in rows.iter().zip(KEY_ACTIONS) {
+        for p in 0..2 {
+            // A default another action also holds (both written by hand) needs its line, or the game drops it.
+            let shared = rows.iter().any(|o| (0..2).any(|q| (o.action, q) != (r.action, p) && r.keys[p].iter().any(|k| has_key(&o.keys[q], k))));
+            let value = if r.keys[p].is_empty() { "none".to_string() } else { r.keys[p].join(" | ") };
+            if value.eq_ignore_ascii_case(default[p]) && !shared {
+                ini.remove(&ini_key(p, r.action));
+            } else {
+                ini.set(&ini_key(p, r.action), &value);
+            }
+        }
+    }
+    ini.save()
+}
+
+/// Both players back to the default keys.
+pub fn reset_keys(ini_dir: &Path) -> Result<(), String> {
+    let mut ini = Ini::load(ini_dir);
+    for p in 0..2 {
+        for a in KEY_ACTIONS.iter().map(|a| a.0).chain(["l3", "r3"]) {
+            ini.remove(&ini_key(p, a));
+        }
+    }
+    ini.save()
 }
 
 // ---- disc ---------------------------------------------------------------------------------------------------

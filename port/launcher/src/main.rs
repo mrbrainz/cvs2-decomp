@@ -61,6 +61,8 @@ struct State {
     plugins_error: String,
     game: Option<String>,
     running: bool,
+    keys: Vec<core::KeyRow>,
+    keyboard_off: bool,
 }
 
 fn game_bin() -> Option<PathBuf> {
@@ -89,7 +91,10 @@ fn state() -> State {
         Ok(p) => (p, String::new()),
         Err(e) => (vec![], e),
     };
+    let settings = core::Ini::load(&ini);
     State {
+        keys: core::get_keys(&settings),
+        keyboard_off: settings.get("input").as_deref() == Some("gamepad"),
         ini_dir: ini.to_string_lossy().into(),
         save_dir: save.to_string_lossy().into(),
         disc,
@@ -162,6 +167,24 @@ async fn remove_plugin(app: AppHandle, id: String, name: String) -> Result<bool,
     }
     core::remove(&dirs().1, &id)?;
     Ok(true)
+}
+
+/// The game writes game.ini when it exits, from what it read at its start: no changes while it runs.
+fn not_running() -> Result<(), String> {
+    if RUNNING.load(Ordering::SeqCst) { Err("Close the game before changing its controls.".into()) } else { Ok(()) }
+}
+
+/// `player` 0 or 1; `key` an SDL key name, None for no key.
+#[tauri::command]
+fn set_key(player: usize, action: String, key: Option<String>) -> Result<(), String> {
+    not_running()?;
+    core::set_key(&core::ini_dir(), player, &action, key.as_deref())
+}
+
+#[tauri::command]
+fn reset_keys() -> Result<(), String> {
+    not_running()?;
+    core::reset_keys(&core::ini_dir())
 }
 
 /// Shows a folder in Finder (Explorer, the file manager): "save" or "report" (the newest report).
@@ -268,6 +291,8 @@ fn main() {
             discard_plugin,
             set_enabled,
             remove_plugin,
+            set_key,
+            reset_keys,
             reveal,
             play
         ])

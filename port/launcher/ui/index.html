@@ -45,6 +45,13 @@
   #drop progress:not([hidden]) { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
   body.busy.dragging #drop { border-color: var(--line); color: var(--dim); }
   [inert] { opacity: .45; }
+  .keys { width: 100%; border-collapse: collapse; }
+  .keys th { text-align: left; font-size: 12px; font-weight: 600; color: var(--dim); padding: 0 8px 4px 0; }
+  .keys td { padding: 3px 8px 3px 0; }
+  .keys td + td, .keys th + th { width: 36%; }
+  .keys .s { min-width: 120px; }
+  .keys .s.wait { border-color: var(--accent); color: var(--accent); }
+  .keys .x { border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 2px 6px; }
   .confirm { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: var(--accent); }
   footer { font-size: 12px; color: var(--dim); margin-top: 6px; }
   #banner:empty { display: none; }
@@ -74,6 +81,12 @@
     <div id="staged"></div>
     <div id="plugins"></div>
     <div id="drop"><div id="droptext" role="status"></div><progress id="bar" max="100" hidden></progress></div>
+  </section>
+
+  <section>
+    <h2><span>Keyboard controls</span><button class="s" id="resetkeys">Reset to defaults</button></h2>
+    <div class="dim" style="font-size:13px;padding-bottom:10px" id="keymsg" role="status"></div>
+    <table class="keys"><thead><tr><th>Control</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody id="keys"></tbody></table>
   </section>
 
   <section>
@@ -120,11 +133,15 @@ function banner(text, report) {
 function fail(e) { banner(String(e)); }
 
 async function refresh() {
+  const old = st;
   st = await call("state");
   $("disc").textContent = st.disc || "None";
   $("discmsg").innerHTML = st.disc_error ? `<span class="${st.disc ? "bad" : "warn"}">${esc(st.disc_error)}</span>`
                                          : '<span class="ok">✓ Capcom vs. SNK 2 (SLUS-20246)</span>';
   $("save").textContent = st.save_dir;
+  // only when they changed: the click that brings the window to the front refreshes too, and must find its button
+  const keys = s => s && JSON.stringify([s.keys, s.keyboard_off]);
+  if (keys(old) !== keys(st)) showKeys();
   setPlay();
   $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
   if (!st.game) banner("The game is missing from this app: rebuild it with make -C port app.");
@@ -150,6 +167,72 @@ async function refresh() {
     exclusive(() => call("remove_plugin", {id: p.folder, name: p.name}).then(refresh));
   });
 }
+
+// ---- keyboard controls: a KeyboardEvent.code is a key's place on the keyboard, as SDL's key names are (US names) ----
+const CONTROLS = {up: "Up", down: "Down", left: "Left", right: "Right", lp: "Light punch", mp: "Medium punch", hp: "Heavy punch",
+  lk: "Light kick", mk: "Medium kick", hk: "Heavy kick", ppp: "All punches", kkk: "All kicks", lplk: "Light punch + kick",
+  mpmk: "Medium punch + kick", hphk: "Heavy punch + kick", start: "Start", select: "Select"};
+const KEYHINT = "Click a control, then press its key. The game's own Button Config still applies in fights.";
+const SDLKEY = {ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "Return", Space: "Space", Tab: "Tab",
+  Backspace: "Backspace", Delete: "Delete", Insert: "Insert", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
+  ShiftLeft: "Left Shift", ShiftRight: "Right Shift", ControlLeft: "Left Ctrl", ControlRight: "Right Ctrl", AltLeft: "Left Alt",
+  AltRight: "Right Alt", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'",
+  Comma: ",", Period: ".", Slash: "/", NumpadAdd: "Keypad +", NumpadSubtract: "Keypad -", NumpadMultiply: "Keypad *",
+  NumpadDivide: "Keypad /", NumpadDecimal: "Keypad .", NumpadEnter: "Keypad Enter", NumpadEqual: "Keypad ="};
+function sdlKey(code) {
+  const m = /^(Key|Digit|Numpad)([A-Z0-9])$/.exec(code);
+  if (m) return (m[1] === "Numpad" ? "Keypad " : "") + m[2];
+  if (/^F([1-9]|10|12)$/.test(code)) return code;   // F11 is the game's fullscreen key
+  return SDLKEY[code];
+}
+let waiting = null;   // the control waiting for its key: {player, action}
+const sameKey = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+function showKeys(msg) {
+  const focus = document.activeElement?.dataset?.key;
+  $("keys").innerHTML = st.keys.map(r => `<tr><td>${esc(CONTROLS[r.action])}</td>` + r.keys.map((k, p) => {
+    const on = waiting && waiting.player === p && waiting.action === r.action, what = `Player ${p + 1} ${CONTROLS[r.action]}`;
+    return `<td><button class="s${on ? " wait" : ""}" data-key="${p}:${r.action}" aria-label="${esc(what)}: ${esc(k.join(" or ") || "no key")}">`
+      + `${on ? "Press a key…" : esc(k.join(" or ")) || "–"}</button>`
+      + (k.length ? `<button class="x" data-clear="${p}:${r.action}" title="Remove this key" aria-label="Remove the key of ${esc(what)}">×</button>` : "") + "</td>";
+  }).join("") + "</tr>").join("");
+  $("keymsg").textContent = msg || (waiting ? "Press a key, or Escape to cancel." : st.keyboard_off
+    ? "The keyboard is off: game.ini has input=gamepad. Remove that line to play with these keys." : KEYHINT);
+  const at = (el, name) => { const [p, action] = el.dataset[name].split(":"); return {player: +p, action}; };
+  $("keys").querySelectorAll("[data-key]").forEach(el => {
+    el.onclick = () => { waiting = at(el, "key"); showKeys(); };
+    if (el.dataset.key === focus) el.focus();
+  });
+  $("keys").querySelectorAll("[data-clear]").forEach(el => el.onclick = () => { waiting = null; saveKey(at(el, "clear"), null); });
+}
+async function saveKey({player, action}, key) {
+  const from = [];
+  if (key) for (const r of st.keys) r.keys.forEach((k, p) => {
+    if ((p !== player || r.action !== action) && k.some(o => sameKey(o, key))) from.push(`Player ${p + 1} ${CONTROLS[r.action]}`);
+  });
+  try {
+    await call("set_key", {player, action, key});
+    await refresh();
+    showKeys(from.length ? `${key} was moved from ${from.join(", ")}.` : "");
+  } catch (e) { fail(e); showKeys(); }
+}
+window.addEventListener("keydown", e => {
+  if (!waiting) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.repeat) return;
+  if (e.code === "Escape") { waiting = null; showKeys(); return; }
+  const key = sdlKey(e.code), w = waiting;
+  if (!key) { $("keymsg").textContent = "That key can't be used. Press another, or Escape to cancel."; return; }
+  waiting = null;
+  saveKey(w, key);
+}, true);
+// the keyup of Space or Enter would click the focused button again
+let swallow = null;
+window.addEventListener("keydown", e => { if (e.defaultPrevented) swallow = e.code; }, true);
+window.addEventListener("keyup", e => { if (e.code === swallow) { e.preventDefault(); swallow = null; } }, true);
+window.addEventListener("pointerdown", e => { if (waiting && !e.target.closest(".keys")) { waiting = null; showKeys(); } });
+$("resetkeys").onclick = () => call("reset_keys").then(refresh).then(() => showKeys("Both players have the default keys."), fail);
 
 function showStaged(s) {
   if (staged) call("discard_plugin", {staging: staged.staging});
