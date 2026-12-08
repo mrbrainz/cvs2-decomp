@@ -6,6 +6,7 @@
 #include <sys/types.h>
 
 void psp_log(const char *s);
+void psp_log_start(int on);   /* 1 = write cvs2_psp.log, from the first line; 0 = no file, old ones go */
 const char *psp_game_dir(void);
 void psp_mem_report(const char *when);
 void psp_prx_image_report(void);

@@ -487,6 +487,11 @@ void psp_gu_2d_clear(int mode, uint32_t argb)
         flags = GU_DEPTH_BUFFER_BIT;
         G.stats.clears_z++;
     } else {
+        if (G.screen_mode == PSP_GU_2D_SCREEN_FIT) {   /* the side bars stay black */
+            psp_gu_clear_color(0xFF000000u);
+            psp_gu_clear(GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT);
+            psp_gu_scissor(G.map.x_off, G.map.y_off, G.map.out_w, G.map.out_h);
+        }
         psp_gu_clear_color(argb_to_abgr(argb));
         flags = GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT;
         G.stats.clears_cz++;

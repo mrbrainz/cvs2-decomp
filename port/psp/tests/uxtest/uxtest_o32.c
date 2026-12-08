@@ -206,12 +206,13 @@ static void test_1p_ux_and_unlock(void) {
 
     CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_VS_2P) == 1);
     CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_NETWORK) == 1);
+    CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_REPLAY) == 1);
     CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_ARCADE) == 0);
     CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_VS_CPU) == 0);
     CHECK(psp_1p_is_mode_blocked(PSP_1P_MODE_OPTION) == 0);
 
     memset(sys_work, 0, sizeof sys_work);
-    sys_work[0] = 1; /* MainMenu */
+    sys_work[0] = 3; /* MainMenu */
     sys_work[1] = 4; /* confirm substate */
     sys_work[0x46] = PSP_1P_MODE_VS_2P;
     CHECK(psp_1p_guard_menu_state(sys_work) == 1);
