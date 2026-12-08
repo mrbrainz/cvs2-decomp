@@ -37,7 +37,7 @@ s32 pls26_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls26_move;
+        temp_v0->move = pls26_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->slot;
@@ -326,7 +326,7 @@ void type03_int_00288680(PLW *wk) {
 
 s32 fptosi(f32);
 void type03_mov_00288790();
-void type03_mov_00288790(void *arg0) {
+void type03_mov_00288790(PLW *arg0) {
     struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
     struct { s8 p[0x42]; s16 v; } *fa_arg0_42;
     struct { s8 p[0xb0]; s8 v; } *fa_arg0_B0;
@@ -338,14 +338,14 @@ void type03_mov_00288790(void *arg0) {
     fa_arg0_42 = (void *)arg0;
     fa_arg0_27 = (void *)arg0;
     ef_char_move();
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+    if ((s8) arg0->frm_flags < 0) {
         fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
         fa_arg0_2->v = 0;
     }
     if (fa_arg0_B0->v != 0) {
         fa_arg0_B0->v = 0;
         fa_arg0_27->v = 1;
-        fa_arg0_42->v = (s16) (fa_arg0_42->v + fptosi(64.0f * M2C_FIELD(arg0, f32 *, 0x4C)));
+        fa_arg0_42->v = (s16) (fa_arg0_42->v + fptosi(64.0f * arg0->scale_y));
     }
 }
 
@@ -417,7 +417,7 @@ void type05_int_00288A00(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x1F);
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->obj_prio = 2;
@@ -544,7 +544,7 @@ void type07_int(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x20);
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     t = temp_s0->disp_flags;
     wk->disp_flags = t;
@@ -750,17 +750,17 @@ void type0B_int(PLW *wk) {
     wk->blend_dst = BLEND_ONE;
 }
 
-void type0B_mov(void *arg0);
-void type0B_mov(void *arg0) {
-    void *temp_s0;
+void type0B_mov(PLW *arg0);
+void type0B_mov(PLW *arg0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x14);
+    temp_s0 = arg0->link;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    arg0->dir = (s8) temp_s0->dir;
     ef_char_move();
-    if (M2C_FIELD(temp_s0, s8 *, 4) >= 2) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+    if (temp_s0->routine_0 >= 2) {
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 0;
     }
 }
 
@@ -781,7 +781,7 @@ void type0C_int(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x3A);
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags | 0x20;
     wk->obj_prio = 2;

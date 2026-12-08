@@ -111,7 +111,7 @@ void pshl18_00_mov(PLW *wk) {
         } else if (wk->routine_1 != 0) {
             if (wk->routine_2 == 0) {
                 wk->routine_2 += 1;
-                M2C_FIELD(wk, u8 *, 0x8F) = 8;
+                wk->unk_08F = 8;
                 shell_char_move(wk);
             } else {
                 temp_v1 = (M2C_FIELD(wk, u8 *, 0x8F) -= 1);

@@ -9,7 +9,7 @@ s32 Push_work();
 void pls2b_ers();
 void pls2b_die();
 
-void free_set_0028DD70(void *arg0, s8 arg1);
+void free_set_0028DD70(PLW *arg0, s8 arg1);
 void pls2b_set();
 void pls2b_set(PLW *arg0, s32 arg1) {
     s32 temp_v1;
@@ -17,13 +17,13 @@ void pls2b_set(PLW *arg0, s32 arg1) {
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        free_set_0028DD70((void *)((s32) arg0), 0);
+        free_set_0028DD70(arg0, 0);
         break;
     case 1:
-        free_set_0028DD70((void *)((s32) arg0), 1);
+        free_set_0028DD70(arg0, 1);
         break;
     case 2:
-        free_set_0028DD70((void *)((s32) arg0), 2);
+        free_set_0028DD70(arg0, 2);
         break;
     }
 }
@@ -31,18 +31,18 @@ void pls2b_set(PLW *arg0, s32 arg1) {
 
 static void pls2b_move(PLW *wk);
 
-void free_set_0028DD70(void *arg0, s8 arg1) {
-    void *temp_v0;
+void free_set_0028DD70(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void **, 0x10) = (void *)pls2b_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->pl_slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
     }
     pls2b_move(temp_v0);
 }

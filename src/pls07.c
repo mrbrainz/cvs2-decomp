@@ -5,7 +5,7 @@ typedef struct { f32 x, y, z; } V3f;
 void pls07_ers();
 void pls07_die();
 
-void free_set_00276950(void *arg0, s8 arg1);
+void free_set_00276950(PLW *arg0, s8 arg1);
 void pls07_set();
 void pls07_set(PLW *arg0, s32 arg1) {
     s32 temp_a1;
@@ -13,16 +13,16 @@ void pls07_set(PLW *arg0, s32 arg1) {
     temp_a1 = arg1 & 0xFF;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        free_set_00276950((void *)((s32) arg0), 0x4E);
+        free_set_00276950(arg0, 0x4E);
         break;
     case 1:
-        free_set_00276950((void *)((s32) arg0), 0x48);
+        free_set_00276950(arg0, 0x48);
         break;
     case 2:
-        free_set_00276950((void *)((s32) arg0), 0x49);
+        free_set_00276950(arg0, 0x49);
         break;
     case 3:
-        free_set_00276950((void *)((s32) arg0), 0x4A);
+        free_set_00276950(arg0, 0x4A);
         break;
     }
 }
@@ -30,18 +30,18 @@ void pls07_set(PLW *arg0, s32 arg1) {
 
 static void pls07_move(PLW *wk);
 
-void free_set_00276950(void *arg0, s8 arg1) {
-    void *temp_v0;
+void free_set_00276950(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 **, 0x10) = (void *)pls07_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -62,7 +62,7 @@ static void pls07_move(PLW *wk) {
     wk->disp_flags = own->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)own + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)own + 0x48);
-    if (M2C_FIELD(opp, u8 *, 0x1A4) == 0) {
+    if ((u8) opp->super_freeze == 0) {
         pls07_jmp_tbl__53[wk->routine_0]();
     }
     if (wk->frm_03 != 0) {
