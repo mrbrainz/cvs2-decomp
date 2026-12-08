@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -340,6 +341,28 @@ class LocalRunTest(unittest.TestCase):
             rows = {r['target']: r for r in cvs2.Cvs2Adapter(root).pipeline_targets({'status': ['all']})['rows']}
             self.assertEqual((rows['pl00/ok']['gate'], rows['pl00/bad']['gate']), ('ready', 'rejected'))
 
+    def test_picked_targets_and_steps(self):
+        """R163: ticked functions run in the order given, minus matched and library ones; steps map to --tiers in running order."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'src/alpha.c').write_text('INCLUDE_ASM("asm/nonmatchings/alpha", one);\nINCLUDE_ASM("asm/nonmatchings/alpha", two);\n')
+            pick = lambda *t: cvs2.picked_targets(root, dict(targets=list(t)))
+            self.assertEqual(pick('alpha/two', 'alpha/done', 'alpha/one', 'alpha/two'), ['alpha/two', 'alpha/one'])
+            with unittest.mock.patch.object(cvs2, 'library_target', side_effect=lambda t: t == 'alpha/one'):
+                self.assertEqual(pick('alpha/one', 'alpha/two'), ['alpha/two'])
+            with self.assertRaisesRegex(ValueError, 'already matched'):
+                pick('alpha/done')
+            for bad in ([], None, ['../x/y'], [3], ['alpha/one'] * 301):
+                with self.assertRaisesRegex(ValueError, 'Select 1–300'):
+                    cvs2.picked_targets(root, dict(targets=bad))
+        self.assertEqual([cvs2.ladder_steps({}, llm) for llm in (False, True)], ['0-3', '0-5'])
+        self.assertEqual(cvs2.ladder_steps(dict(stages=['t2', 't_fix', 't0']), False), 't0,t_fix,t2')
+        self.assertEqual(cvs2.ladder_steps(dict(stages=['t4', 't1']), True), 't1,t4,t5')
+        for stages, llm in (([], False), (['t9'], False), ('t0', False), (['t4'], False), (['t0'], True), (['t5'], False)):
+            with self.assertRaises(ValueError):
+                cvs2.ladder_steps(dict(stages=stages), llm)
+
     def test_ladder_retry_set_picks_tried_misses_without_codex(self):
         """Retry with Codex: closest first, within the gate, still asm, never sent to Codex;
         never a free pass and never offered to local Qwen."""
@@ -619,7 +642,7 @@ class LocalRunTest(unittest.TestCase):
 const assert=require('node:assert/strict');
 const nodes={};const node=id=>nodes[id]??=( {value:'1',checked:false,hidden:false,options:[]} );
 node('localset').value='rank';node('localuntil').value='23:59';node('runstage').value='model';node('runbackend').value='qwen';
-global.document={getElementById:node,querySelector:()=>({firstChild:{}})};
+global.document={getElementById:node,addEventListener(){},querySelector:()=>({firstChild:{}})};
 const idle=extra=>({enabled:true,token:'t',active:false,mode:null,reason:null,tiers:['t0','t1','t2','t3','t4','t5'],rows:[],report:null,settings:{},loop:null,
   pending_all:0,needs_fix:[],qwen:{active:false,result:'Last run: OLD TARGET',history:[],summary:null},...extra});
 let tick,fail=false,current=idle();

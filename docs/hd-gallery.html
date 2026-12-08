@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- HD art gallery (P126/P127/P128, pipeline review P134, regenerate P139, automatic approval panel P137): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<!-- HD art gallery (P126/P127/P128, pipeline review P134, regenerate P139, automatic approval panel P137, outlier and audit queues P138): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
 <html><head><meta charset="utf-8"><title>HD art gallery</title><style>
 :root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
 @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
@@ -70,7 +70,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 #amsg{color:#d29922}#aevents{color:var(--mute);font-size:12px;line-height:1.45}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
-<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option><option value="calibration">calibration sample to review</option><option value="audit">audits to review</option><option value="rejected">rejected candidates</option></select>
+<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="outliers">outliers, worst first</option><option value="candidates">any candidate</option><option value="calibration">calibration sample to review</option><option value="audit">audit sample to review</option><option value="rejected">rejected candidates</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
@@ -99,7 +99,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <button class="ap" id="reopen" title="undo the rejection: the candidate goes back to review (jobs the rejection queued and not yet started are cancelled)">reopen for review</button>
 <button class="rg" id="retry" title="queue this key again with the recipe on the left (default: the next ladder recipe its rejections allow); only when nothing is queued or waiting for review">queue again</button>
 <button class="rj" id="unapp" title="takes this file out of the pack now (kept in assets/hd/pack_removed/; a hand-placed file it replaced comes back), rejects the candidate with the reason and queues the next recipe">unapprove</button>
-<span id="rmsg"></span></div><div id="keys" class="small">keys: <b>A</b> approve · <b>1</b>–<b>9</b> <b>0</b> <b>-</b> <b>=</b> pick reason · <b>R</b> reject · <b>N</b>/<b>→</b> next for review · <b>P</b>/<b>←</b> previous · <b>S</b> <b>W</b> <b>B</b> <b>D</b> view · <b>G</b> pixel grid · <b>Z</b> zoom · <b>E</b> note · <b>Esc</b> close</div><div id="score"></div></div></div>
+<span id="rmsg"></span></div><div id="keys" class="small">keys: <b>A</b> approve · <b>1</b>–<b>9</b> <b>0</b> <b>-</b> <b>=</b> pick reason · <b>R</b> reject · <b>N</b>/<b>→</b> next for review · <b>P</b>/<b>←</b> previous · <b>S</b> <b>W</b> <b>B</b> <b>D</b> view · <b>G</b> pixel grid · <b>Z</b> zoom · <b>E</b> note · <b>Esc</b> close · in the grid: <b>O</b> outliers, <b>U</b> audit sample, <b>N</b> start</div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
@@ -108,11 +108,23 @@ let reasons=[],recipes=[],coord=null;
 // ---- pipeline candidates (P134): read from the coordinator through the app; decisions go to its /api/review ----
 const auto=c=>(c.approved_by||"").startsWith("policy:");
 const decidable=c=>!!c&&(c.state==="in_review"||c.audit==="pending");
+// ---- review queues (P138): with a queue filter on, next/previous, the candidate a card opens with and paging follow
+// that queue only. The same tests as the app's items_review (core/src/gallery.rs).
+const missOf=c=>c.state==="in_review"&&c.class!=="char_sprite"&&c.outlier?(c.outlier.miss??-1):null;
+const QUEUES={review:c=>c.state==="in_review",outliers:c=>missOf(c)!==null,audit:c=>c.audit==="pending",calibration:c=>!!c.calib&&c.state==="in_review"};
+// The candidate to decide on this card in filter `st`, or null; in the outlier queue the one furthest off.
+function queuePick(it,st){const cs=(it.candidates||[]).filter(QUEUES[st]||decidable);if(!cs.length)return null;
+ return st==="outliers"?cs.reduce((a,b)=>missOf(b)>missOf(a)?b:a):cs[0]}
+// Cards decided here have left the queue on the server, so the next page starts after the loaded cards still in it.
+const nextOffset=(items,st)=>QUEUES[st]?items.filter(it=>queuePick(it,st)).length:items.length;
+const outText=c=>c.outlier?`outlier (${c.outlier.policy}${c.outlier.miss!=null?`, ${Math.round(c.outlier.miss*100)}% past the limit`:""}): ${c.outlier.why.join("; ")}`:"";
+// ---- end review queues
+const loadedItems=()=>[...document.querySelectorAll("#grid .c")].map(c=>c._it).filter(Boolean);
 function tags(c){return(c.calib?` · <span class="flag">sample</span>`:"")+(auto(c)?` · <span class="small">auto ${esc(c.approved_by.slice(7))}</span>`:"")+
  (c.audit?` · <span class="${c.audit==="failed"?"hard":"flag"}">audit ${esc(c.audit)}</span>`:"")}
 function candHtml(c){return`<div class="box"><img src="/gallery/cand/${enc(c.post)}"></div><div><span class="sb ${c.state}">#${c.id} ${c.state.replace("_"," ")}</span>${c.reason?" · "+esc(c.reason):""}${tags(c)}</div>`+
  `<div>${esc(c.recipe)} · ${esc(c.method)}</div><div class="small">${esc(c.worker)}${c.seconds!=null?` · ${(+c.seconds).toFixed(1)} s`:""}</div>`+
- c.hard.map(h=>`<div class="hard">✗ ${esc(h)}</div>`).join("")+c.flags.map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}
+ c.hard.map(h=>`<div class="hard">✗ ${esc(h)}</div>`).join("")+c.flags.map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")+(c.outlier?`<div class="flag" title="${esc(outText(c))}">▲ ${esc(c.outlier.why[0])}</div>`:"")}
 function strip(it){const s=document.createElement("div");s.className="strip";
  for(const c of it.candidates||[]){const b=document.createElement("div");b.className="cand st-"+c.state;b.innerHTML=candHtml(c);
   b.title=`candidate ${c.id}: ${c.state}, recipe ${c.recipe}, method ${c.method}, worker ${c.worker}`+(c.note?`\nnote: ${c.note}`:"");
@@ -127,10 +139,10 @@ async function load(refresh){const my=++gen;$("#info").textContent="scanning..."
   d.onclick=()=>{group=g.group;load(false)};gs.appendChild(d)}
  if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
  offset=0;page(my)}
-async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&class=${encodeURIComponent($("#cls").value)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
+async function page(my){my=my||gen;const had=new Set(loadedItems().map(i=>i.key)),st=$("#state").value;offset=nextOffset(loadedItems(),st);const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&class=${encodeURIComponent($("#cls").value)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
  const sz=+$("#size").value;coord=r.coord;if(r.coord&&r.coord.reasons)reasons=r.coord.reasons;if(r.coord&&r.coord.recipes)recipes=r.coord.recipes;gregBar();
- $("#info").textContent=`${r.count} shown · `+(r.coord&&r.coord.ok?`coordinator ${r.coord.addr}: ${r.coord.in_review} in review here`:`coordinator offline (${r.coord?r.coord.error:"?"}): start hd_coord.py serve to review`);
- for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
+ $("#info").textContent=`${r.count} shown · `+(r.coord&&r.coord.ok?`coordinator ${r.coord.addr}: ${r.coord.in_review} in review here`:`coordinator offline (${r.coord?r.coord.error:"?"}): start hd_coord.py serve to review`)+(st==="outliers"&&r.coord&&r.coord.ok&&!r.coord.outliers_supported?" · this coordinator runs older code and reports no outliers: restart it (Processes row)":"");
+ for(const it of r.items){if(had.has(it.key))continue;const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
   const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
   c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
   <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.format?" "+it.format:""}${it.alpha&&it.alpha!=="opaque"?" "+it.alpha+" alpha":""}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
@@ -152,7 +164,7 @@ $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};$("#close").oncli
 // Review keys while the compare view is open (not while typing in the note; Esc there leaves the field).
 const typing=t=>t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&!["checkbox","range"].includes(t.type)));
 const usable=id=>{const b=$(id);return b&&!b.hidden&&!b.disabled&&b.offsetParent!==null};
-document.addEventListener("keydown",e=>{if(!cur)return;
+document.addEventListener("keydown",e=>{if(!cur){gridKey(e);return}
  if(e.key==="Escape"){if(typing(e.target)||e.target.tagName==="SELECT")e.target.blur();else closeModal();return}
  if(typing(e.target)||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.target.type==="range"&&e.key.startsWith("Arrow"))return;   // the wipe slider keeps its arrow keys
@@ -168,18 +180,23 @@ document.addEventListener("keydown",e=>{if(!cur)return;
  else if(k==="e"&&usable("#note")){$("#note").focus()}
  else done=false;
  if(done)e.preventDefault()});
+// Grid keys (no card open): O outlier queue, U audit sample, N or → open the first card to decide.
+function gridKey(e){if(typing(e.target)||e.target.tagName==="SELECT"||e.target.type==="range"||e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(k==="o")filterTo("outliers");else if(k==="u")filterTo("audit");else if(k==="n"||k==="ArrowRight")goReview(1);else return;
+ e.preventDefault()}
 $("#reason").addEventListener("change",e=>{if(e.isTrusted)e.target.blur()});   // keys work again after a mouse pick
 // Next/previous card that has a candidate to decide (in review, or an audit), in grid order; loads more cards at the end.
-const needsReview=it=>(it.candidates||[]).some(decidable);
+const needsReview=it=>!!queuePick(it,$("#state").value);
 async function goReview(dir,note){
- for(let pass=0;pass<4;pass++){const list=[...document.querySelectorAll("#grid .c")].map(c=>c._it).filter(Boolean);
+ for(let pass=0;pass<4;pass++){const list=loadedItems();
   let i=list.indexOf(cur);if(i<0)i=dir>0?-1:list.length;
   for(let j=i+dir;j>=0&&j<list.length;j+=dir)if(needsReview(list[j])){const it=list[j];await openModal(it);
    const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card)card.scrollIntoView({block:"nearest"});
    $("#rmsg").textContent=(note?note+" · ":"")+`${j+1} of ${list.length} cards loaded`;return true}
   if(dir<0||!$("#more button"))break;
   $("#rmsg").textContent="loading more cards...";await page(gen)}
- $("#rmsg").textContent=(note?note+" · ":"")+(dir>0?"nothing more to review in this view":"nothing earlier to review");return false}
+ $("#rmsg").textContent=(note?note+" · ":"")+(dir>0?"nothing more to review in this view":"nothing earlier to review");if(!cur)$("#info").textContent=$("#rmsg").textContent;return false}
 $("#nextrev").onclick=()=>goReview(1);$("#prevrev").onclick=()=>goReview(-1);
 $("#autonext").checked=localStorage.getItem("hdAutoNext")!=="0";$("#autonext").onchange=()=>localStorage.setItem("hdAutoNext",$("#autonext").checked?"1":"0");
 document.addEventListener("visibilitychange",()=>{if(!cand)return;if(document.hidden)stopClock();else shownAt=performance.now()});
@@ -190,7 +207,7 @@ $("#stage").onpointerdown=e=>{e.preventDefault();if(mode!=="wipe")return;$("#sta
 $("#view").ondragstart=e=>e.preventDefault();$("#view").onselectstart=e=>e.preventDefault();
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
 async function openModal(it,c){stopClock();if(cur!==it){$("#reason").value="";$("#note").value=""}cur=it;   // a reason or note never carries over to another card
- cand=c!==undefined?c:((it.candidates||[]).find(decidable)||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
+ cand=c!==undefined?c:(queuePick(it,$("#state").value)||(it.candidates||[]).find(decidable)||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
  if(cand)shownAt=performance.now();
  const o="/gallery/orig/"+enc(it.key),h=shownSrc();
  $("#mo").src=o;$("#so").src=o;$("#mh").src=h;$("#sh").src=h;
@@ -210,7 +227,7 @@ function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candid
  $("#cinfo").innerHTML=cand?`<span class="sb ${cand.state}">#${cand.id} ${cand.state.replace("_"," ")}</span>${cand.reason?` · rejected for <b>${esc(cand.reason)}</b>`:""}${cand.note?` · note: ${esc(cand.note)}`:""} · recipe <b>${esc(cand.recipe)}</b> · method ${esc(cand.method)} · worker ${esc(cand.worker)}`+
   `${cand.seconds!=null?` · ${(+cand.seconds).toFixed(1)} s`:""}${cand.size?` · ${cand.size.join("x")}`:""} · files assets/hd/candidates/${esc(cand.dir)}/`+
   `<div>${cand.hard.length?cand.hard.map(h=>`<span class="hard">✗ ${esc(h)}</span>`).join(" · "):"hard checks: all passed"}</div>`+
-  `<div>${cand.flags.length?cand.flags.map(f=>`<span class="flag">⚑ ${esc(f)}</span>`).join(" · "):"soft flags: none"}</div>`+(cand.notes&&cand.notes.length?`<div class="small">post: ${cand.notes.map(esc).join("; ")}</div>`:""):""}
+  `<div>${cand.flags.length?cand.flags.map(f=>`<span class="flag">⚑ ${esc(f)}</span>`).join(" · "):"soft flags: none"}</div>`+(cand.outlier?`<div class="flag">▲ ${esc(outText(cand))}</div>`:"")+(cand.notes&&cand.notes.length?`<div class="small">post: ${cand.notes.map(esc).join("; ")}</div>`:""):""}
 // The candidate whose post.png is the key's pack file (P139: it can be sent back with "regenerate").
 const packCand=it=>(it.candidates||[]).find(c=>c.in_pack)||null;
 const REASON_KEYS="1234567890-=";
@@ -295,7 +312,8 @@ async function decide(decision){if(!cand)return;const reason=$("#reason").value,
   card.classList.toggle("bad",it.issues.length>0);if(it.done){const bx=card.querySelectorAll(".pair .box")[1];if(bx)bx.innerHTML=`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`}}}
  if(cur!==it)return;
  let tail="";
- if($("#autonext").checked&&!needsReview(it)){if(await goReview(1,msg))return;tail=" · nothing more to review in this view"}
+ if($("#autonext").checked&&needsReview(it)){await openModal(it);$("#rmsg").textContent=msg+" · another candidate of this card to decide";return}
+ if($("#autonext").checked){if(await goReview(1,msg))return;tail=" · nothing more to review in this view"}
  await openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg+tail}
 $("#approve").onclick=()=>decide("approve");$("#reject").onclick=()=>decide("reject");
 function render(){if(!cur)return;
@@ -377,8 +395,9 @@ function renderAuto(){const st=$("#astrip");st.replaceChildren();const tg=docume
  st.append(chip(`jobs: ${j.queued||0} queued · ${ast.leases||0} running · ${j.done||0} done`+(j.quarantined?` · ${j.quarantined} quarantined`:""),j.quarantined?"warn":"",""));
  for(const wk of ast.workers||[]){const fresh=wk.last_seen&&Date.now()-Date.parse(wk.last_seen)<120000;st.append(chip(`<span class="dot ${fresh?"ok":""}"></span>${esc(wk.name)} ${ago(wk.last_seen)}`,fresh?"":"off","worker last seen"))}
  st.append(chip(`${w.in_review||0} in review`,"","show every candidate waiting for review",()=>filterTo("review")));
+ st.append(chip("outliers","","candidates in review that miss their policy's thresholds, worst first (O)",()=>filterTo("outliers")));
  st.append(chip(`${w.calibration||0} sample to review`,w.calibration?"warn":"","calibration sample candidates still waiting: review them before accepting policies",()=>filterTo("calibration")));
- st.append(chip(`${w.audit||0} audits`,w.audit?"warn":"","automatic approvals picked for audit",()=>filterTo("audit")));
+ st.append(chip(`${w.audit||0} audits`,w.audit?"warn":"","automatic approvals picked for audit (U)",()=>filterTo("audit")));
  const on=(ast.policies||[]).filter(p=>p.state==="on").length;st.append(chip(`${w.auto_approved||0} auto-approved · ${on}/${(ast.policies||[]).length} policies on`,on?"ok":"off"));
  const at=actText(a);if(at)st.append(chip(`<span class="dot ${a.state==="running"?"run":a.state==="failed"?"bad":"ok"}"></span>${esc(at)}`,a.state==="running"?"run":a.state==="failed"?"warn":""));
  const busy=a.state==="running";for(const id of ["#acal","#aprev","#arun"])$(id).disabled=busy;
@@ -468,6 +487,6 @@ async function pollLog(){clearTimeout(logTimer);$("#plog").hidden=!logName;if(!l
  $("#plogh").textContent=d.error?d.error:d.missing?`${PNAME[k]}: no log yet (${d.path}); processes started from Terminal write to their window instead`:`${PNAME[k]} · ${d.path}`;
  t.textContent=d.text||"";if(atEnd)t.scrollTop=t.scrollHeight;logTimer=setTimeout(pollLog,3000)}
 pollProcs();
-$("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
+$("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>{$("#state").blur();load(false)};$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>

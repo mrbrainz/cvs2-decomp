@@ -588,6 +588,31 @@ class AutoApprove(CoordinatorCase):
         r = hd_recipes.load(); r["policy"] = {"p": dict(self.POLICY, **{"class": "portrait", "recipe": "lanczos-alpha"})}
         hd_recipes.validate(r)   # programmatic portraits may have a policy
 
+    def test_outliers_are_ranked_by_how_far_they_miss(self):
+        """P138: policy_miss names the failing metrics worst first; None exactly when policy_check passes."""
+        pol = hd_recipes.policy(self.recipes, "menu-a")
+        good = {"colour_drift": 3.0, "corr": 0.97, "shift_src_px": 0.0}
+        def miss(flags=(), **soft):
+            c = {"hard": [], "flags": list(flags), "soft": dict(good, **soft)}
+            m = hd_recipes.policy_miss(pol, c)
+            self.assertEqual(m is None, not hd_recipes.policy_check(pol, c))
+            return m and (m["miss"], m["why"])
+        self.assertIsNone(miss())
+        self.assertEqual(miss(colour_drift=12.0), (0.5, ["colour_drift 12.0 > 8.0"]))
+        self.assertEqual(miss(colour_drift=10.0, corr=0.8), (1.0, ["corr 0.8 < 0.9", "colour_drift 10.0 > 8.0"]))
+        self.assertEqual(miss(["text_damage: 2 of 9"], text={"words": 9, "changed": 2}), (2.0, ["text: 2 words changed"]))
+        self.assertEqual(miss(["halo: edge ring 18"], halo_delta=18.0), (0.5, ["halo_delta 18.0 > 12"]))   # no policy limit
+        self.assertEqual(miss(["shift_crop: 0.5"], shift_src_px=0.5), (0.0, ["flagged: shift_crop: 0.5"]))
+        self.assertEqual(miss(text={"skipped": "no swiftc"}), (None, ["text check skipped"]))
+        self.assertEqual(miss(corr=None), (None, ["corr not measured"]))
+        self.assertEqual(miss(["new_flag: x"]), (None, ["flagged: new_flag: x"]))
+        self.run_all(self.MENU[:10] + ["tex/afs02_017_0_0"])
+        got = {c["key"]: c["outlier"] for c in self.co.candidates()}
+        self.assertEqual({k: v["miss"] for k, v in got.items() if v}, {"tex/menu_08": 0.25, "tex/menu_09": 0.875})
+        cid = next(c["id"] for c in self.co.candidates(key="tex/menu_09"))
+        self.co.review(cid, "approve")
+        self.assertIsNone(self.co.candidates(key="tex/menu_09")[0]["outlier"])      # decided: no longer in the queue
+
     def test_calibration_gates_acceptance(self):
         with self.assertRaisesRegex(hd_coord.Conflict, "calibration sample has 0"):
             self.co.accept_policy("menu-a")

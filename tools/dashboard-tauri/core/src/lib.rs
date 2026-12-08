@@ -14,6 +14,7 @@ pub mod http;
 pub mod library;
 pub mod pipeline;
 pub mod progress;
+pub mod runtime;
 pub mod server;
 pub mod snapshot;
 pub mod telemetry;

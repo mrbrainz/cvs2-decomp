@@ -287,6 +287,190 @@ mod unix_processes {
     }
 }
 
+// ----------------------------------------------------------------- picked functions, chosen steps, live output (R163)
+
+fn until(what: &str, mut f: impl FnMut() -> bool) {
+    let t = std::time::Instant::now();
+    while !f() {
+        assert!(t.elapsed() < std::time::Duration::from_secs(60), "timed out: {what}");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+/// A checkout with the real Python tools, its own matching.db and a tiny src/, so nothing touches the real queue.
+fn tools_checkout(name: &str) -> PathBuf {
+    let root = scratch(name).canonicalize().unwrap();
+    for d in ["tools/dashboard-tauri/helpers", "src", "config", "try"] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    for e in std::fs::read_dir(repo().join("tools")).unwrap().flatten().filter(|e| e.path().extension().map_or(false, |x| x == "py")) {
+        std::fs::copy(e.path(), root.join("tools").join(e.file_name())).unwrap();
+    }
+    for f in ["tools/dashboard-tauri/helpers/control_helper.py", "config/library_tus.txt"] {
+        std::fs::copy(repo().join(f), root.join(f)).unwrap();
+    }
+    std::fs::write(root.join("src/alpha.c"), "INCLUDE_ASM(\"asm/nonmatchings/alpha\", one);\nINCLUDE_ASM(\"asm/nonmatchings/alpha\", two);\n").unwrap();
+    context(&root, "– | free");
+    // a repository of its own: matching.default_queue() follows git to the main checkout's queue otherwise
+    assert!(Command::new("git").args(["init", "-q", "-b", "main"]).current_dir(&root).status().unwrap().success());
+    let o = Command::new("python3").args(["-c", "import sys; sys.path.insert(0,'tools'); import match_db; match_db.ladder_save('try/matching', {}); match_db.runs_upsert('try/matching', 'init', status='completed')"]).current_dir(&root).output().unwrap();
+    assert!(o.status.success() && root.join("try/matching/matching.db").is_file(), "{}", String::from_utf8_lossy(&o.stderr));
+    root
+}
+
+#[test]
+fn picked_functions_run_the_chosen_steps_in_order_with_live_output() {
+    let root = tools_checkout("picked");
+    // the real ladder with stand-in steps: no compiler, no game files
+    let ladder = root.join("tools/match_ladder.py");
+    let fakes = "def _fake(name, score):\n    def step(target, s, d, cfg):\n        time.sleep(0.4)\n        p = ROOT / f'try/{target[-3:]}_{name}.c'\n        p.write_text(name)\n        return (score, p, {}) if score is not None else (None, None, {'skipped': 'no compile'})\n    return step\nTIER_FNS = dict(t0=_fake('t0', None), t_fix=_fake('t_fix', 5), t1=_fake('t1', 4), t2=_fake('t2', 2), t3=_fake('t3', 1), t4=None)\n\n\nif __name__ == '__main__':";
+    std::fs::write(&ladder, std::fs::read_to_string(&ladder).unwrap().replace("if __name__ == '__main__':", fakes)).unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let req = |stages: Value| json!({"token": t, "mode": "cpu", "set": "picked", "targets": ["alpha/two", "alpha/gone", "alpha/one"], "stages": stages});
+    let (s, v) = post(&root, "/api/pipeline/plan", &req(json!(["t2", "t_fix", "t0"])));
+    assert_eq!((s, v["plan"]["targets"].clone(), v["plan"]["tiers"].as_str()), (200, json!(["alpha/two", "alpha/one"]), Some("t0,t_fix,t2")), "{v}");
+    assert_eq!(post(&root, "/api/pipeline/start", &req(json!([]))).1["error"], "Choose at least one step.");
+    assert_eq!(post(&root, "/api/pipeline/start", &req(json!(["t4"]))).0, 400, "a model step never starts from the free pass");
+    let log = || -> Value {
+        serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/log?lines=300", None, &[]).body).unwrap()["logs"].clone()
+    };
+    assert_eq!(log(), json!([]));
+    let (s, v) = post(&root, "/api/pipeline/start", &req(json!(["t2", "t_fix", "t0"])));
+    assert_eq!(s, 200, "{v}");
+    let mut live = false;
+    until("run", || {
+        let l = log();
+        let text = l[0]["text"].as_str().unwrap_or("").to_string();
+        live |= l[0]["running"] == true && text.contains("alpha/two t0:") && !text.contains("[2/2]");
+        l[0]["running"] == false
+    });
+    assert!(live, "progress must be readable while the run works on the first function: {}", log());
+    let l = log();
+    let text = l[0]["text"].as_str().unwrap();
+    assert_eq!(l[0]["worker"], "pipeline");
+    let mut at = 0;
+    for want in ["[1/2] alpha/two", "alpha/two t0: Draft doesn't compile", "alpha/two t_fix: diff 5", "alpha/two t2: diff 2", "[2/2] alpha/one", "alpha/one t2: diff 2"] {
+        at += text[at..].find(want).unwrap_or_else(|| panic!("{want:?} missing or out of order in:\n{text}"));
+    }
+    assert!(!text.contains(" t1:") && !text.contains(" t3:"), "steps not chosen do not run");
+    let rec = db::ladder_load(&db::Store::new(&root), None).unwrap().into_iter().find(|(k, _)| k == "alpha/one").unwrap().1;
+    assert_eq!(rec["best_score"], 2);
+}
+
+/// R162: the workbench routes with a stand-in tool: token, argument checks, guards, background runs.
+#[test]
+fn workbench_needs_the_token_and_promotes_only_behind_the_integration_guards() {
+    let root = tools_checkout("workbench");
+    std::fs::write(root.join("tools/match_workbench.py"), r#"
+import json, sys, time
+a = sys.argv[1:]
+if a[0] in ('load', 'compile', 'refs'):
+    r = json.load(sys.stdin)
+    print(json.dumps(dict(error='no such function') if r['target'] == 'alpha/gone' else dict(op=a[0], got=r)))
+else:
+    print('working on', a[1], flush=True)
+    time.sleep(0.6)
+    f = dict(zip(a[2::2], a[3::2]))
+    json.dump(dict(op=a[0], draft=open(f['--draft']).read(), integrated=[a[1]], commit='c', failed={}, seconds=f.get('--time'), owner=f.get('--row-owner')), open(f['--result'], 'w'))
+"#).unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let go = |action: &str, target: &str, text: &str| post(&root, "/api/workbench", &json!({"token": t, "action": action, "target": target, "text": text}));
+    for action in ["load", "compile", "permute", "promote", "permute-result"] {
+        assert_eq!(post(&root, "/api/workbench", &json!({"token": "x", "action": action, "target": "alpha/one", "text": "c"})).0, 403, "{action}");
+    }
+    for bad in ["", "alpha", "../a/b", "alpha/one;x", "--help/x", "a/b/c", "alpha/..", "alpha/$(id)", "alpha/one\n", "alpha/`id`", "alpha/one x", "/etc/passwd", "alpha/\u{e9}"] {
+        for action in ["load", "refs", "compile", "permute", "promote"] {
+            assert_eq!(go(action, bad, "int x;").0, 400, "{action} {bad}");
+        }
+    }
+    assert_eq!(go("compile", "alpha/one", "int x;").1, json!({"op": "compile", "got": {"target": "alpha/one", "text": "int x;"}}));
+    assert_eq!(go("load", "alpha/gone", ""), (400, json!({"error": "no such function"})));
+    assert_eq!(go("compile", "alpha/one", " ").0, 400);
+    assert_eq!(go("other", "alpha/one", "c").0, 400);
+
+    assert_eq!(go("permute", "alpha/one", "near").0, 202);
+    assert_eq!(go("permute", "alpha/one", "near").0, 409, "one permuter at a time");
+    until("permuter", || go("permute-result", "", "").1["running"] == false);
+    let r = go("permute-result", "", "").1["result"].clone();
+    assert_eq!((r["draft"].as_str(), r["seconds"].as_str()), (Some("near\n"), Some("120")), "{r}");
+
+    context(&root, "someone | claimed");
+    assert_eq!(go("promote", "alpha/one", "good").0, 409, "another holder of the matching row blocks it");
+    context(&root, "– | free");
+    assert_eq!(go("promote", "alpha/one", "good").0, 202);
+    assert_eq!(go("promote", "alpha/one", "good").0, 409, "one integration at a time");
+    let status = || serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]).body).unwrap();
+    until("promotion", || status()["integrating"] == false);
+    assert_eq!(status()["integration_result"]["draft"], "good\n");
+
+    control::configure(&root, false, None);
+    assert_eq!(go("load", "alpha/one", "").0, 403, "no run control, no source");
+}
+
+/// R162/R165 routes over a real socket: loopback only, and the same Host, Origin and JSON checks as the run controls.
+#[test]
+fn source_routes_refuse_foreign_requests_like_the_control_routes() {
+    use std::io::{Read, Write};
+    let root = tools_checkout("wire");
+    for (tool, out) in [("match_workbench.py", "wb"), ("match_structs.py", "st")] {
+        std::fs::write(root.join("tools").join(tool), format!("import sys\nsys.stdin.read()\nprint('{{\"ok\": \"{out}\"}}')\n")).unwrap();
+    }
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let (addr, _h) = cvs2_dashboard_core::http::serve(std::sync::Arc::new(Mode::Cvs2(root.clone())), 0).unwrap();
+    assert!(addr.ip().is_loopback());
+    let me = format!("127.0.0.1:{}", addr.port());
+    let own = format!("http://{me}");
+    let send = |method: &str, path: &str, host: &str, origin: Option<&str>, ctype: &str, body: &str| -> (u16, String) {
+        let mut s = std::net::TcpStream::connect(addr).unwrap();
+        let origin = origin.map_or(String::new(), |o| format!("Origin: {o}\r\n"));
+        write!(s, "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{origin}Content-Type: {ctype}\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        let mut r = String::new();
+        s.read_to_string(&mut r).unwrap();
+        (r[9..12].parse().unwrap(), r)
+    };
+    const JSON: &str = "application/json";
+    for (path, body, ok) in [
+        ("/api/workbench", json!({"token": t, "action": "load", "target": "alpha/one"}).to_string(), Some("wb")),
+        ("/api/structs", json!({"token": t, "action": "map"}).to_string(), Some("st")),
+        ("/api/pipeline/stop", json!({"token": t}).to_string(), None),
+    ] {
+        assert_eq!(send("POST", path, &me, None, JSON, &body).0, 403, "{path} without Origin");
+        assert_eq!(send("POST", path, &me, Some("null"), JSON, &body).0, 403, "{path} opaque Origin");
+        assert_eq!(send("POST", path, &me, Some("http://evil.example"), JSON, &body).0, 403, "{path} foreign Origin");
+        assert_eq!(send("POST", path, "evil.example", Some(&own), JSON, &body).0, 403, "{path} foreign Host");
+        assert_eq!(send("POST", path, &me, Some(&own), "text/plain", &body).0, 400, "{path} form post");
+        assert_eq!(send("POST", path, &me, Some(&own), JSON, &body.replace(&t, "guess")).0, 403, "{path} wrong token");
+        assert_eq!(send("GET", path, &me, Some(&own), JSON, "").0, 404, "{path} is never readable by GET");
+        let (s, r) = send("POST", path, &me, Some(&own), JSON, &body);
+        assert_eq!(s, 200, "{path}");
+        assert!(ok.map_or(true, |o| r.contains(o)) && !r.contains("Access-Control-Allow-Origin"), "{path}");
+    }
+}
+
+#[test]
+fn struct_edits_run_behind_the_integration_guards_and_travel_in_a_file() {
+    let root = tools_checkout("structs");
+    std::fs::write(root.join("tools/match_structs.py"), "import json, sys, time\na = sys.argv[1:]\nf = dict(zip(a[1::2], a[2::2]))\ntime.sleep(0.5)\njson.dump(dict(argv=a, got=json.load(open(f['--request']))), open(f['--result'], 'w'))\n").unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let evil = "x; touch pwned $(touch pwned)";
+    let go = |action: &str| post(&root, "/api/structs", &json!({"token": t, "action": action, "old": evil, "new": evil}));
+    assert_eq!(go("other").0, 400);
+    context(&root, "someone | claimed");
+    assert_eq!((go("edit").0, go("rename").0), (409, 409));
+    context(&root, "– | free");
+    assert_eq!(go("rename").0, 202);
+    assert_eq!(go("edit").0, 409, "one change at a time");
+    let status = || serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]).body).unwrap();
+    until("rename", || status()["integrating"] == false);
+    let r = status()["integration_result"].clone();
+    assert_eq!(r["got"], json!({"action": "rename", "old": evil, "new": evil}), "the token stays out of the file");
+    assert!(!r["argv"].to_string().contains("touch") && !root.join("pwned").exists());
+}
+
 // ----------------------------------------------------------------- backlog writer vs backlog.mjs
 
 fn node_ok() -> bool {
