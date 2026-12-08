@@ -109,19 +109,24 @@ void psp_gu_present_wait(void)
     while (present_pending) sceKernelDelayThread(50);
 }
 
-/* End the open list and show what it drew; the next list draws to the other buffer. */
-void psp_gu_present(void)
+/* End the open list and show what it drew; the next list draws to the other
+ * buffer. hold: leave the last picture up and draw over this one. */
+void psp_gu_present(int hold)
 {
     void *drawn = gu_draw_buffer.frame_buffer;
     psp_gu_present_wait();
     sceGuSetCallback(GU_CALLBACK_FINISH, present_done);
-    present_fb = (char *)sceGeEdramGetAddr() + (unsigned)drawn;
+    present_fb = (char *)sceGeEdramGetAddr() + (unsigned)(hold ? gu_draw_buffer.disp_buffer : drawn);
     present_vc = sceDisplayGetVcount();
     present_pending = 1;
     psp_gu_finish();
+    if (hold) return;
     gu_draw_buffer.frame_buffer = gu_draw_buffer.disp_buffer;
     gu_draw_buffer.disp_buffer  = drawn;
 }
+
+/* EDRAM offset of the picture last presented */
+unsigned psp_gu_shown(void) { return (unsigned)gu_draw_buffer.disp_buffer; }
 
 void psp_gu_present_drawn(void)
 {

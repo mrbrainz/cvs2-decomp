@@ -1,0 +1,12 @@
+/* cvs2_crash.txt: reports of crashes, freezes and sessions that just stopped
+ * (psp_crash.c, EABI32). Calls from the o32 host take <= 4 int/pointer args. */
+#ifndef PSP_CRASH_H
+#define PSP_CRASH_H
+
+void psp_crash_init(void);                /* main(), once the game folder is known */
+void psp_crash_note(const char *s);       /* a log line, kept with the log off too */
+void psp_crash_frame(unsigned frame);     /* each game frame */
+void psp_crash_scene(const char *s);      /* on change: where the game is */
+void psp_crash_test(int kind);            /* env.txt CRASHTEST, FREEZETEST: 1 crash, 2 freeze, 3 crash off the main thread */
+void psp_crash_end(void);                 /* the game ends as it should */
+#endif

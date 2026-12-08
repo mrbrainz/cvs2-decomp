@@ -9,6 +9,7 @@
 #include "port_gfx.h"
 #include "port_guest_main.h"
 #include "port_pad.h"
+#include "psp_crash.h"
 #include "psp_entry.h"
 #include "psp_fpu.h"
 #include "psp_disc.h"
@@ -43,6 +44,8 @@ void demo_wait00(void);
 extern void (*demo_wait_jmp__145[])();
 void port_pad_set_keys(int port, unsigned buttons);
 void port_snd_pump(void);
+
+extern s8 stage_type;
 
 static unsigned frame, frame_limit = 800;
 static int title_entry, past_title, live_mode;
@@ -236,6 +239,29 @@ void port_on_input(void) {
     }
 }
 
+/* For cvs2_crash.txt: where the game is, and the deliberate crash or freeze of
+ * CRASHTEST=N (THREAD=1: off the main thread) or FREEZETEST=N, at frame N. */
+static void crash_tick(void) {
+    static unsigned crash_at, freeze_at, last = ~0u;
+    unsigned now = (unsigned)(SystemWork[0] << 24 | SystemWork[1] << 16 | (stage_type & 0xFF) << 8) ^
+                   (unsigned)((player_work[0].char_id & 0xFF) * 251 + (player_work[1].char_id & 0xFF));
+    if (!frame) {
+        const char *e;
+        if ((e = getenv("CRASHTEST")) != NULL) crash_at = (unsigned)strtoul(e, NULL, 10);
+        if ((e = getenv("FREEZETEST")) != NULL) freeze_at = (unsigned)strtoul(e, NULL, 10);
+    }
+    psp_crash_frame(frame + 1);
+    if (now != last) {
+        char b[128];
+        last = now;
+        snprintf(b, sizeof b, "from frame %u: mode %d/%d, stage %d, characters %02x and %02x", frame, SystemWork[0],
+                 SystemWork[1], stage_type, player_work[0].char_id & 0xFF, player_work[1].char_id & 0xFF);
+        psp_crash_scene(b);
+    }
+    if (crash_at && frame == crash_at) psp_crash_test(getenv("THREAD") ? 3 : 1);
+    if (freeze_at && frame == freeze_at) psp_crash_test(2);
+}
+
 void port_on_frame(void) {
     static unsigned char prev_sys0 = 0xFF;
     static int logged_fight;
@@ -254,6 +280,7 @@ void port_on_frame(void) {
         snprintf(tag, sizeof tag, "frame_%u", frame);
         psp_mem_hwm_report(tag, 0);
     }
+    crash_tick();
     ++frame;
     if (live_mode) psp_power_tick();
     if (live_mode && psp_plat_exit_requested() && !psp_saveui_active()) finish();
