@@ -181,6 +181,13 @@ class Fix(unittest.TestCase):
                          {'Push_work', 'g'})
         self.assertEqual(live_args.forwarder_names(['void f(void) {\n    h();\n}\n'], {'g'}), {'g'})
 
+    def test_forwarded_callee_prototype_takes_the_argument(self):
+        # TD-103: flmatmul33 declares `extern void mflRelease(void);` and forwards the caller's $a0 to it
+        src = 'extern void mflRelease(void);\nvoid f(void) {\n    mflRelease();\n}\n'
+        out = live_args.pass_forwarded(src, {'mflRelease'})
+        self.assertIn('extern void mflRelease();', out)
+        self.assertIn('mflRelease(port_a0);', out)
+
     def test_forwarder_passes_as_many_registers_as_the_callee_reads(self):
         # P185: cmd_6321463214p_check(void) forwards wk and the command buffer ($a0, $a1); with $a0 only the
         # buffer was 0 and command_check wrote address 5. A float parameter ($f12) is not forwarded.
