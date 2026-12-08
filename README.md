@@ -46,11 +46,12 @@ Build f056358, 2026-12-08. Milestones below follow the backlog phases (tickets D
 <!-- progress:end -->
 
 ## Setup
-1. Extract your disc to `disc/` (`7z x -odisc <your.iso>`); `disc/SLUS_202.46` must match the sha1 in `config/cvs2.yaml`.
-2. Put the MW PS2 compiler (mwcps2-2.4-001213) in `tools/compilers/mwcps2-2.4-001213/` and wibo in `tools/bin/`.
-3. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-4. `sh tools/setup_vendor.sh` (clones m2c and decomp-permuter at pinned commits; applies `tools/m2c-call-clobbers.patch`)
-5. `.venv/bin/splat split config/cvs2.yaml`
+
+Follow [CONTRIBUTING](.github/CONTRIBUTING.md): your own disc and compiler, then `configure.py` and `ninja`, ending in
+`OK: byte-identical`. It also covers picking a ticket and sending a change.
+
+For new matching work, `sh tools/setup_vendor.sh` also fetches m2c and decomp-permuter at pinned commits and applies
+`tools/m2c-call-clobbers.patch`.
 
 ## Matching dashboard
 

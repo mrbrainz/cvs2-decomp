@@ -2,6 +2,7 @@
 
 | Path | Contents |
 |---|---|
+| [../.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) | Guide for human contributors: build from your own disc, pick a ticket, send a change |
 | HISTORY.md, archive/ | Session handoffs; dated older history and completed tickets |
 | ownership.md | Full file lists for the CONTEXT.md Ownership rows |
 | backlogs.html, *-backlog.js, matching-roadmap.js, tech-debt.js, backlog-workflow.md | Backlog board and ticket data (`tools/backlog.mjs`) |
