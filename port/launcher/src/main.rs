@@ -1,5 +1,5 @@
 //! P105/P146: the launcher window (the front of CvS2.app; with the game in one folder on Windows and Linux). It picks the disc, installs, removes, enables and disables plugins
-//! (file operations in lib.rs), and starts the native game (`cvs2-game` next to this executable, or
+//! (file operations in lib.rs), and starts the native game (`cvs2-game` in `game/` or next to this executable, or
 //! `CVS2_GAME_BIN`) as the player: `--play`, the PORT_* environment cleared (PORT_SAVE_DIR kept for tests),
 //! working directory the game.ini folder, dialogs off (the launcher shows the outcome). The game's output goes to
 //! `<save dir>/last-run.log`. The launcher hides while the game runs and comes back when it exits.
@@ -33,7 +33,7 @@ fn game_bin() -> Option<PathBuf> {
         return Some(PathBuf::from(b)).filter(|p| p.is_file());
     }
     let exe = std::env::current_exe().ok()?;
-    Some(exe.parent()?.join(core::game_name())).filter(|p| p.is_file())
+    core::find_game(exe.parent()?)
 }
 
 fn dirs() -> (PathBuf, PathBuf) {
@@ -160,7 +160,7 @@ fn host_message(log: &Path) -> String {
 
 #[tauri::command]
 fn play(app: AppHandle) -> Result<(), String> {
-    let bin = game_bin().ok_or("The game is missing: cvs2-game must be next to the launcher")?;
+    let bin = game_bin().ok_or("The game is missing: keep the files of the CvS2 folder together")?;
     let (ini, save) = dirs();
     let disc = core::get_disc(&ini).ok_or("Choose your disc first.")?;
     core::check_disc(Path::new(&disc))?;
