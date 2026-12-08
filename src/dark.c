@@ -5,21 +5,21 @@ s32 Push_hitck();
 void dark_ers();
 
 void *Pull_hitck(M2C_UNK, M2C_UNK, M2C_UNK);
-static void dark_move(void *arg0);
+static void dark_move(PLW *arg0);
 void darkness_set();
-void darkness_set(void *arg0) {
+void darkness_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))dark_move;
         temp_v0->owner = arg0;
-        temp_v0->side = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
-        temp_v0->oricom_timer = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
-        temp_v0->ratio = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->side = (s8) arg0->side;
+        temp_v0->oricom_timer = (s16) arg0->oricom_timer;
+        temp_v0->ratio = (u8) arg0->ratio;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 1;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->work_status = 1;
         M2C_FIELD(temp_v0, s8 *, 0x14A) = 1;
         temp_v0->obj_prio = 2;
@@ -27,21 +27,21 @@ void darkness_set(void *arg0) {
 }
 
 extern void (*dark_jmp_tbl__44[])(void *);
-static void dark_move(void *arg0) {
-    u8 *s0 = (u8 *)arg0;
+static void dark_move(PLW *arg0) {
+    PLW *s0 = arg0;
     u8 *a1 = *(u8 **)((u8 *)arg0 + 0x18);
 
-    if (*(s8 *)(a1 + 1) != *(s8 *)(s0 + 1) ||
+    if (*(s8 *)(a1 + 1) != *(s8 *)((u8 *) s0 + 1) ||
         *(s8 *)(a1 + 6) != 8 ||
         *(u16 *)(a1 + 0x200) != 6) {
         Push_hitck(s0);
     } else {
-        dark_jmp_tbl__44[*(s8 *)(s0 + 4)](s0);
-        *(u32 *)(s0 + 0x178) = *(u32 *)(s0 + 0x174);
+        dark_jmp_tbl__44[*(s8 *)((u8 *) s0 + 4)](s0);
+        *(u32 *)((u8 *) s0 + 0x178) = *(u32 *)((u8 *) s0 + 0x174);
     }
 }
 
-static void dark_set_pos(void *arg0);
+static void dark_set_pos(PLW *arg0);
 void dark_int(PLW *wk);
 void dark_int(PLW *wk) {
     PLW *ow;
@@ -74,7 +74,7 @@ void dark_int(PLW *wk) {
     wk->shl_golf_ok = 0;
 }
 
-void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
+void *darkness_eff_set(PLW *arg0, PLW *arg1, s8 arg2);
 void dark_mov(PLW *wk);
 void dark_mov(PLW *wk) {
     PLW *ow;
@@ -132,19 +132,19 @@ void dark_mov(PLW *wk) {
     }
 }
 
-static void dark_set_pos(void *arg0) {
-    void *temp_a2;
-    void *temp_a1p;
+static void dark_set_pos(PLW *arg0) {
+    PLW *temp_a2;
+    PLW *temp_a1p;
     s16 temp_a1;
     s32 diff;
 
-    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1p = M2C_FIELD(temp_a2, void **, 0x3B0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) (M2C_FIELD(temp_a2, s8 *, 0xA4) ^ 1);
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(temp_a2, s16 *, 0x42);
-    temp_a1 = M2C_FIELD(temp_a1p, s16 *, 0x3E);
-    diff = (s16) (M2C_FIELD(temp_a2, s16 *, 0x3E) - temp_a1);
-    M2C_FIELD(arg0, s16 *, 0x3E) = (s16) (temp_a1 - diff);
+    temp_a2 = arg0->owner;
+    temp_a1p = temp_a2->opp;
+    arg0->dir = (s8) (temp_a2->dir ^ 1);
+    arg0->pos_y = (s16) temp_a2->pos_y;
+    temp_a1 = temp_a1p->pos_x;
+    diff = (s16) (temp_a2->pos_x - temp_a1);
+    arg0->pos_x = (s16) (temp_a1 - diff);
 }
 
 typedef long long s64;
@@ -198,9 +198,9 @@ typedef s64 M2C_UNK64;
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
 void dark_die();
-void dark_die(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = 0;
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+void dark_die(PLW *arg0) {
+    arg0->disp_on = 0;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
 }
 
 void dark_ers(void) {

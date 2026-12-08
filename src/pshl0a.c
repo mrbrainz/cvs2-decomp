@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pshl0a_mov(void *arg0);
+void pshl0a_mov(PLW *arg0);
 typedef struct { f32 x, y, z; } V3f;
 void pshl0a_die();
 s32 Push_hitck();
@@ -77,20 +77,20 @@ void pshl0a_int(PLW *wk) {
     pshl0a_mov(wk);
 }
 
-void pshl0a_mov(void *arg0) {
-    void *temp_a3;
+void pshl0a_mov(PLW *arg0) {
+    PLW *temp_a3;
 
-    temp_a3 = M2C_FIELD(arg0, void **, 0x18);
-    if ((M2C_FIELD(temp_a3, s8 *, 4) != 1) || (M2C_FIELD(temp_a3, s8 *, 5) != 0) || (M2C_FIELD(temp_a3, s8 *, 6) != 7)) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 0) = 2;
+    temp_a3 = arg0->owner;
+    if ((temp_a3->routine_0 != 1) || (temp_a3->routine_1 != 0) || (temp_a3->routine_2 != 7)) {
+        arg0->disp_on = 0;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->work_status = 2;
         return;
     }
-    if (M2C_FIELD(temp_a3, s8 *, 0xB0) != 1) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 0) = 2;
+    if (temp_a3->frm_03 != 1) {
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 0;
+        arg0->work_status = 2;
         return;
     }
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_a3 + 0x3C); }

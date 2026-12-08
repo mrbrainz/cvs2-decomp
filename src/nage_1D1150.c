@@ -47,18 +47,18 @@ void nage_pdrive00(PLW *wk) {
 }
 
 void nage_pdrive01();
-void nage_pdrive01(s32 arg0) {
+void nage_pdrive01(PLW *arg0) {
     pl_jump_sub();
     if (land_pos_ck(arg0) == 1) {
         M2C_FIELD(arg0, u8 *, 0x3C5) += 1;
-        M2C_FIELD(arg0, s8 *, 0x157) = 0;
-        land_pos_set((PLW *) arg0);
-        pl_char_set((PLW *) arg0, 2, 6);
-        catch_dm_calc((PLW *) arg0, 0x72);
-        CpSnd_pl_vo_Req((PLW *) arg0, 9);
-        CpSnd_cm_vo_Req((PLW *) arg0, 0x34);
-        CpSnd_cm_vo_Req((PLW *) arg0, 5);
-        ef_sp_gr_hit_set((PLW *) arg0, -0x30, 0);
+        arg0->air_flag = 0;
+        land_pos_set(arg0);
+        pl_char_set(arg0, 2, 6);
+        catch_dm_calc(arg0, 0x72);
+        CpSnd_pl_vo_Req(arg0, 9);
+        CpSnd_cm_vo_Req(arg0, 0x34);
+        CpSnd_cm_vo_Req(arg0, 5);
+        ef_sp_gr_hit_set(arg0, -0x30, 0);
     }
 }
 

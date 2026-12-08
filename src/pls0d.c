@@ -8,7 +8,7 @@ void pls0d_ers();
 void pls0d_die();
 
 void efct_set_00277C00(PLW *, s32);
-void free_set_00277AF0(s32, s32);
+void free_set_00277AF0(PLW *, s32);
 static void free_set2(PLW *, s32);
 void pls0d_set();
 void pls0d_set(PLW *arg0, s32 arg1) {
@@ -20,19 +20,19 @@ void pls0d_set(PLW *arg0, s32 arg1) {
         efct_set_00277C00(arg0, 2);
         return;
     case 1:
-        free_set_00277AF0((s32) arg0, 0);
+        free_set_00277AF0(arg0, 0);
         return;
     case 2:
-        free_set_00277AF0((s32) arg0, 1);
+        free_set_00277AF0(arg0, 1);
         return;
     case 3:
-        free_set_00277AF0((s32) arg0, 3);
+        free_set_00277AF0(arg0, 3);
         return;
     case 4:
         free_set2(arg0, 4);
         return;
     case 5:
-        free_set_00277AF0((s32) arg0, 5);
+        free_set_00277AF0(arg0, 5);
         /* fallthrough */
     default:
         return;
@@ -40,18 +40,18 @@ void pls0d_set(PLW *arg0, s32 arg1) {
 }
 
 extern u8 free_mv_tbl__50[];
-void free_set_00277AF0(s32 arg0, s32 arg1) {
-    void *temp_v0;
+void free_set_00277AF0(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__50)[(arg1 & 0xFF)]);
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -261,7 +261,7 @@ static void pls0d_move(PLW *wk) {
     wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         pls0d_jmp_tbl__127[wk->routine_0](wk, temp_a1, temp_a2, temp_a3);
     }
 }

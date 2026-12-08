@@ -508,20 +508,20 @@ void pshl2e_02_die0(PLW *wk) {
 }
 
 void pshl2e_02_die1();
-void pshl2e_02_die1(s32 a0) {
-    void *temp_a1;
+void pshl2e_02_die1(PLW *a0) {
+    PLW *temp_a1;
 
-    temp_a1 = M2C_FIELD(a0, void **, 0x18);
-    M2C_FIELD(a0, s32 *, 0x90) = (s32) (M2C_FIELD(a0, s32 *, 0x90) - 1);
-    M2C_FIELD(a0, f32 *, 0x48) -= (0.05f * M2C_FIELD(temp_a1, f32 *, 0x4C));
-    M2C_FIELD(a0, f32 *, 0x4C) -= (0.05f * M2C_FIELD(temp_a1, f32 *, 0x4C));
-    if (M2C_FIELD(a0, s32 *, 0x90) == 0) {
-        M2C_FIELD(a0, s8 *, 4) += 1;
-        M2C_FIELD(a0, s8 *, 5) = 0;
-        M2C_FIELD(a0, s8 *, 6) = 0;
-        M2C_FIELD(a0, s8 *, 2) = 0;
-        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
-        M2C_FIELD(temp_a1, s32 *, 0x3AC) = 0;
+    temp_a1 = a0->owner;
+    a0->vel_x = (s32) (a0->vel_x - 1);
+    a0->scale_x -= (0.05f * temp_a1->scale_y);
+    a0->scale_y -= (0.05f * temp_a1->scale_y);
+    if (a0->vel_x == 0) {
+        a0->routine_0 += 1;
+        a0->routine_1 = 0;
+        a0->routine_2 = 0;
+        a0->disp_on = 0;
+        temp_a1->shell_cnt -= 1;
+        temp_a1->shell = 0;
     }
     shell_char_move(a0, (s32) temp_a1);
 }

@@ -31,12 +31,12 @@ static void ship_se_req(PLW *wk) {
     }
 }
 
-static void st05_01_pull_sub(s32 arg0);
-static void st05_01_pull_sub2(s32 arg0);
-static void st05_01_pull_sub4(s32 arg0);
-static void st05_01_pull_sub5(s32 arg0);
-static void st05_01_pull_sub6(s32 arg0);
-static void st05_01_pull_sub7(s32 arg0);
+static void st05_01_pull_sub(PLW *arg0);
+static void st05_01_pull_sub2(PLW *arg0);
+static void st05_01_pull_sub4(PLW *arg0);
+static void st05_01_pull_sub5(PLW *arg0);
+static void st05_01_pull_sub6(PLW *arg0);
+static void st05_01_pull_sub7(PLW *arg0);
 extern s16 scroll_work[];
 void st05_01_move(PLW *arg0);
 void st05_01_move(PLW *arg0) {
@@ -50,12 +50,12 @@ void st05_01_move(PLW *arg0) {
         arg0->scale_z = 0.1f;
         arg0->scale_y = 0.1f;
         arg0->scale_x = 0.1f;
-        st05_01_pull_sub((s32)arg0);
-        st05_01_pull_sub2((s32)arg0);
-        st05_01_pull_sub4((s32)arg0);
-        st05_01_pull_sub5((s32)arg0);
-        st05_01_pull_sub6((s32)arg0);
-        st05_01_pull_sub7((s32)arg0);
+        st05_01_pull_sub(arg0);
+        st05_01_pull_sub2(arg0);
+        st05_01_pull_sub4(arg0);
+        st05_01_pull_sub5(arg0);
+        st05_01_pull_sub6(arg0);
+        st05_01_pull_sub7(arg0);
         arg0->unk_05C = -arg0->pos3d_z / 1020.0f;
         arg0->unk_058 = (1.0f - arg0->scale_x) / 1020.0f;
         arg0->timer2 = 0x3FC;
@@ -151,7 +151,7 @@ void st05_02_move(PLW *wk) {
     }
 }
 
-static void st05_03_pull_sub(s32 arg0);
+static void st05_03_pull_sub(PLW *arg0);
 void st05_03_move(PLW *wk);
 void st05_03_move(PLW *wk) {
     s8 step = wk->routine_0;
@@ -170,7 +170,7 @@ void st05_03_move(PLW *wk) {
         wk->timer--;
         if (wk->timer < 0) {
             wk->routine_0++;
-            st05_03_pull_sub((s32)wk);
+            st05_03_pull_sub(wk);
         } else {
             f32 v = wk->pos3d_x;
             wk->pos3d_x = v + wk->scale_x;
@@ -182,7 +182,7 @@ void st05_03_move(PLW *wk) {
     }
 }
 
-static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
+static s32 color_sub(f32 a, f32 b, PLW *arg0, s16 frames);
 void st05_04_move(PLW *wk);
 void st05_04_move(PLW *wk) {
     s8 step = wk->routine_0;
@@ -231,7 +231,7 @@ void st05_05_move(PLW *arg0) {
             arg0->pos3d_y = 11.804f;
             arg0->pos3d_z = -107.959f;
             arg0->vel_x = 5;
-            arg0->model_id = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+            arg0->model_id = (s16) arg0->vel_x;
             arg0->model = model_work;
             arg0->timer = 0x168;
             arg0->unk_070 = 0.026013888f;
@@ -252,16 +252,16 @@ void st05_05_move(PLW *arg0) {
             CpSnd_sw_vo_Req(arg0, 0xA);
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) + arg0->unk_070);
-        M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) + arg0->unk_074);
-        M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + arg0->unk_078);
+        arg0->rot_x = (f32) (arg0->rot_x + arg0->unk_070);
+        arg0->rot_y = (f32) (arg0->rot_y + arg0->unk_074);
+        arg0->rot_z = (f32) (arg0->rot_z + arg0->unk_078);
         break;
     case 3:
         break;
     }
 }
 
-static s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
+static s32 color_add(f32 a, f32 b, PLW *arg0, s16 frames);
 void st05_06_move(PLW *wk);
 void st05_06_move(PLW *wk) {
     s8 step = wk->routine_0;
@@ -489,12 +489,12 @@ void st05_0B_move(PLW *wk) {
         wk->routine_0 = step + 1;
         wk->disp_on = 1;
         wk->timer = 0x14;
-        v = M2C_FIELD(wk, f32 *, 0x54);
-        M2C_FIELD(wk, f32 *, 0x54) = (v - wk->pos3d_x) / (f32)wk->timer;
-        v = M2C_FIELD(wk, f32 *, 0x58);
-        M2C_FIELD(wk, f32 *, 0x58) = (v - wk->pos3d_y) / (f32)wk->timer;
-        v = M2C_FIELD(wk, f32 *, 0x5C);
-        M2C_FIELD(wk, f32 *, 0x5C) = (v - wk->pos3d_z) / (f32)wk->timer;
+        v = wk->unk_054;
+        wk->unk_054 = (v - wk->pos3d_x) / (f32)wk->timer;
+        v = wk->unk_058;
+        wk->unk_058 = (v - wk->pos3d_y) / (f32)wk->timer;
+        v = wk->unk_05C;
+        wk->unk_05C = (v - wk->pos3d_z) / (f32)wk->timer;
         CpSnd_sw_vo_Req(wk, 0xB);
         break;
     case 1:
@@ -505,11 +505,11 @@ void st05_0B_move(PLW *wk) {
             break;
         }
         v = wk->pos3d_x;
-        wk->pos3d_x = v + M2C_FIELD(wk, f32 *, 0x54);
+        wk->pos3d_x = v + wk->unk_054;
         v = wk->pos3d_y;
-        wk->pos3d_y = v + M2C_FIELD(wk, f32 *, 0x58);
+        wk->pos3d_y = v + wk->unk_058;
         v = wk->pos3d_z;
-        wk->pos3d_z = v + M2C_FIELD(wk, f32 *, 0x5C);
+        wk->pos3d_z = v + wk->unk_05C;
         break;
     case 2:
         if (wk->timer2 != 0) {
@@ -627,7 +627,7 @@ extern void *st05_0c01_ang_adrs[];
 void st05_0E_move(PLW *wk);
 void st05_0E_move(PLW *wk) {
     s8 step = wk->routine_0;
-    PLW *p = M2C_FIELD(wk, PLW **, 0x18);
+    PLW *p = wk->owner;
 
     switch (step) {
     case 0:
@@ -643,7 +643,7 @@ void st05_0E_move(PLW *wk) {
             wk->routine_0++;
             p->timer2 = 1;
             if (wk->unk_023 != 2) {
-                M2C_FIELD(M2C_FIELD(wk, PLW **, 0x14), s16 *, 0x1E) = 1;
+                wk->link->timer2 = 1;
             }
             wk->timer = 0x18;
         }
@@ -663,7 +663,7 @@ void st05_0E_move(PLW *wk) {
         if (++wk->timer >= st05_0c01_mx[wk->unk_023]) {
             wk->routine_0--;
         } else {
-            M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st05_0c01_ang_adrs[wk->unk_023], st05_0c01_mx[wk->unk_023], wk->timer, 0x10);
+            wk->rot_x = stg_tblmove_calc(st05_0c01_ang_adrs[wk->unk_023], st05_0c01_mx[wk->unk_023], wk->timer, 0x10);
         }
         break;
     }
@@ -671,8 +671,8 @@ void st05_0E_move(PLW *wk) {
 }
 
 extern s16 *st05_0f_adrs[1];
-static void st05_0f_model_move(void *arg0);
-static void st05_0f_model_move(void *arg0) {
+static void st05_0f_model_move(PLW *arg0);
+static void st05_0f_model_move(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
@@ -686,14 +686,14 @@ static void st05_0f_model_move(void *arg0) {
     fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
     if (fa_arg0_1C->v <= 0) {
         fa_arg0_1E->v = (s16) (fa_arg0_1E->v + 1);
-        if (fa_arg0_1E->v >= M2C_FIELD(arg0, s8 *, 7)) {
+        if (fa_arg0_1E->v >= arg0->step) {
             fa_arg0_1E->v = 0;
         }
-        temp_a2 = (s16 *) ((u8 *) st05_0f_adrs[M2C_FIELD(arg0, s8 *, 0x22)] + (fa_arg0_1E->v * 4));
+        temp_a2 = (s16 *) ((u8 *) st05_0f_adrs[arg0->unk_022] + (fa_arg0_1E->v * 4));
         fa_arg0_1C->v = temp_a2[0];
         fa_arg0_90->v = (s32) temp_a2[1];
         fa_arg0_88->v = (s16) fa_arg0_90->v;
-        M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+        arg0->model = model_work;
     }
 }
 
@@ -739,7 +739,7 @@ void st05_10_move(PLW *arg0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
-                if (M2C_FIELD(arg0, u8 *, 0x21) == 0) {
+                if ((u8) arg0->unk_021 == 0) {
                     st05_10_pull_sub();
                     return;
                 }
@@ -822,7 +822,7 @@ void st05_12_move(PLW *wk) {
     }
 }
 
-static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
+static s32 color_add(f32 a, f32 b, PLW *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
     s32 var_v0;
@@ -835,9 +835,9 @@ static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
         if (!(a < b)) {
             wk->routine_1 = (s8) (temp_a2 + 1);
             wk->timer2 = frames;
-            M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
-            M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
-            M2C_FIELD(arg0, f32 *, 0x78) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x6C)) / (f32) wk->timer2);
+            arg0->unk_070 = (f32) ((1.0f - arg0->color_g) / (f32) wk->timer2);
+            arg0->unk_074 = (f32) ((1.0f - arg0->color_g) / (f32) wk->timer2);
+            arg0->unk_078 = (f32) ((1.0f - arg0->color_b) / (f32) wk->timer2);
             break;
         }
         break;
@@ -847,12 +847,12 @@ static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
             wk->routine_1 = (s8) (wk->routine_1 + 1);
             break;
         }
-        v = M2C_FIELD(arg0, f32 *, 0x64);
-        M2C_FIELD(arg0, f32 *, 0x64) = v + M2C_FIELD(arg0, f32 *, 0x70);
-        v = M2C_FIELD(arg0, f32 *, 0x68);
-        M2C_FIELD(arg0, f32 *, 0x68) = v + M2C_FIELD(arg0, f32 *, 0x74);
-        v = M2C_FIELD(arg0, f32 *, 0x6C);
-        M2C_FIELD(arg0, f32 *, 0x6C) = v + M2C_FIELD(arg0, f32 *, 0x78);
+        v = arg0->color_r;
+        arg0->color_r = v + arg0->unk_070;
+        v = arg0->color_g;
+        arg0->color_g = v + arg0->unk_074;
+        v = arg0->color_b;
+        arg0->color_b = v + arg0->unk_078;
         break;
     case 2:
         var_v0 = 1;
@@ -864,7 +864,7 @@ static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     return var_v0;
 }
 
-static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
+static s32 color_sub(f32 a, f32 b, PLW *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
     s32 var_v0;
@@ -877,9 +877,9 @@ static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
         if (!(a < b)) {
             wk->routine_1 = (s8) (temp_a2 + 1);
             wk->timer2 = frames;
-            M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x70)) / (f32) wk->timer2);
-            M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x74)) / (f32) wk->timer2);
-            M2C_FIELD(arg0, f32 *, 0x78) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x78)) / (f32) wk->timer2);
+            arg0->unk_070 = (f32) ((1.0f - arg0->unk_070) / (f32) wk->timer2);
+            arg0->unk_074 = (f32) ((1.0f - arg0->unk_074) / (f32) wk->timer2);
+            arg0->unk_078 = (f32) ((1.0f - arg0->unk_078) / (f32) wk->timer2);
             break;
         }
         break;
@@ -889,12 +889,12 @@ static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
             wk->routine_1 = (s8) (wk->routine_1 + 1);
             break;
         }
-        v = M2C_FIELD(arg0, f32 *, 0x64);
-        M2C_FIELD(arg0, f32 *, 0x64) = v - M2C_FIELD(arg0, f32 *, 0x70);
-        v = M2C_FIELD(arg0, f32 *, 0x68);
-        M2C_FIELD(arg0, f32 *, 0x68) = v - M2C_FIELD(arg0, f32 *, 0x74);
-        v = M2C_FIELD(arg0, f32 *, 0x6C);
-        M2C_FIELD(arg0, f32 *, 0x6C) = v - M2C_FIELD(arg0, f32 *, 0x78);
+        v = arg0->color_r;
+        arg0->color_r = v - arg0->unk_070;
+        v = arg0->color_g;
+        arg0->color_g = v - arg0->unk_074;
+        v = arg0->color_b;
+        arg0->color_b = v - arg0->unk_078;
         break;
     case 2:
         var_v0 = 1;
@@ -912,35 +912,35 @@ struct sub1_obj { u8 pad[0x28]; s32 flags; u8 pad2[4]; struct sub1_vec3 pos; };
 extern u8 model_work[];
 extern u8 st05_01_model_tbl[];
 extern u8 st05_def_tbl[];
-static void st05_01_pull_sub(s32 arg0) {
+static void st05_01_pull_sub(PLW *arg0) {
     extern void stage_wk_move(void);
     s32 var_s0;
     u8 *var_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = (void *)st05_01_model_tbl;
     var_s0 = 0;
 loop_1:
-    temp_v0 = (void *)(Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = (s32)M2C_FIELD(var_s1, s8 *, 0);
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16)M2C_FIELD(temp_v0, s32 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8)M2C_FIELD(var_s1, s8 *, 1);
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        temp_v0->move = (void (*)(PLW *)) stage_wk_move;
+        temp_v0->vel_x = (s32)M2C_FIELD(var_s1, s8 *, 0);
+        temp_v0->model_id = (s16)temp_v0->vel_x;
+        temp_v0->model = model_work;
+        temp_v0->unk_021 = (s8)M2C_FIELD(var_s1, s8 *, 1);
+        temp_v0->timer = 0;
+        temp_v0->owner = arg0;
         ((struct sub1_obj *)temp_v0)->flags = 0x11;
         ((struct sub1_obj *)temp_v0)->pos = ((struct sub1_obj *)arg0)->pos;
         if (var_s0 == 1) {
-            M2C_FIELD(temp_v0, s8 *, 0x20) = 5;
-            M2C_FIELD(temp_v0, s32 *, 0x28) = (s32)(M2C_FIELD(temp_v0, s32 *, 0x28) | 0xE);
+            temp_v0->unk_020 = 5;
+            temp_v0->disp_flags = (s32)(temp_v0->disp_flags | 0xE);
             *(struct sub1_vec3 *)((u8 *)temp_v0 + 0x7C) = *(struct sub1_vec3 *)st05_def_tbl;
         } else {
-            M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
-            M2C_FIELD(temp_v0, s32 *, 0x54) = 0;
-            M2C_FIELD(temp_v0, s32 *, 0x58) = 0;
-            M2C_FIELD(temp_v0, s32 *, 0x5C) = 0;
+            temp_v0->unk_020 = 2;
+            temp_v0->unk_054_bits = 0;
+            temp_v0->unk_058_bits = 0;
+            temp_v0->unk_05C_bits = 0;
         }
         var_s0 += 1;
         var_s1 += 2;
@@ -952,23 +952,23 @@ loop_1:
 
 struct stage_v3 { f32 x,y,z; };
 extern u8 model_work[];
-static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1);
+static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, PLW *arg1);
 extern u8 st05_01_pull_tbl2[];
-static void st05_01_pull_sub2(s32 arg0) {
-    void *temp_v0;
+static void st05_01_pull_sub2(PLW *arg0) {
+    PLW *temp_v0;
 
     temp_v0 = 0;
-    if ((temp_v0 = (void *)Pull_work(arg0, 7, 2)) != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xC;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 3;
+    if ((temp_v0 = (PLW *) Pull_work(arg0, 7, 2)) != 0) {
+        temp_v0->move = stage_wk_move;
+        temp_v0->vel_x = 0xC;
+        temp_v0->model_id = (s16) temp_v0->vel_x;
+        temp_v0->model = model_work;
+        temp_v0->timer = 0;
+        temp_v0->disp_flags = 1;
+        temp_v0->unk_020 = 3;
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)st05_01_pull_tbl2;
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)&st05_01_pull_tbl2[0xC];
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        temp_v0->owner = arg0;
         st05_01_pull_sub3(0, temp_v0);
     }
 }
@@ -976,7 +976,7 @@ static void st05_01_pull_sub2(s32 arg0) {
 struct sub3_v4 { f32 a, r, g, b; };
 extern struct { struct stage_v3 a, b, c, d; } st05_01_pull_tbl3[];
 extern u8 st05_argb_tbl[];
-static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
+static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, PLW *arg1) {
     PLW *temp_v0;
     PLW *temp_v0_2;
     s8 s0;
@@ -1017,7 +1017,7 @@ extern f32 st05_01_tbl4[];
 extern f32 st05_01_tbl4_1[];
 extern u8 st05_argb_tbl[];
 extern u8 st05_def_tbl[];
-static void st05_01_pull_sub4(s32 arg0) {
+static void st05_01_pull_sub4(PLW *arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -1030,14 +1030,14 @@ static void st05_01_pull_sub4(s32 arg0) {
     u32 var_s0;
     f32 *var_s1;
     f32 *var_s2;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = st05_01_tbl4;
     var_s2 = st05_01_tbl4_1;
     var_s0 = 0;
     goto check;
 loop:
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
     fa_temp_v0_5C = (void *)temp_v0;
@@ -1049,10 +1049,10 @@ loop:
     fa_temp_v0_18 = (void *)temp_v0;
     if (temp_v0 == 0) return;
     {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_90->v = (s32) (var_s0 + 0xF);
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_28->v = 0x401;
         fa_temp_v0_20->v = 6;
@@ -1064,7 +1064,7 @@ loop:
             fa_temp_v0_58->v = (f32) *var_s2;
             fa_temp_v0_21->v = 1;
         }
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_18->v = (s32) arg0;
         var_s1 += 1;
         var_s2 += 1;
         var_s0 += 1;
@@ -1077,7 +1077,7 @@ check:
 struct stage_loop5_v4 { f32 x,y,z,w; };
 extern u8 st05_01_tbl5[];
 extern u8 st05_argb_tbl[];
-static void st05_01_pull_sub5(s32 arg0) {
+static void st05_01_pull_sub5(PLW *arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -1088,13 +1088,13 @@ static void st05_01_pull_sub5(s32 arg0) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     u32 var_s0;
     u8 *var_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = (void *)st05_01_tbl5;
     var_s0 = 0;
     goto check;
 loop:
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
     fa_temp_v0_50 = (void *)temp_v0;
@@ -1105,10 +1105,10 @@ loop:
     fa_temp_v0_18 = (void *)temp_v0;
     if (temp_v0 == 0) return;
     {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_90->v = (s32) (var_s0 + 0x19);
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_28->v = 0x401;
         fa_temp_v0_20->v = 7;
@@ -1117,7 +1117,7 @@ loop:
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)(var_s1 + 4);
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)(var_s1 + 0x10);
         fa_temp_v0_50->v = (f32) M2C_FIELD(var_s1, f32 *, 0x1C);
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_18->v = (s32) arg0;
         var_s1 += 0x20;
         *(struct stage_loop5_v4 *)((u8 *)temp_v0 + 0x60) = *(struct stage_loop5_v4 *)st05_argb_tbl;
     }
@@ -1128,7 +1128,7 @@ check:
 struct stage_loop_v4 { f32 x,y,z,w; };
 extern u8 st05_01_tbl6[];
 extern u8 st05_argb_tbl[];
-static void st05_01_pull_sub6(s32 arg0) {
+static void st05_01_pull_sub6(PLW *arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -1138,13 +1138,13 @@ static void st05_01_pull_sub6(s32 arg0) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     u32 var_s0;
     u8 *var_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = (void *)st05_01_tbl6;
     var_s0 = 0;
     goto check;
 loop:
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
     fa_temp_v0_50 = (void *)temp_v0;
@@ -1154,10 +1154,10 @@ loop:
     fa_temp_v0_18 = (void *)temp_v0;
     if (temp_v0 == 0) return;
     {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_90->v = (s32) (var_s0 + 0x31);
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_28->v = 0x401;
         fa_temp_v0_20->v = 8;
@@ -1165,7 +1165,7 @@ loop:
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)(var_s1 + 0);
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)(var_s1 + 0xC);
         fa_temp_v0_50->v = (f32) M2C_FIELD(var_s1, f32 *, 0x18);
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_18->v = (s32) arg0;
         var_s1 += 0x1C;
         *(struct stage_loop_v4 *)((u8 *)temp_v0 + 0x60) = *(struct stage_loop_v4 *)st05_argb_tbl;
     }
@@ -1176,7 +1176,7 @@ check:
 struct stage_v4 { f32 x,y,z,w; };
 extern u8 st05_argb_tbl[];
 extern u8 st05_def_tbl[];
-static void st05_01_pull_sub7(s32 arg0) {
+static void st05_01_pull_sub7(PLW *arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -1185,11 +1185,11 @@ static void st05_01_pull_sub7(s32 arg0) {
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     s32 var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s0 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
     fa_temp_v0_28 = (void *)temp_v0;
@@ -1198,16 +1198,16 @@ loop_1:
     fa_temp_v0_1C = (void *)temp_v0;
     fa_temp_v0_18 = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_90->v = (s32) (var_s0 + 0x68);
         fa_temp_v0_21->v = var_s0;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_28->v = 1;
         fa_temp_v0_20->v = 0xD;
         *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)st05_def_tbl;
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_18->v = (s32) arg0;
         if (var_s0 != 0) {
             fa_temp_v0_28->v = (s32) (fa_temp_v0_28->v | 0x400);
             *(struct stage_v4 *)((u8 *)temp_v0 + 0x60) = *(struct stage_v4 *)&st05_argb_tbl[0x40];
@@ -1365,34 +1365,34 @@ void st05_05_pull_sub2(void) {
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st05_03_pull_pos[];
-static void st05_03_pull_sub(s32 arg0) {
+static void st05_03_pull_sub(PLW *arg0) {
     s32 var_s0;
     u8 *var_s1;
     s32 var_s2;
     s32 var_s3;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = (void *)st05_03_pull_pos;
     var_s2 = 0x12C;
     var_s3 = 0x3C;
     var_s0 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 7, 1));
+    temp_v0 = (PLW *) Pull_work(0, 7, 1);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = (s32) (var_s0 + 0x6B);
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = var_s0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0x10;
+        temp_v0->move = stage_wk_move;
+        temp_v0->vel_x = (s32) (var_s0 + 0x6B);
+        temp_v0->model_id = (s16) temp_v0->vel_x;
+        temp_v0->model = model_work;
+        temp_v0->timer = 0;
+        temp_v0->unk_021 = var_s0;
+        temp_v0->disp_flags = 1;
+        temp_v0->unk_020 = 0x10;
         var_s0 += 1;
         *(struct stage_copy3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_copy3 *)var_s1;
         *(struct stage_copy3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_copy3 *)((u8 *)var_s1 + 0xC);
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = var_s2;
-        M2C_FIELD(temp_v0, s8 *, 6) = var_s3;
+        temp_v0->owner = arg0;
+        temp_v0->timer = var_s2;
+        temp_v0->routine_2 = var_s3;
         var_s1 += 0x18;
         var_s2 += 0x28;
         var_s3 += 0x28;

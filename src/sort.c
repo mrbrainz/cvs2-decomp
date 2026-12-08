@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-static s32 sv_rank_ck(void *arg0, void *arg1);
+static s32 sv_rank_ck(PLW *arg0, void *arg1);
 
 static s32 ex_option_ck();
 typedef struct { f32 f[8]; } E32;
@@ -107,7 +107,7 @@ loop_6:
 }
 
 extern s8 option_init_tbl[];
-static s32 ex_option_ck(void *arg0) {
+static s32 ex_option_ck(PLW *arg0) {
     if (Sys->unk_132[0] == option_init_tbl[68]) {
         if ((Sys->unk_12E[0] == option_init_tbl[70]) && (Sys->unk_130[0] == option_init_tbl[72]) && (Sys->unk_158[0] == option_init_tbl[74]) && (Sys->unk_132[1] == option_init_tbl[69]) && (Sys->unk_12E[1] == option_init_tbl[71]) && (Sys->unk_130[1] == option_init_tbl[73]) && (Sys->unk_158[1] == option_init_tbl[75])) {
             return 0;
@@ -169,7 +169,7 @@ void sort_survival(PLW *arg0) {
     }
 }
 
-static s32 sv_rank_ck(void *arg0, void *arg1) {
+static s32 sv_rank_ck(PLW *arg0, void *arg1) {
     s16 a;
     s16 b;
 

@@ -16,7 +16,7 @@ extern u8 invitation_page_suu;
 s32 nwSetMenu_LobbyTop(u8 *arg0);
 s32 nwSetMenu_LobbyTop(u8 *arg0) {
     u8 temp_v1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v1 = arg0[2];
     switch (temp_v1) {                              /* irregular */
@@ -29,8 +29,8 @@ s32 nwSetMenu_LobbyTop(u8 *arg0) {
         if (invitation_page_suu != 0) {
             tk_eff_set(1, 0x92, (M2C_UNK *) (void *)tk_eff_invitaion);
         }
-        temp_v0 = (void *) (tk_eff_set(1, 0x1A, (M2C_UNK *) (void *)tk_eff_mv2));
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        temp_v0 = tk_eff_set(1, 0x1A, (M2C_UNK *) (void *)tk_eff_mv2);
+        temp_v0->unk_020 = 0;
         M2C_FIELD(temp_v0, u8 **, 0x14) = arg0;
         net_time_disp();
 block_17:
@@ -298,25 +298,25 @@ static void tk_eff_mv7(PLW *arg0)
 
 static void tk_eff_mv7(PLW *arg0);
 void nwSetEff_AutoSelectMark(s8 arg0) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = tk_eff_set(1, 0xB1, (void *)tk_eff_mv7);
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
-    M2C_FIELD(temp_v0, s8 *, 2) = 0;
+    temp_v0->pl_slot = arg0;
+    temp_v0->disp_on = 0;
 }
 
 extern u8 COM_R_No_0;
 extern s32 net_time_flag;
 static void net_time_move(void *arg0);
 void net_time_disp(void) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     if (COM_R_No_0 == 3) {
         temp_v0 = tk_eff_set(1, 0x2B, (void *)net_time_move);
-        M2C_FIELD(temp_v0, s8 *, 4) = 0;
-        M2C_FIELD(temp_v0, s8 *, 5) = 0;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x20);
+        temp_v0->routine_0 = 0;
+        temp_v0->routine_1 = 0;
+        temp_v0->disp_on = 0;
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x20);
         net_time_flag = 1;
     }
 }

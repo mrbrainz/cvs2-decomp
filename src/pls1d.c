@@ -10,7 +10,7 @@ void pls1d_ers();
 void pls1d_mv0_03();
 void pls1d_die();
 
-void free_set_00282900(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+void free_set_00282900(PLW *arg0, s8 arg1, s32 arg2, s8 arg3);
 void pls1d_set();
 void pls1d_set(PLW *arg0, s32 arg1) {
     s32 temp_v1;
@@ -18,13 +18,13 @@ void pls1d_set(PLW *arg0, s32 arg1) {
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        free_set_00282900((void *)((s32) arg0), 5, 0, 0);
+        free_set_00282900(arg0, 5, 0, 0);
         break;
     case 1:
-        free_set_00282900((void *)((s32) arg0), 6, 1, 1);
+        free_set_00282900(arg0, 6, 1, 1);
         break;
     case 2:
-        free_set_00282900((void *)((s32) arg0), 7, 2, 2);
+        free_set_00282900(arg0, 7, 2, 2);
         break;
     }
 }
@@ -32,19 +32,19 @@ void pls1d_set(PLW *arg0, s32 arg1) {
 
 extern u8 free_mv_tbl__46[];
 
-void free_set_00282900(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
-    void *temp_v0;
+void free_set_00282900(PLW *arg0, s8 arg1, s32 arg2, s8 arg3) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__46)[(arg2 & 0xFF)]);
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg3;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->unk_021 = arg3;
     }
 }
 

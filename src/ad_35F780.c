@@ -110,8 +110,8 @@ void ad_demo_set32(void) {
 }
 
 extern void (*ad_item30_jmp__77[])(void);
-void ad_item30(void *item);
-void ad_item30(void *item) {
+void ad_item30(PLW *item);
+void ad_item30(PLW *item) {
     ad_item30_jmp__77[*(signed char *)((char *)item + 0x20)]();
 }
 

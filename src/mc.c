@@ -1422,8 +1422,8 @@ static void vm_port_ck2(void) {
     }
 }
 
-static void vm_disp_ck(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = (s8) (!(mc_vm_f & (1 << M2C_FIELD(arg0, u8 *, 0x21))) ? 0 : 1);
+static void vm_disp_ck(PLW *arg0) {
+    arg0->disp_on = (s8) (!(mc_vm_f & (1 << (u8) arg0->unk_021)) ? 0 : 1);
 }
 
 extern s8 mc_w[8];
@@ -1888,14 +1888,14 @@ static s32 netfile_save_common(s32 arg0, s32 arg1) {
     return ret;
 }
 
-static void mc_card_move(void *arg0) {
-    mc_card_move__1213[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void mc_card_move(PLW *arg0) {
+    mc_card_move__1213[arg0->unk_023]();
 }
 
 s32 op_dead_check();
-static s32 vm_col_set(void *arg0);
+static s32 vm_col_set(PLW *arg0);
 
-void mc_card_move_0000(void *arg0) {
+void mc_card_move_0000(PLW *arg0) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
     s8 temp_a1;
@@ -1924,12 +1924,12 @@ void mc_card_move_0000(void *arg0) {
 typedef struct { f32 a,b,c,d; } MCColor;
 extern MCColor op_argb_tbl[];
 
-static s32 vm_col_set(void *arg0) {
+static s32 vm_col_set(PLW *arg0) {
     u8 temp_v1;
     s8 var_v0_2;
     s32 var_v0;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 0x21);
+    temp_v1 = (u8) arg0->unk_021;
     if (temp_v1 == 0xFF) {
         return 0;
     }
@@ -1950,7 +1950,7 @@ static s32 vm_col_set(void *arg0) {
 
 s32 op_dead_check();
 void mc_card_move_0001();
-void mc_card_move_0001(s32 a0) {
+void mc_card_move_0001(PLW *a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a1;
@@ -2038,15 +2038,15 @@ void mc_card_move_0003(PLW *arg0) {
 
 extern s8 mc_as_f;
 void op_item_flash_sub();
-static void mc_card_move_0004_sub(void *arg0);
-static void mc_card_move_0004_sub(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0x21) == M2C_FIELD(Sys, s16 *, 0xc)) {
-        if (M2C_FIELD(arg0, s8 *, 0x22) == mc_as_f) {
+static void mc_card_move_0004_sub(PLW *arg0);
+static void mc_card_move_0004_sub(PLW *arg0) {
+    if ((u8) arg0->unk_021 == M2C_FIELD(Sys, s16 *, 0xc)) {
+        if (arg0->unk_022 == mc_as_f) {
             op_item_flash_sub(arg0);
             return;
         }
         *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[10];
-    } else if (M2C_FIELD(arg0, s8 *, 0x22) == mc_as_f) {
+    } else if (arg0->unk_022 == mc_as_f) {
         *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[8];
     } else {
         *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
@@ -2185,19 +2185,19 @@ void mc_card_move_0006(PLW *wk) {
 }
 
 M2C_UNK yes_no_disp_yu2(s8, M2C_UNK, M2C_UNK);
-void mc_card_move_0007(void *arg0);
-void mc_card_move_0007(void *arg0) {
-    switch (M2C_FIELD(arg0, s8 *, 4)) {
+void mc_card_move_0007(PLW *arg0);
+void mc_card_move_0007(PLW *arg0) {
+    switch (arg0->routine_0) {
     case 0:
         if (op_dead_check((s32) arg0) != 0) {
             return;
         }
         if (mc_yn_f < 0) {
-            M2C_FIELD(arg0, s8 *, 2) = 0;
+            arg0->disp_on = 0;
             Push_work(arg0);
             return;
         }
-        if (M2C_FIELD(arg0, u8 *, 0x21) != 2) {
+        if ((u8) arg0->unk_021 != 2) {
             yes_no_disp_yu(mc_yn_f, 0x17F);
             return;
         }
@@ -2604,17 +2604,17 @@ static void mc_card_set01(s8 arg0) {
 }
 
 static void mc_card_yn_set(s8 arg0) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = mc_card_move;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x401;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 7;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg0;
+        temp_v0->move = mc_card_move;
+        temp_v0->disp_flags = 0x401;
+        temp_v0->disp_on = 0;
+        temp_v0->unk_023 = 7;
+        temp_v0->timer = 0;
+        temp_v0->timer2 = 0;
+        temp_v0->unk_021 = arg0;
     }
 }
 

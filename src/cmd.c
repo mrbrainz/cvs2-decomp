@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-static s32 round_check(void *arg0, void *arg1, void *arg2);
-s32 command_st_check(void *arg0, void *arg1, void *arg2);
-static s32 shotchg_check(void *arg0, void *arg1, void *arg2);
-static s32 charge_check(void *arg0, void *arg1, void *arg2);
-static s32 button1_check(void *arg0, void *arg1, void *arg2);
-static s32 rapid_check(void *arg0, void *arg1, void *arg2);
-static s32 command_check(void *arg0, void *arg1, void *arg2);
+static s32 round_check(PLW *arg0, void *arg1, void *arg2);
+s32 command_st_check(PLW *arg0, void *arg1, void *arg2);
+static s32 shotchg_check(PLW *arg0, void *arg1, void *arg2);
+static s32 charge_check(PLW *arg0, void *arg1, void *arg2);
+static s32 button1_check(PLW *arg0, void *arg1, void *arg2);
+static s32 rapid_check(PLW *arg0, void *arg1, void *arg2);
+static s32 command_check(PLW *arg0, void *arg1, void *arg2);
 extern u8 rapid_p_tbl[];
 s32 rapid_p_check();
 extern u8 rapid_k_tbl[];
@@ -85,38 +85,38 @@ static s32 check_until();
 static void check_reset();
 static M2C_UNK check_ok(void *, s32);
 
-static s32 dash_check(void *arg0, void *arg1, void *arg2);
+static s32 dash_check(PLW *arg0, void *arg1, void *arg2);
 s32 fdash_check();
-s32 fdash_check(s32 a0) {
-    return dash_check((void *) a0, (void *)(a0 + 0x258), (void *) 4);
+s32 fdash_check(PLW *a0) {
+    return dash_check(a0, (void *)((s32) a0 + 0x258), (void *) 4);
 }
 
-static s32 dash_check(void *arg0, void *arg1, void *arg2);
+static s32 dash_check(PLW *arg0, void *arg1, void *arg2);
 s32 bdash_check();
-s32 bdash_check(s32 a0) {
-    return dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
+s32 bdash_check(PLW *a0) {
+    return dash_check(a0, (void *)((s32) a0 + 0x260), (void *) 8);
 }
 
 static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2);
 extern M2C_UNK btn_28_tbl;
 s32 sjump_check();
-s32 sjump_check(s32 a0) {
-    return button0_check((PLW *) a0, (u8 *)(a0 + 0x268), (s32) &btn_28_tbl);
+s32 sjump_check(PLW *a0) {
+    return button0_check(a0, (u8 *)((s32) a0 + 0x268), (s32) &btn_28_tbl);
 }
 
-s32 btn_aa6cd_check(void *a0, void *a1) {
+s32 btn_aa6cd_check(PLW *a0, void *a1) {
     return button1_check(a0, a1, (void *)btn_aa6cd_tbl);
 }
 
 s32 cmd_PP_check();
-s32 cmd_PP_check(void *arg0) {
+s32 cmd_PP_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u16 temp_a1;
     u8 temp_a1_2;
     u8 temp_v0;
     void *temp_a2;
 
-    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a1 = arg0->lever_chg;
     temp_a2 = (u8 *)arg0 + 0x280;
     fa_temp_a2_5 = (void *)temp_a2;
     if ((temp_a1 & BTN_LP_MP) == BTN_LP_MP) {
@@ -133,7 +133,7 @@ block_7:;
     }
     temp_a1_2 = fa_temp_a2_5->v;
     if (temp_a1_2 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1_2 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -145,14 +145,14 @@ block_7:;
 }
 
 s32 cmd_KK_check();
-s32 cmd_KK_check(void *arg0) {
+s32 cmd_KK_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u16 temp_a1;
     u8 temp_a1_2;
     u8 temp_v0;
     void *temp_a2;
 
-    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a1 = arg0->lever_chg;
     temp_a2 = (u8 *)arg0 + 0x288;
     fa_temp_a2_5 = (void *)temp_a2;
     if ((temp_a1 & 0x30) == 0x30) {
@@ -169,7 +169,7 @@ block_7:;
     }
     temp_a1_2 = fa_temp_a2_5->v;
     if (temp_a1_2 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1_2 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -181,14 +181,14 @@ block_7:;
 }
 
 s32 cmd_PPP_check();
-s32 cmd_PPP_check(void *arg0) {
+s32 cmd_PPP_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u16 temp_a1;
     u8 temp_a1_2;
     u8 temp_v0;
     void *temp_a2;
 
-    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a1 = arg0->lever_chg;
     temp_a2 = (u8 *)arg0 + 0x290;
     fa_temp_a2_5 = (void *)temp_a2;
     if ((temp_a1 & BTN_LP_MP) == BTN_LP_MP) {
@@ -205,7 +205,7 @@ block_7:;
     }
     temp_a1_2 = fa_temp_a2_5->v;
     if (temp_a1_2 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1_2 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -217,14 +217,14 @@ block_7:;
 }
 
 s32 cmd_KKK_check();
-s32 cmd_KKK_check(void *arg0) {
+s32 cmd_KKK_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u16 temp_a1;
     u8 temp_a1_2;
     u8 temp_v0;
     void *temp_a2;
 
-    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a1 = arg0->lever_chg;
     temp_a2 = (u8 *)arg0 + 0x298;
     fa_temp_a2_5 = (void *)temp_a2;
     if ((temp_a1 & 0x30) == 0x30) {
@@ -241,7 +241,7 @@ block_7:;
     }
     temp_a1_2 = fa_temp_a2_5->v;
     if (temp_a1_2 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1_2 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -253,7 +253,7 @@ block_7:;
 }
 
 s32 cmd_LL_check();
-s32 cmd_LL_check(void *arg0) {
+s32 cmd_LL_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u8 temp_a1;
     u8 temp_v0;
@@ -262,12 +262,12 @@ s32 cmd_LL_check(void *arg0) {
     temp_a2 = (u8 *)arg0 + 0x2A0;
 
     fa_temp_a2_5 = (void *)temp_a2;
-    if (((M2C_FIELD(arg0, u16 *, 0x4F8) | M2C_FIELD(arg0, u16 *, 0x4FA)) & 0x110) == 0x110) {
+    if (((arg0->lever_trg | arg0->lever_trg_old) & 0x110) == 0x110) {
         fa_temp_a2_5->v = 2U;
     }
     temp_a1 = fa_temp_a2_5->v;
     if (temp_a1 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -279,7 +279,7 @@ s32 cmd_LL_check(void *arg0) {
 }
 
 s32 cmd_MM_check();
-s32 cmd_MM_check(void *arg0) {
+s32 cmd_MM_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u8 temp_a1;
     u8 temp_v0;
@@ -288,12 +288,12 @@ s32 cmd_MM_check(void *arg0) {
     temp_a2 = (u8 *)arg0 + 0x2A8;
 
     fa_temp_a2_5 = (void *)temp_a2;
-    if (((M2C_FIELD(arg0, u16 *, 0x4F8) | M2C_FIELD(arg0, u16 *, 0x4FA)) & 0x220) == 0x220) {
+    if (((arg0->lever_trg | arg0->lever_trg_old) & 0x220) == 0x220) {
         fa_temp_a2_5->v = 2U;
     }
     temp_a1 = fa_temp_a2_5->v;
     if (temp_a1 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -305,7 +305,7 @@ s32 cmd_MM_check(void *arg0) {
 }
 
 s32 cmd_HH_check();
-s32 cmd_HH_check(void *arg0) {
+s32 cmd_HH_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u8 temp_a1;
     u8 temp_v0;
@@ -314,12 +314,12 @@ s32 cmd_HH_check(void *arg0) {
     temp_a2 = (u8 *)arg0 + 0x2B0;
 
     fa_temp_a2_5 = (void *)temp_a2;
-    if (((M2C_FIELD(arg0, u16 *, 0x4F8) | M2C_FIELD(arg0, u16 *, 0x4FA)) & 0x440) == 0x440) {
+    if (((arg0->lever_trg | arg0->lever_trg_old) & 0x440) == 0x440) {
         fa_temp_a2_5->v = 2U;
     }
     temp_a1 = fa_temp_a2_5->v;
     if (temp_a1 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -408,153 +408,153 @@ s32 cmd_gc_r_check(PLW *wk) {
 
 extern M2C_UNK cmd_16k_tbl;
 s32 cmd_16k_check();
-s32 cmd_16k_check(void *a0, void *a1) {
+s32 cmd_16k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_16k_tbl);
 }
 
 extern M2C_UNK cmd_28k_tbl;
 s32 cmd_28k_check();
-s32 cmd_28k_check(void *a0, void *a1) {
+s32 cmd_28k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_28k_tbl);
 }
 
-s32 cmd_22p_check(void *a0, void *a1) {
+s32 cmd_22p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_22p_tbl);
 }
 
-s32 cmd_22k_check(void *a0, void *a1) {
+s32 cmd_22k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_22k_tbl);
 }
 
 extern M2C_UNK cmd_646p_tbl;
 s32 cmd_646p_check();
-s32 cmd_646p_check(void *a0, void *a1) {
+s32 cmd_646p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_646p_tbl);
 }
 
 extern M2C_UNK cmd_236p_tbl;
 s32 cmd_236p_check();
-s32 cmd_236p_check(void *a0, void *a1) {
+s32 cmd_236p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_236p_tbl);
 }
 
 extern M2C_UNK cmd_236k_tbl;
 s32 cmd_236k_check();
-s32 cmd_236k_check(void *a0, void *a1) {
+s32 cmd_236k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_236k_tbl);
 }
 
-s32 cmd_63214k_check(void *a0, void *a1) {
+s32 cmd_63214k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_63214k_tbl);
 }
 
-s32 cmd_632146p_check(void *a0, void *a1) {
+s32 cmd_632146p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_632146p_tbl);
 }
 
-s32 cmd_632146k_check(void *a0, void *a1) {
+s32 cmd_632146k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_632146k_tbl);
 }
 
-s32 cmd_1632143p_check(void *a0, void *a1) {
+s32 cmd_1632143p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_1632143p_tbl);
 }
 
-s32 cmd_2363214p_check(void *a0, void *a1) {
+s32 cmd_2363214p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_2363214p_tbl);
 }
 
-s32 cmd_2363214k_check(void *a0, void *a1) {
+s32 cmd_2363214k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_2363214k_tbl);
 }
 
-s32 cmd_2141236p_check(void *a0, void *a1) {
+s32 cmd_2141236p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_2141236p_tbl);
 }
 
-s32 cmd_21416p_check(void *a0, void *a1) {
+s32 cmd_21416p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_21416p_tbl);
 }
 
-s32 cmd_2141236k_check(void *a0, void *a1) {
+s32 cmd_2141236k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_2141236k_tbl);
 }
 
-s32 cmd_41236p_check(void *a0, void *a1) {
+s32 cmd_41236p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_41236p_tbl);
 }
 
-s32 cmd_41236k_check(void *a0, void *a1) {
+s32 cmd_41236k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_41236k_tbl);
 }
 
-s32 cmd_641236p_check(void *a0, void *a1) {
+s32 cmd_641236p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_641236p_tbl);
 }
 
-s32 cmd_1239p_check(void *a0, void *a1) {
+s32 cmd_1239p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_1239p_tbl);
 }
 
-s32 cmd_63214p_check(void *a0, void *a1) {
+s32 cmd_63214p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_63214p_tbl);
 }
 
 extern M2C_UNK cmd_623p_tbl;
 s32 cmd_623p_check();
-s32 cmd_623p_check(void *a0, void *a1) {
+s32 cmd_623p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_623p_tbl);
 }
 
 extern M2C_UNK cmd_623k_tbl;
 s32 cmd_623k_check();
-s32 cmd_623k_check(void *a0, void *a1) {
+s32 cmd_623k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_623k_tbl);
 }
 
 extern M2C_UNK cmd_421p_tbl;
 s32 cmd_421p_check();
-s32 cmd_421p_check(void *a0, void *a1) {
+s32 cmd_421p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_421p_tbl);
 }
 
 extern M2C_UNK cmd_421k_tbl;
 s32 cmd_421k_check();
-s32 cmd_421k_check(void *a0, void *a1) {
+s32 cmd_421k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_421k_tbl);
 }
 
 extern M2C_UNK cmd_214p_tbl;
 s32 cmd_214p_check();
-s32 cmd_214p_check(void *a0, void *a1) {
+s32 cmd_214p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_214p_tbl);
 }
 
 extern M2C_UNK cmd_214k_tbl;
 s32 cmd_214k_check();
-s32 cmd_214k_check(void *a0, void *a1) {
+s32 cmd_214k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_214k_tbl);
 }
 
 extern M2C_UNK cmd_412p_tbl;
 s32 cmd_412p_check();
-s32 cmd_412p_check(void *a0, void *a1) {
+s32 cmd_412p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, &cmd_412p_tbl);
 }
 
-s32 cmd_214214p_check(void *a0, void *a1) {
+s32 cmd_214214p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_214214p_tbl);
 }
 
-s32 cmd_214214k_check(void *a0, void *a1) {
+s32 cmd_214214k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_214214k_tbl);
 }
 
-s32 cmd_21416k_check(void *a0, void *a1) {
+s32 cmd_21416k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_21416k_tbl);
 }
 
-s32 cmd_23623k_check(void *a0, void *a1) {
+s32 cmd_23623k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_23623k_tbl);
 }
 
@@ -564,11 +564,11 @@ s32 cmd_236236p_check(PLW *wk, s8 *cmd) {
     return command_check(wk, cmd, (void *)cmd_236236p_tbl);
 }
 
-s32 cmd_236236k_check(void *a0, void *a1) {
+s32 cmd_236236k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_236236k_tbl);
 }
 
-s32 cmd_23623p_check(void *a0, void *a1) {
+s32 cmd_23623p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_23623p_tbl);
 }
 
@@ -581,141 +581,141 @@ s32 cmd_6321463214k_check(void) {
 }
 
 extern u8 cmd_632163214p_tbl[];
-s32 cmd_632163214p_check(void *a0, void *a1) {
+s32 cmd_632163214p_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_632163214p_tbl);
 }
 
 extern u8 cmd_632163214k_tbl[];
-s32 cmd_632163214k_check(void *a0, void *a1) {
+s32 cmd_632163214k_check(PLW *a0, void *a1) {
     return command_check(a0, a1, (void *)cmd_632163214k_tbl);
 }
 
 extern M2C_UNK round1_p_tbl;
 s32 round1_p_check();
-s32 round1_p_check(void *a0, void *a1) {
+s32 round1_p_check(PLW *a0, void *a1) {
     return round_check(a0, a1, &round1_p_tbl);
 }
 
 extern M2C_UNK round2_p_tbl;
 s32 round2_p_check();
-s32 round2_p_check(void *a0, void *a1) {
+s32 round2_p_check(PLW *a0, void *a1) {
     return round_check(a0, a1, &round2_p_tbl);
 }
 
 extern M2C_UNK round2_k_tbl;
 s32 round2_k_check();
-s32 round2_k_check(void *a0, void *a1) {
+s32 round2_k_check(PLW *a0, void *a1) {
     return round_check(a0, a1, &round2_k_tbl);
 }
 
 extern M2C_UNK round1_k_tbl;
 s32 round1_k_check();
-s32 round1_k_check(void *a0, void *a1) {
+s32 round1_k_check(PLW *a0, void *a1) {
     return round_check(a0, a1, &round1_k_tbl);
 }
 
 extern M2C_UNK chg_46p_tbl;
 s32 chg_46p_check();
-s32 chg_46p_check(void *a0, void *a1) {
+s32 chg_46p_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_46p_tbl);
 }
 
 extern M2C_UNK chg_43p_tbl;
 s32 chg_43p_check();
-s32 chg_43p_check(void *a0, void *a1) {
+s32 chg_43p_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_43p_tbl);
 }
 
 extern M2C_UNK chg_46k_tbl;
 s32 chg_46k_check();
-s32 chg_46k_check(void *a0, void *a1) {
+s32 chg_46k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_46k_tbl);
 }
 
-s32 chg_16k_check(void *a0, void *a1) {
+s32 chg_16k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_16k_tbl);
 }
 
 extern M2C_UNK chg_43k_tbl;
 s32 chg_43k_check();
-s32 chg_43k_check(void *a0, void *a1) {
+s32 chg_43k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_43k_tbl);
 }
 
 extern M2C_UNK chg_28p_tbl;
 s32 chg_28p_check();
-s32 chg_28p_check(void *a0, void *a1) {
+s32 chg_28p_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_28p_tbl);
 }
 
 extern M2C_UNK chg_28k_tbl;
 s32 chg_28k_check();
-s32 chg_28k_check(void *a0, void *a1) {
+s32 chg_28k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, &chg_28k_tbl);
 }
 
-s32 chg_4646p_check(void *a0, void *a1) {
+s32 chg_4646p_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, (void *)chg_4646p_tbl);
 }
 
-s32 chg_4646k_check(void *a0, void *a1) {
+s32 chg_4646k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, (void *)chg_4646k_tbl);
 }
 
-s32 chg_1318k_check(void *a0, void *a1) {
+s32 chg_1318k_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, (void *)chg_1318k_tbl);
 }
 
-s32 chg_1318p_check(void *a0, void *a1) {
+s32 chg_1318p_check(PLW *a0, void *a1) {
     return charge_check(a0, a1, (void *)chg_1318p_tbl);
 }
 
-s32 rapid_p_check(void *a0, void *a1) {
+s32 rapid_p_check(PLW *a0, void *a1) {
     return rapid_check(a0, a1, (void *)rapid_p_tbl);
 }
 
-s32 rapid_k_check(void *a0, void *a1) {
+s32 rapid_k_check(PLW *a0, void *a1) {
     return rapid_check(a0, a1, (void *)rapid_k_tbl);
 }
 
 extern M2C_UNK schg_LMP_tbl;
 s32 schg_LMP_check();
-s32 schg_LMP_check(void *a0, void *a1) {
+s32 schg_LMP_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_LMP_tbl);
 }
 
 extern M2C_UNK schg_LHP_tbl;
 s32 schg_LHP_check();
-s32 schg_LHP_check(void *a0, void *a1) {
+s32 schg_LHP_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_LHP_tbl);
 }
 
 extern M2C_UNK schg_MHP_tbl;
 s32 schg_MHP_check();
-s32 schg_MHP_check(void *a0, void *a1) {
+s32 schg_MHP_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_MHP_tbl);
 }
 
 extern M2C_UNK schg_LMK_tbl;
 s32 schg_LMK_check();
-s32 schg_LMK_check(void *a0, void *a1) {
+s32 schg_LMK_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_LMK_tbl);
 }
 
 extern M2C_UNK schg_LHK_tbl;
 s32 schg_LHK_check();
-s32 schg_LHK_check(void *a0, void *a1) {
+s32 schg_LHK_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_LHK_tbl);
 }
 
 extern M2C_UNK schg_MHK_tbl;
 s32 schg_MHK_check();
-s32 schg_MHK_check(void *a0, void *a1) {
+s32 schg_MHK_check(PLW *a0, void *a1) {
     return shotchg_check(a0, a1, &schg_MHK_tbl);
 }
 
 s32 cmd_start_check();
-s32 cmd_start_check(void *arg0) {
+s32 cmd_start_check(PLW *arg0) {
     struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
     u8 temp_a1;
     u8 temp_v0;
@@ -724,12 +724,12 @@ s32 cmd_start_check(void *arg0) {
     temp_a2 = (u8 *)arg0 + 0x2B8;
 
     fa_temp_a2_5 = (void *)temp_a2;
-    if ((M2C_FIELD(arg0, u16 *, 0x504) & 0x8000) && (M2C_FIELD(arg0, u16 *, 0x500) & BTN_LK)) {
+    if ((arg0->lever2_trg & 0x8000) && (arg0->lever2 & BTN_LK)) {
         fa_temp_a2_5->v = 2U;
     }
     temp_a1 = fa_temp_a2_5->v;
     if (temp_a1 != 0) {
-        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+        if (arg0->routine_2 != 0xD) {
             temp_v0 = temp_a1 - 1;
             fa_temp_a2_5->v = temp_v0;
             if (temp_v0 & 0xFF) {
@@ -740,24 +740,24 @@ s32 cmd_start_check(void *arg0) {
     return 0;
 }
 
-s32 cmd_236236s_check(void *a0, void *a1) {
+s32 cmd_236236s_check(PLW *a0, void *a1) {
     return command_st_check(a0, a1, (void *)cmd_236236s_tbl);
 }
 
 extern M2C_UNK cmd_236s_tbl;
 s32 cmd_236s_check();
-s32 cmd_236s_check(void *a0, void *a1) {
+s32 cmd_236s_check(PLW *a0, void *a1) {
     return command_st_check(a0, a1, &cmd_236s_tbl);
 }
 
 extern M2C_UNK cmd_214s_tbl;
 s32 cmd_214s_check();
-s32 cmd_214s_check(void *a0, void *a1) {
+s32 cmd_214s_check(PLW *a0, void *a1) {
     return command_st_check(a0, a1, &cmd_214s_tbl);
 }
 
 extern s32 (*cmd_check_tbl__616[])();
-static s32 command_check(void *arg0, void *arg1, void *arg2) {
+static s32 command_check(PLW *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -766,7 +766,7 @@ static s32 command_check(void *arg0, void *arg1, void *arg2) {
         pl_com_clr(arg1);
     }
     temp_a0 = cmd->count;
-    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+    if ((temp_a0 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a0 - 1;
         cmd->count = temp_v0;
         if (temp_v0 & 0xFF) {
@@ -777,18 +777,18 @@ static s32 command_check(void *arg0, void *arg1, void *arg2) {
 }
 
 static void cmd_check_next();
-void cmd_ck_shot(void *arg0, void *arg1, s32 arg2);
-void cmd_ck_init(void *arg0, void *arg1, u16 *arg2);
-void cmd_ck_init(void *arg0, void *arg1, u16 *arg2) {
+void cmd_ck_shot(PLW *arg0, void *arg1, s32 arg2);
+void cmd_ck_init(PLW *arg0, void *arg1, u16 *arg2);
+void cmd_ck_init(PLW *arg0, void *arg1, u16 *arg2) {
     u16 temp_a0;
     u16 var_a1;
     s8 temp_v1;
 
     M2C_FIELD(arg1, s8 *, 1) = 0;
-    var_a1 = M2C_FIELD(arg0, s16 *, 0x500) & LEVER_DIR_MASK;
+    var_a1 = (s16) arg0->lever2 & LEVER_DIR_MASK;
     temp_a0 = *arg2;
-    if ((M2C_FIELD(arg1, s8 *, 4) != 0) && ((M2C_FIELD(arg0, s8 *, 4) != 1) || (temp_v1 = M2C_FIELD(arg0, s8 *, 6), (temp_v1 == 7)) || (temp_v1 == 8))) {
-        var_a1 = M2C_FIELD(arg0, s16 *, 0x4F4) & LEVER_DIR_MASK;
+    if ((M2C_FIELD(arg1, s8 *, 4) != 0) && ((arg0->routine_0 != 1) || (temp_v1 = arg0->routine_2, (temp_v1 == 7)) || (temp_v1 == 8))) {
+        var_a1 = (s16) arg0->lever & LEVER_DIR_MASK;
     }
     if ((temp_a0 & 0xF) != (var_a1 & 0xFFFF)) {
         check_reset(arg1);
@@ -804,8 +804,8 @@ void cmd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     cmd_ck_shot(arg0, arg1, (s32) arg2);
 }
 
-void cmd_ck_move(void *arg0, void *arg1, s32 arg2);
-void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
+void cmd_ck_move(PLW *arg0, void *arg1, s32 arg2);
+void cmd_ck_move(PLW *arg0, void *arg1, s32 arg2) {
     u16 temp_a0;
     u16 var_a1;
     s8 temp_v0;
@@ -818,9 +818,9 @@ void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
         return;
     }
     temp_a0 = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
-    var_a1 = M2C_FIELD(arg0, s16 *, 0x500) & LEVER_DIR_MASK;
-    if ((M2C_FIELD(arg1, s8 *, 4) != 0) && ((M2C_FIELD(arg0, s8 *, 4) != 1) || (temp_v1 = M2C_FIELD(arg0, s8 *, 6), (temp_v1 == 7)) || (temp_v1 == 8))) {
-        var_a1 = M2C_FIELD(arg0, s16 *, 0x4F4) & LEVER_DIR_MASK;
+    var_a1 = (s16) arg0->lever2 & LEVER_DIR_MASK;
+    if ((M2C_FIELD(arg1, s8 *, 4) != 0) && ((arg0->routine_0 != 1) || (temp_v1 = arg0->routine_2, (temp_v1 == 7)) || (temp_v1 == 8))) {
+        var_a1 = (s16) arg0->lever & LEVER_DIR_MASK;
     }
     if ((temp_a0 & 0xF) != (var_a1 & 0xF)) {
         check_until(arg1);
@@ -841,7 +841,7 @@ extern s32 (*rapid_check_tbl__1081[2])();
 extern s32 (*button0_check_tbl__1125[2])();
 static M2C_UNK check_ok(void *, s32);
 static M2C_UNK check_ok(void *, s32);
-void cmd_ck_shot(void *arg0, void *arg1, s32 arg2) {
+void cmd_ck_shot(PLW *arg0, void *arg1, s32 arg2) {
     s32 lev;
     s32 cmd;
     s32 t;
@@ -856,10 +856,10 @@ void cmd_ck_shot(void *arg0, void *arg1, s32 arg2) {
         return;
     }
     c = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
-    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x50A) & BTN_ALL);
+    if (arg0->oricom_timer == 0) {
+        var_v0 = (u16) (arg0->lever2_chg & BTN_ALL);
     } else {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x504) & BTN_ALL);
+        var_v0 = (u16) (arg0->lever2_trg & BTN_ALL);
     }
     lev = var_v0;
     cmd = c & 0xFFFF;
@@ -894,7 +894,7 @@ void cmd_ck_shot(void *arg0, void *arg1, s32 arg2) {
     }
 }
 
-static s32 charge_check(void *arg0, void *arg1, void *arg2) {
+static s32 charge_check(PLW *arg0, void *arg1, void *arg2) {
     s8 temp_v1;
     u8 *p = (u8 *)arg1;
 
@@ -914,12 +914,12 @@ static s32 charge_check(void *arg0, void *arg1, void *arg2) {
 
 void chg_ck_move();
 void chg_ck_init();
-void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
+void chg_ck_init(PLW *arg0, void *arg1, u8 *arg2) {
     u8 var_v0;
 
     M2C_FIELD(arg1, s8 *, 1) = 0;
     M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
-    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+    if (arg0->oricom_timer == 0) {
         var_v0 = *arg2;
         M2C_FIELD(arg1, u8 *, 3) = var_v0;
     } else {
@@ -930,7 +930,7 @@ void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
 }
 
 void chg_ck_move(arg0, arg1, arg2)
-void *arg0;
+PLW *arg0;
 void *arg1;
 void *arg2;
 {
@@ -938,7 +938,7 @@ void *arg2;
     s8 temp_v0;
     u16 temp_v1;
 
-    temp_a0 = M2C_FIELD(arg0, s16 *, 0x500) & LEVER_DIR_MASK;
+    temp_a0 = (s16) arg0->lever2 & LEVER_DIR_MASK;
     temp_v1 = M2C_FIELD(arg2, u16 *, 2);
     if (!(temp_v1 & CMD_STEP_ANY)) {
         if ((temp_v1 & 0xF) != ((u16)temp_a0 & 0xF)) {
@@ -961,14 +961,14 @@ block_6:
     check_until(arg1);
 }
 
-void chg_ck_levr(void *arg0, void *arg1, s32 arg2);
-void chg_ck_wait(void *arg0, s8 *arg1, void *arg2);
-void chg_ck_wait(void *arg0, s8 *arg1, void *arg2) {
+void chg_ck_levr(PLW *arg0, void *arg1, s32 arg2);
+void chg_ck_wait(PLW *arg0, s8 *arg1, void *arg2);
+void chg_ck_wait(PLW *arg0, s8 *arg1, void *arg2) {
     u16 temp_a0;
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg2, u16 *, 2);
-    temp_a0 = M2C_FIELD(arg0, s16 *, 0x500) & LEVER_DIR_MASK;
+    temp_a0 = (s16) arg0->lever2 & LEVER_DIR_MASK;
     if (!(temp_v1 & CMD_STEP_ANY)) {
         if ((temp_v1 & 0xF) == (temp_a0 & 0xF)) {
             check_until(arg1);
@@ -986,8 +986,8 @@ block_5:
     chg_ck_levr(arg0, arg1, (s32) arg2);
 }
 
-s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
+s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3);
+void chg_ck_levr(PLW *arg0, void *arg1, s32 arg2) {
     s8 *p = (s8 *)arg1;
     s32 temp_v1;
     u16 temp_a3;
@@ -1021,13 +1021,13 @@ void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
     p[0] = p[0] + 1;
     p[1] = p[1] + 1;
     p[3] = 0xC;
-    chg_ck_shot((s32) arg0, (s32) arg1, arg2, (s32) temp_a3);
+    chg_ck_shot(arg0, (s32) arg1, arg2, (s32) temp_a3);
 }
 
 extern void (*cmd_st_check_tbl__960[])();
 extern void (*button1_check_tbl__1193[2])();
 extern void (*schg_check_tbl__1227[])();
-s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 c;
     s32 lev;
     u16 var_v0;
@@ -1040,10 +1040,10 @@ s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return;
     }
     c = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
-    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x50A) & BTN_ALL);
+    if (arg0->oricom_timer == 0) {
+        var_v0 = (u16) (arg0->lever2_chg & BTN_ALL);
     } else {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x504) & BTN_ALL);
+        var_v0 = (u16) (arg0->lever2_trg & BTN_ALL);
     }
     lev = var_v0;
     if (c & (u16)lev) {
@@ -1055,7 +1055,7 @@ s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return check_until(arg1);
 }
 
-static s32 round_check(void *arg0, void *arg1, void *arg2) {
+static s32 round_check(PLW *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1064,7 +1064,7 @@ static s32 round_check(void *arg0, void *arg1, void *arg2) {
         pl_com_clr(arg1);
     }
     temp_a0 = cmd->count;
-    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+    if ((temp_a0 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a0 - 1;
         cmd->count = temp_v0;
         if (temp_v0 & 0xFF) {
@@ -1075,11 +1075,11 @@ static s32 round_check(void *arg0, void *arg1, void *arg2) {
 }
 
 static void rnd_check_next();
-void rnd_ck_init(void *arg0, void *arg1, u16 *arg2);
-void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
+void rnd_ck_init(PLW *arg0, void *arg1, u16 *arg2);
+void rnd_ck_init(PLW *arg0, void *arg1, u16 *arg2) {
     s32 temp_a0;
 
-    temp_a0 = M2C_FIELD(arg0, u16 *, 0x50C) & LEVER_DIR_MASK;
+    temp_a0 = arg0->raw_lever & LEVER_DIR_MASK;
     if (temp_a0 == 0) {
         check_reset(arg1);
         return;
@@ -1103,8 +1103,8 @@ void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
 
 typedef struct RC { s8 f0; s8 f1; s8 f2; s8 f3; s16 f4; s16 f6; } RC;
 extern u16 rnd_check_tbl[4];
-void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2);
-void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2) {
+void rnd_ck_lev0(PLW *arg0, RC *arg1, s32 arg2);
+void rnd_ck_lev0(PLW *arg0, RC *arg1, s32 arg2) {
     s8 c;
     s8 i;
     s32 m;
@@ -1115,7 +1115,7 @@ void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2) {
         check_reset(arg1);
         return;
     }
-    m = M2C_FIELD(arg0, s16 *, 0x50C) & LEVER_DIR_MASK;
+    m = (s16) arg0->raw_lever & LEVER_DIR_MASK;
     if (m != 0) {
         i = arg1->f1;
         arg2 = m & 0xFFFF;
@@ -1171,10 +1171,10 @@ void rnd_ck_lev1(PLW *arg0, s8 *arg1) {
     check_until(arg1);
 }
 
-void rnd_ck_shot(void *arg0, void *arg1, void *arg2);
+void rnd_ck_shot(PLW *arg0, void *arg1, void *arg2);
 extern u16 rnd_check_tbl[4];
-void rnd_ck_lev2(void *arg0, void *arg1, void *arg2);
-void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
+void rnd_ck_lev2(PLW *arg0, void *arg1, void *arg2);
+void rnd_ck_lev2(PLW *arg0, void *arg1, void *arg2) {
     s32 temp_v0_2;
     s8 temp_v0;
 
@@ -1184,7 +1184,7 @@ void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
         check_reset(arg1);
         return;
     }
-    temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x50C) & LEVER_DIR_MASK;
+    temp_v0_2 = (s16) arg0->raw_lever & LEVER_DIR_MASK;
     if (temp_v0_2 == 0) {
         check_until(arg1);
         return;
@@ -1198,7 +1198,7 @@ void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
     check_until(arg1);
 }
 
-void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
+void rnd_ck_shot(PLW *arg0, void *arg1, void *arg2) {
     s32 temp_v1;
     u16 var_v0;
     s8 temp_v0;
@@ -1209,10 +1209,10 @@ void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
         check_reset(arg1);
         return;
     }
-    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x50A) & BTN_ALL);
+    if (arg0->oricom_timer == 0) {
+        var_v0 = (u16) (arg0->lever2_chg & BTN_ALL);
     } else {
-        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x504) & BTN_ALL);
+        var_v0 = (u16) (arg0->lever2_trg & BTN_ALL);
     }
     temp_v1 = var_v0 & 0xFFFF;
     if (!(temp_v1 & (u16) (M2C_FIELD(arg2, u16 *, 2) & BTN_ALL))) {
@@ -1222,7 +1222,7 @@ void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     check_ok(arg1, temp_v1);
 }
 
-s32 command_st_check(void *arg0, void *arg1, void *arg2) {
+s32 command_st_check(PLW *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1231,7 +1231,7 @@ s32 command_st_check(void *arg0, void *arg1, void *arg2) {
         pl_com_clr(arg1);
     }
     temp_a0 = cmd->count;
-    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+    if ((temp_a0 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a0 - 1;
         cmd->count = temp_v0;
         if (temp_v0 & 0xFF) {
@@ -1298,7 +1298,7 @@ void cmd_st_ck_shot(void *arg0, void *arg1) {
 }
 
 extern void *dash_check_tbl__1012[];
-static s32 dash_check(void *arg0, void *arg1, void *arg2) {
+static s32 dash_check(PLW *arg0, void *arg1, void *arg2) {
     u8 *p = (u8 *)arg1;
     u8 temp_a3;
 
@@ -1379,7 +1379,7 @@ void dash_ck_exit(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
+static s32 rapid_check(PLW *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1388,7 +1388,7 @@ static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
         pl_com_clr(arg1);
     }
     temp_a0 = cmd->count;
-    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+    if ((temp_a0 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a0 - 1;
         cmd->count = temp_v0;
         if (temp_v0 & 0xFF) {
@@ -1399,8 +1399,8 @@ static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
 }
 
 s32 rapid_ck_move(PLW *wk, s8 *arg1, u16 *arg2);
-void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2);
-void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2) {
+void rapid_ck_init(PLW *arg0, signed char *arg1, u16 *arg2);
+void rapid_ck_init(PLW *arg0, signed char *arg1, u16 *arg2) {
     arg1[0]++;
     arg1[1] = 1;
     arg1[2] = 0;
@@ -1496,13 +1496,13 @@ static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2) {
 }
 
 static void btn_ck_ok_ck(void *arg0, u16 arg1);
-void button0_ck_init(void *arg0, void *arg1, u16 *arg2);
-void button0_ck_init(void *arg0, void *arg1, u16 *arg2) {
+void button0_ck_init(PLW *arg0, void *arg1, u16 *arg2);
+void button0_ck_init(PLW *arg0, void *arg1, u16 *arg2) {
     u16 temp_a2;
 
     M2C_FIELD(arg1, s8 *, 1) = 0;
     temp_a2 = *arg2;
-    if (!(M2C_FIELD(arg0, u16 *, 0x504) & BTN_DIR_BTN_MASK & temp_a2)) {
+    if (!(arg0->lever2_trg & BTN_DIR_BTN_MASK & temp_a2)) {
         check_reset(arg1);
         return;
     }
@@ -1511,7 +1511,7 @@ void button0_ck_init(void *arg0, void *arg1, u16 *arg2) {
         btn_ck_ok_ck(arg1, temp_a2);
         return;
     }
-    if ((M2C_FIELD(arg0, u16 *, 0x500) & BTN_DIR_BTN_MASK) != (temp_a2 & BTN_DIR_BTN_MASK)) {
+    if ((arg0->lever2 & BTN_DIR_BTN_MASK) != (temp_a2 & BTN_DIR_BTN_MASK)) {
         check_reset(arg1);
         return;
     }
@@ -1530,8 +1530,8 @@ static void btn_ck_ok_ck(void *arg0, u16 arg1) {
     btn_check_next();
 }
 
-void button0_ck_move(void *arg0, void *arg1, s32 arg2);
-void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
+void button0_ck_move(PLW *arg0, void *arg1, s32 arg2);
+void button0_ck_move(PLW *arg0, void *arg1, s32 arg2) {
     u16 temp_a3;
     s32 temp_v1;
     s8 temp_v0;
@@ -1544,7 +1544,7 @@ void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
         return;
     }
     temp_a2 = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
-    temp_v1 = M2C_FIELD(arg0, u16 *, 0x50A) & BTN_DIR_BTN_MASK;
+    temp_v1 = arg0->lever2_chg & BTN_DIR_BTN_MASK;
     temp_a3 = temp_a2;
     if (temp_v1 == 0) {
         check_until(arg1);
@@ -1562,14 +1562,14 @@ void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
         check_reset(arg1);
         return;
     }
-    if ((M2C_FIELD(arg0, u16 *, 0x500) & BTN_DIR_BTN_MASK) != (temp_a3 & BTN_DIR_BTN_MASK)) {
+    if ((arg0->lever2 & BTN_DIR_BTN_MASK) != (temp_a3 & BTN_DIR_BTN_MASK)) {
         check_reset(arg1);
         return;
     }
     btn_ck_ok_ck(arg1, temp_a2);
 }
 
-static s32 button1_check(void *arg0, void *arg1, void *arg2) {
+static s32 button1_check(PLW *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1578,7 +1578,7 @@ static s32 button1_check(void *arg0, void *arg1, void *arg2) {
         pl_com_clr(arg1);
     }
     temp_a0 = cmd->count;
-    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+    if ((temp_a0 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a0 - 1;
         cmd->count = temp_v0;
         if (temp_v0 & 0xFF) {
@@ -1621,7 +1621,7 @@ void button1_ck_move(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-static s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
+static s32 shotchg_check(PLW *arg0, void *arg1, void *arg2) {
     u8 *p = (u8 *)arg1;
     u8 temp_a3;
 

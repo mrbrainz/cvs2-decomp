@@ -607,8 +607,8 @@ void netcpsprpltset(u16 *arg0, s32 arg1, s32 arg2) {
 }
 
 void char_set3();
-s32 char_move(void *arg0);
-s32 char_move(void *arg0) {
+s32 char_move(PLW *arg0);
+s32 char_move(PLW *arg0) {
     char *p = (char *) arg0;
     s8 temp_v0;
     void *temp_a1;
@@ -821,18 +821,18 @@ void ef_char_set(PLW *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-void catch_char_set(s32 a0, s32 a1);
-void catch_char_set(s32 a0, s32 a1) {
+void catch_char_set(PLW *a0, s32 a1);
+void catch_char_set(PLW *a0, s32 a1) {
     void *temp_a3;
     void *temp_a2;
     s32 temp_a1;
     s32 v1;
 
-    M2C_FIELD(a0, s16 *, 0x210) = 1;
-    M2C_FIELD(a0, s32 *, 0x23C) = a1;
+    a0->anim_kind = 1;
+    a0->anim_no = a1;
 
-    temp_a3 = M2C_FIELD(a0, void **, 0x3A0);
-    temp_a2 = M2C_FIELD(a0, void **, 0xA0);
+    temp_a3 = a0->anim_kinds;
+    temp_a2 = a0->cd;
 
     v1 = a1 * 20;
 
@@ -843,23 +843,23 @@ void catch_char_set(s32 a0, s32 a1) {
     char_set3(a0, M2C_FIELD(a0, s32 *, 0xB8), (s32)temp_a2, (s32)temp_a3);
 }
 
-void pl_chr_tbl_sd(void *, u16);
+void pl_chr_tbl_sd(PLW *, u16);
 void char_set3(arg0, arg1)
-void *arg0;
+PLW *arg0;
 void *arg1;
 {
     u16 sound;
 
-    M2C_FIELD(arg0, void **, 0xB8) = arg1;
-    M2C_FIELD(arg0, s32 *, 0x178) = (s32) (M2C_FIELD(arg0, s32 *, 0x174) + (M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 8) * 8));
-    M2C_FIELD(arg0, s32 *, 0x3A4) = (s32) (M2C_FIELD(arg0, s32 *, 0x3A8) + (M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 0xA) * 4));
-    M2C_FIELD(arg0, s8 *, 0xB1) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 2);
-    M2C_FIELD(arg0, s8 *, 0xB0) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 3);
-    M2C_FIELD(arg0, s8 *, 0xB2) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 0);
-    M2C_FIELD(arg0, s8 *, 0xB3) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 1);
-    M2C_FIELD(arg0, s16 *, 0xB4) = (s16) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s16 *, 4);
-    M2C_FIELD(arg0, u8 *, 0xB6) = (u8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 0xE);
-    sound = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6);
+    arg0->frame = arg1;
+    M2C_FIELD(arg0, s32 *, 0x178) = (s32) (M2C_FIELD(arg0, s32 *, 0x174) + (M2C_FIELD(arg0->frame, u8 *, 8) * 8));
+    M2C_FIELD(arg0, s32 *, 0x3A4) = (s32) (M2C_FIELD(arg0, s32 *, 0x3A8) + (M2C_FIELD(arg0->frame, u8 *, 0xA) * 4));
+    arg0->frm_02 = (s8) M2C_FIELD(arg0->frame, s8 *, 2);
+    arg0->frm_03 = (s8) M2C_FIELD(arg0->frame, s8 *, 3);
+    arg0->frm_time = (s8) M2C_FIELD(arg0->frame, s8 *, 0);
+    arg0->frm_flags = (s8) M2C_FIELD(arg0->frame, s8 *, 1);
+    arg0->frm_sprite = (s16) M2C_FIELD(arg0->frame, s16 *, 4);
+    arg0->frm_0E = (u8) M2C_FIELD(arg0->frame, u8 *, 0xE);
+    sound = M2C_FIELD(arg0->frame, u16 *, 6);
     if ((s16) sound != -1) {
         pl_chr_tbl_sd(arg0, sound);
     }
@@ -923,11 +923,11 @@ void gouki_mp_on(void) {
 
 void gouki_mp_off();
 void gouki_mp_off(arg0)
-void *arg0;
+PLW *arg0;
 {
     s16 *p = (s16 *)((u8 *)Sys + 0x11C);
     if (*p <= -1) {
-        if (M2C_FIELD(arg0, s16 *, 0x144) >= 0) {
+        if (arg0->vital >= 0) {
             *p = 0;
         }
     }

@@ -10,57 +10,57 @@ static void entry_init();
 static void entry_init(arg0)
 PLW *arg0;
 {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *var_v0;
-    void *var_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *var_v0;
+    PLW *var_v0_2;
 
     (*(u8 *)&arg0->disp_on) += 1;
     Dcon_Work_Init();
     tk_bg_set();
     if (*(u8 *)&arg0->routine_2 == 0) {
-        temp_v0 = (void *) (tk_eff_set(0, 0xE, tk_eff0_mv));
-        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
-        var_v0 = (void *) (tk_eff_set(0, 0x1F, tk_eff0_mv));
-        M2C_FIELD(var_v0, void **, 0x14) = arg0;
-        M2C_FIELD(var_v0, s8 *, 0x8C) = 0;
-        M2C_FIELD(var_v0, s32 *, 0x30) = 0x42898A3D;
-        M2C_FIELD(var_v0, s32 *, 0x34) = 0xBF000000;
-        M2C_FIELD(var_v0, s32 *, 0x38) = 0x3DCCCCCD;
+        temp_v0 = tk_eff_set(0, 0xE, tk_eff0_mv);
+        temp_v0->link = arg0;
+        temp_v0->pl_slot = 0;
+        var_v0 = tk_eff_set(0, 0x1F, tk_eff0_mv);
+        var_v0->link = arg0;
+        var_v0->pl_slot = 0;
+        var_v0->pos3d_x_bits = 0x42898A3D;
+        var_v0->pos3d_y_bits = 0xBF000000;
+        var_v0->pos3d_z_bits = 0x3DCCCCCD;
     } else {
-        temp_v0_2 = (void *) (tk_eff_set(0, 0x11, tk_eff0_mv));
-        M2C_FIELD(temp_v0_2, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 0;
-        var_v0 = (void *) (tk_eff_set(0, 0x21, tk_eff0_mv));
-        M2C_FIELD(var_v0, void **, 0x14) = arg0;
-        M2C_FIELD(var_v0, s8 *, 0x8C) = 0;
-        M2C_FIELD(var_v0, s32 *, 0x30) = 0x42898A3D;
-        M2C_FIELD(var_v0, s32 *, 0x34) = 0xBF000000;
-        M2C_FIELD(var_v0, s32 *, 0x38) = 0x3DCCCCCD;
+        temp_v0_2 = tk_eff_set(0, 0x11, tk_eff0_mv);
+        temp_v0_2->link = arg0;
+        temp_v0_2->pl_slot = 0;
+        var_v0 = tk_eff_set(0, 0x21, tk_eff0_mv);
+        var_v0->link = arg0;
+        var_v0->pl_slot = 0;
+        var_v0->pos3d_x_bits = 0x42898A3D;
+        var_v0->pos3d_y_bits = 0xBF000000;
+        var_v0->pos3d_z_bits = 0x3DCCCCCD;
     }
     if (*(u8 *)&arg0->routine_2 == 0) {
-        temp_v0_3 = (void *) (tk_eff_set(0, 0xF, tk_eff0_mv));
-        M2C_FIELD(temp_v0_3, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 1;
-        var_v0_2 = (void *) (tk_eff_set(0, 0x20, tk_eff0_mv));
-        M2C_FIELD(var_v0_2, void **, 0x14) = arg0;
-        M2C_FIELD(var_v0_2, s8 *, 0x8C) = 1;
-        M2C_FIELD(var_v0_2, s32 *, 0x30) = 0xC2AE0000;
-        M2C_FIELD(var_v0_2, s32 *, 0x34) = 0x3FA00000;
-        M2C_FIELD(var_v0_2, s32 *, 0x38) = 0x3DCCCCCD;
+        temp_v0_3 = tk_eff_set(0, 0xF, tk_eff0_mv);
+        temp_v0_3->link = arg0;
+        temp_v0_3->pl_slot = 1;
+        var_v0_2 = tk_eff_set(0, 0x20, tk_eff0_mv);
+        var_v0_2->link = arg0;
+        var_v0_2->pl_slot = 1;
+        var_v0_2->pos3d_x_bits = 0xC2AE0000;
+        var_v0_2->pos3d_y_bits = 0x3FA00000;
+        var_v0_2->pos3d_z_bits = 0x3DCCCCCD;
     } else {
-        temp_v0_4 = (void *) (tk_eff_set(0, 0x12, tk_eff0_mv));
-        M2C_FIELD(temp_v0_4, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_4, s8 *, 0x8C) = 1;
-        var_v0_2 = (void *) (tk_eff_set(0, 0x22, tk_eff0_mv));
-        M2C_FIELD(var_v0_2, void **, 0x14) = arg0;
-        M2C_FIELD(var_v0_2, s8 *, 0x8C) = 1;
-        M2C_FIELD(var_v0_2, s32 *, 0x30) = 0xC2DB0000;
-        M2C_FIELD(var_v0_2, s32 *, 0x34) = 0x3FA00000;
-        M2C_FIELD(var_v0_2, s32 *, 0x38) = 0x3DCCCCCD;
+        temp_v0_4 = tk_eff_set(0, 0x12, tk_eff0_mv);
+        temp_v0_4->link = arg0;
+        temp_v0_4->pl_slot = 1;
+        var_v0_2 = tk_eff_set(0, 0x22, tk_eff0_mv);
+        var_v0_2->link = arg0;
+        var_v0_2->pl_slot = 1;
+        var_v0_2->pos3d_x_bits = 0xC2DB0000;
+        var_v0_2->pos3d_y_bits = 0x3FA00000;
+        var_v0_2->pos3d_z_bits = 0x3DCCCCCD;
     }
     M2C_FIELD(tk_eff_set(0, 0x1B, tk_eff_cursor1_mv), void **, 0x14) = arg0;
     screen_fade_set(-1, 0x3C, 0);
@@ -408,7 +408,7 @@ s32 netEnter_UserInfomarion(PLW *arg0);
 s32 netEnter_UserInfomarion(PLW *arg0) {
     u8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 2);
+    temp_v1 = (u8) arg0->disp_on;
     switch (temp_v1) {
     case 0:
         entry_init(arg0);
@@ -421,7 +421,7 @@ block_9:
         entry_exit(arg0);
         goto block_9;
     case 3:
-        return M2C_FIELD(arg0, u8 *, 5);
+        return (u8) arg0->routine_1;
     }
     return -1;
 }
@@ -663,10 +663,10 @@ static void tk_eff_cursor1_mv(PLW *wk) {
 static void tk_effd_mv(PLW *wk) {
     s8 temp_a1;
     u8 temp_a1_2;
-    void *temp_a2;
+    PLW *temp_a2;
 
     temp_a1 = wk->routine_0;
-    temp_a2 = M2C_FIELD(wk, void **, 0x14);
+    temp_a2 = wk->link;
     switch (temp_a1) {                              /* irregular */
     case 0:
         wk->routine_0 = temp_a1 + 1;

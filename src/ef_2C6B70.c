@@ -4,47 +4,47 @@
 
 extern u8 model_work[];
 static void ef_jmp_move(PLW *wk);
-static void ef_smoke_dash_move(void *arg0);
+static void ef_smoke_dash_move(PLW *arg0);
 s32 ef_jmp_set();
 s32 ef_jmp_set(PLW *arg0) {
-    void *var_v0;
+    PLW *var_v0;
 
-    var_v0 = (void *) (Pull_work(0, 3, 0));
+    var_v0 = (PLW *) Pull_work(0, 3, 0);
     if (var_v0 != 0) {
         M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
-        M2C_FIELD(var_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->char_id;
-        M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->slot;
-        M2C_FIELD(var_v0, s32 *, 0x28) = 0x10;
-        M2C_FIELD(var_v0, s8 *, 0x20) = 0;
+        var_v0->owner = arg0;
+        var_v0->char_id = (s8) arg0->char_id;
+        var_v0->pl_slot = (s8) arg0->slot;
+        var_v0->disp_flags = 0x10;
+        var_v0->unk_020 = 0;
         M2C_FIELD(var_v0, u8 *, 0x21) = 0xCDU;
-        M2C_FIELD(var_v0, s8 *, 0x23) = 0;
-        M2C_FIELD(var_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(var_v0, s16 *, 0x1E) = 8;
-        M2C_FIELD(var_v0, s8 *, 0x22) = (s8) arg0->dir;
-        M2C_FIELD(var_v0, s16 *, 0xAC) = 0;
-        M2C_FIELD(var_v0, s16 *, 0x88) = (s16) M2C_FIELD(var_v0, u8 *, 0x21);
-        M2C_FIELD(var_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
-        M2C_FIELD(var_v0, s8 *, 0x24) = 3;
-        M2C_FIELD(var_v0, s8 *, 0x8B) = -1;
-        M2C_FIELD(var_v0, s16 *, 0x3E) = (s16) arg0->pos_x;
-        M2C_FIELD(var_v0, s16 *, 0x42) = (s16) (arg0->ground_y - 2);
-        M2C_FIELD(var_v0, s32 *, 0x48) = 0x40800000;
-        M2C_FIELD(var_v0, s32 *, 0x4C) = 0x40800000;
-        M2C_FIELD(var_v0, s32 *, 0x50) = 0x40800000;
-        var_v0 = (void *) (Pull_work(0, 3, 0));
+        var_v0->unk_023 = 0;
+        var_v0->timer = 0;
+        var_v0->timer2 = 8;
+        var_v0->unk_022 = (s8) arg0->dir;
+        var_v0->ang_z = 0;
+        var_v0->model_id = (s16) (u8) var_v0->unk_021;
+        var_v0->model = (u8 *) (model_work + 0x20);
+        var_v0->obj_prio = 3;
+        var_v0->sort_prio = -1;
+        var_v0->pos_x = (s16) arg0->pos_x;
+        var_v0->pos_y = (s16) (arg0->ground_y - 2);
+        var_v0->scale_x_bits = 0x40800000;
+        var_v0->scale_y_bits = 0x40800000;
+        var_v0->scale_z_bits = 0x40800000;
+        var_v0 = (PLW *) Pull_work(0, 3, 0);
         if (var_v0 != 0) {
             M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)ef_jmp_move;
-            M2C_FIELD(var_v0, PLW **, 0x18) = arg0;
-            M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->char_id;
-            M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->slot;
-            M2C_FIELD(var_v0, s32 *, 0x28) = 0x10;
-            M2C_FIELD(var_v0, s8 *, 0x20) = 0;
-            M2C_FIELD(var_v0, s8 *, 0x23) = 0;
-            M2C_FIELD(var_v0, s16 *, 0x1C) = 0xA;
-            M2C_FIELD(var_v0, s16 *, 0x1E) = (s16) (M2C_FIELD(var_v0, s16 *, 0x1C) + 0x10);
-            M2C_FIELD(var_v0, s8 *, 0x22) = (s8) arg0->dir;
-            M2C_FIELD(var_v0, s16 *, 0xAC) = 0;
+            var_v0->owner = arg0;
+            var_v0->char_id = (s8) arg0->char_id;
+            var_v0->pl_slot = (s8) arg0->slot;
+            var_v0->disp_flags = 0x10;
+            var_v0->unk_020 = 0;
+            var_v0->unk_023 = 0;
+            var_v0->timer = 0xA;
+            var_v0->timer2 = (s16) (var_v0->timer + 0x10);
+            var_v0->unk_022 = (s8) arg0->dir;
+            var_v0->ang_z = 0;
         }
     }
     return (s32) var_v0;
@@ -176,9 +176,9 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
     struct { s8 p[0x8c]; s8 v; } *fa_temp_v0_8C;
     struct { s8 p[0xac]; s16 v; } *fa_temp_v0_AC;
     struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
 
     fa_temp_v0_1 = (void *)temp_v0;
 
@@ -213,7 +213,7 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        temp_v0->owner = arg0;
         fa_temp_v0_1->v = (s8) arg0->char_id;
         fa_temp_v0_8C->v = (s8) arg0->pl_slot;
         fa_temp_v0_28->v = 0x11;
@@ -232,7 +232,7 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
         fa_temp_v0_42->v = (s16) arg0->ground_y;
         fa_temp_v0_21->v = 0x50U;
         fa_temp_v0_88->v = (s16) fa_temp_v0_21->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        temp_v0->model = (u8 *) (model_work + 0x20);
         fa_temp_v0_AC->v = 0;
     }
     return (s32) temp_v0;
@@ -253,7 +253,7 @@ typedef struct {
     u8 pad30[0x58];
     s16 unk_88;
 } SmokeWk;
-static void ef_smoke_dash_move(void *arg0) {
+static void ef_smoke_dash_move(PLW *arg0) {
     SmokeWk *wk = (SmokeWk *)arg0;
     s16 temp_a2_2;
 
@@ -283,29 +283,29 @@ extern u8 model_work[];
 static void ef_smoke_at_move(PLW *wk);
 s32 ef_smoke_attack_set();
 s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_at_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->pl_slot;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x11;
-        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) arg0->dir;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->obj_prio;
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s16 *, 0x1E) = (s16) arg1;
-        M2C_FIELD(temp_v0, s32 *, 0x48) = 0x40800000;
-        M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x40800000;
-        M2C_FIELD(temp_v0, s32 *, 0x50) = 0x40800000;
-        M2C_FIELD(temp_v0, s16 *, 0x3E) = (s16) arg0->pos_x;
-        M2C_FIELD(temp_v0, s16 *, 0x42) = (s16) arg0->ground_y;
-        M2C_FIELD(temp_v0, u8 *, 0x21) = 0x50U;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, u8 *, 0x21);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
-        M2C_FIELD(temp_v0, s16 *, 0xAC) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->pl_slot;
+        temp_v0->disp_flags = 0x11;
+        temp_v0->dir = (s8) arg0->dir;
+        temp_v0->obj_prio = (s8) arg0->obj_prio;
+        temp_v0->sort_prio = -1;
+        temp_v0->timer = 0;
+        temp_v0->timer2 = (s16) arg1;
+        temp_v0->scale_x_bits = 0x40800000;
+        temp_v0->scale_y_bits = 0x40800000;
+        temp_v0->scale_z_bits = 0x40800000;
+        temp_v0->pos_x = (s16) arg0->pos_x;
+        temp_v0->pos_y = (s16) arg0->ground_y;
+        temp_v0->unk_021 = 0x50U;
+        temp_v0->model_id = (s16) (u8) temp_v0->unk_021;
+        temp_v0->model = (u8 *) (model_work + 0x20);
+        temp_v0->ang_z = 0;
     }
     return (s32) temp_v0;
 }
@@ -381,8 +381,8 @@ void ef_back_dust_set(PLW *arg0) {
     wk->timer = 0;
     wk->timer2 = 0x10;
     wk->scale_x_bits = 0x40400000;
-    M2C_FIELD(wk, s32 *, 0x4C) = 0x40400000;
-    M2C_FIELD(wk, s32 *, 0x50) = 0x40400000;
+    wk->scale_y_bits = 0x40400000;
+    wk->scale_z_bits = 0x40400000;
     wk->pos_x = arg0->pos_x;
     wk->pos_y = arg0->ground_y;
     i = Rnd() & 7;
