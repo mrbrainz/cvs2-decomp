@@ -205,4 +205,4 @@ the caller and a normal definition below it also compiles.
 6. Trust only the full build. Our function-level diff called wrong code a match when a relocation named another symbol,
    when a jump table differed, and four times when one branch byte differed.
 
-Tool changes that would have helped are drafted in [mwcc-upstream-issues.md](mwcc-upstream-issues.md).
+Tool changes that would have helped are described in [mwcc-upstream-issues.md](mwcc-upstream-issues.md).

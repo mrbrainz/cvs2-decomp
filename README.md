@@ -32,7 +32,7 @@ Build null, 2026-12-08. Milestones below follow the backlog phases (tickets Done
 | PSP target (post-decomp) | 🚧 In progress | 16 of 18 | `████████░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 11 | `█████████░` |
 | Playable desktop game | 🚧 In progress | 31 of 39 | `███████░░░` |
-| 4K presentation and HD art | 🚧 In progress | 20 of 28 | `███████░░░` |
+| 4K presentation and HD art | 🚧 In progress | 21 of 28 | `███████░░░` |
 
 ### Research milestones
 
@@ -42,7 +42,7 @@ Build null, 2026-12-08. Milestones below follow the backlog phases (tickets Done
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | ✅ Done | 25 of 25 | `██████████` |
 | Cleanup | ✅ Done | 1 of 1 | `██████████` |
-| Open-source readiness | 🚧 In progress | 12 of 16 | `███████░░░` |
+| Open-source readiness | 🚧 In progress | 14 of 16 | `████████░░` |
 <!-- progress:end -->
 
 ## Setup
