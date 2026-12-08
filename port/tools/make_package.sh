@@ -20,7 +20,7 @@ name=CvS2-$os-$arch
 D=$OUT/$name
 [ -x "$GAME_BIN" ] || { say "no native game at $GAME_BIN: build it with port/tools/wasm_native.sh"; exit 1; }
 
-# the real icon needs tauri-cli (cargo tauri icon icon.svg, or npx @tauri-apps/cli icon icon.svg); else a flat one
+# the real icon needs tauri-cli (in port/launcher: cargo tauri icon ../../docs/images/app-icon.png); else a flat one
 [ -f "$L/icons/icon.icns" ] || say "icons/ not generated: the launcher gets a plain placeholder icon"
 (cd "$L" && cargo build --release --locked --features custom-protocol)
 

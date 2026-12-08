@@ -3,7 +3,7 @@
 #   port/psp/release/package.sh VERSION BASE_EBOOT OUTDIR
 # Writes OUTDIR/cvs2-psp-VERSION-{windows.zip,macos.zip,linux-x64.tar.gz,linux-arm64.tar.gz,pypack.zip}
 # and OUTDIR/SHA256SUMS. Needs go, and macOS for the rest: sips, iconutil,
-# lipo, codesign, ditto. App icons are generated programmatically via macicon.
+# lipo, codesign, ditto. App icons come from docs/images/app-icon.png.
 # SND0_DIR: the XMB music encoder (port/psp/snd0) as {macos,windows-x64,linux-x64,
 # linux-arm64}/ build outputs (bin/'s files). A package without one builds
 # EBOOTs with no XMB music; REQUIRE_SND0=1 makes that an error.
@@ -18,9 +18,9 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 W=$(mktemp -d); SYSO=$ROOT/port/psp/builder/rsrc_windows_amd64.syso
 trap 'rm -rf "$W" "$SYSO"' EXIT
 
-# app icons: generated programmatically, then sized for macOS .icns and Windows .syso
+# app icons: docs/images/app-icon.png, sized for macOS .icns and Windows .syso
 I=$W/icon; mkdir -p "$I/AppIcon.iconset"
-(cd "$ROOT/port/psp/builder" && go run ./macicon -gen 1024 "$I/1024.png")
+sips -s format png -z 1024 1024 "$ROOT/docs/images/app-icon.png" --out "$I/1024.png" >/dev/null
 for s in 16 32 48 64 128 256 512; do
   sips -s format png -z $s $s "$I/1024.png" --out "$I/$s.png" >/dev/null; done
 # macOS: the art as Apple's rounded tile with a shadow (Windows and Linux keep the square)
