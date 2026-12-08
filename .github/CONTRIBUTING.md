@@ -130,8 +130,7 @@ background is in [NOTES.md](../NOTES.md).
    - `port/`: the matching `make -C port` test (`port/README.md`).
    - docs: every claim about the game gives an address; guesses say UNVERIFIED.
 3. Commit small steps. The commit check refuses files that look disc-derived, files over 512 KB and new files in the
-   repo root. If it stops you, unstage the file; do not skip the check. With Node.js installed it may also refresh the
-   progress block in `README.md`, which is fine.
+   repo root. If it stops you, unstage the file; do not skip the check.
 4. Open a pull request. Name the ticket and paste the last line of `ninja`. No automatic check can do this for you,
    because the build needs the disc.
 
