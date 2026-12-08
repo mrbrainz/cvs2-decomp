@@ -985,8 +985,7 @@ player would refuse.
 
 ### Native live pad (P190, 2026-12-04)
 
-- **Input** (bindings, ports and hot-plug: P100 below). `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (the recomp's: arrows, Z/X/C =
-  cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, right Shift = Select; first gamepad and the
+- **Input** (bindings, ports and hot-plug: P100 below). `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (first gamepad and the
   keyboard on pad 0, second gamepad on pad 1). The recomp's `host_pad.c` and the native host (`tools/wasm_host_pad.c`)
   both call it. In the module `port_pad_poll` asks the host through the import `port_pad_host_read` for both pads
   (per port a u32 libpad mask and four stick bytes, 16 bytes); -1 under node, with `PORT_HEADLESS=1` or without SDL3.
@@ -1003,27 +1002,35 @@ player would refuse.
 
 ### Controllers and keyboard (P100, 2026-12-07)
 
-port/shims/host_pad_sdl.c turns SDL3 gamepads and the keyboard into the two pads' words. Everything is set in game.ini
-(edit it while the game is closed); there is no settings screen for it.
+port/shims/host_pad_sdl.c turns SDL3 gamepads and the keyboard into the two pads' words. Keyboard keys are set in the
+launcher ("Keyboard controls", below); everything, gamepads included, can be set in game.ini while the game is closed.
 
 | Name | PS2 button (bit) | Gamepad default (SDL name) | P1 key | P2 key |
 |---|---|---|---|---|
-| `up` `down` `left` `right` | d-pad (0x10 0x40 0x80 0x20) | `dpup` `dpdown` `dpleft` `dpright`; also the left stick | arrows | `T` `G` `F` `H` |
-| `lp` | square (0x8000) | `x` (left face button) | `C` | `U` |
-| `mp` | triangle (0x1000) | `y` (top) | `A` | `I` |
-| `hp` | R1 (0x800) | `rightshoulder` | `D` | `O` |
-| `lk` | cross (0x4000) | `a` (bottom) | `Z` | `J` |
-| `mk` | circle (0x2000) | `b` (right) | `X` | `K` |
-| `hk` | R2 (0x200) | `righttrigger` | `W` | `L` |
-| `ppp` (all punches) | L1 (0x400) | `leftshoulder` | `S` | `P` |
-| `kkk` (all kicks) | L2 (0x100) | `lefttrigger` | `Q` | `;` |
-| `start` / `select` | 0x8 / 0x1 | `start` / `back` | `Return` / `Right Shift` | `2` / `1` |
+| `up` `down` `left` `right` | d-pad (0x10 0x40 0x80 0x20) | `dpup` `dpdown` `dpleft` `dpright`; also the left stick | `W` `S` `A` `D` | arrows |
+| `lp` | square (0x8000) | `x` (left face button) | `U` | `Keypad 4` |
+| `mp` | triangle (0x1000) | `y` (top) | `I` | `Keypad 5` |
+| `hp` | R1 (0x800) | `rightshoulder` | `O` | `Keypad 6` |
+| `lk` | cross (0x4000) | `a` (bottom) | `J` | `Keypad 1` |
+| `mk` | circle (0x2000) | `b` (right) | `K` | `Keypad 2` |
+| `hk` | R2 (0x200) | `righttrigger` | `L` | `Keypad 3` |
+| `ppp` (all punches) | L1 (0x400) | `leftshoulder` | `P` | `Keypad +` |
+| `kkk` (all kicks) | L2 (0x100) | `lefttrigger` | `;` | `Keypad Enter` |
+| `lplk` `mpmk` `hphk` (punch + kick) | both buttons | none | none | none |
+| `start` / `select` | 0x8 / 0x1 | `start` / `back` | `Return` / `Right Shift` | `Keypad 0` / `Keypad .` |
 | `l3` / `r3` | 0x2 / 0x4 (the game ignores them) | `leftstick` / `rightstick` | none | none |
 
 - **The layout is the PS2 default.** The game's own button config is `CS_Option_Work`+0x20 (0x517B70, eight u16 a
   player), filled from `option_init_tbl`+0x20 (0x39A5D0): 0..7 for both players. `sw_data_conv_sub` (0x19F8A0) takes
   button i of `init_key_tbl` (0x38AEF0) to `key_data_tbl`[config i] (0x38AF00): LP MP HP LK MK HK PPP KKK. The names
-  above hold while that config is the default: the game's Options button config applies after these bindings.
+  above hold while that config is the default: the game's Options button config applies after these bindings, in fights
+  only (`sw_set`); menus read the pad word as it is, so the host cannot simply undo the config.
+- **Launcher.** "Keyboard controls" (2026-12-08) sets one key per action for P1 and P2. A key already in use moves from
+  its old action, of either player. Only actions that differ from the defaults get a game.ini line; "Reset to defaults"
+  removes the `key_` lines. Keys go by place on the keyboard and are shown with their US names. Not offered: Command and
+  Windows keys, Caps Lock, and the two keys SDL swaps on ISO Mac keyboards (`` ` `` and the one beside left Shift).
+  `KEY_ACTIONS` in port/launcher/src/lib.rs repeats the default keys; `make -C port launchertest` compares the two.
+- **Opposite directions** held together cancel (left + right, up + down), for keys and gamepad buttons.
 - **Bindings.** `p1_pad_<name>=` and `p2_pad_<name>=` (the gamepad on that port), `p1_key_<name>=` and
   `p2_key_<name>=`; up to four inputs separated by `|`, or `none`. Example: `p1_pad_hk=b | rightx+`,
   `p1_key_start=Space`. Gamepad inputs are SDL's names, by position: those above, `guide`, `misc1`, `paddle1` to

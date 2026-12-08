@@ -48,10 +48,11 @@ static const int pad_of[16] = { SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_LEFT
     SDL_GAMEPAD_BUTTON_DPAD_LEFT, -1, -2, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER,
     SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_WEST };
 static const int key_of[2][16] = {
-    { SDL_SCANCODE_RSHIFT, 0, 0, SDL_SCANCODE_RETURN, SDL_SCANCODE_UP, SDL_SCANCODE_RIGHT, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT,
-      SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_A, SDL_SCANCODE_X, SDL_SCANCODE_Z, SDL_SCANCODE_C },
-    { SDL_SCANCODE_1, 0, 0, SDL_SCANCODE_2, SDL_SCANCODE_T, SDL_SCANCODE_H, SDL_SCANCODE_G, SDL_SCANCODE_F,
-      SDL_SCANCODE_SEMICOLON, SDL_SCANCODE_L, SDL_SCANCODE_P, SDL_SCANCODE_O, SDL_SCANCODE_I, SDL_SCANCODE_K, SDL_SCANCODE_J, SDL_SCANCODE_U } };
+    { SDL_SCANCODE_RSHIFT, 0, 0, SDL_SCANCODE_RETURN, SDL_SCANCODE_W, SDL_SCANCODE_D, SDL_SCANCODE_S, SDL_SCANCODE_A,
+      SDL_SCANCODE_SEMICOLON, SDL_SCANCODE_L, SDL_SCANCODE_P, SDL_SCANCODE_O, SDL_SCANCODE_I, SDL_SCANCODE_K, SDL_SCANCODE_J, SDL_SCANCODE_U },
+    { SDL_SCANCODE_KP_PERIOD, 0, 0, SDL_SCANCODE_KP_0, SDL_SCANCODE_UP, SDL_SCANCODE_RIGHT, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT,
+      SDL_SCANCODE_KP_ENTER, SDL_SCANCODE_KP_3, SDL_SCANCODE_KP_PLUS, SDL_SCANCODE_KP_6, SDL_SCANCODE_KP_5, SDL_SCANCODE_KP_2,
+      SDL_SCANCODE_KP_1, SDL_SCANCODE_KP_4 } };
 
 static void hold_pad(Pad p, unsigned mask) {
     int i;
@@ -123,7 +124,8 @@ static void case_remap(void) {
     CHECK(set("p2_pad_hk", "RightShoulder|rightx+") == 1);
     CHECK(set("p2_pad_up", "dpup | lefty-") == 1);
     CHECK(set("p2_pad_kkk", "none") == 1);
-    CHECK(set("p1_key_lp", "U") == 1 && set("p1_key_start", "Keypad Enter | Space") == 1);   /* U leaves P2's LP */
+    CHECK(set("p1_key_lp", "Keypad 4") == 1 && set("p1_key_start", "Keypad Enter | Space") == 1);   /* Keypad 4 leaves P2's LP */
+    CHECK(set("p1_key_lplk", "V") == 1 && set("p2_key_hphk", "left alt") == 1 && set("p2_pad_mpmk", "leftstick") == 1);
     CHECK(set("p1_pad_hp", "nosuch") == -1 && set("p1_pad_hp", "leftx") == -1 && set("p1_pad_hp", "") == -1 &&
           set("p1_pad_hp", "a|") == -1 && set("p1_pad_hp", "a|b|x|y|back") == -1);
     CHECK(set("p1_key_lk", "Escape") == -1 && set("p1_key_lk", "F11") == -1 && set("p1_pad_jab", "a") == -1 && set("p2_foo", "a") == -1);
@@ -139,8 +141,15 @@ static void case_remap(void) {
     axis(y, SDL_GAMEPAD_AXIS_RIGHTX, 32767); axis(y, SDL_GAMEPAD_AXIS_LEFTY, -32768); CHECK(is(0, 0x210));
     CHECK(ax[1][0] == 0x80 && ax[1][1] == 0x80 && ax[1][2] == 0x80 && ax[1][3] == 0x80);
     axis(y, SDL_GAMEPAD_AXIS_RIGHTX, 0); axis(y, SDL_GAMEPAD_AXIS_LEFTY, 0);
-    key(SDL_SCANCODE_U, 1); CHECK(is(0x8000, 0)); key(SDL_SCANCODE_U, 0);
-    key(SDL_SCANCODE_C, 1); CHECK(is(0, 0)); key(SDL_SCANCODE_C, 0);
+    key(SDL_SCANCODE_KP_4, 1); CHECK(is(0x8000, 0)); key(SDL_SCANCODE_KP_4, 0);
+    key(SDL_SCANCODE_U, 1); CHECK(is(0, 0)); key(SDL_SCANCODE_U, 0);
+    /* one input for two buttons */
+    key(SDL_SCANCODE_V, 1); key(SDL_SCANCODE_LALT, 1); CHECK(is(0xC000, 0xA00)); key(SDL_SCANCODE_V, 0); key(SDL_SCANCODE_LALT, 0);
+    press(y, SDL_GAMEPAD_BUTTON_LEFT_STICK, 1); CHECK(is(0, 0x3000)); press(y, SDL_GAMEPAD_BUTTON_LEFT_STICK, 0);
+    /* opposite directions cancel, the other axis stays */
+    key(SDL_SCANCODE_A, 1); key(SDL_SCANCODE_D, 1); key(SDL_SCANCODE_S, 1); CHECK(is(0x40, 0));
+    key(SDL_SCANCODE_W, 1); CHECK(is(0, 0)); key(SDL_SCANCODE_D, 0); key(SDL_SCANCODE_S, 0); CHECK(is(0x90, 0));
+    key(SDL_SCANCODE_A, 0); key(SDL_SCANCODE_W, 0);
     key(SDL_SCANCODE_SPACE, 1); CHECK(is(0x8, 0)); key(SDL_SCANCODE_SPACE, 0);
     key(SDL_SCANCODE_KP_ENTER, 1); CHECK(is(0x8, 0)); key(SDL_SCANCODE_KP_ENTER, 0);
 }
@@ -182,7 +191,7 @@ static void case_named(void) {
 
 static void case_input(const char *mode) {
     Pad x = plug("X", 1);
-    SOUTH(x, 1); key(SDL_SCANCODE_X, 1);
+    SOUTH(x, 1); key(SDL_SCANCODE_K, 1);
     if (!strcmp(mode, "both")) CHECK(is(0x6000, 0));
     if (!strcmp(mode, "gamepad")) CHECK(is(0x4000, 0));
     if (!strcmp(mode, "keyboard")) CHECK(is(0x2000, 0));

@@ -18,16 +18,28 @@
 /* The attack names are the game's default button config: option_init_tbl+0x20 (0x39A5D0) is the identity for both
    players, so sw_data_conv_sub (0x19F8A0) takes init_key_tbl (0x38AEF0: square, triangle, R1, cross, circle, R2, L1, L2)
    to key_data_tbl (0x38AF00: LP MP HP LK MK HK PPP KKK). */
-enum { N_ACT = 16, MAX_BIND = 4, AXIS_ON = 16000 };
+enum { N_ACT = 19, MAX_BIND = 4, AXIS_ON = 16000 };
+/* The launcher's Controls page holds the same names and default keys (launcher/src/lib.rs KEY_ACTIONS; its test compares). */
 static const struct { const char *name; unsigned mask; const char *pad, *key[2]; } act[N_ACT] = {
-    { "up", 0x10, "dpup", { "Up", "T" } },            { "down", 0x40, "dpdown", { "Down", "G" } },
-    { "left", 0x80, "dpleft", { "Left", "F" } },      { "right", 0x20, "dpright", { "Right", "H" } },
-    { "lp", 0x8000, "x", { "C", "U" } },              { "mp", 0x1000, "y", { "A", "I" } },
-    { "hp", 0x800, "rightshoulder", { "D", "O" } },   { "lk", 0x4000, "a", { "Z", "J" } },
-    { "mk", 0x2000, "b", { "X", "K" } },              { "hk", 0x200, "righttrigger", { "W", "L" } },
-    { "ppp", 0x400, "leftshoulder", { "S", "P" } },   { "kkk", 0x100, "lefttrigger", { "Q", ";" } },
-    { "start", 0x8, "start", { "Return", "2" } },     { "select", 0x1, "back", { "Right Shift", "1" } },
-    { "l3", 0x2, "leftstick", { "none", "none" } },   { "r3", 0x4, "rightstick", { "none", "none" } } };
+    { "up", 0x10, "dpup", { "W", "Up" } },
+    { "down", 0x40, "dpdown", { "S", "Down" } },
+    { "left", 0x80, "dpleft", { "A", "Left" } },
+    { "right", 0x20, "dpright", { "D", "Right" } },
+    { "lp", 0x8000, "x", { "U", "Keypad 4" } },
+    { "mp", 0x1000, "y", { "I", "Keypad 5" } },
+    { "hp", 0x800, "rightshoulder", { "O", "Keypad 6" } },
+    { "lk", 0x4000, "a", { "J", "Keypad 1" } },
+    { "mk", 0x2000, "b", { "K", "Keypad 2" } },
+    { "hk", 0x200, "righttrigger", { "L", "Keypad 3" } },
+    { "ppp", 0x400, "leftshoulder", { "P", "Keypad +" } },
+    { "kkk", 0x100, "lefttrigger", { ";", "Keypad Enter" } },
+    { "lplk", 0xC000, "none", { "none", "none" } },
+    { "mpmk", 0x3000, "none", { "none", "none" } },
+    { "hphk", 0xA00, "none", { "none", "none" } },
+    { "start", 0x8, "start", { "Return", "Keypad 0" } },
+    { "select", 0x1, "back", { "Right Shift", "Keypad ." } },
+    { "l3", 0x2, "leftstick", { "none", "none" } },
+    { "r3", 0x4, "rightstick", { "none", "none" } } };
 
 enum { NONE, BUTTON, AXIS_POS, AXIS_NEG, KEY };
 typedef struct Bind { int kind, code; } Bind;
@@ -43,7 +55,9 @@ static Bind parse_one(int class, const char *s) {
     char t[64];
     if (!n || n >= sizeof t) return b;
     if (class == KEYS) {
-        b.code = SDL_GetScancodeFromName(s);
+        /* SDL renames the Alt keys on macOS (Left Option) once video is up: these names always work */
+        b.code = !SDL_strcasecmp(s, "Left Alt") ? SDL_SCANCODE_LALT : !SDL_strcasecmp(s, "Right Alt") ? SDL_SCANCODE_RALT
+                                                                                                     : SDL_GetScancodeFromName(s);
         if (b.code != SDL_SCANCODE_UNKNOWN && b.code != SDL_SCANCODE_ESCAPE && b.code != SDL_SCANCODE_F11) b.kind = KEY;
         return b;
     }
@@ -306,6 +320,10 @@ int port_pad_sdl_read(unsigned buttons[2], unsigned char axes[2][4]) {
     }
     if (!input_is("gamepad"))
         for (p = 0; p < 2; p++) buttons[p] |= held(KEYS, p, NULL, &sticks);
+    for (p = 0; p < 2; p++) {   /* opposite directions cancel: a PS2 d-pad cannot press both */
+        if ((buttons[p] & 0xA0) == 0xA0) buttons[p] &= ~0xA0u;
+        if ((buttons[p] & 0x50) == 0x50) buttons[p] &= ~0x50u;
+    }
     return 0;
 }
 
