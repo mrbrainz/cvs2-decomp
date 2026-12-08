@@ -21,7 +21,7 @@ Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date
 - Port native: source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, equal to the baselines apart from allow-listed load/card latency; sound out via the host (P155, requests equal to the baselines); reads every game file from the ISO alone (P189) and checks the disc as the recomp did (P206); the staff roll opens with the port credit (P207); live input records as a pad script (P209); live keyboard and gamepads (P190); sprites clip at the screen edge (P195); sound keeps real time when flips are slow (P196); windowed 1x GPU fights at 16.7 ms (P197, shader blends by level). Runs as a player with `--disc`/`--save`/game.ini and writes trap/freeze reports (P160) that `port/tools/report_replay.py` replays (P208). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. macOS CvS2.app (`make -C port app`, P105): Tauri launcher (disc, mods, Play) with the native game inside. Port 3D insertion UNVERIFIED. `tools/build_game.py` builds it and CvS2.app with no disc or MWCC (P217; `--matching` adds the matching build); the data block comes from the disc at start (P216).
 - Port PSP: clang o32 + PSPSDK PRX toolchain (`port/cmake/psp-clang.cmake`, `port/psp/`). P180 on a real PSP-2003 (32-bit colour, 333 MHz): all nine stages draw right in VS; fights near 60 fps, London and Shanghai included; loads and music read on their own threads. Sleep/wake and HOME -> Exit confirmed by the user. PPSSPP ignores bad reads: only hardware finds bad pointers. Numbers: port/psp/README.md.
 - Port Linux/Windows: Linux x86-64 runs P68 equal to macOS (container under Rosetta, CPU and Vulkan); launcher packages build on both (P146, `port/tools/make_package.sh`); Linux plays a fight from the launcher, Windows starts in CI, no fight there yet; GPU is Vulkan (SPIR-V) on both. x86 under emulation is good enough (user 2026-12-07). Open: P103 (docs/native-port.md "Linux and Windows").
-- Updated 2026-12-08 (P180: PSP Survival London, background loads; open).
+- Updated 2026-12-08 (night swarm 2: 15 tickets closed, D10, P145, P224-P226 running).
 
 ## Next (to-dos live in backlogs, not here)
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
@@ -42,15 +42,15 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus/night swarm 2 2026-12-08 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus/night swarm 2 2026-12-08 | claimed |
-| Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | opus/night swarm 2 2026-12-08 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
+| Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | opus/night swarm 2 2026-12-08 | claimed |
-| Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | opus/night swarm 2 2026-12-08 | claimed |
+| Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | opus/night swarm 2 2026-12-08 | claimed (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
-| Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | opus/night swarm 2 2026-12-08 | claimed |
-| Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
+| Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | – | free |
+| Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | opus/night swarm 2 2026-12-08 | claimed |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus/night swarm 2 2026-12-08 | claimed |
@@ -58,7 +58,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | opus/night swarm 2 2026-12-08 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | opus/night swarm 2 2026-12-08 | claimed |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
-| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | opus/night swarm 2 2026-12-08 | claimed |
+| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
 
 Tests (`tools/test_*`) belong to their tool's row. **Matching / automatch** = changing src/ (`matching.py run` refuses while someone else holds it; a swarm orchestrator claims it for its run). **Matching tools** = editing those tools.
 Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit -m "CONTEXT: claim ..." -- CONTEXT.md`); release in your commit. Row taken → stop only work needing it. index.lock → wait 15 s, retry, never delete. Read-only work needs no claim.

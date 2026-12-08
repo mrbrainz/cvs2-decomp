@@ -45,25 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-113",
-    "order": 2,
-    "phase": "B4",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "tools/library.py",
-     "port/tools/game_tus.py",
-     "tools/candidates.py"
-    ],
-    "title": "port/tools/game_tus.py still calls the candidates.LIB alias instead of tools/library.py",
-    "description": "config/library_tus.txt became the one game/library list on 2026-12-01 (tools/library.py, dashboard core/src/library.rs). tools/candidates.py keeps LIB only as an alias for port/tools/game_tus.py, whose row (Port / Game slice / build) was claimed by P175 at the time. Switch game_tus.py to library.is_library_tu and drop the alias from candidates.py.",
-    "done_when": "git grep candidates.LIB finds only HISTORY/archive lines; tools/candidates.py has no LIB; make -C port slicetest and python3 tools/test_library.py pass.",
-    "note": "2026-12-06 (P203): tools/recomp_boot_coverage.py part dropped (file removed in P202).",
-    "origin": "Library single source 2026-12-01."
-   },
-   {
     "id": "TD-101",
     "order": 101,
     "phase": "B3",
@@ -83,60 +64,6 @@
     "done_when": "No tools/ module imports match_dashboard; the launcher, docs and CONTEXT.md rows name only the native app; --stop/--status/--snapshot/--contract have native equivalents or are documented as removed; cargo test and the Python suite pass; one real pipeline run (plan, start, stop, integrate) done through the .app.",
     "category": "Dashboard and backlog",
     "origin": "User request 2026-11-04 after R148-R152: native app now replaces the Python server"
-   },
-   {
-    "id": "TD-103",
-    "order": 103,
-    "phase": "B3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/LIVE_ARGS_REVIEW.md (P65 section)",
-     "port/tools/live_args.py",
-     "port/tests/slice_dm.c"
-    ],
-    "title": "Native build: last 3 TUs (ge, mc, pl15) and slicetest expectations after recent dm matches",
-    "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches. 2026-12-07 (P213): slicetest no longer compiles: build/native/serifu_real.c:28, member reference base type 's8[]' is not a structure.",
-    "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
-    "origin": "2026-11-23 P65 native boot prerequisites"
-   },
-   {
-    "id": "TD-115",
-    "order": 1,
-    "phase": "B4",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/mode_sweep.sh",
-     "port/tools/parity_allow.txt",
-     "docs/native-port.md \"Native picture acceptance\""
-    ],
-    "title": "mode_sweep passes a crashed run and the mode baselines hold no mode picture",
-    "description": "With PARITY_STRICT=1 the sweep exits 0 when the native run traps: the load-latency allow rules (trace *@N-) also accept the rows the run lacks, and the native exit status is only printed (survival, P213). Also last.png of all ten modes/* baselines is one and the same boot frame (flip 150): the probe saved the first non-black frame, so no mode screen has a reference and the sweep compares none.",
-    "done_when": "A sweep run that does not reach its stop flip with 0 holes fails. The modes have reference pictures recorded from the native build (parity_baseline.py record-native) and the sweep compares them, or last.png is dropped from the entries and the docs.",
-    "origin": "P154 (2026-12-06)."
-   },
-   {
-    "id": "TD-116",
-    "order": 115,
-    "phase": "B5",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Asset tools",
-    "read": [
-     "tools/clay.py",
-     "docs/assets.md"
-    ],
-    "title": "clay.py binds wrong textures in obj and pmd exports",
-    "description": "tools/clay.py reads the material's has-texture flag (+0x34) as its texture index; the index is at +0x100 (found by P133).",
-    "done_when": "obj and pmd exports bind the texture at +0x100, checked on one stage model, with a test.",
-    "category": "Bug",
-    "origin": "P133 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [
@@ -240,11 +167,15 @@
    "TD-098",
    "TD-099",
    "TD-100",
+   "TD-103",
    "TD-106",
    "TD-108",
    "TD-111",
    "TD-112",
-   "TD-114"
+   "TD-113",
+   "TD-114",
+   "TD-115",
+   "TD-116"
   ]
  },
  "archive": "archive/tech-debt-done.js"

@@ -65,23 +65,6 @@
     "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores. 2026-12-02: game code is 100% matched, so the resume-when-matching-pauses condition is met; D10 is now part of open-source readiness and follows the D46 pilot (the raw-grep M2C_FIELD count in src/ was 12,883 that day, including non-PLW bases)."
    },
    {
-    "id": "D43",
-    "order": 7,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Library GCC trials (not built)",
-    "read": [
-     "tools/libmatch/libgcc/sprint/",
-     "CONTEXT.md (Open decisions: libraries stay asm)"
-    ],
-    "title": "Try ee-gcc on the two sprint newlib functions",
-    "description": "2026-12-01, split from D40. TU sprint (`__sprint_0011C640`, `__sbprintf_0011C688`) is GCC-compiled newlib (sd/ld saves, daddu) and was classed library by the user on 2026-12-01; the from-asm drafts are kept in tools/libmatch/libgcc/sprint/ and were never compiled with ee-gcc. Compile both with the ee-gcc 2.9 -O2 -G0 setup used for the other library trials and compare with the target asm. This is a trial only: libraries stay asm in the build and no GCC rule is planned (Open decisions).",
-    "done_when": "Both drafts compiled with ee-gcc and compared with the target; the result (match or the remaining diff) recorded in tools/libmatch and in the note.",
-    "origin": "Loose end from the sprint reclassification, 2026-12-01"
-   },
-   {
     "id": "D50",
     "order": 4,
     "phase": "T5",
@@ -159,25 +142,6 @@
     "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
     "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
-   },
-   {
-    "id": "D83",
-    "order": 232,
-    "phase": "T3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md",
-     "src/pl07.c pl07_nml_p00",
-     "src/pl25.c pl25_nml_k00"
-    ],
-    "title": "Frame data inputs: Kyosuke close HK and Blanka 3/31",
-    "description": "Found by P88: the export lists Kyosuke close HK (3/10) as playable, but pl25_nml_k00 plays 3/11 for every standing HK; and it gives Blanka 3/31 as 5MP, which is close MP with left or right held.",
-    "done_when": "The export marks or labels both as the code plays them, with addresses, and the frame data tests pass.",
-    "category": "Bug",
-    "origin": "P88 (2026-12-07, night swarm)"
    }
   ],
   "completed_ids": [
@@ -222,6 +186,7 @@
    "D40",
    "D41",
    "D42",
+   "D43",
    "D44",
    "D45",
    "D46",
@@ -256,7 +221,8 @@
    "D79",
    "D80",
    "D81",
-   "D82"
+   "D82",
+   "D83"
   ]
  },
  "archive": "archive/research-backlog-done.js"
