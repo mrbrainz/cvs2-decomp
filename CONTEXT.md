@@ -27,7 +27,7 @@ Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
 - Files: docs/port-backlog.js (P*), docs/research-backlog.js (D*: matching targets, runtime RE, mechanics), docs/matching-roadmap.js (R*: matching tooling/dashboard only), docs/tech-debt.js (TD-*).
 - `node tools/backlog.mjs list [matching|tech-debt|port|research]` / `show ID`; `check` validates. Listing doesn't check ownership. Don't read docs/archive/*-done.js by default. Workflow + schema: docs/backlog-workflow.md.
-**Rule: every to-do is a backlog item, nowhere else** (not guides, NOTES, HISTORY "Next:" or code comments). README.md carries no progress or milestone tables (user 2026-12-08). Unsure which backlog → ask the user.
+**Rule: every to-do is a backlog item, nowhere else** (not guides, NOTES, HISTORY "Next:" or code comments). README.md shows match progress but no milestone tables (user 2026-12-08). Unsure which backlog → ask the user.
 
 ## Token budget (shared by all sessions)
 - Check usage at start and per milestone. Context/weekly/5-hour ≥90%: commit + handoff, continue; ≥97%: finish step, hand off, stop.
@@ -42,8 +42,8 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus-5.5 README progress 2026-12-08 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, .githooks/ | opus-5.5 README progress 2026-12-08 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
