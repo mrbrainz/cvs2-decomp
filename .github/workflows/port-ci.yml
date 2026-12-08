@@ -157,6 +157,12 @@ jobs:
           # the window opens and stays open (timeout ends it: 124)
           rc=0; PORT_SAVE_DIR="$PWD/ci/save" xvfb-run -a timeout 15 "$P/cvs2-launcher" || rc=$?
           test $rc = 124
+      - uses: actions/upload-artifact@v4   # as .tar.gz: artifact zips drop the executable bits
+        with:
+          name: CvS2-linux-x86_64
+          if-no-files-found: error
+          retention-days: 7
+          path: ci/app/CvS2-linux-x86_64.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: module
