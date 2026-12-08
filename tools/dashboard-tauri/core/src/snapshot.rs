@@ -508,7 +508,7 @@ pub fn target_detail(cx: &Ctx, target: &str) -> Option<Value> {
         "draft_hash": if task.as_ref().and_then(|t| t.get("draft_sha256")).map_or(false, telemetry::truthy) { "recorded" } else { "none recorded" },
         "worker_logs": history.iter().filter(|h| h.get("log").map_or(false, telemetry::truthy)).count(),
         "attempt_evidence": timeline.iter().filter(|t| t["evidence_recorded"] == true).count(),
-        "note": "Availability only; manifests, drafts, logs, source and assembly are not served.",
+        "note": "Availability only; manifests and logs are not served. Open IDE in the app shows drafts, source and assembly.",
     });
     let known_cost: Vec<f64> = counted_t.iter().filter(|t| known(t.get("cost_usd"))).map(|t| num(t.get("cost_usd")).unwrap()).collect();
     let tset = |key: &str| -> BTreeSet<String> { counted_t.iter().filter(|t| t.get(key).map_or(false, telemetry::truthy)).map(|t| py_str(&t[key])).collect() };

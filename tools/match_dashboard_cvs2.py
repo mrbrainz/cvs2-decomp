@@ -332,7 +332,7 @@ def target_detail(target, root=ROOT):
         draft_hash='recorded' if (task or {}).get('draft_sha256') else 'none recorded',
         worker_logs=sum(1 for h in history if h.get('log')),
         attempt_evidence=sum(1 for t in timeline if t['evidence_recorded']),
-        note='Availability only; manifests, drafts, logs, source and assembly are not served.')
+        note='Availability only; manifests and logs are not served. Open IDE in the app shows drafts, source and assembly.')
     known_cost = [t['cost_usd'] for t in counted if known(t.get('cost_usd'))]
     return dict(target=target, gates=match_runs.gates(history), claim_cycles=match_runs.cycles(history), status=(task or {}).get('status'), result=(task or {}).get('result'),
                 commit=(task or {}).get('commit'), in_queue=task is not None,
