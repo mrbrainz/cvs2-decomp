@@ -60,6 +60,9 @@ or falls back to the Python server. Shows progress, queue and runs; its Pipeline
 Guide: docs/matching-dashboard.md. Matching workflow: docs/parallel-matching.md. All matching state is the local SQLite store
 `try/matching/matching.db`.
 
+`python3 tools/objdiff_report.py` writes the progress above, split into game and library code, as an
+[objdiff](https://github.com/encounter/objdiff) report (`build/report.json`, after `ninja`).
+
 See CONTEXT.md and NOTES.md.
 
 ## Scope and licence
