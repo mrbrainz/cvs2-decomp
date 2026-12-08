@@ -1690,6 +1690,27 @@
   "origin": "Added from mvc2-psp P51/P70-P72/P81/P127-P128 release pipeline (2026-12-02)"
  },
  {
+  "id": "P115",
+  "order": 34,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "P113"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/catalogue.json",
+   "docs/assets.md Sprite sets",
+   "port/FLIB.md Sprite sets (flTransSS)"
+  ],
+  "title": "HD art spec (image work)",
+  "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Character sprites are out of scope (2026-12-04, user), so the spec covers textures only. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "SPEC.md exists and the user approved it, including the distribution rule and the per-image machine/hand flag, for texture classes (menu, portrait, stage, hud_font, effect, other).",
+  "note": "2026-11-25 (P132 pilot): with index 0 fixed per 4x4 block, sprite silhouettes keep the original 4-pixel steps even when the interior is upscaled (SeedVR2 + reindex, set 433 frame 0); smoother sprite edges need this rule relaxed in SPEC.md, e.g. index 0 free within one source pixel of the original edge. Decide it here. 2026-12-04: pilot character and the sprite index-0 rule dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
   "id": "P133",
   "order": 35,
   "phase": "Q10",
@@ -1734,6 +1755,71 @@
   "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
  },
  {
+  "id": "P135",
+  "order": 37,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P132",
+   "P115",
+   "P136",
+   "P137",
+   "P139"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/hd-pipeline.md",
+   "assets/hd/SPEC.md (P115)",
+   "tools/hd_coord.py",
+   "tools/hd_worker.py"
+  ],
+  "title": "HD pipeline: unattended full-catalogue run on both Macs",
+  "description": "Run every catalogue key through the pipeline once (enqueue --dedup: about 1,050 unique textures; character sprites are out of scope). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); a progress view (hd_coord.py report / status or the P134 gallery).",
+  "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
+  "note": "2026-12-07 (backlog triage): sprite chars removed (out of HD scope, user 2026-12-04).",
+  "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
+ },
+ {
+  "id": "P120",
+  "order": 38,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (effect/shell class)"
+  ],
+  "title": "HD shared 3D effect textures (image work)",
+  "description": "Upscale the shared 3D fight effect textures (catalogue class effect: load id 2, AFS02 297/298 -> load_set 0x141230 case 2 -> load_tex_effect 0x1414E0). Sprite effects (hit sparks, fireballs and other shells drawn from the fighters' sprite sets) are out of scope with the character sprites (2026-12-04, user). Many draw with additive or semi-transparent blending, so keep soft edges inside the original alpha rules rather than adding hard outlines. Texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size (assets/hd/SPEC.md). Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every effect-class key passes the validator; additive effects checked in game over a dark and a bright stage show no halo or box edges.",
+  "note": "2026-12-04: rescoped to the 3D effect textures: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
+  "id": "P121",
+  "order": 39,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (HUD/font class)"
+  ],
+  "title": "HD HUD, fonts and in-fight text (image work)",
+  "description": "Redraw at N x: life bars, groove and super gauges, timer digits, combo and damage counters, KO/round/fight banners, menu and system fonts, button icons. Glyphs must keep their cell size and baseline times N so the game's layout code places them unchanged; clean vector-style redraws are preferred to upscaling for text. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every HUD/font key passes the validator; a 4K fight and the options menu show sharp text with no clipped glyphs or shifted gauges.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
   "id": "P49",
   "order": 40,
   "phase": "Q3",
@@ -1753,6 +1839,26 @@
   "note": "2026-11-08 EVIDENCE (after P48): with the GS on its worker thread the fight profile (try/scratch/p49/fight.sample.txt, 8 s) shows the GS worker busy about 4,800 of 5,800 samples (WritePixel 1634, SampleTexture lambda 1427, Submit 770, SampleTexture 464, ReadTexture 304), i.e. saturated; the EE thread spent 1,632 samples in __psynch_cvwait, mostly latchHostPresentationFrame draining the GS at each flip, and its own top costs are the IOP scheduler (IopKernel::beginNextReady 1323, nextWakeCycle 718, P50) ahead of VU1 (commitReadyPipelines 822, calculatePairReadyCycle 261, run 186). Tried: asynchronous per-flip presentation (GSThreadedBackend::PresentAsync, GS::latchHostPresentationFrame(false), probe re-latches synchronously before any capture; EE at most two frames ahead; now in tools/ps2recomp-gs-perf.patch): post-gate fight 26.5 to 26.8 flips/s, scene PNG still byte-identical. CONCLUSION: VU1 scheduling is not the frame-rate limit while the single GS worker is saturated; reducing VU1 cost alone will not raise fight flips/s. Do the GS rasteriser work first (banded multi-thread raster or per-pixel cost), then re-measure this ticket. 2026-11-08 FOLLOW-UP (banded GS raster, in tools/ps2recomp-gs-perf.patch): the GS worker splits each run of consecutive draws across band threads (default min(4, cores-2), PS2_GS_BANDS overrides; band = 8-row group % N, each pixel computed from its own coordinates so output is identical); runs end at any non-draw command and before a draw that samples VRAM written earlier in the run or writes VRAM read earlier in the run (conservative page ranges). Result: menus 28 to 40.7 flips/s, scene PNG byte-identical (1ab0c86f...); the fight stays about 26-30 flips/s because the EE thread is now saturated (fight profile try/scratch/p49/fight2.sample.txt: main thread 4230/4270 busy; sceDmaSend/VU1 path 1757, flFlip vsync wait 779 of which 712 is checkpointDue stepping the IOP (beginNextReady 403, nextWakeCycle 220), game draw code ~800; band helpers ~75% idle). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with. 2026-11-23: Won't fix (user): VU1Interpreter pipeline code is in tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp; the code it targets lives in PS2Recomp, which is never edited (hard rule, 2026-11-08); the native port replaces these emulated layers (P23)."
  },
  {
+  "id": "P122",
+  "order": 40,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (portrait/menu class)",
+   "docs/assets.md (entry 17: face TIM2s)"
+  ],
+  "title": "HD portraits, character select and menu art (image work)",
+  "description": "Upscale or redraw character select faces, versus and win portraits, title logo, menu backgrounds and mode artwork, ending and attract stills found by the catalogue. These are mostly 8-bit indexed or direct-colour TIM2s and the biggest visible win at 4K. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every portrait/menu key passes the validator; title, mode select, character select, versus and win screens checked at 4K.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
   "id": "P50",
   "order": 41,
   "phase": "Q3",
@@ -1770,6 +1876,26 @@
   "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
   "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
   "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with. 2026-11-23: Won't fix (user): IopKernel::beginNextReady/nextWakeCycle are in tools/compilers/ps2recomp/ps2xIOP/src/emulator/core/iop_kernel.cpp; the code it targets lives in PS2Recomp, which is never edited (hard rule, 2026-11-08); the native port replaces these emulated layers (P23)."
+ },
+ {
+  "id": "P123",
+  "order": 41,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (stage texture class)",
+   "docs/assets.md AMO models"
+  ],
+  "title": "HD stage textures (image work)",
+  "description": "Upscale the stage model textures and backdrops (AMO stage entries, docs/assets.md). UVs are unchanged, so each texture is exactly N x and tiling textures must stay seamless across their wrap edges; animated or palette-cycled textures keep every frame/palette. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every stage texture key passes the validator and a wrap-seam check; every stage is checked at 4K in the P87 sweep with no seams, wrong tiles or missing layers.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
  },
  {
   "id": "P52",
@@ -1832,6 +1958,33 @@
   "done_when": "Ryu Hadouken, Shoryuken and Hurricane Kick each play their own voice line in a live run; request ids per move recorded with addresses.",
   "note": "2026-11-09: cause found and fixed, DONE. PCSX2 (DebugServer, conditional bp on sdRequestN 0x304660, a0==0x33): real game sends id 0x19 for Ryu's Hurricane Kick, same as the port (caller CpSnd_pl_vo_Req 0x2BD3F0 <- pl_chr_tbl_sd 0x2BEBD0, data code 0x3019); real tsb2_005528D0 slot-3 table matches our pack. User labels of rendered Tseq entries: 0x18 Hadouken, 0x19 Tatsumaki, 0x1A Shoryuken short. Fix: host_snd.c tmsndRequest plays Tseq[id] instead of Tseq[rec[9]] (rec[9] meaning UNVERIFIED; IRX path not traced). Offline renders of ids 0x18/0x19/0x1A match those lines byte for byte; make -C port test OK; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Also affects stage/system SE whose rec[9] != id (system pack 23 of 94 records). Code landed inside another session's commits 413653de (host_snd.c) and b98d6b49 (sound_hle.cpp caller logging). User live check 2026-11-09: Hurricane Kick, Shoryuken and Hadouken play their own lines.",
   "origin": "user live run 2026-11-09"
+ },
+ {
+  "id": "P124",
+  "order": 43,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P120",
+   "P121",
+   "P122",
+   "P123",
+   "P198",
+   "P199"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "assets/hd/catalogue.json",
+   "port/tests/pads/sweep/ and port/tests/pads/modes/",
+   "docs/plugins.md (texture packs)"
+  ],
+  "title": "4K acceptance: full HD pack in every mode",
+  "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 pads, port/tests/pads) on the native game at 4K with the full HD pack (P198) and the 4K CRISP video setting (P199, which replaced the retired 4K upscale render plugin; character sprites are not in the pack and draw with its nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
+  "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off and 1X/NATIVE still match the P68 baseline.",
+  "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-06 (P203): rescoped to the native game with P198/P199 (render plugin retired); P144 dropped from depends (Done, recomp pack path).",
+  "category": "Testing",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
  },
  {
   "id": "P54",
