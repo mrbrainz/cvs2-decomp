@@ -289,8 +289,10 @@ void port_gpu_flip(void)
     if (!g_no_frame_skip) {
         static unsigned last;
         unsigned vc;
-        psp_plat_wait_vblank();
-        psp_gu_present_vblank();
+        if (!g_flips || !psp_gu_present_late(last)) {
+            psp_plat_wait_vblank();
+            psp_gu_present_vblank();
+        }
         vc = psp_plat_vcount();
         if (g_flips && vc - last > 1u) g_late++;
         last = vc;

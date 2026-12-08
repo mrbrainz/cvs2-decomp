@@ -101,6 +101,39 @@ int psp_disc_io_read(const PspDiscRead *a)
     return r < 0 ? 0 : r;
 }
 
+static void (*job_fn)(void *);
+static void *job_arg;
+static SceUID job_sema = -1;
+
+static int loader_thread(SceSize args, void *argp)
+{
+    (void)args; (void)argp;
+    for (;;) {
+        sceKernelWaitSema(job_sema, 1, NULL);
+        job_fn(job_arg);
+    }
+    return 0;
+}
+
+int psp_disc_io_run(void (*fn)(void *), void *arg)
+{
+    static int up;   /* 1 = running, -1 = cannot */
+    if (!up) {
+        SceUID t;
+        job_sema = sceKernelCreateSema("cvs2_loader", 0, 0, 1, NULL);
+        /* below audio (0x12) and music (0x13), above the game: it mostly waits for the stick */
+        t = job_sema < 0 ? -1 : sceKernelCreateThread("cvs2_loader", loader_thread, 0x14, 0x4000, PSP_THREAD_ATTR_USER, NULL);
+        up = t >= 0 && sceKernelStartThread(t, 0, NULL) >= 0 ? 1 : -1;
+    }
+    if (up < 0) return -1;
+    job_fn = fn;
+    job_arg = arg;
+    sceKernelSignalSema(job_sema, 1);
+    return 0;
+}
+
+void psp_disc_io_wait(void) { sceKernelDelayThread(500); }
+
 void psp_disc_io_close(int h)
 {
     if (h < 0 || h >= MAX_FILES || !files[h].used) return;
