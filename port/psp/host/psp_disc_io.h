@@ -15,6 +15,8 @@ typedef struct {
 int psp_disc_io_open(const char *path, unsigned *size_lo, unsigned *size_hi);  /* fd, < 0 = none */
 int psp_disc_io_read(const PspDiscRead *a);                                   /* bytes read */
 void psp_disc_io_close(int fd);
+int psp_disc_io_run(void (*fn)(void *), void *arg);                           /* on the loader thread, one at a time; < 0 = not started */
+void psp_disc_io_wait(void);                                                  /* lets it run for a moment */
 void psp_disc_io_stats(unsigned *bytes, unsigned *us);                        /* since the last call */
 
 #endif

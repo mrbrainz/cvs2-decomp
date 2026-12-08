@@ -276,6 +276,30 @@ const char *port_disc_image(void) {
     return e && *e ? e : NULL;
 }
 
+/* Place of an AFS entry in the open image; < 0 = not there (use port_disc_fopen). */
+int psp_disc_afs_entry(const char *path, int fid, uint64_t *off, uint32_t *size) {
+    static struct { char path[64]; uint64_t base; uint32_t count; } c[4];
+    static int next;
+    unsigned char h[8];
+    int i;
+    if (disc_fd < 0 || fid < 0 || strlen(path) >= sizeof c[0].path || strncmp(path, PORT_ISO_PREFIX, strlen(PORT_ISO_PREFIX))) return -1;
+    for (i = 0; i < 4 && strcmp(c[i].path, path); i++) {}
+    if (i == 4) {
+        const char *image = port_disc_image();
+        uint32_t lsn = 0, sz = 0;
+        if (!image || strcmp(image, disc_path) || port_iso_find(image, path, &lsn, &sz) != 0) return -1;
+        if (psp_disc_read_at((uint64_t)lsn * 2048u, h, 8) || memcmp(h, "AFS", 4)) return -1;
+        i = next++ & 3;
+        strcpy(c[i].path, path);
+        c[i].base = (uint64_t)lsn * 2048u;
+        c[i].count = rd32(h + 4);
+    }
+    if ((uint32_t)fid >= c[i].count || psp_disc_read_at(c[i].base + 8u + 8u * (unsigned)fid, h, 8)) return -1;
+    *off = c[i].base + rd32(h);
+    *size = rd32(h + 4);
+    return 0;
+}
+
 FILE *port_disc_fopen(const char *path, int64_t *base, int64_t *size) {
     FILE *f;
     if (!path) return NULL;
