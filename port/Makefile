@@ -235,7 +235,7 @@ clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs savetest videotest playertest padrecordtest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs savetest stageunlocktest videotest playertest padrecordtest app launchertest test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -443,6 +443,12 @@ videotest:
 # (tools/pad_record_test.sh; WINDOWED=1 records in a window). Needs the disc folder and a built $(NATIVE_BOOT)/boot_slice.
 padrecordtest:
 	BIN="$(CURDIR)/$(NATIVE_BOOT)/boot_slice" tools/pad_record_test.sh
+
+# P224: stages 8 and 9 earned by two arcade runs of pad input from an empty save, then offered by the next boot
+# (tools/arcade_bot.py check; about 90,000 flips, so PORT_GPU=1 where there is a GPU; needs a built $(NATIVE_BOOT)/boot_slice)
+UNLOCK_OUT ?= ../try/scratch/P224/check
+stageunlocktest:
+	$(PY) tools/arcade_bot.py check --bin $(NATIVE_BOOT)/boot_slice --out $(UNLOCK_OUT)
 
 # P160: the native player's settings (game.ini, --disc, --save) and its trap and freeze reports, headless; P208: the
 # reports replay to the same failure (tools/report_replay.py)
