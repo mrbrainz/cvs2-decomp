@@ -10,6 +10,11 @@ __attribute__((weak)) extern uint8_t SystemWork[0x204];
 __attribute__((weak)) extern uint8_t CS_Option_Work[0x80];
 __attribute__((weak)) extern int32_t UsePlayer[2];
 __attribute__((weak)) extern int8_t CS_PadInfo[16];
+/* MainMenu (src/cs_151DB0.c): the entries the cursor can stop on, without and with the EX grooves, and the menu's models. */
+__attribute__((weak)) extern int8_t mode_nml_tbl[], mode_sec_tbl[];
+__attribute__((weak)) extern uint8_t model_work[], op_p3_tbl[], op_argb_tbl[];
+__attribute__((weak)) void *Pull_work(int, int, int);
+__attribute__((weak)) void cs_menu_007(void *wk);
 
 static int g_unlock_all;
 
@@ -23,7 +28,7 @@ void psp_1p_init(int unlock_all) {
 }
 
 int psp_1p_is_mode_blocked(int mode) {
-    return (mode == PSP_1P_MODE_VS_2P || mode == PSP_1P_MODE_NETWORK);
+    return (mode == PSP_1P_MODE_VS_2P || mode == PSP_1P_MODE_NETWORK || mode == PSP_1P_MODE_REPLAY);
 }
 
 void psp_1p_enforce_p2_disconnect(int8_t *cs_pad_info) {
@@ -39,8 +44,8 @@ void psp_1p_enforce_p2_disconnect(int8_t *cs_pad_info) {
 int psp_1p_guard_menu_state(uint8_t *sys_work) {
     uint8_t mode;
     if (!sys_work) return 0;
-    /* Sys->unk_000[0] == 1 is MainMenu (src/cs_151DB0.c). */
-    if (sys_work[0] != 1) return 0;
+    /* Sys->unk_000[0] == 3 is MainMenu (main_loop_jmp__50, 0x39A580). */
+    if (sys_work[0] != 3) return 0;
     /* Sys->unk_03B[0xB] is offset 0x46. */
     mode = sys_work[0x46];
     if (!psp_1p_is_mode_blocked((int)mode)) return 0;
@@ -73,7 +78,45 @@ void psp_1p_apply_unlock_to(uint8_t *sys_work, uint8_t *opt_work, int32_t *use_p
     }
 }
 
+/* REPLAY is greyed out (P226): only VS MODE records replays. The cursor skips it: its place in the lists goes to OPTION,
+ * listed twice. */
+static int replay_closed;
+static void close_replay(void) {
+    int i;
+    if (replay_closed || !mode_nml_tbl || !mode_sec_tbl) return;
+    replay_closed = 1;
+    for (i = 0; i < 7; i++) if (mode_nml_tbl[i] == PSP_1P_MODE_REPLAY) mode_nml_tbl[i] = PSP_1P_MODE_OPTION;
+    for (i = 0; i < 8; i++) if (mode_sec_tbl[i] == PSP_1P_MODE_REPLAY) mode_sec_tbl[i] = PSP_1P_MODE_OPTION;
+}
+
+/* VS MODE's grey cover (menu_model_set00: model 14, cs_menu_007, up while pad 2 is out) on REPLAY too, once each time
+ * cs_main_menu01 has set the menu up (state 2). */
+static void cover_replay(void) {
+    static int was;
+    int now = SystemWork && SystemWork[0] == 3 && SystemWork[1] == 2, first = now && !was;
+    uint8_t *wk, *models = model_work + 0x40;
+    int32_t model = 14;
+    int16_t model16 = 14;
+    void (*move)(void *) = cs_menu_007;
+    was = now;
+    if (!first || !Pull_work || !(wk = Pull_work(0, 3, 0))) return;
+    memcpy(wk + 0x10, &move, 4);
+    wk[2] = 0;
+    memcpy(wk + 0x90, &model, 4);
+    memcpy(wk + 0x88, &model16, 2);
+    memcpy(wk + 0x2C, &models, 4);
+    wk[0x20] = 0;
+    wk[0x21] = PSP_1P_MODE_REPLAY;
+    memcpy(wk + 0x7C, op_p3_tbl + 12, 12);
+    memcpy(wk + 0x60, op_argb_tbl, 16);
+    wk[0x28] |= 1;
+    memset(wk + 0x1C, 0, 4);
+    wk[0x22] = 0;
+}
+
 void psp_1p_tick(void) {
+    close_replay();
+    cover_replay();
     psp_1p_enforce_p2_disconnect(CS_PadInfo);
     psp_1p_guard_menu_state(SystemWork);
     if (g_unlock_all)

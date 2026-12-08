@@ -115,11 +115,6 @@ static void title(const Glyph *g) {
 }
 
 static int reset_yes, reset_done;
-#ifdef __PSP__
-#include "psp_save.h"
-int port_save_replay_dialog(int mode);   /* host_save.c */
-static int reset_row;                    /* 1 = DELETE ONE REPLAY (the system's list of replay slots) */
-#endif
 static void reset_draw(void) {
     panel(96, 120, 544, 360);
     if (reset_done) {
@@ -127,21 +122,18 @@ static void reset_draw(void) {
         return;
     }
     title(reset_label);
+#ifdef __PSP__                                             /* no replays there (psp_1p.c) */
+    text_c("ALL OPTIONS, RECORDS, UNLOCKS", 200, 0);
+    text_c("AND EDITS WILL BE ERASED.", 225, 0);
+#else
     text_c("ALL OPTIONS, RECORDS, UNLOCKS,", 200, 0);
     text_c("EDITS AND REPLAYS WILL BE ERASED.", 225, 0);
-#ifdef __PSP__
-    text_c("DELETE ONE REPLAY", 330, reset_row ? 4 : 0);
-    text_c("RESET?", 260, 0);
-    if (reset_row) text_c("YES / NO", 290, 0);
-    else yes_no_disp_yu(!reset_yes, 290);
-#else
+#endif
     text_c("RESET?", 280, 0);
     yes_no_disp_yu(!reset_yes, 320);                       /* the game's flag: 0 = YES chosen */
-#endif
 }
 
 void memorycard_option_move(void) {
-    unsigned short sw;
     if (CARD) { memorycard_option_move__matched(); return; }
     switch (SYS8(6)) {
     case 0:
@@ -151,9 +143,6 @@ void memorycard_option_move(void) {
         load(7);
         reset_yes = 0;
         reset_done = 0;
-#ifdef __PSP__
-        reset_row = 0;
-#endif
         break;
     case 1:
         if (!LoadBusyCheck()) {
@@ -171,13 +160,6 @@ void memorycard_option_move(void) {
     case 3:
         reset_draw();
         if (shot_ok_ck_no_snd()) {
-#ifdef __PSP__
-            if (reset_row) {
-                cs_snd_ok(0);
-                SYS8(6) = 5;
-                break;
-            }
-#endif
             if (reset_yes) {
                 cs_snd_ok(0);
                 port_save_reset();
@@ -195,25 +177,12 @@ void memorycard_option_move(void) {
             SYS8(6) = 7;
         } else if (SYS16(8) > 0) {
             SYS16(8)--;
-        } else if ((sw = op_swdata()) & 0xC) {
+        } else if (op_swdata() & 0xC) {
             SYS16(8) = 8;
             cs_snd_cur(0);
             reset_yes ^= 1;
-#ifdef __PSP__
-            reset_row = 0;
-        } else if (sw & 3) {
-            SYS16(8) = 8;
-            cs_snd_cur(0);
-            reset_row ^= 1;
-#endif
         }
         break;
-#ifdef __PSP__
-    case 5:
-        reset_draw();
-        if (port_save_replay_dialog(PSP_SAVE_DLG_DELETE)) SYS8(6) = 3;
-        break;
-#endif
     case 4:
         reset_draw();
         if (--SYS16(0xA) <= 0 || shot_ok_ck_no_snd() || shot_ng_ck_no_snd()) SYS8(6) = 7;

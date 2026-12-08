@@ -230,7 +230,7 @@ void port_on_input(void) {
         port_pad_set_keys(0, psp_pad_buttons());
         port_pad_set_keys(1, 0);
         if (psp_pad_stretch_toggled())
-            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode());
+            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode() ? PSP_GU_2D_SCREEN_STRETCH : PSP_GU_2D_SCREEN_FIT);
     } else {
         scripted_pad();
     }
@@ -314,13 +314,17 @@ int cvs2_psp_run(void) {
         live_mode = !is_headless_run;
     }
 
-    if (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH")) {
+    /* Scripted runs ignore settings.txt unless SETTINGS=1. They log; play logs with log=on, or LOG=1 in env.txt. */
+    if (getenv("SETTINGS") || (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH"))) {
         char sp[256];
         PspSettings s;
         snprintf(sp, sizeof sp, "%s/settings.txt", gd);
         if (psp_settings_load_or_create(&s, sp, NULL) == 0)
             psp_settings_apply(&s);
         psp_1p_init(psp_settings_unlock_all());
+        psp_log_start(psp_settings_log_enabled() || getenv("LOG") || !live_mode);
+    } else {
+        psp_log_start(1);
     }
     psp_staff_init(1);
     psp_disc_open();
@@ -358,7 +362,7 @@ int cvs2_psp_run(void) {
         else if (!port_disc_image())
             setenv("PORT_DISC_DIR", def_disc, 1);
     }
-    /* The card files of pad-script and headless runs; in play only read once, to import an old save (host_save.c) */
+    /* The card files of pad-script and headless runs */
     if (!getenv("PORT_SAVE_DIR")) setenv("PORT_SAVE_DIR", getenv("SAVE_DIR") ? getenv("SAVE_DIR") : def_save, 1);
     if (!getenv("PORT_SAVE_FLOW"))
         setenv("PORT_SAVE_FLOW", live_mode && !getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") ? "desktop" : "card", 1);

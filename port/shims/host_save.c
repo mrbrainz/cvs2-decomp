@@ -15,7 +15,8 @@
  * pad script: those scripts were recorded against the recomp's card screens and must keep their timing.
  *
  * PSP (P226, port/psp/README.md "Saves"): the same screens over the system's savedata (port/psp/host/psp_saveui.c).
- * System data loads once at boot and is written in the background; the replay slots are the system's own dialogs. */
+ * System data loads once at boot and is written in the background. With none there, auto_load asks before creating it;
+ * after NO the saves stay in memory until the game closes. No replays: the PSP has no VS MODE to record them from. */
 #if defined(__wasm__) || defined(__PSP__)
 #include <stdio.h>
 #include <stdlib.h>
@@ -179,20 +180,17 @@ static void erase_saves(void) {
 }
 #define boot_load() load_kind(0, 0)
 #else
-/* ---- PSP savedata. Kinds 0 and 22-25 are the system image; replays go through replay_dialog below, the network
- * modes are closed. ---- */
+/* ---- PSP savedata. Kinds 0 and 22-25 are the system image; the replay and network modes are closed. ---- */
 #define SYS_BYTES 0x13A0
-#define REPLAY_BYTES 0x3980                                /* what the game reads back of a 0xF400-byte card file */
-static unsigned char replay_img[REPLAY_BYTES] __attribute__((aligned(64)));
-extern unsigned char ReplayWork[];
-extern signed char gr_data_cnt, gr_jump_f, gr_mes_no;
+static int no_save;                                        /* the player chose NO at boot: nothing goes to the stick */
 
 static int system_kind(int kind) { return kind == 0 || (kind >= 22 && kind < 26); }
 static int kind_exists(int kind) { return system_kind(kind) && psp_saveui_sys() != 0; }
 
 static int save_system(int always) {
     make_savedata(0);
-    psp_saveui_queue_sys(RAM_FREE_WORK_START, always);     /* written in the next frames, tried again if that fails */
+    if (no_save) psp_saveui_set_sys(RAM_FREE_WORK_START);
+    else psp_saveui_queue_sys(RAM_FREE_WORK_START, always);   /* written in the next frames, tried again if that fails */
     save_log("save", 0, SV_OK);
     return SV_OK;
 }
@@ -206,65 +204,12 @@ static int load_kind(int kind, int arg) {
     save_log("load", kind, r);
     return r;
 }
-static void erase_saves(void) { psp_saveui_queue_delete_replays(); }   /* the new system image replaces the old one */
+static void erase_saves(void) { if (!no_save) psp_saveui_queue_delete_replays(); }   /* slots of earlier builds; the new system image replaces the old one */
 
-/* The replay's fighters, shown by the system's slot list. Header (ReplayInfo, src/gr.c): 8 low nibble 0 ratio match,
- * 1 single, 2 three on three; 0xA + side: fighters in a ratio team; 0xC + side * 3: their ids. */
-static void replay_detail(const unsigned char *h) {
-    static const char *const name[48] = {   /* include/chars.h, US names */
-        "Ryu", "Ken", "Chun-Li", "Guile", "Zangief", "Dhalsim", "E. Honda", "Blanka", "Vega", "Sagat", "M. Bison",
-        "Sakura", "Cammy", "Akuma", "Morrigan", "Evil Ryu", "Kyo", "Iori", "Terry", "Ryo", "Mai", "Kim", "Geese",
-        "Yamazaki", "Raiden", "Rugal", "Vice", "Benimaru", "Yuri", "King", "Nakoruru", "Orochi Iori", "Balrog", "Dan",
-        "Joe", "Eagle", "Maki", "Kyosuke", "Athena", "Chang", "Todoh", "Rock", "Hibiki", "Haohmaru", "Yun",
-        "Shin Akuma", "Ultimate Rugal", "Rolento" };
-    char b[160] = "";
-    int side, i;
-    for (side = 0; side < 2; side++) {
-        int n = (h[8] & 0xF) == 1 ? 1 : (h[8] & 0xF) == 0 ? h[0xA + side] : 3;
-        if (side) strcat(b, " vs. ");
-        for (i = 0; i < n && i < 3; i++) {
-            int id = h[0xC + side * 3 + i];
-            if (i) strcat(b, ", ");
-            strcat(b, id < 48 ? name[id] : "?");
-        }
-    }
-    psp_save_set_detail(b);
-}
-
-/* Once, at the first boot without savedata: the card files earlier versions kept in <game folder>/save/mc0 and mc1
- * (the same images). They are only read. Replays first: the system data marks the import done. Returns SV_OK when
- * system data was found and is in use. */
-static int import_cards(void) {
-    char path[300];
-    int port, i, to, bad, r = SV_NOFILE;
-    for (port = 0; port < 2; port++)
-        for (i = 0; i < 10; i++) {
-            char id[20];
-            snprintf(path, sizeof path, "%s/mc%d/BASLUS-20246RD%d/BASLUS-20246RD%d", port_save_dir(), port, i, i);
-            if (psp_save_read_file(path, replay_img, REPLAY_BYTES) != REPLAY_BYTES) continue;
-            for (to = port ? 0 : i; to < 10; to++) {       /* card 1 keeps its slots, card 2 takes free ones */
-                snprintf(id, sizeof id, "RD%d", to);
-                if (!psp_save_exists(id, "DATA.BIN") || !port) break;
-            }
-            if (to == 10 || psp_save_exists(id, "DATA.BIN")) continue;
-            replay_detail(replay_img);
-            bad = psp_save_store(id, replay_img, REPLAY_BYTES);
-            if (bad) bad = psp_save_store(id, replay_img, REPLAY_BYTES);
-            printf("[save] import %s -> %s: %08x\n", path, id, (unsigned)bad);
-        }
-    for (port = 0; port < 2 && r != SV_OK; port++) {
-        snprintf(path, sizeof path, "%s/mc%d/BASLUS-20246SYS/BASLUS-20246SYS", port_save_dir(), port);
-        if (psp_save_read_file(path, RAM_FREE_WORK_START, SYS_BYTES) != SYS_BYTES) continue;
-        r = anal_vms_image(0, 0) < 0 ? SV_FAIL : SV_OK;    /* checked before anything is taken from it */
-        printf("[save] import %s: %s\n", path, r == SV_OK ? "ok" : "damaged");
-    }
-    if (r == SV_OK) save_system(1);
-    return r;
-}
-
-/* System data at boot: a spare copy a stopped save left, else the savedata. */
+/* System data at boot: a spare copy a stopped save left, else the savedata. SV_NOFILE = there is none. */
 static int boot_load(void) {
     int from, r, none = 0;
+    if (no_save) return load_kind(0, 0);                   /* back at boot in the same session */
     for (from = 0; from < PSP_SAVEUI_FROM_COUNT; from++) {
         r = psp_saveui_load_sys(from, RAM_FREE_WORK_START);
         if (from == PSP_SAVEUI_FROM_UTILITY) none = r == 1;
@@ -276,40 +221,11 @@ static int boot_load(void) {
         if (from != PSP_SAVEUI_FROM_UTILITY) save_system(1);
         return SV_OK;
     }
-    if (none) return import_cards();
+    if (none) return SV_NOFILE;
     printf("[save] unreadable system data kept as .BAD: %d\n", psp_save_keep_unreadable());
     return SV_FAIL;
 }
 
-/* The system's replay slot dialog (PSP_SAVE_DLG_*), called every frame: 0 = up, 1 = done, -1 = cancelled or failed. */
-int port_save_replay_dialog(int mode) {
-    static int up;
-    char slot[24];
-    unsigned n = 0;
-    int r;
-    if (!up) {
-        if (mode == PSP_SAVE_DLG_SAVE) {
-            make_savedata(2);
-            memcpy(replay_img, RAM_FREE_WORK_START, REPLAY_BYTES);
-            replay_detail(replay_img);
-        }
-        if (psp_saveui_dialog_start(mode, "BASLUS-20246RD0", replay_img, REPLAY_BYTES) != 0) return -1;
-        up = 1;
-    }
-    if (psp_saveui_active()) return 0;
-    up = 0;
-    r = psp_saveui_dialog_result(&n, slot, sizeof slot);
-    printf("[save] replay dialog %d: %08x, %s, %u bytes\n", mode, (unsigned)r, slot, n);
-    if (r != 0 || mode == PSP_SAVE_DLG_DELETE) return r ? -1 : 1;
-    if (strlen(slot) != 15 || (mode == PSP_SAVE_DLG_LOAD && n != REPLAY_BYTES)) return -1;
-    gr_data_cnt = slot[14] - '0';
-    memcpy(ReplayInfo + gr_data_cnt * 0x14, replay_img, 0x14);
-    if (mode == PSP_SAVE_DLG_LOAD) {
-        memcpy(RAM_FREE_WORK_START, replay_img, REPLAY_BYTES);
-        if (anal_vms_image(2, 0) < 0) return -1;
-    }
-    return 1;
-}
 #endif
 
 /* RESET SAVE DATA (Options): every save file goes, and everything the system file holds (options, rankings,
@@ -423,12 +339,65 @@ int bupLoadEditGrooveBuff(int port, int type) {
 /* Mode select: EDIT's description (menu_mes_tbl[14], src/cs_151DB0.c dc00_mes_disp) warned that a System File must
  * exist on a Memory Card; the desktop game always has one. */
 extern char **menu_mes_tbl[];
+#ifdef __PSP__
+static char *edit_mes_no_save[3] = { "There is no save data: your edits", "last until you close the game.", "" };
+#endif
 static char *edit_mes[3] = { "Your edits are saved automatically.", "To use an edited character,", "select it with the START button." };   /* esel_sel_col: 0x8000 */
+
+#ifdef __PSP__
+/* First boot without savedata: the game's own boot window (auto_load_disp and yes_no_check, src/auto.c) with our text.
+ * Called every frame: 0 = up, 1 = YES, 2 = NO. */
+extern short Psw[];
+void cpBeta(void *rect);
+void nfInit(int);
+void nfSetColor(int);
+void nfDisp(char *, float, float, float);
+void yes_no_disp_yu(int flag, int y);
+int joy_ok_ck(void);
+int joy_cancel_ck(void);
+static void create_window(float edge, float z, int col) {
+    union { float f[12]; int i[12]; } u;
+    memset(&u, 0, sizeof u);
+    u.f[0] = u.f[1] = 64 - edge; u.f[6] = 576 + edge; u.f[7] = 416 + edge; u.f[2] = u.f[8] = z;
+    u.i[5] = u.i[11] = col;
+    cpBeta(u.f);
+}
+static int create_ask(int first) {
+    static char *mes[] = { "Create save data?", "", "Options, records and unlocks", "will be saved automatically." };
+    static int no;
+    int i;
+    if (first) { nfInit(0); no = 0; }
+    else if (joy_ok_ck()) return 1 + no;
+    else if (joy_cancel_ck()) return 2;
+    else if ((Psw[2] | Psw[12]) & 0xC) no ^= 1;
+    nfSetColor(0);
+    for (i = 0; i < 4; i++) nfDisp(mes[i], (float)(320 - (int)strlen(mes[i]) * 5), (float)(165 + i * 25), 11.91f);
+    yes_no_disp_yu(no, 290);                               /* flag 0 = YES chosen */
+    create_window(0, 11.92f, (int)0xFF000000);
+    create_window(2, 11.93f, -1);
+    return 0;
+}
+#endif
 
 /* ---- boot: auto_load (src/auto.c) in one frame. Loaded: as auto_load04/05 (CS_ConfigSet). No file: a fresh one
  * is written, as answering yes in auto_load07/0a. Then auto_load10, with the auto save left on. ---- */
 void auto_load(void) {
+    int r;
+#ifdef __PSP__
+    static int asking;
+#endif
     if (CARD) { auto_load__matched(); return; }
+#ifdef __PSP__
+    if (asking) {
+        if (!(r = create_ask(0))) return;
+        asking = 0;
+        no_save = r == 2;
+        printf("[save] create save data: %s\n", no_save ? "no" : "yes");
+        if (no_save) menu_mes_tbl[14] = edit_mes_no_save;
+        save_kind(0);
+        goto done;
+    }
+#endif
     SYS8(ST_LOADED) = 0;
     SYS8(ST_PULLED) = 0;
     SYS8(ST_PORT) = 0;
@@ -438,12 +407,26 @@ void auto_load(void) {
     memcpy(default_image, RAM_FREE_WORK_START, sizeof default_image);
     have_default = 1;
     menu_mes_tbl[14] = edit_mes;
-    if (boot_load() == SV_OK) {
+    r = boot_load();
+#ifdef __PSP__
+    if (no_save) menu_mes_tbl[14] = edit_mes_no_save;
+    if (r == SV_NOFILE) {
+        SYS8(ST_BUSY) = 1;                                 /* as auto_load00, while the window is up */
+        asking = 1;
+        create_ask(1);
+        return;
+    }
+#endif
+    if (r == SV_OK) {
         SYS8(ST_LOADED) = 1;
         CS_ConfigSet();
     } else if (save_kind(0) == SV_OK) {
         SYS8(ST_LOADED) = 1;
     }
+#ifdef __PSP__
+done:
+    SYS8(ST_LOADED) = 1;
+#endif
     CS_Option_Work[6] = 1;
     SYS8(ST_MODE) = 0xB;
     SYS8(ST_AUTOLOAD) = 0;
@@ -490,15 +473,10 @@ void nfInit(int);
 
 int memory_card_move(int type) {
     int kind = type & 0xF0, save = type & 0xF, r = SV_OK;
-#ifdef __PSP__
-    static int dialog;                                     /* 1 = up, 2 = replay read, loading */
-#else
+#ifndef __PSP__
     int i, any = 0;
 #endif
     if (CARD || kind == 0x40 || kind == 0x50 || kind >= 0x70) return memory_card_move__matched(type);
-#ifdef __PSP__
-    if (dialog) goto replay;
-#endif
     Palette_Init();
     Texture_Init();
     Work_init_all();
@@ -513,30 +491,7 @@ int memory_card_move(int type) {
     mc_w[2] = (signed char)type;
     mc_w[3] = -1;
 #ifdef __PSP__
-    /* The system's slot list stands for the game's slot screen too: a loaded replay starts (cs_replay02, src/gr.c, state
-     * 11), a saved one ends the save (replay_save_move, state 13). Both callers add 1 to their state on success. */
-replay:
-    if (kind == 0x10) {
-        if (dialog < 2) {
-            r = port_save_replay_dialog(save ? PSP_SAVE_DLG_SAVE : PSP_SAVE_DLG_LOAD);
-            dialog = r == 0;
-            if (dialog) return 0;
-            if (r < 0) return 1;
-            if (!save) {                                   /* the slot screen's loads (cs_replay00_sub): the fight uses them */
-                load(0x2F);
-                load(7);
-                load_set(9);
-                dialog = 2;
-                return 0;
-            }
-        } else if (LoadBusyCheck()) return 0;
-        dialog = 0;
-        mc_w[3] = 1;
-        gr_mes_no = 0;
-        if (save) { SYS8(5) = 12; gr_jump_f = 1; }
-        else { SYS8(4) = 10; SYS16(8) = 1; }
-        return 1;
-    }
+    if (kind == 0x10) return 1;                            /* no replays: fails as with none saved */
 #else
     if (kind == 0x10) {
         for (i = 0; i < 10; i++) any |= load_kind(12 + i, 0) == SV_OK;
