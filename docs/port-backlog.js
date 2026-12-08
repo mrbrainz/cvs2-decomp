@@ -404,24 +404,22 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P180",
-    "order": 31,
+    "id": "P227",
+    "order": 95,
     "phase": "Q7",
-    "size": "L",
-    "status": "In progress",
+    "size": "S",
+    "status": "Ready",
     "depends": [
-     "P22",
-     "P179"
+     "P180"
     ],
     "row": "Port / PSP",
     "read": [
-     "docs/native-port.md Native fight (P167)"
+     "port/psp/README.md"
     ],
-    "title": "PSP: Real PSP-2000/3000 hardware bring-up, crash watchdog and 60 fps profiling",
-    "description": "Bring up and profile the port on real PSP-2000+ hardware (CFW / ARK-4) over USB PSPLink (host0:), reusing ~/Sites/mvc2-psp's port/psp/tools/psplink.sh, port/psp/exc/ (cvs2exc.prx hardware exception / 1s main-thread watchdog + on-screen crash reporter), port/psp/debug/psp_crumbs.S, psp_prof.c (per-stage frame timers excluding audio-thread preemption), and port/psp/tools/hot_order.py (-ffunction-sections + --section-ordering-file=hot_order.ld with 8 KB I-cache way phase alignment from mvc2-psp P101/P112). Profile character select and heavy 3D-stage 3v3 fights (NO_FRAME_SKIP=1), trim per-draw draw_work_model/flExecuteClay overhead (skipping unused PS2 packet/upload bookkeeping and memoising unchanged node/blend state as in mvc2-psp P84/P96/P98/P99), and verify hardware sleep/wake (PSP_POWER_CB_SUSPENDING -> RESUME_COMPLETE) and HOME -> Exit.",
-    "done_when": "Boots and plays through menus, character select and multi-stage 3v3 fights on real PSP-2000+ hardware; sleep/wake and HOME -> Exit work cleanly; hardware [prof] timings are recorded and hot paths tuned toward 60 fps at 333 MHz.",
-    "note": "2026-12-07 (016e5d81, bc2b15f2, 0af74b63): stage, text and sprites draw right on the PSP-2003; p68 fight about 12 ms CPU a frame plus audio, near 60 fps. Fixed two hardware-only crashes in 1P modes (GTrPrint s64 prototype under o32; seven data pointers without a relocation). Disc reads reopen and retry after a wake, textures and models upload again. User on the standalone EBOOT (2026-12-07): sleep/wake works with music in menu and fight, HOME -> Exit works. The user's two picture bugs (title background, hidden arcade match names) were 16-bit depth ties: fixed in 095cab27, title frames checked by eye against the desktop build. 55652de7: light bloom (was black squares) and title flicker fixed; London VS 4-5 late frames in 300 (about 59 fps), Shanghai 9-12, all nine stages draw right on the PSP. The sweep pads landed in Survival because VS is greyed out on the PSP: TWO_PADS=1. User 2026-12-08: title glitch gone, London lights fixed, Survival London still slow in places. 983e778c: late frames catch up, disc loads and music read on their own threads, looped samples no longer stall 22 ms every loop; Survival London holds speed on the PSP-2003, 0 audio underruns, disc image loads now survive a sleep by the same retry as music (not tested). Remaining: (1) user check of the 983e778c EBOOT in Survival London; (2) port/psp/tests gu2dtest and claytest do not link (psp_gu_tex_map_mode, psp_gu_2d_zfar missing from their sources); (3) a cut to a nearer 3D scene can show one frame with a wrong depth range. Numbers: port/psp/README.md.",
-    "origin": "Added from mvc2-psp P82/P86-P116 hardware bring-up and speed work (2026-12-02)"
+    "title": "PSP: link gu2dtest and claytest again; one frame of wrong depth range on a 3D scene cut",
+    "description": "Two leftovers from P180. (1) port/psp/tests gu2dtest and claytest do not link: psp_gu_tex_map_mode and psp_gu_2d_zfar are missing from their sources. (2) A cut to a nearer 3D scene can show one frame with a wrong depth range.",
+    "done_when": "Both tests link and run in PPSSPP or on the PSP; a scene cut to a nearer 3D scene draws its first frame with the right depth range, or the note says why it stays.",
+    "origin": "Split from P180 when it closed (2026-12-08)"
    },
    {
     "id": "P145",
@@ -636,6 +634,7 @@
    "P178",
    "P179",
    "P18",
+   "P180",
    "P181",
    "P182",
    "P184",
