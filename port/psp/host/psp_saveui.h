@@ -4,9 +4,10 @@
  *   BASLUS-20246SYS         -> CVS2PSP00SYS  (5,024 B system data)
  *   BASLUS-20246RD0 .. RD9  -> CVS2PSP00RD0 .. CVS2PSP00RD9 (replay slots)
  *
- * Pauses EDRAM texture caches via psp_tex_ge_frame_end(1) while the
- * sceUtilitySavedata dialog owns VRAM, and drives the sceGu frame pump
- * for LISTLOAD / LISTSAVE / LISTDELETE. */
+ * System data is written in the background with a spare copy beside it until
+ * the save is done (P226); the replay slots use the LISTLOAD / LISTSAVE /
+ * LISTDELETE dialogs, drawn by the flip over a black frame. The game's side
+ * is port/shims/host_save.c. */
 #ifndef PSP_SAVEUI_H
 #define PSP_SAVEUI_H
 
@@ -33,22 +34,21 @@ int psp_saveui_autoload(const char *ps2_slot, void *buf, unsigned cap, unsigned 
 int psp_saveui_autosave(const char *ps2_slot, const void *buf, unsigned size);
 int psp_saveui_delete(const char *ps2_slot);
 
-/* Boot convenience for BASLUS-20246SYS (honors CVS2_NO_SAVEDATA=1). */
-int psp_saveui_boot_autoload(void *buf, unsigned cap, unsigned *out_size);
+/* System image (5,024 bytes) from one of these, in this order: 0 = read, 1 = not there, < 0 = error. The caller checks
+ * the image. Blocks; boot only. */
+enum { PSP_SAVEUI_FROM_TMP, PSP_SAVEUI_FROM_BAK, PSP_SAVEUI_FROM_UTILITY, PSP_SAVEUI_FROM_COUNT };
+int psp_saveui_load_sys(int from, void *buf);
+void psp_saveui_set_sys(const void *img);            /* what the stick holds */
+const void *psp_saveui_sys(void);                    /* newest image, NULL = none */
+void psp_saveui_queue_sys(const void *img, int always);   /* write it; always = even if equal to the last one */
+void psp_saveui_queue_delete_replays(void);
+void psp_saveui_tick(void);                          /* once a frame, with no GE list open */
+int psp_saveui_busy(void);
+void psp_saveui_flush(void (*wait)(void));           /* at exit: until written, 8 s at most */
 
-/* Dialog lifecycle (mode: PSP_SAVE_DLG_LOAD / SAVE / DELETE from psp_save.h). */
+/* Dialog lifecycle (mode: PSP_SAVE_DLG_LOAD / SAVE / DELETE from psp_save.h; buf stays in use until it closes). */
 int psp_saveui_dialog_start(int mode, const char *ps2_slot, void *buf, unsigned size);
 int psp_saveui_active(void);
-
-/* Call once per frame after GE list finish/sync and before swap_buffers.
- * Drops EDRAM caches (psp_tex_ge_frame_end(1)) and updates the dialog.
- * Returns 1 while the dialog is active, 0 once closed. */
-int psp_saveui_frame(void);
-
-/* Full standalone sceGu frame pump for modal dialog loops:
- * begin_frame -> clear -> finish/sync -> psp_saveui_frame -> swap_buffers.
- * Returns 1 while the dialog is active, 0 once closed. */
-int psp_saveui_frame_pump(void);
 
 /* Query result after psp_saveui_active() becomes 0:
  * 0 = ok (*out_size bytes, *out_ps2_slot if non-NULL), 1 = cancelled/no data, < 0 = error. */

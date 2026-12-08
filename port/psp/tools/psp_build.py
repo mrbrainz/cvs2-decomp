@@ -44,7 +44,6 @@ EXCLUDE_SHIMS = {
     'host_rules',
     'host_plugin',
     'host_gameplay',
-    'host_save',
     'host_disc_check',
     'host_staff',
     'host_hal',
@@ -472,7 +471,8 @@ def build_all(args):
     def compile_one(item):
         src, ll, obj, flags, renames, is_game = item
         if not renames and ll.exists() and obj.exists():
-            if obj.stat().st_mtime >= src.stat().st_mtime and ll.stat().st_mtime >= src.stat().st_mtime:
+            # not one compiled for adapters last time (step 4): its calls would stay on names this run never makes
+            if min(obj.stat().st_mtime, ll.stat().st_mtime) >= src.stat().st_mtime and b'__as_' not in ll.read_bytes():
                 return
         defs = [f'-D{k}={v}' for k, v in renames]
         obj.unlink(missing_ok=True)
@@ -627,7 +627,9 @@ def build_all(args):
         'psp_save_load', 'psp_save_store', 'psp_save_delete',
         'psp_save_dialog_start', 'psp_save_dialog_frame', 'psp_save_dialog_result',
         'psp_save_dialog_selected_name', 'psp_save_last_param_size',
-        'psp_save_get_icon', 'psp_save_get_fallback_icon',
+        'psp_save_get_icon', 'psp_save_get_fallback_icon', 'psp_save_set_detail', 'psp_save_exists',
+        'psp_save_read_file', 'psp_save_read_raw', 'psp_save_keep_unreadable', 'psp_save_job', 'psp_save_job_busy',
+        'psp_gu_present_drawn',
         '__real_NetworkModeMain', '__real_staff_roll01',
     }
 
