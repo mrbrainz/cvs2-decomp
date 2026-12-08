@@ -469,7 +469,7 @@ reason or by re-recording the entry from the native build, never by forcing nati
 |---|---|---|---|
 | `title` | cold boot, pad `150:4000:4,700:0008:6`, empty cards, to the title entry (701 flips) | `trace.csv`, `ram_<flip>.ram` and `frame_<flip>.png` at 60, 156, 300, 457, 458, 600, 700, 701, `sound.log`, `sound.pcm`, `entry.txt` | `make -C port paritytest` |
 | `p68` | `port/tests/pads/p68_fight.pad`, cards `port/tests/cards`, 2,600 flips | as title, at 600, 793, 794, 1554, 1800, 2200, 2598 | `make -C port parityfight` (P155 sound, P154/P195 frames) |
-| `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `last.png`, `cards_after/` | `port/tools/mode_sweep.sh` (P157, P193) |
+| `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `cards_after/`, native pictures `frame_<flip>.ppm` at stop/4, stop/2 (color_edit 1320), 3*stop/4 and stop-2 (TD-115) | `port/tools/mode_sweep.sh` (P157, P193) |
 | `inputs` | the start cards `port/tests/cards/mc0`, `mc1` (local, untracked; restore them from here) | `mc0/`, `mc1/` | re-recording |
 
 `manifest.json` gives each entry what it holds, its source (`recomp` or `native`), the build's SHA-256, the ELF's, the
@@ -482,6 +482,8 @@ recomp's `bgm start` notes; `sound.pcm` is the headless capture (48 kHz stereo s
   `python3 port/tools/parity_baseline.py record-native modes/vs --from try/scratch/modes/nat_vs --reason "..."
   --bin try/scratch/p151/wasm2c/boot_slice`. The entry before is kept as `<entry>.previous`; `show [ENTRY]` prints
   the manifest and `check` that every file is there.
+  `--pictures` replaces only the entry's pictures (after an intended change of the picture): trace, RAM and sound stay,
+  and the manifest notes the pictures' build under `pictures`.
 - **Allow list** `port/tools/parity_allow.txt` (tracked: reasons only, no disc data): `ENTRY CHECK SELECTOR REASON`,
   e.g. `modes/arcade trace *@17134- load latency (P183)`. `parity.py trace|ram|sound|frame --allow FILE --entry
   ENTRY` reports allowed differences apart; `--strict` (`PARITY_STRICT=1` on the make targets and the sweep) exits 1
@@ -573,7 +575,10 @@ in the dumps at 790-795, besides the title-path ones:
 (`PORT_BOOT_STRICT=1`: the first hole aborts the run) with the same pad, cards and HP test aid
 (`PORT_BOOT_ONE_HP`/`FULL_HP`) as the recomp probe had, then compares the state-hash traces. Since P200 the
 reference is the frozen `try/parity_baseline/modes/<mode>` (until P202 the sweep could also run the probe), and
-the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). `hole_report`
+the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). Since TD-115
+(2026-12-08) it exits 1 when a run does not reach its stop flip with 0 holes (the load-latency allow rules had accepted
+the rows a trapped run lacks) and compares four pictures a mode with native ones (`PORT_GPU=1
+PORT_NO_PACE=1` in the environment plays all ten modes in about 30 minutes; the CPU raster takes hours). `hole_report`
 lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the shims or newlib supply). What it took:
 
 - **Inline-asm game code**: `CS_PauseMove072`/`082` are MWCC `static asm` bodies that the wasm build drops; host bodies
@@ -626,7 +631,8 @@ All ten modes ran again to their last frame with strict holes and strict parity 
 **Fixed clock (P194, 2026-12-07).** The input that varied from run to run after the arcade ending is the host's wall
 clock, read by `flMISCGetMicroSecond` (`host_impl.c`): `AdDemoMain` 0x3675B0 (attract demo, entered from the title)
 times its scenes by `ck_sec` 0x3F296C, the microseconds since `keep_msec` 0x3F297C. Retail has no wall clock there:
-`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C, which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
+`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C (and `flMISCGetTimeOfDay` 0x34CAC0 stores it in both
+words of its argument, P223), which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
 a frame. `PORT_FIXED_CLOCK=1` (test aid, off by default; `host_time.c`) counts that clock by vsync in the same steps,
 and the RTC (`sceCdReadClock`, `flMISCGetDate`) from 2001-09-13 00:00. `mode_sweep.sh` and `determinism.py` set it.
 Two `NATIVE_ONLY=1 mode_sweep.sh arcade` runs now give byte-identical traces over all 37,000 flips (the run returns to
@@ -1241,9 +1247,9 @@ Ranking (title 600, 700, 701) 21,715-25,789, order select 8,413, fight 10,041-11
 field (temporary y / 2 in the CPU raster) the ranking falls to 1,352-1,861, order select to 595 and the fight to
 1,727-2,036: single lines at edges and tile borders (rounding), no missing draw.
 
-**Not covered by the baselines:** `last.png` of all ten modes is the same boot frame (flip 150, the memory-card message):
-the probe saved the first non-black frame, not the last. Menus and fights outside the P68 script were looked at in a
-replay of real play (5,131 flips, 39 frames), not compared with a reference.
+**Not covered by the recomp's baselines:** it left no mode picture (`last.png` of all ten modes was one boot frame, flip
+150; dropped in TD-115). Menus and fights outside the P68 script were looked at in a replay of real play (5,131 flips,
+39 frames). The mode pictures the sweep compares since TD-115 are native ones: they catch a change, not an old fault.
 
 **Stubs and holes.** Of the `fl*`/`pl*`/`ml*` names linked game code takes from the shims (109), none is a hole and none a
 no-op stub. The game-called holes left are lobby, modem, keyboard and dictionary code (library, not linked); the only
