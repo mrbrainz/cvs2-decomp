@@ -1,22 +1,22 @@
 {
  "game": {
-  "functions": 11464,
-  "matched": 11433,
-  "include_asm": 31
+  "functions": 11424,
+  "matched": 11424,
+  "include_asm": 0
  },
  "library": {
-  "functions": 2438,
-  "matched": 574,
-  "include_asm": 1864
+  "functions": 2481,
+  "matched": 586,
+  "include_asm": 1895
  },
  "library_gcc": {
   "matched": 699
  },
  "total": {
-  "functions": 13902,
-  "matched": 12003,
+  "functions": 13909,
+  "matched": 12010,
   "include_asm": 1899
  },
- "revision": null,
+ "revision": "8c4fb40",
  "date": "2026-12-08"
 }
