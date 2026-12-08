@@ -428,7 +428,7 @@
     "order": 28,
     "phase": "Q10",
     "size": "L",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P154"
     ],
@@ -441,7 +441,7 @@
     "title": "16:9 widescreen mode (wider frame, not stretch)",
     "description": "The game draws a 4:3 frame; stretch distorts. A true 16:9 option for the native program draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, done at the fl*/port_hal layer of the native port (no PS2Recomp or GS-packet solution). Off by default; a settings option next to the aspect setting.",
     "done_when": "In the native program with the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, paritytest and the P68 hashes are unchanged.",
-    "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend).",
+    "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend). 2026-12-08 (68c96813, 7b9b66a1): 16:9 works headless on the GPU path, off by default (Options VIDEO WIDESCREEN, game.ini widescreen=on); option off: paritytest, parityfight and the mode sweep unchanged. Left for the user: try it in a real window, and accept or reject the stage edges (st02-st09 fill gaps with stretched art, st02's right end with a mirror image; joins visible on st04, st05, st08). Story scenes dm20-dm25 and the TV noise stay 4:3. docs/native-port.md Widescreen.",
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
