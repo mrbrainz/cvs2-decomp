@@ -187,10 +187,17 @@ static int info_thread(SceSize args, void *argp)
             if (sceKernelReferThreadDebugStatus(t->id, &k) < 0) continue;
             if (kptr(k.thContext)) {   /* 6.60 lays it out otherwise than the SDK: go by value */
                 const unsigned *w = (const unsigned *)k.thContext, lo = (unsigned)k.stack, hi = lo + (unsigned)k.stackSize;
+                unsigned low = 0;
+                int k0 = -1;
                 for (int j = 0, n = 0; j < 96; j++) {
                     if (n < 8 && !(w[j] & 3) && w[j] >= S->text_lo && w[j] < S->text_hi) t->code[n++] = w[j];
-                    if (!t->sp && !(w[j] & 7) && w[j] >= lo && w[j] < hi) t->sp = w[j];
+                    if ((w[j] & 3) || w[j] < lo || w[j] >= hi) continue;
+                    if (k0 < 0 && w[j] == hi - 0x100) k0 = j;   /* $26 of every thread: the top 256 bytes of its stack */
+                    else if (!low || w[j] < low) low = w[j];
                 }
+                /* $29 is three on; without a $26, the lowest address is the best guess */
+                if (k0 < 0) t->sp = low;
+                else if (w[k0 + 3] >= lo && w[k0 + 3] < hi) t->sp = w[k0 + 3];
             }
             if (kptr(k.scContext)) {
                 t->user_pc = k.scContext->epc;
