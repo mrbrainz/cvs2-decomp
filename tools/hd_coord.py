@@ -364,7 +364,10 @@ class Coordinator:
         return os.path.join(self.hd, "candidates", key, str(cid))
 
     def candidates(self, key=None, prefix=None, state=None, limit=None):
-        """Candidate summaries (no pixels) for the review page, oldest first; files: candidates/<key>/<id>/."""
+        """Candidate summaries (no pixels) for the review page, oldest first; files: candidates/<key>/<id>/.
+        `outlier` (P138): how far a candidate in review misses the policy of its class and recipe, whatever that
+        policy's state (hd_recipes.policy_miss); None when it passes, is decided, or no policy covers it."""
+        pols = {(p["class"], p["recipe"]): p for p in (hd_recipes.policy(self.recipes, i) for i in self.recipes.get("policy", {}))}
         sql, args = ("SELECT c.*, i.class, EXISTS(SELECT 1 FROM pack p WHERE p.candidate_id = c.id) in_pack "
                      "FROM candidates c LEFT JOIN items i ON i.key = c.key WHERE 1"), []
         for col, op, v in (("c.key", "=", key), ("c.state", "=", state)):
@@ -379,6 +382,7 @@ class Coordinator:
         for c in self.db.execute(sql, args):
             m = json.loads(c["meta"] or "{}"); ck = m.get("checks", {}); sec = m.get("seconds", {})
             png = ck.get("soft", {}).get("png", {})
+            pol = pols.get((c["class"], c["recipe"])) if c["state"] == "in_review" else None
             out.append({"id": c["id"], "key": c["key"], "class": c["class"], "recipe": c["recipe"], "method": c["method"],
                         "worker": c["worker"], "state": c["state"], "reason": c["reason"], "note": c["note"],
                         "hard": ck.get("hard", []), "flags": ck.get("flags", []), "notes": m.get("notes", []),
@@ -386,7 +390,8 @@ class Coordinator:
                         "size": [png["w"], png["h"]] if "w" in png else None,
                         "created": c["created"], "reviewed": c["reviewed"], "review_s": c["review_s"],
                         "in_pack": bool(c["in_pack"]), "approved_by": c["approved_by"], "audit": c["audit"],
-                        "calib": bool(c["calib"]), "dir": f"{c['key']}/{c['id']}"})
+                        "calib": bool(c["calib"]), "outlier": hd_recipes.policy_miss(pol, ck) if pol else None,
+                        "dir": f"{c['key']}/{c['id']}"})
         return out
 
     def review(self, cid, decision, reason=None, note=None, seconds=None, by="user"):

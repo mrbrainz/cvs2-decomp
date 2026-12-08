@@ -405,9 +405,20 @@ pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> 
     Ok((v["reasons"].clone(), v["recipes"].clone(), by))
 }
 
+/// P138: how far candidate `c` misses its policy's thresholds: None = not an outlier; -1 = fails without a number
+/// (a check that did not run), so it sorts after every measured miss. Sprite chars are outside the HD scope.
+pub fn outlier_miss(c: &Value) -> Option<f64> {
+    (c["state"] == "in_review" && c["class"] != "char_sprite" && c["outlier"].is_object()).then(|| c["outlier"]["miss"].as_f64().unwrap_or(-1.0))
+}
+
+fn worst_miss(cs: Option<&Vec<Value>>) -> Option<f64> {
+    cs?.iter().filter_map(outlier_miss).max_by(f64::total_cmp)
+}
+
 /// `items_class` with each item's pipeline candidates attached, plus states "review" (a candidate waits for
 /// review), "candidates" (any candidate), "calibration" (a P137 calibration-sample candidate waits for review) and
-/// "audit" (an automatic approval waits for its audit), "rejected" (a rejected candidate and none approved), and an exact `key`. `coord` reports reachability and reasons.
+/// "audit" (an automatic approval waits for its audit), "rejected" (a rejected candidate and none approved),
+/// "outliers" (P138: a candidate in review misses its policy's thresholds; worst first), and an exact `key`. `coord` reports reachability and reasons.
 pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, group: &str, class: &str, state: &str, key: &str,
                     offset: usize, limit: usize) -> Value {
     let fetched = addr.clone().and_then(|a| fetch_candidates(a, group, key));
@@ -418,16 +429,17 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
         }
         Err(e) => (Value::Null, Value::Null, BTreeMap::new(), json!({"ok": false, "error": e})),
     };
-    let base_state = if matches!(state, "review" | "candidates" | "calibration" | "audit" | "rejected") { "" } else { state };
+    let base_state = if matches!(state, "review" | "candidates" | "calibration" | "audit" | "rejected" | "outliers") { "" } else { state };
     with_index(root, false, |ix| {
         let all = ix["items"].as_array().map(Vec::as_slice).unwrap_or(&[]);
-        let hits: Vec<&Value> = filter_class(all, group, class, base_state)
+        let mut hits: Vec<&Value> = filter_class(all, group, class, base_state)
             .into_iter()
             .filter(|i| key.is_empty() || i["key"] == key)
             .filter(|i| {
                 let cs = i["key"].as_str().and_then(|k| by.get(k));
                 match state {
                     "review" => cs.map_or(false, |v| v.iter().any(|c| c["state"] == "in_review")),
+                    "outliers" => worst_miss(cs).is_some(),
                     "candidates" => cs.is_some(),
                     "calibration" => cs.map_or(false, |v| v.iter().any(|c| c["calib"] == true && c["state"] == "in_review")),
                     "audit" => cs.map_or(false, |v| v.iter().any(|c| c["audit"] == "pending")),
@@ -438,6 +450,11 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
                 }
             })
             .collect();
+        if state == "outliers" {
+            // worst first; the sort is stable, so equal misses keep the index order and pages do not shuffle
+            let miss = |i: &Value| i["key"].as_str().and_then(|k| worst_miss(by.get(k))).unwrap_or(-2.0);
+            hits.sort_by(|a, b| miss(b).total_cmp(&miss(a)));
+        }
         let page: Vec<Value> = hits
             .iter()
             .skip(offset)
@@ -451,6 +468,8 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
         let waiting = by.values().flatten().filter(|c| c["state"] == "in_review").count();
         let mut coord = coord.clone();
         coord["in_review"] = json!(waiting);
+        // a coordinator started before P138 sends no `outlier` field: its outlier queue would look empty
+        coord["outliers_supported"] = json!(by.values().flatten().all(|c| c.get("outlier").is_some()));
         coord["reasons"] = reasons.clone();
         coord["recipes"] = recipes.clone();
         json!({"count": hits.len(), "items": page, "coord": coord})
