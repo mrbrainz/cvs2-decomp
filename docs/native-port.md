@@ -843,9 +843,9 @@ UNVERIFIED). Above 1X the shaders use plain float maths, not the exact path (P14
 `test_wasm_native.py` passes (one test skipped there: no `resource` module), and the full game builds for the MSVC
 target, starts and reports a missing disc.
 
-**Not verified**: no fight has run on Windows (P68 hashes, sound, pads, window, Vulkan picture), and on Linux x86-64
-sound and pads have not been tried live. The user has only ARM machines and accepts x86-64 results from emulation
-(2026-12-07); a Windows 11 ARM VM could run the Windows build. Open on P103.
+**Not verified**: no fight has run on Windows (P68 hashes, sound, pads, window, Vulkan picture). On Linux x86-64 a live
+fight ran from the launcher with sound and keyboard (P146); a gamepad has not been tried. The user has only ARM machines
+and accepts x86-64 results from emulation (2026-12-07); a Windows 11 ARM VM could run the Windows build. Open on P103.
 
 ### Native sound (P155, 2026-12-04)
 
@@ -1162,6 +1162,20 @@ save dir (game.ini `save=`, else the same folder). Tests: `make -C port launcher
 checks, import from a folder and zips, refusals, unsafe zips, enable, disable, replace, remove and conflicts on
 generated fixtures. The player test (port/tools/player_test.sh) passes on the bundled cvs2-game too.
 Texture packs: docs/plugins.md "Texture packs" (P198).
+
+**Windows and Linux (P146, 2026-12-08).** `port/tools/make_package.sh` (`make -C port app` off macOS) puts
+`cvs2-launcher`, `cvs2-game` and SDL3 in `build/app/CvS2-<os>-<arch>/`, with a .tar.gz or .zip, and runs
+`release_check.py --no-disc` on it.
+- Linux ships the SDL3 that `port/tools/sdl3_linux.sh` builds from source: Debian's links about 40 system libraries.
+  The launcher needs the system's WebKitGTK 4.1, and the glibc of the build system (Debian 13) or newer.
+- Windows needs the WebView2 runtime (part of Windows 11). The launcher starts the game without a console window and
+  writes `disc=` without the `\\?\` prefix.
+- Plugin ids must be safe folder names on every system (no dot at either end, no Windows device name).
+- CI (run 47942619226) on both: the 8 launcher tests, one of which starts the packaged game with no disc, and the
+  launcher window open for 15 s.
+- Linux x86-64 under Rosetta with the real disc: the launcher accepts it, Play reaches an arcade fight by keyboard, on
+  Vulkan (lavapipe) with sound through PulseAudio, and the launcher returns when the game ends. Slow there.
+- Not run: the launcher with the real disc on Windows.
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
