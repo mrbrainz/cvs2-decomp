@@ -358,6 +358,55 @@ fn picked_functions_run_the_chosen_steps_in_order_with_live_output() {
     assert_eq!(rec["best_score"], 2);
 }
 
+/// R162: the workbench routes with a stand-in tool: token, argument checks, guards, background runs.
+#[test]
+fn workbench_needs_the_token_and_promotes_only_behind_the_integration_guards() {
+    let root = tools_checkout("workbench");
+    std::fs::write(root.join("tools/match_workbench.py"), r#"
+import json, sys, time
+a = sys.argv[1:]
+if a[0] in ('load', 'compile', 'refs'):
+    r = json.load(sys.stdin)
+    print(json.dumps(dict(error='no such function') if r['target'] == 'alpha/gone' else dict(op=a[0], got=r)))
+else:
+    print('working on', a[1], flush=True)
+    time.sleep(0.6)
+    f = dict(zip(a[2::2], a[3::2]))
+    json.dump(dict(op=a[0], draft=open(f['--draft']).read(), integrated=[a[1]], commit='c', failed={}, seconds=f.get('--time'), owner=f.get('--row-owner')), open(f['--result'], 'w'))
+"#).unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let go = |action: &str, target: &str, text: &str| post(&root, "/api/workbench", &json!({"token": t, "action": action, "target": target, "text": text}));
+    for action in ["load", "compile", "permute", "promote", "permute-result"] {
+        assert_eq!(post(&root, "/api/workbench", &json!({"token": "x", "action": action, "target": "alpha/one", "text": "c"})).0, 403, "{action}");
+    }
+    for bad in ["", "alpha", "../a/b", "alpha/one;x", "--help/x", "a/b/c"] {
+        assert_eq!(go("load", bad, "").0, 400, "{bad}");
+    }
+    assert_eq!(go("compile", "alpha/one", "int x;").1, json!({"op": "compile", "got": {"target": "alpha/one", "text": "int x;"}}));
+    assert_eq!(go("load", "alpha/gone", ""), (400, json!({"error": "no such function"})));
+    assert_eq!(go("compile", "alpha/one", " ").0, 400);
+    assert_eq!(go("other", "alpha/one", "c").0, 400);
+
+    assert_eq!(go("permute", "alpha/one", "near").0, 202);
+    assert_eq!(go("permute", "alpha/one", "near").0, 409, "one permuter at a time");
+    until("permuter", || go("permute-result", "", "").1["running"] == false);
+    let r = go("permute-result", "", "").1["result"].clone();
+    assert_eq!((r["draft"].as_str(), r["seconds"].as_str()), (Some("near\n"), Some("120")), "{r}");
+
+    context(&root, "someone | claimed");
+    assert_eq!(go("promote", "alpha/one", "good").0, 409, "another holder of the matching row blocks it");
+    context(&root, "– | free");
+    assert_eq!(go("promote", "alpha/one", "good").0, 202);
+    assert_eq!(go("promote", "alpha/one", "good").0, 409, "one integration at a time");
+    let status = || serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]).body).unwrap();
+    until("promotion", || status()["integrating"] == false);
+    assert_eq!(status()["integration_result"]["draft"], "good\n");
+
+    control::configure(&root, false, None);
+    assert_eq!(go("load", "alpha/one", "").0, 403, "no run control, no source");
+}
+
 // ----------------------------------------------------------------- backlog writer vs backlog.mjs
 
 fn node_ok() -> bool {

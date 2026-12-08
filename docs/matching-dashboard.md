@@ -159,7 +159,8 @@ Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, man
 
 Reads only: `try/matching/matching.db` (SQLite WAL, read-only connections), `build/SLUS_202.46.elf`, `config/cvs2.yaml`,
 `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `CONTEXT.md` (row owners), `git log`. The server serves the page
-and sanitized JSON only, never source, assembly, manifests, tokens or raw recovery history.
+and sanitized JSON only, never manifests, tokens or raw recovery history. C source and assembly leave only through
+`POST /api/workbench` (below), which needs the page's run-control token; nothing is exported.
 
 | Route | Purpose |
 |---|---|
@@ -212,3 +213,26 @@ cargo test --manifest-path tools/dashboard-tauri/Cargo.toml
 
 Known failure: `test_match_dashboard.py::test_backlog_board_routes_and_save`. Dashboard tests copy a fixed list of tool modules
 into a temp checkout (`test_checkout_lifecycle`): add new shared modules (like `xplat.py`) there.
+
+## Function workbench (R162)
+
+**Open IDE** in the target inspection, or **Workbench…** in the Pipeline tab with any `TU/function` typed in. App only: the
+Python server has no `/api/workbench`. Backend `tools/match_workbench.py`; source always means git HEAD.
+
+- **Draft**: the committed definition for a function already in C, and the drafts `matching.db` holds. Edits stay in the open
+  page (also when you switch functions); nothing is saved until Promote.
+- **Cmd/Ctrl+Enter** compiles the whole TU with the draft in place through `tucmp.py` and shows original and compiled
+  instructions side by side. Amber rows differ. Violet rows score as equal but name another symbol or `lui` constant, which only
+  the build check catches.
+- **Original column**: the splat `.s` for a function that is still `INCLUDE_ASM`. A function already in C has none, so its
+  committed code is used, and only if every word equals `disc/SLUS_202.46` (linker-filled fields skipped).
+- **Look-alikes / Callees**: C of functions with the same instruction shape in the original executable; signatures of direct calls.
+- **Try permuter**: two minutes of `permute.py` for a function that is still assembly. It compiles the draft on its own, so the
+  draft needs its includes and declarations. Stop keeps the best result so far.
+- **Promote to src/**: only for game code still in assembly, with a draft that just compiled to 0 differences. It runs
+  `match_queue_integrate.py` for that one target (draft gate, tucmp, queue lock, free Match row, full build, byte comparison,
+  commit) behind the same guards as Integrate matches.
+
+Measured 2026-12-08 on the host with a load average of 12 to 20: 445 matched functions picked at random all compiled back to 0 differences;
+compile and diff took 0.45 s median, 0.62 s at the 90th percentile, 2.7 s worst. Promotion in a separate clone with one function
+put back to assembly took 56 s and stayed byte-identical. Tests: `tools/test_match_workbench.py`, `core/tests/control.rs`.
