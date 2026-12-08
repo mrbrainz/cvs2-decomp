@@ -331,13 +331,13 @@ static void op_sound_enable_sub(s8 arg0) {
     }
 }
 
-static void op_sound_move(void *arg0) {
-    op_sound_move_jp__342[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void op_sound_move(PLW *arg0) {
+    op_sound_move_jp__342[arg0->unk_023]();
 }
 
-s32 op_dead_check(s32);
+s32 op_dead_check(PLW *);
 void op_sound_000();
-void op_sound_000(s32 a0) {
+void op_sound_000(PLW *a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a1;
@@ -374,7 +374,7 @@ void op_sound_001(PLW *arg0) {
         arg0->pos3d_y = *(f32 *)((u8 *)op_sound_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
         /* fallthrough */
     case 0x1:
-        if ((op_dead_check((s32) arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
             arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 6;
             arg0->unk_020 = (s8) Sys->unk_000[0xC];
@@ -382,7 +382,7 @@ void op_sound_001(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -428,7 +428,7 @@ void op_sound_002(PLW *arg0) {
         arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
@@ -448,7 +448,7 @@ void op_sound_002(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer2 = (s16) (arg0->timer2 + 4);
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
@@ -486,7 +486,7 @@ void op_sound_003(PLW *arg0) {
         }
         /* fallthrough */
     case 0x1:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
@@ -496,7 +496,7 @@ void op_sound_003(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -562,7 +562,7 @@ void op_sound_004(PLW *arg0) {
         arg0->routine_1 = 0;
         /* fallthrough */
     case 0x1:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
@@ -573,7 +573,7 @@ void op_sound_004(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -736,19 +736,19 @@ struct batch_v3 { f32 x,y,z; };
 extern u8 model_work[];
 extern u8 op_p3_tbl[];
 static void sound_window_set(void) {
-    void *temp_v0;
+    PLW *temp_v0;
     f32 *tbl;
     f32 *tbl2;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 1));
+    temp_v0 = (PLW *) Pull_work(0, 3, 1);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = op_sound_move;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = 0x1F;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 6;
+        temp_v0->move = op_sound_move;
+        temp_v0->disp_flags = 1;
+        temp_v0->disp_on = 0;
+        temp_v0->vel_x = 0x1F;
+        temp_v0->model_id = (s16) temp_v0->vel_x;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_023 = 6;
         tbl = (f32 *) op_p3_tbl;
         *(struct batch_v3 *)((u8 *)temp_v0 + 0x30) = *(struct batch_v3 *)tbl;
         tbl2 = (f32 *) (op_p3_tbl + 0xC);

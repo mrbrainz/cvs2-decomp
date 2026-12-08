@@ -6,18 +6,18 @@ static void efct03_char_set(PLW *wk);
 void efct03_ers();
 void efct03_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void efct03_move(void *a0);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void efct03_move(PLW *a0);
 s32 efct03_set();
-s32 efct03_set(void *arg0) {
+s32 efct03_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct03_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 1;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
@@ -32,23 +32,23 @@ typedef struct {
 } EfV3;
 extern s32 special_req_ck(void *obj);
 extern void (*efct03_jmp_tbl__44[])(void *obj);
-static void efct03_move(void *a0)
+static void efct03_move(PLW *a0)
 {
-    u8 *obj = (u8 *)a0;
-    u8 *src = *(u8 **)(obj + 0x18);
+    PLW *obj = a0;
+    u8 *src = *(u8 **)((u8 *) obj + 0x18);
 
-    *(s8 *)(obj + 0x24) = *(s8 *)(src + 0x24);
-    *(s8 *)(obj + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 1);
-    *(u32 *)(obj + 0x28) = *(u32 *)(src + 0x28);
+    *(s8 *)((u8 *) obj + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)((u8 *) obj + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 1);
+    *(u32 *)((u8 *) obj + 0x28) = *(u32 *)(src + 0x28);
 
-    *(EfV4 *)(obj + 0x60) = *(EfV4 *)(src + 0x60);
-    *(EfV3 *)(obj + 0x48) = *(EfV3 *)(src + 0x48);
+    *(EfV4 *)((u8 *) obj + 0x60) = *(EfV4 *)(src + 0x60);
+    *(EfV3 *)((u8 *) obj + 0x48) = *(EfV3 *)(src + 0x48);
 
-    *(u32 *)(obj + 0x28) |= 0x20;
-    *(u32 *)(obj + 0x60) = 0x3F333333;
+    *(u32 *)((u8 *) obj + 0x28) |= 0x20;
+    *(u32 *)((u8 *) obj + 0x60) = 0x3F333333;
 
     if (special_req_ck(a0) == 0) {
-        s32 idx = *(s8 *)(obj + 0x4);
+        s32 idx = *(s8 *)((u8 *) obj + 0x4);
         efct03_jmp_tbl__44[idx](a0);
     }
 }

@@ -480,9 +480,9 @@ void Dc13_model_set(void) {
         temp_v0->unk_023 = var_s2->u1;
         temp_v0->unk_020 = var_s2->u2;
         temp_v0->unk_021 = var_s2->u3;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = var_s2->u4;
-        M2C_FIELD(temp_v0, s32 *, 0x94) = var_s2->u5;
-        M2C_FIELD(temp_v0, s32 *, 0x98) = var_s2->u6;
+        temp_v0->vel_x = var_s2->u4;
+        temp_v0->vel_y = var_s2->u5;
+        temp_v0->acc_x = var_s2->u6;
         temp_v0->link = (Sys->unk_03B[0xC8] == 1) ? player_work : &player_work[1];
     }
 }
@@ -627,8 +627,8 @@ void Dc13_result_set(void) {
     }
 }
 
-static void dc13_mv(void *arg0) {
-    dc13_jmp_tbl__338[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void dc13_mv(PLW *arg0) {
+    dc13_jmp_tbl__338[arg0->unk_023]();
 }
 
 void dc13_mv00(void) {
@@ -755,7 +755,7 @@ void dc13_mv02(PLW *arg0) {
     switch (temp_a3) {
     case 0:
         arg0->routine_0 = temp_a3 + 1;
-        *(Vec3f_dc13 *)&arg0->pos3d_x = dc13_pos00[M2C_FIELD(arg0, s32 *, 0x90)];
+        *(Vec3f_dc13 *)&arg0->pos3d_x = dc13_pos00[arg0->vel_x];
         arg0->timer = move_time_tbl__388[arg0->unk_020];
         arg0->unk_054 = -arg0->pos3d_x / (f32) arg0->timer;
         arg0->timer2 = wait_time_tbl__387[arg0->unk_020];
@@ -805,9 +805,9 @@ void dc13_mv03(PLW *arg0) {
         arg0->timer2 = 0x8A;
         arg0->timer = 0x1E;
         arg0->unk_054 = 1.0f / 30.0f;
-        M2C_FIELD(arg0, f32 *, 0x6C) = 0.0f;
-        M2C_FIELD(arg0, f32 *, 0x68) = 0.0f;
-        M2C_FIELD(arg0, f32 *, 0x64) = 0.0f;
+        arg0->color_b = 0.0f;
+        arg0->color_g = 0.0f;
+        arg0->color_r = 0.0f;
         break;
     case 1:
         if (--arg0->timer2 < 0) {
@@ -839,10 +839,10 @@ void dc13_mv03(PLW *arg0) {
             arg0->timer = 0x1E;
             arg0->unk_054 = -arg0->unk_054;
         } else {
-            temp_f0 = M2C_FIELD(arg0, f32 *, 0x64) + arg0->unk_054;
-            M2C_FIELD(arg0, f32 *, 0x64) = temp_f0;
-            M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0;
-            M2C_FIELD(arg0, f32 *, 0x68) = temp_f0;
+            temp_f0 = arg0->color_r + arg0->unk_054;
+            arg0->color_r = temp_f0;
+            arg0->color_b = temp_f0;
+            arg0->color_g = temp_f0;
         }
         break;
     }
@@ -1029,8 +1029,8 @@ void dc13_mv08(PLW *arg0) {
                 dc13_mv08_mdl(arg0, var_a1);
             }
             arg0->timer = 0xA;
-            M2C_FIELD(arg0, f32 *, 0x50) = 1.0f;
-            M2C_FIELD(arg0, f32 *, 0x4C) = 1.0f;
+            arg0->scale_z = 1.0f;
+            arg0->scale_y = 1.0f;
             arg0->scale_x = 1.0f;
             *(Vec3f_dc13_08 *)&arg0->pos3d_x = init_pos__515;
         }
@@ -1070,7 +1070,7 @@ void dc13_mv08(PLW *arg0) {
             M2C_FIELD(Sys, s16 *, 0x12) = M2C_FIELD(Sys, s16 *, 0x10);
         }
         arg0->scale_x += arg0->unk_054;
-        M2C_FIELD(arg0, f32 *, 0x4C) += arg0->unk_054;
+        arg0->scale_y += arg0->unk_054;
         if (--arg0->timer <= 0) {
             M2C_FIELD(Sys, s16 *, 0x14) = 1;
             Push_work(arg0);
@@ -1159,7 +1159,7 @@ void dc13_mv0a(PLW *arg0) {
 
     temp_a2 = Sys->unk_03B[0x13];
     temp_a1 = arg0->link;
-    if (((temp_a2 == 0) && (Sys->unk_03B[0xCD] == 0)) || ((temp_a2 != 0) && (M2C_FIELD(temp_a1, s16 *, 0x546) < 0x64))) {
+    if (((temp_a2 == 0) && (Sys->unk_03B[0xCD] == 0)) || ((temp_a2 != 0) && (temp_a1->surv_wins < 0x64))) {
         Push_work();
         return;
     }
@@ -1217,7 +1217,7 @@ void dc13_mv0b(PLW *arg0) {
 
     temp_a2 = Sys->unk_03B[0x13];
     temp_a1 = arg0->link;
-    if (((temp_a2 == 0) && (Sys->unk_03B[0xCD] == 0)) || ((temp_a2 != 0) && (M2C_FIELD(temp_a1, s16 *, 0x546) < 0x64))) {
+    if (((temp_a2 == 0) && (Sys->unk_03B[0xCD] == 0)) || ((temp_a2 != 0) && (temp_a1->surv_wins < 0x64))) {
         Push_work(arg0);
         return;
     }
@@ -1311,13 +1311,13 @@ void dc13_mv0c(PLW *arg0) {
     if (arg0->routine_0 == 0) {
         arg0->routine_0 += 1;
         arg0->disp_flags |= 1;
-        *(Vec3f_dc13 *)&arg0->pos3d_x = dc13_pos00[M2C_FIELD(arg0, s32 *, 0x90)];
+        *(Vec3f_dc13 *)&arg0->pos3d_x = dc13_pos00[arg0->vel_x];
     }
 }
 
 extern s8 req_flag;
 void dc13_mv0d();
-void dc13_mv0d(void *arg0) {
+void dc13_mv0d(PLW *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x38]; s32 v; } *fa_arg0_38;
     struct { s8 p[0x60]; s32 v; } *fa_arg0_60;

@@ -250,7 +250,7 @@ SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hi
 #   pls1b  efct_set_00280BF0 (pls1b.c.o): v0 keeps Pull_work's work; efct_set_k links the two effects with it
 #   cmd    chg_ck_shot +0x24: a timed-out charge leaves check_reset's result
 # Every other function clang's -Wreturn-type lists (83 in all) has no caller that uses the value: docs/native-port.md.
-CHG_CK_SHOT = ('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
+CHG_CK_SHOT = ('s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
                '    u16 c;\n'
                '    s32 lev;\n'
                '    u16 var_v0;\n'

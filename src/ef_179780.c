@@ -17,7 +17,7 @@ void ef_fire_ers();
 
 typedef struct { u8 pad[0x18a]; u8 first; u8 pad2[10]; u8 second; } StatusW;
 static s32 status_check(StatusW *arg0);
-void *Pull_work(s32 arg0, s32 arg1, s32 arg2);
+void *Pull_work(PLW *arg0, s32 arg1, s32 arg2);
 void ef_fire_set(PLW *wk);
 void ef_fire_set(PLW *wk) {
     s32 i;
@@ -66,8 +66,8 @@ static s32 status_check(StatusW *arg0) {
     return 0;
 }
 
-static void ef_fire_move(void *arg0) {
-    ef_fire_jmp_tbl__65[M2C_FIELD(arg0, s8 *, 4)]();
+static void ef_fire_move(PLW *arg0) {
+    ef_fire_jmp_tbl__65[arg0->routine_0]();
 }
 
 typedef struct { u8 *a; u8 *b; } FireDtEnt;
@@ -147,14 +147,14 @@ void ef_fire_mov(PLW *wk) {
     wk->model = model_work + 0x20;
 }
 
-static void ef_fire_pl_die(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+static void ef_fire_pl_die(PLW *arg0) {
+    arg0->color_r_bits = 0x3F800000;
+    arg0->color_g_bits = 0x3F800000;
+    arg0->color_b_bits = 0x3F800000;
 }
 
-void ef_fire_die(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+void ef_fire_die(PLW *arg0) {
+    arg0->disp_on = 0;
     ef_fire_ers();
 }
 

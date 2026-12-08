@@ -9,7 +9,7 @@ void free14_die();
 
 static void free14_move(PLW *wk);
 s32 efct14_set();
-s32 efct14_set(void *arg0) {
+s32 efct14_set(PLW *arg0) {
     PLW *temp_v0;
     PLW *temp_v0_2;
 
@@ -17,8 +17,8 @@ s32 efct14_set(void *arg0) {
     if (temp_v0_2 != 0) {
         temp_v0_2->move = (void (*)(PLW *))free14_move;
         temp_v0_2->owner = arg0;
-        temp_v0_2->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0_2->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0_2->char_id = (s8) arg0->char_id;
+        temp_v0_2->pl_slot = (s8) arg0->slot;
         temp_v0_2->is_square = 0;
         temp_v0_2->unk_020 = 0;
         temp_v0_2->work_status = 1;
@@ -27,8 +27,8 @@ s32 efct14_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))free14_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->unk_020 = 1;
         temp_v0->work_status = 1;
@@ -81,8 +81,8 @@ static void free14_ps_move(PLW *wk) {
     PLW *temp_v1;
     PLW *temp_a1;
 
-    temp_a1 = M2C_FIELD(wk, void **, 0x14);
-    temp_v1 = M2C_FIELD(wk, void **, 0x18);
+    temp_a1 = wk->link;
+    temp_v1 = wk->owner;
     wk->obj_prio = (s8) temp_a1->obj_prio;
     wk->sort_prio = (s8) (temp_a1->sort_prio - 1);
     wk->disp_flags = (s32) temp_v1->disp_flags;
@@ -123,8 +123,8 @@ void free14_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    M2C_FIELD(wk, u8 *, 0x26) = 4;
-    M2C_FIELD(wk, u8 *, 0x27) = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void free14_ps_int(PLW *wk);

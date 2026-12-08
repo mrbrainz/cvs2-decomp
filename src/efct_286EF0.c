@@ -13,7 +13,7 @@ enum {
     EFCT24_INACTIVE = 0,
     EFCT24_ACTIVE = 1
 };
-PLW *Pull_work(s32, s32, s32);
+PLW *Pull_work(PLW *, s32, s32);
 void Push_work(PLW *wk);
 s32 special_req_ck(void);
 s32 ef_char_move(PLW *wk);

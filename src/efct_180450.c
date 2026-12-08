@@ -6,7 +6,7 @@ typedef struct { f32 x, y, z; } V3f;
 void efct_ers_001806E0();
 void efct_die_001806D0();
 
-static void efct_move_001804D0(void *arg0);
+static void efct_move_001804D0(PLW *arg0);
 void efct0e_set();
 void efct0e_set(PLW *wk) {
     PLW *temp_s0;
@@ -26,17 +26,17 @@ void efct0e_set(PLW *wk) {
 }
 
 extern void (*efct_jmp_tbl__44[])();
-static void efct_move_001804D0(void *arg0) {
-    void *temp_v1;
+static void efct_move_001804D0(PLW *arg0) {
+    PLW *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x14);
-    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_v1, s8 *, 0x24);
-    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_v1, s8 *, 0x8B) - 1);
-    M2C_FIELD(arg0, s32 *, 0x28) = (s32) M2C_FIELD(temp_v1, s32 *, 0x28);
+    temp_v1 = arg0->link;
+    arg0->obj_prio = (s8) temp_v1->obj_prio;
+    arg0->sort_prio = (s8) (temp_v1->sort_prio - 1);
+    arg0->disp_flags = (s32) temp_v1->disp_flags;
     *(V4f *)((u8 *)arg0 + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
     *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
     if (special_req_ck() == 0) {
-        efct_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 4)](arg0);
+        efct_jmp_tbl__44[arg0->routine_0](arg0);
     }
 }
 
@@ -63,25 +63,25 @@ void efct_int_00180580(PLW *wk) {
     wk->blend_dst = BLEND_ONE;
 }
 
-void efct_mov_00180620(void *arg0);
-void efct_mov_00180620(void *arg0) {
-    void *temp_s0;
+void efct_mov_00180620(PLW *arg0);
+void efct_mov_00180620(PLW *arg0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x14);
+    temp_s0 = arg0->link;
     if (temp_s0 == 0) {
         Push_work();
         return;
     }
-    if (M2C_FIELD(temp_s0, s8 *, 4) > 1) {
+    if (temp_s0->routine_0 > 1) {
         Push_work();
         return;
     }
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+    if (arg0->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
-    efct_char_set_001806F0((PLW *)arg0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    efct_char_set_001806F0(arg0);
+    arg0->dir = (s8) temp_s0->dir;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
 }
 

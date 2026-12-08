@@ -264,7 +264,7 @@ static void tk_eff_mv_003327E0(PLW *wk) {
 extern f32 eff0c_cursol_y[];
 extern f32 eff0c_index_y[];
 static void tk_eff_mv3_00332FE0(PLW *wk) {
-    void *s0 = M2C_FIELD(wk, void **, 0x14);
+    PLW *s0 = wk->link;
 
     if (wk->unk_020 == 0) {
         if (M2C_FIELD(s0, u8 *, 0xD) == 0) {

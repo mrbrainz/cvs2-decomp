@@ -253,7 +253,7 @@ void dm09_01_0003(PLW *wk) {
     }
 }
 
-PLW *Pull_work(s32 parent, s32 kind, s32 mode);
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
 extern u8 model_work[];
 void dm09_spko_set(void);

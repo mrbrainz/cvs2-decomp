@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 void dm03_id05_init(PLW *wk); /* D16: a0 accesses fit PLW */
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern u16 stage_mdl_tbl__327[22];
 #include "m2c.h"
@@ -37,29 +37,29 @@ void Dm03_set(PLW *wk) {
     struct Dm03Ent { u16 id; s8 a; u8 b; s8 t; s8 c; s16 d; };
     s32 i;
     struct Dm03Ent *ent;
-    void *temp_v0;
+    PLW *temp_v0;
     s16 temp_a0;
 
     sel_item00_set();
     ent = (struct Dm03Ent *)dm03_00_tbl;
     for (i = 0; (u32) i < 0x36U; i++) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm03_mv;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, u8 *, 7) = (u8) ent->id;
-        M2C_FIELD(temp_v0, u16 *, 0x88) = ent->id;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = ent->a;
-        M2C_FIELD(temp_v0, u8 *, 0x21) = ent->b;
+        temp_v0->move = dm03_mv;
+        temp_v0->disp_on = 0;
+        temp_v0->step = (u8) ent->id;
+        temp_v0->model_id = ent->id;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_020 = ent->a;
+        temp_v0->unk_021 = ent->b;
         temp_a0 = ent->d;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = temp_a0;
-        M2C_FIELD(temp_v0, s16 *, 0xA6) = temp_a0;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = ent->c;
-        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0xF);
+        temp_v0->timer = temp_a0;
+        temp_v0->disp_prio = temp_a0;
+        temp_v0->unk_023 = ent->c;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0xF);
         M2C_FIELD(temp_v0, s32 *, 0xA0) = ((s32 *)dm03_time_tbl)[ent->t];
         ent++;
     }
@@ -70,36 +70,36 @@ void Dm03_set10(PLW *wk);
 void Dm03_set10(PLW *wk) {
     s32 var_s0;
     s32 var_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s0 = 0;
     var_s1 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 5, 1));
+    temp_v0 = Pull_work(0, 5, 1);
     if (temp_v0 == 0) return;
     {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm03_mv;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s8 *, 7) = (s8) (wk->slot + 0x63 + var_s1);
+        temp_v0->move = dm03_mv;
+        temp_v0->disp_on = 0;
+        temp_v0->step = (s8) (wk->slot + 0x63 + var_s1);
         var_s1 += 2;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 7);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0x10;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        temp_v0->model_id = (s16) temp_v0->step;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_023 = 0x10;
+        temp_v0->unk_020 = var_s0;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) wk->slot;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x401);
-        M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x64) = 0x3F800000;
+        temp_v0->unk_021 = (s8) wk->slot;
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x401);
+        temp_v0->color_b_bits = 0x3F800000;
+        temp_v0->color_g_bits = 0x3F800000;
+        temp_v0->color_r_bits = 0x3F800000;
         if (var_s0 < 2) {
             goto loop_1;
         }
     }
 }
 
-static void get_tbl_num(void *arg0, s16 *arg1);
-static void get_tbl_num(void *arg0, s16 *arg1) {
+static void get_tbl_num(PLW *arg0, s16 *arg1);
+static void get_tbl_num(PLW *arg0, s16 *arg1) {
     s16 *var_a1;
     s16 temp_a2;
     s32 var_a3;
@@ -120,8 +120,8 @@ loop_5:
     M2C_FIELD(arg0, s16 *, 0xA4) = (s16) (var_a3 - 1);
 }
 
-static void get_seq_idx(void *arg0, s16 *arg1);
-static void get_seq_idx(void *arg0, s16 *arg1) {
+static void get_seq_idx(PLW *arg0, s16 *arg1);
+static void get_seq_idx(PLW *arg0, s16 *arg1) {
     s16 first;
     s16 now;
     s16 n;
@@ -130,24 +130,24 @@ static void get_seq_idx(void *arg0, s16 *arg1) {
     first = arg1[0];
     now = ((s16 *)Sys)[7];
     if (now < first) {
-        M2C_FIELD(arg0, s16 *, 0x1E) = first - M2C_FIELD(arg0, s16 *, 0xA6);
-        n = ((s16 *)Sys)[7] - M2C_FIELD(arg0, s16 *, 0xA6);
-        M2C_FIELD(arg0, s16 *, 0x1C) = n;
-        M2C_FIELD(arg0, s8 *, 0x22) = 0;
+        arg0->timer2 = first - arg0->disp_prio;
+        n = ((s16 *)Sys)[7] - arg0->disp_prio;
+        arg0->timer = n;
+        arg0->unk_022 = 0;
         return;
     }
     n = M2C_FIELD(arg0, s16 *, 0xA4);
     for (i = 0; i < n; i++) {
         if (((s16 *)Sys)[7] >= arg1[i] && ((s16 *)Sys)[7] < arg1[i + 1]) {
-            M2C_FIELD(arg0, s16 *, 0x1C) = now - arg1[i];
-            M2C_FIELD(arg0, s16 *, 0x1E) = arg1[i + 1] - arg1[i];
-            M2C_FIELD(arg0, s8 *, 0x22) = i + 1;
+            arg0->timer = now - arg1[i];
+            arg0->timer2 = arg1[i + 1] - arg1[i];
+            arg0->unk_022 = i + 1;
             return;
         }
     }
-    M2C_FIELD(arg0, s8 *, 0x22) = n;
-    M2C_FIELD(arg0, s16 *, 0x1E) = ((s16 *)Sys)[7];
-    M2C_FIELD(arg0, s16 *, 0x1C) = ((s16 *)Sys)[7];
+    arg0->unk_022 = n;
+    arg0->timer2 = ((s16 *)Sys)[7];
+    arg0->timer = ((s16 *)Sys)[7];
 }
 
 extern u8 dm03_ang_tbl[];
@@ -162,7 +162,7 @@ static void dm03_tbl_set(PLW *wk, s16 arg1) {
 
     temp_a1 = (void *) (*((u32 *)((u8 *)dm03_pos_tbl + (((s8) wk->unk_020) << 2))) + ((arg1 * 3) << 2));
     *(struct vec3 *)((u8 *)wk + 0x30) = *(struct vec3 *)((u8 *)temp_a1 + 0);
-    temp_a1_2 = M2C_FIELD(wk, u8 *, 0x21);
+    temp_a1_2 = (u8) wk->unk_021;
     if (temp_a1_2 != 0xFF) {
         temp_a2 = (u32) ((arg1 * 3) << 2);
         temp_v1 = (void *) (*((u32 *)((u8 *)dm03_ang_tbl + ((temp_a1_2 & 0xFF) << 2))));
@@ -170,13 +170,13 @@ static void dm03_tbl_set(PLW *wk, s16 arg1) {
         *(struct vec3 *)((u8 *)wk + 0x7C) = *(struct vec3 *)((u8 *)temp_v1 + 0);
         return;
     }
-    M2C_FIELD(wk, u32 *, 0x7C) = 0;
-    M2C_FIELD(wk, u32 *, 0x80) = 0;
-    M2C_FIELD(wk, u32 *, 0x84) = 0;
+    wk->rot_x_bits = 0;
+    wk->rot_y_bits = 0;
+    wk->rot_z_bits = 0;
 }
 
-static void dm03_pos_set(void *arg0);
-static void dm03_pos_set(void *arg0) {
+static void dm03_pos_set(PLW *arg0);
+static void dm03_pos_set(PLW *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -188,23 +188,23 @@ static void dm03_pos_set(void *arg0) {
     void *temp_a3;
     void *temp_v1;
 
-    temp_a1 = M2C_FIELD(arg0, s16 *, 0x1C);
-    temp_v1_i = M2C_FIELD(arg0, s16 *, 0x1E);
-    temp_t0 = *(void * *)(dm03_pos_tbl + (M2C_FIELD(arg0, s8 *, 0x20) * 4));
-    temp_a2 = M2C_FIELD(arg0, s8 *, 0x22);
+    temp_a1 = arg0->timer;
+    temp_v1_i = arg0->timer2;
+    temp_t0 = *(void * *)(dm03_pos_tbl + (arg0->unk_020 * 4));
+    temp_a2 = arg0->unk_022;
     temp_f1 = (f32) temp_a1 / (f32) temp_v1_i;
     temp_a3 = (void *) ((s32)temp_t0 + (temp_a2 * 0xC));
     temp_v1 = (void *) ((s32)temp_t0 + ((temp_a2 + 1) * 0xC));
     temp_f2 = M2C_FIELD(temp_a3, f32 *, 0);
-    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (temp_f2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 0) - temp_f2)));
+    arg0->pos3d_x = (f32) (temp_f2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 0) - temp_f2)));
     temp_f2_2 = M2C_FIELD(temp_a3, f32 *, 4);
-    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 4) - temp_f2_2)));
+    arg0->pos3d_y = (f32) (temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 4) - temp_f2_2)));
     temp_f2_3 = M2C_FIELD(temp_a3, f32 *, 8);
-    M2C_FIELD(arg0, f32 *, 0x38) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
+    arg0->pos3d_z = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
-static void dm03_ang_set(void *arg0);
-static void dm03_ang_set(void *arg0) {
+static void dm03_ang_set(PLW *arg0);
+static void dm03_ang_set(PLW *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -215,32 +215,32 @@ static void dm03_ang_set(void *arg0) {
     s8 temp_a3;
     void *temp_t0;
     void *temp_a1_p;
-    u8 ang_idx = M2C_FIELD(arg0, u8 *, 0x21);
+    u8 ang_idx = (u8) arg0->unk_021;
 
     if (ang_idx != 0xFF) {
         temp_t1 = *(void **)(dm03_ang_tbl + ((ang_idx & 0xFF) * 4));
-        temp_a3 = M2C_FIELD(arg0, s8 *, 0x22);
-        temp_a1 = M2C_FIELD(arg0, s16 *, 0x1C);
-        temp_v1_i = M2C_FIELD(arg0, s16 *, 0x1E);
+        temp_a3 = arg0->unk_022;
+        temp_a1 = arg0->timer;
+        temp_v1_i = arg0->timer2;
         temp_t0 = (void *)((s32)temp_t1 + (temp_a3 * 0xC));
         temp_a1_p = (void *)((s32)temp_t1 + ((temp_a3 + 1) * 0xC));
         temp_f1 = (f32)temp_a1 / (f32)temp_v1_i;
 
         temp_f2 = M2C_FIELD(temp_t0, f32 *, 0);
-        M2C_FIELD(arg0, f32 *, 0x7C) = (f32)(temp_f2 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 0) - temp_f2)));
+        arg0->rot_x = (f32)(temp_f2 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 0) - temp_f2)));
         temp_f2_2 = M2C_FIELD(temp_t0, f32 *, 4);
-        M2C_FIELD(arg0, f32 *, 0x80) = (f32)(temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 4) - temp_f2_2)));
+        arg0->rot_y = (f32)(temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 4) - temp_f2_2)));
         temp_f2_3 = M2C_FIELD(temp_t0, f32 *, 8);
-        M2C_FIELD(arg0, f32 *, 0x84) = (f32)(temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 8) - temp_f2_3)));
+        arg0->rot_z = (f32)(temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_a1_p, f32 *, 8) - temp_f2_3)));
     } else {
-        M2C_FIELD(arg0, s32 *, 0x7C) = 0;
-        M2C_FIELD(arg0, s32 *, 0x80) = 0;
-        M2C_FIELD(arg0, s32 *, 0x84) = 0;
+        arg0->rot_x_bits = 0;
+        arg0->rot_y_bits = 0;
+        arg0->rot_z_bits = 0;
     }
 }
 
-static void dm03_scl_set(void *arg0);
-static void dm03_scl_set(void *arg0) {
+static void dm03_scl_set(PLW *arg0);
+static void dm03_scl_set(PLW *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -252,31 +252,31 @@ static void dm03_scl_set(void *arg0) {
     void *temp_a3;
     void *temp_v1;
 
-    temp_a1 = M2C_FIELD(arg0, s16 *, 0x1C);
-    temp_v1_i = M2C_FIELD(arg0, s16 *, 0x1E);
-    temp_t0 = *(void * *)(dm03_ang_tbl + (M2C_FIELD(arg0, u8 *, 0x21) * 4));
-    temp_a2 = M2C_FIELD(arg0, s8 *, 0x22);
+    temp_a1 = arg0->timer;
+    temp_v1_i = arg0->timer2;
+    temp_t0 = *(void * *)(dm03_ang_tbl + ((u8) arg0->unk_021 * 4));
+    temp_a2 = arg0->unk_022;
     temp_f1 = (f32) temp_a1 / (f32) temp_v1_i;
     temp_a3 = (void *) ((s32)temp_t0 + (temp_a2 * 0xC));
     temp_v1 = (void *) ((s32)temp_t0 + ((temp_a2 + 1) * 0xC));
     temp_f2 = M2C_FIELD(temp_a3, f32 *, 0);
-    M2C_FIELD(arg0, f32 *, 0x48) = (f32) (temp_f2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 0) - temp_f2)));
+    arg0->scale_x = (f32) (temp_f2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 0) - temp_f2)));
     temp_f2_2 = M2C_FIELD(temp_a3, f32 *, 4);
-    M2C_FIELD(arg0, f32 *, 0x4C) = (f32) (temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 4) - temp_f2_2)));
+    arg0->scale_y = (f32) (temp_f2_2 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 4) - temp_f2_2)));
     temp_f2_3 = M2C_FIELD(temp_a3, f32 *, 8);
-    M2C_FIELD(arg0, f32 *, 0x50) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
+    arg0->scale_z = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
 extern u8 dm03_alp_tbl[];
-static void dm03_alp_set(void *arg0);
-static void dm03_alp_set(void *arg0) {
+static void dm03_alp_set(PLW *arg0);
+static void dm03_alp_set(PLW *arg0) {
     f32 temp_f3;
     s32 temp_a3;
 
     
     temp_a3 = (((s32 *)dm03_alp_tbl)[M2C_FIELD(arg0, s16 *, 0xA8)]);
-    temp_f3 = *(f32 *)(temp_a3 + (M2C_FIELD(arg0, s8 *, 0x22) * 4));
-    M2C_FIELD(arg0, f32 *, 0x60) = (f32) (temp_f3 + (((f32) M2C_FIELD(arg0, s16 *, 0x1C) / (f32) M2C_FIELD(arg0, s16 *, 0x1E)) * (*(f32 *)(temp_a3 + ((M2C_FIELD(arg0, s8 *, 0x22) + 1) * 4)) - temp_f3)));
+    temp_f3 = *(f32 *)(temp_a3 + (arg0->unk_022 * 4));
+    arg0->alpha = (f32) (temp_f3 + (((f32) arg0->timer / (f32) arg0->timer2) * (*(f32 *)(temp_a3 + ((arg0->unk_022 + 1) * 4)) - temp_f3)));
 }
 
 static void dm03_mv(PLW *wk) {
@@ -619,7 +619,7 @@ void dm03_id07_init(PLW *arg0) {
         arg0->routine_0 = (s8) (arg0->routine_0 + 1);
         arg0->disp_flags = (s32) (arg0->disp_flags & ~0xE);
         arg0->disp_flags = (s32) (arg0->disp_flags | 0x20);
-        M2C_FIELD(arg0, s16 *, 0xA8) = (s16) M2C_FIELD(arg0, u8 *, 0x21);
+        M2C_FIELD(arg0, s16 *, 0xA8) = (s16) (u8) arg0->unk_021;
         get_seq_idx(arg0, (s16 *)arg0->cd);
         dm03_pos_set(arg0);
         dm03_alp_set(arg0);
@@ -658,7 +658,7 @@ void dm03_id08_init(PLW *wk) {
         get_seq_idx(wk, (s16 *)wk->cd);
         dm03_ang_set(wk);
         {
-            s16 s = M2C_FIELD(wk, u8 *, 0x21);
+            s16 s = (u8) wk->unk_021;
             wk->unk_021 = 7;
             dm03_scl_set(wk);
             wk->unk_021 = s;
@@ -721,44 +721,44 @@ void dm03_id0a(PLW *wk) {
     dm03_id0a_jmp__429[wk->routine_0]();
 }
 
-void dm03_id0a_move(void *arg0);
-void dm03_id0a_init(s32 a0);
-void dm03_id0a_init(s32 a0) {
+void dm03_id0a_move(PLW *arg0);
+void dm03_id0a_init(PLW *a0);
+void dm03_id0a_init(PLW *a0) {
     PLW *wk = (void *)a0;
     f32 temp_f1;
     s16 temp_a1;
     s32 temp_a2;
 
     if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
-        M2C_FIELD(a0, s8 *, 2) = 1;
+        a0->disp_on = 1;
         wk->routine_0 = (s8) (wk->routine_0 + 1);
         temp_a2 = wk->disp_flags;
         wk->disp_flags = (s32) (temp_a2 & ~0xE);
         wk->disp_flags = (s32) (wk->disp_flags | 0x4400);
-        M2C_FIELD(a0, s32 *, 0x64) = 0x3F800000;
-        M2C_FIELD(a0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(a0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(a0, s16 *, 0x1E) = 0xA;
+        a0->color_r_bits = 0x3F800000;
+        a0->color_g_bits = 0x3F800000;
+        a0->color_b_bits = 0x3F800000;
+        a0->timer2 = 0xA;
         wk->timer = (s16) (M2C_FIELD(Sys, s16 *, 0xE) - 0xF0);
-        if (M2C_FIELD(a0, s8 *, 0x22) != 0) {
-            M2C_FIELD(a0, s32 *, 0x34) = 0;
-            M2C_FIELD(a0, s32 *, 0x30) = 0;
-            M2C_FIELD(a0, s32 *, 0x38) = 0x3FA00000;
+        if (a0->unk_022 != 0) {
+            a0->pos3d_y_bits = 0;
+            a0->pos3d_x_bits = 0;
+            a0->pos3d_z_bits = 0x3FA00000;
             wk->timer = 5;
         } else {
             wk->timer = 0xA;
         }
         temp_a1 = wk->timer;
         temp_f1 = 0.5f / (f32)(s16)(temp_a1 + (temp_a1 * (temp_a1 - 1)) / 2);
-        M2C_FIELD(a0, f32 *, 0x70) = temp_f1;
-        M2C_FIELD(a0, f32 *, 0x54) = (f32) (temp_f1 * (f32) wk->timer);
-        M2C_FIELD(a0, f32 *, 0x70) = (f32) -M2C_FIELD(a0, f32 *, 0x70);
-        dm03_id0a_move((void *) a0);
+        a0->unk_070 = temp_f1;
+        a0->unk_054 = (f32) (temp_f1 * (f32) wk->timer);
+        a0->unk_070 = (f32) -a0->unk_070;
+        dm03_id0a_move(a0);
     }
 }
 
-void sel_spark_set(s32);
-void dm03_id0a_move(void *arg0) {
+void sel_spark_set(PLW *);
+void dm03_id0a_move(PLW *arg0) {
     struct {
         s8 p0[5];
         s8 f5;
@@ -772,7 +772,7 @@ void dm03_id0a_move(void *arg0) {
         f32 f70;
         s8 p74[0x90];
         f32 f104;
-    } *w = arg0;
+    } *w = (void *) arg0;
     f32 temp_f0;
     s16 temp_v1;
     s16 temp_v1_2;
@@ -788,7 +788,7 @@ void dm03_id0a_move(void *arg0) {
             w->timer = 0xA;
             return;
         }
-        sel_spark_set((s32) arg0);
+        sel_spark_set(arg0);
         w->f104 = (f32) (w->f104 - w->f54);
         w->f54 = (f32) (w->f54 + w->f70);
         return;
@@ -892,7 +892,7 @@ void dm03_id0c_init(PLW *wk) {
         }
         dm03_ang_set(wk);
         {
-            s16 s = M2C_FIELD(wk, u8 *, 0x21);
+            s16 s = (u8) wk->unk_021;
             wk->unk_021 = 2;
             dm03_scl_set(wk);
             wk->unk_021 = s;
@@ -1023,7 +1023,7 @@ void dm03_id0e_move(PLW *wk)
   s16 temp_v1;
   s32 var_s0;
   s32 var_s1;
-  void *temp_v0;
+  PLW *temp_v0;
   if ((*((s16 *) (((s8 *) Sys) + 0xE))) >= 0x1E0)
   {
     Push_work();
@@ -1041,7 +1041,7 @@ void dm03_id0e_move(PLW *wk)
       var_s1 = 0;
       do
       {
-        temp_v0 = (void *) Pull_work(0, 5, 1);
+        temp_v0 = Pull_work(0, 5, 1);
         *((void (**)()) (((s8 *) temp_v0) + 0x10)) = dm03_mv;
         *((s8 *) (((s8 *) temp_v0) + 0x23)) = 0xF;
         *((s32 *) (((s8 *) temp_v0) + 0x28)) = (s32) ((*((s32 *) (((s8 *) temp_v0) + 0x28))) | 0x411);
@@ -1089,8 +1089,8 @@ void dm03_id0f_init(PLW *wk) {
     }
 }
 
-void dm03_id0f_move(void *arg0);
-void dm03_id0f_move(void *arg0) {
+void dm03_id0f_move(PLW *arg0);
+void dm03_id0f_move(PLW *arg0) {
     struct {
         s8 p0[0x1C];
         s16 timer;
@@ -1100,7 +1100,7 @@ void dm03_id0f_move(void *arg0) {
         s8 p58[0xC];
         f32 c0, c1, c2;
         f32 d1;
-    } *w = arg0;
+    } *w = (void *) arg0;
     if (M2C_FIELD(Sys, s16 *, 0xE) >= 0x1E0) {
         Push_work();
         return;

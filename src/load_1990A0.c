@@ -46,7 +46,7 @@ void load(s32 arg0) {
     load_set(arg0);
 }
 
-void load_tex_player(void *);
+void load_tex_player(PLW *);
 extern u8 em_tbl_tbl[];
 extern u8 pl_hit_tbl[];
 extern u8 pl_pak_tbl[];
@@ -57,17 +57,17 @@ void load_player(PLW *wk) {
     u8 *var_s0;
     s32 temp_a2;
     s32 temp_s1;
-    u8 *base;
+    PLW *base;
 
-    base = (u8 *)wk;
-    var_s0 = RAM_FREE_WORK_START + *(s8 *)(base + 0x548) * 0x180000 + 0x200000;
-    *(u8 **)(base + 0x54C) = var_s0;
-    temp_a2 = *(s8 *)(base + 0x54A);
-    *(s8 *)(base + 1) = temp_a2;
-    *(u8 *)(base + 3) = 0xFF;
+    base = wk;
+    var_s0 = RAM_FREE_WORK_START + *(s8 *)((u8 *) base + 0x548) * 0x180000 + 0x200000;
+    *(u8 **)((u8 *) base + 0x54C) = var_s0;
+    temp_a2 = *(s8 *)((u8 *) base + 0x54A);
+    *(s8 *)((u8 *) base + 1) = temp_a2;
+    *(u8 *)((u8 *) base + 3) = 0xFF;
     temp_s1 = temp_a2 * 2;
-    *(u8 **)(base + 0xA0) = pl_table_bin + (*(s8 *)(base + 0x548) << 6);
-    *(s16 *)(base + 0xA6) = *(s8 *)(base + 0x548) ? 8 : 0;
+    *(u8 **)((u8 *) base + 0xA0) = pl_table_bin + (*(s8 *)((u8 *) base + 0x548) << 6);
+    *(s16 *)((u8 *) base + 0xA6) = *(s8 *)((u8 *) base + 0x548) ? 8 : 0;
     LoadBin(*(u16 *)(pl_pak_tbl + temp_s1), var_s0, 1);
     LoadBin(*(u16 *)(pl_tbl_tbl + temp_s1), var_s0 + 0x150000, 1);
     LoadBin(*(u16 *)(pl_hit_tbl + temp_s1), var_s0 + 0x15A000, 1);
@@ -140,7 +140,7 @@ void load_req_player(PLW *wk, s32 arg1, s32 arg2) {
 #define M2C_TAS_B(a) (0)
 M2C_UNK memcpy(s32, u8 *, M2C_UNK);
 void load_cpy_player();
-void load_cpy_player(void *arg0) {
+void load_cpy_player(PLW *arg0) {
     memcpy(M2C_FIELD(arg0, s32 *, 0x54C), RAM_FREE_WORK_START, 0x180000);
 }
 
@@ -285,17 +285,17 @@ void load_req_player_face(s32 arg0) {
     }
 }
 
-void load_req_player_face_once(void *arg0, s32 arg1);
-void load_req_player_face_once(void *arg0, s32 arg1) {
-    u8 *base;
+void load_req_player_face_once(PLW *arg0, s32 arg1);
+void load_req_player_face_once(PLW *arg0, s32 arg1) {
+    PLW *base;
     s32 temp_s0;
     s32 face;
     s32 slot;
     s32 flag;
 
-    base = (u8 *)arg0;
-    temp_s0 = *(s8 *)(base + 0x548);
-    flag = *(s8 *)(base + 0x53D);
+    base = arg0;
+    temp_s0 = *(s8 *)((u8 *) base + 0x548);
+    flag = *(s8 *)((u8 *) base + 0x53D);
     face = demo_face_lr_check(*(s8 *)((u8 *)((s32)arg1 + (s32)base) + 0x51C), temp_s0, flag);
     slot = arg1 + temp_s0 * 3;
     LoadBinReq(face + 0x11, RAM_FREE_WORK_START + slot * 0x15000 + 0x758000);

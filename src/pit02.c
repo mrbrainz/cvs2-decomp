@@ -558,7 +558,7 @@ block_5:
 
 static void pit02_mv08(PLW *arg0) {
     PLW *wk = arg0;
-    void *parent = arg0->link;
+    PLW *parent = arg0->link;
     f32 var_f1;
     u32 temp_v1;
 
@@ -574,7 +574,7 @@ static void pit02_mv08(PLW *arg0) {
             } else {
                 arg0->pos3d_x_bits = 0x42BFB4BC;
             }
-            temp_v1 = M2C_FIELD(parent, u8 *, 0x15C);
+            temp_v1 = parent->ratio;
             var_f1 = (f32)temp_v1;
             M2C_FIELD(arg0, f32 *, 0x100) = (f32) (0.125f * var_f1);
         }

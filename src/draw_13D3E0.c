@@ -78,8 +78,8 @@ void flmatRotX33(M16 *, f32);
 void flmatRotY33(M16 *, f32);
 void flmatSetTrans(M16 *, f32, f32, f32);
 void flmatCopy(M16 *, M16 *);
-static void draw_work_model_fade(void *arg0);
-void draw_work_model_exec(void *, void *, M16 *);
+static void draw_work_model_fade(PLW *arg0);
+void draw_work_model_exec(PLW *, void *, M16 *);
 void draw_work_model_sub(PLW *arg0, s32 arg1);
 void draw_work_model_sub(PLW *arg0, s32 arg1);
 void draw_work_model_sub(PLW *arg0, s32 arg1) {
@@ -156,10 +156,10 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
     }
 }
 
-static void draw_work_model_atrb(void *, s32);
+static void draw_work_model_atrb(PLW *, s32);
 void flExecuteClay(s32, s32);
 
-void draw_work_model_exec(void *arg0, void *arg1, M16 *arg2) {
+void draw_work_model_exec(PLW *arg0, void *arg1, M16 *arg2) {
     M16 spA0;
     u8 *s0;
     u8 *e;
@@ -211,7 +211,7 @@ void draw_work_model_exec(void *arg0, void *arg1, M16 *arg2) {
 }
 
 s32 fptoui(f32);
-static void draw_work_model_fade(void *arg0) {
+static void draw_work_model_fade(PLW *arg0) {
     f32 f;
     u8 a;
     u8 r, g;
@@ -222,20 +222,20 @@ static void draw_work_model_fade(void *arg0) {
     g = 0xFF;
     r = 0xFF;
     a = 0xFF;
-    fl = M2C_FIELD(arg0, s32 *, 0x28);
+    fl = arg0->disp_flags;
     if (fl & 0x400) {
-        f = M2C_FIELD(arg0, f32 *, 0x64);
+        f = arg0->color_r;
         if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
         r = fptoui(255.0f * f) & 0xFF;
-        f = M2C_FIELD(arg0, f32 *, 0x68);
+        f = arg0->color_g;
         if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
         g = fptoui(255.0f * f) & 0xFF;
-        f = M2C_FIELD(arg0, f32 *, 0x6C);
+        f = arg0->color_b;
         if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
         b = fptoui(255.0f * f) & 0xFF;
     }
     if (fl & 0x20) {
-        f = M2C_FIELD(arg0, f32 *, 0x60);
+        f = arg0->alpha;
         if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
         a = fptoui(255.0f * f) & 0xFF;
     }
@@ -244,8 +244,8 @@ static void draw_work_model_fade(void *arg0) {
 
 void flmatMakeTrans(M16 *, f32, f32, f32);
 void flmatSetXYZ33(M16 *, f32, f32, f32);
-static void draw_work_model_atrb(void *arg0, s32 arg1);
-static void draw_work_model_atrb(void *arg0, s32 arg1) {
+static void draw_work_model_atrb(PLW *arg0, s32 arg1);
+static void draw_work_model_atrb(PLW *arg0, s32 arg1) {
     M16 sp30;
     s32 temp_v1;
 
@@ -269,7 +269,7 @@ static void draw_work_model_atrb(void *arg0, s32 arg1) {
         break;
     }
     if (arg1 & 2) {
-        if (M2C_FIELD(arg0, s32 *, 0x28) & 0x4000) {
+        if (arg0->disp_flags & 0x4000) {
             flmatMakeTrans(&sp30, M2C_FIELD(arg0, f32 *, 0x100), M2C_FIELD(arg0, f32 *, 0x104), 0.0f);
             flmatSetXYZ33(&sp30, 0.0f, 0.0f, 0.0f);
         } else {
@@ -283,8 +283,8 @@ typedef struct { f32 x, y, z, w; } V4;
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
 static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3);
-static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3);
-void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4);
+static void cptrans_sub(PLW *arg0, s32 arg1, void *arg2, void *arg3);
+void cptrans_shd(PLW *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4);
 void cptrans_player(PLW *wk);
 void cptrans_player(PLW *wk) {
     V4 sp20;
@@ -293,7 +293,7 @@ void cptrans_player(PLW *wk) {
 
     if ((wk->disp_on != 0) && (wk->frm_sprite != -1)) {
         cptrans_pos_calc(wk, (s16)(wk->pos_x + wk->shake_x), wk->pos_y, &sp20);
-        if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
+        if ((u8) wk->is_square == 0) {
             sp30.x = 2.0f * wk->scale_x;
             sp30.y = 2.0f * wk->scale_y;
         } else {
@@ -319,7 +319,7 @@ void cptrans_bdogef(PLW *wk) {
 
     if ((wk->disp_on != 0) && (wk->frm_sprite != -1)) {
         cptrans_pos_calc(wk, wk->pos_x, wk->pos_y, &sp20);
-        if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
+        if ((u8) wk->is_square == 0) {
             sp30.x = 2.0f * wk->scale_x;
             sp30.y = 2.0f * wk->scale_y;
         } else {
@@ -340,7 +340,7 @@ void flmatRotZ33(M16 *, f32);
 extern s32 pl_mt[];
 void flMeltTrans(void *, s16, s32, u32);
 void flmatScaleFactor33(M16 *, f32, f32, f32);
-static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
+static void cptrans_sub(PLW *arg0, s32 arg1, void *arg2, void *arg3) {
     M16 m;
     s32 fl;
     u32 a;
@@ -351,18 +351,18 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
     u16 ang;
 
     flmatMakeTrans(&m, ((V4 *)arg2)->x, ((V4 *)arg2)->y, ((V4 *)arg2)->z);
-    if (((PLW *)arg0)->dir != 0) {
+    if (arg0->dir != 0) {
         flmatRotY33(&m, 3.1415927f);
     }
-    ang = ((PLW *)arg0)->ang_z;
+    ang = arg0->ang_z;
     if (ang != 0) {
         flmatRotZ33(&m, 6.2831855f * (f32)(s32)(u16)(-(s32)(u16)ang) / 65536.0f);
     }
     flmatScaleFactor33(&m, ((V4 *)arg3)->x, ((V4 *)arg3)->y, ((V4 *)arg3)->z);
     flSetRenderState(0x19, (s32)&m);
-    fl = ((PLW *)arg0)->disp_flags;
+    fl = arg0->disp_flags;
     if (fl & 0x20) {
-        a = fptoui(255.0f * ((PLW *)arg0)->alpha);
+        a = fptoui(255.0f * arg0->alpha);
         if (a > 0xFF) {
             a = 0xFF;
         }
@@ -370,9 +370,9 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
         a = 0xFF;
     }
     if (fl & 0x400) {
-        r = fptoui(255.0f * ((PLW *)arg0)->color_r);
-        g = fptoui(255.0f * ((PLW *)arg0)->color_g);
-        b = fptoui(255.0f * ((PLW *)arg0)->color_b);
+        r = fptoui(255.0f * arg0->color_r);
+        g = fptoui(255.0f * arg0->color_g);
+        b = fptoui(255.0f * arg0->color_b);
         if (r > 0xFF) {
             r = 0xFF;
         }
@@ -387,11 +387,11 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
         g = r;
         b = r;
     }
-    k = ((PLW *)arg0)->disp_prio;
+    k = arg0->disp_prio;
     if (k >= 8) {
         k -= 8;
     }
-    flMeltTrans(pl_mt + (s8)arg1 * 5, ((PLW *)arg0)->frm_sprite, k, (b & 0xFF) | (((g & 0xFF) << 8) | (((a & 0xFF) << 0x18) | ((r & 0xFF) << 0x10))));
+    flMeltTrans(pl_mt + (s8)arg1 * 5, arg0->frm_sprite, k, (b & 0xFF) | (((g & 0xFF) << 8) | (((a & 0xFF) << 0x18) | ((r & 0xFF) << 0x10))));
 }
 
 static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3) {
@@ -412,7 +412,7 @@ static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3) {
     arg3->y = (f32)fptosi(arg3->y);
 }
 
-static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2);
+static void draw_work_efct_model_exec(PLW *arg0, void *arg1, M16 *arg2);
 void cptrans_effect(PLW *wk);
 void cptrans_effect(PLW *wk) {
     M16 sp20;
@@ -428,7 +428,7 @@ void cptrans_effect(PLW *wk) {
         sx *= 3.8f;
         sy *= 3.8f;
         flmatMakeScale(&sp20, sx, sy, 1.0f);
-        ang = M2C_FIELD(wk, u16 *, 0xAC);
+        ang = (u16) wk->ang_z;
         if (ang != 0) {
             if (wk->dir != 0) {
                 flmatRotZ33(&sp20, 6.2831855f * (f32)(s32)(u16)(0x8000 - (s32)(u16)ang) / 65536.0f);
@@ -456,7 +456,7 @@ void cptrans_effect(PLW *wk) {
 }
 
 static void cpExecuteClay(u32 arg0, M16 *arg1);
-static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2) {
+static void draw_work_efct_model_exec(PLW *arg0, void *arg1, M16 *arg2) {
     M16 spA0;
     u8 *s0;
     u8 *e;
@@ -636,7 +636,7 @@ void draw_reverse_screen(void) {
     cpSetTrnslMode(4, 5);
 }
 
-void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4) {
+void cptrans_shd(PLW *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4) {
     M16 m;
     V4 pos;
     V4 sc;
@@ -647,12 +647,12 @@ void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4) {
     u32 a;
 
     gy = arg4;
-    cptrans_pos_calc((PLW *)arg0, ((PLW *)arg0)->pos_x, (s16)(gy - (((PLW *)arg0)->pos_y - gy) / 3), &pos);
+    cptrans_pos_calc(arg0, arg0->pos_x, (s16)(gy - (arg0->pos_y - gy) / 3), &pos);
     pos.x = ((V4 *)arg2)->x;
     *(DwV3 *)&sc = *(DwV3 *)arg3;
     sc.y = 0.7f;
     flmatMakeTrans(&m, pos.x, pos.y, pos.z);
-    if (((PLW *)arg0)->dir == 0) {
+    if (arg0->dir == 0) {
         flmatRotY33(&m, 3.1415927f);
     }
     flmatRotZ33(&m, 3.1415927f);
@@ -660,7 +660,7 @@ void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4) {
     flSetRenderState(0x19, (s32)&m);
     r = g = b = 0;
     a = 0x40;
-    flMeltTrans(pl_mt + (s8)arg1 * 5, ((PLW *)arg0)->frm_sprite, ((PLW *)arg0)->disp_prio, (u8)b | (((u8)g << 8) | (((a & 0xFF) << 0x18) | ((u8)r << 0x10))));
+    flMeltTrans(pl_mt + (s8)arg1 * 5, arg0->frm_sprite, arg0->disp_prio, (u8)b | (((u8)g << 8) | (((a & 0xFF) << 0x18) | ((u8)r << 0x10))));
 }
 
 void draw_fade_screen(s32 arg0);

@@ -297,7 +297,7 @@ void pl21_nml_p00(PLW *wk) {
             var_a1 = 5;
         }
     }
-    pl_atck_nml((s32) wk, var_a1);
+    pl_atck_nml(wk, var_a1);
 }
 
 void pl21_nml_p01(PLW *wk) {
@@ -331,20 +331,20 @@ void pl21_nml_k00(PLW *wk) {
             var_a1 = 0xB;
         }
     }
-    pl_atck_nml((s32) wk, var_a1);
+    pl_atck_nml(wk, var_a1);
 }
 
 void pl21_nml_k01(PLW *wk) {
     pl_atck_move();
 }
 
-void pl_atck_nml(s32, s32);
+void pl_atck_nml(PLW *, s32);
 void pl21_sit_p00();
-void pl21_sit_p00(s32 a0) {
+void pl21_sit_p00(PLW *a0) {
     u8 temp_v1;
 
-    M2C_FIELD(a0, s8 *, 7) = (s8) (M2C_FIELD(a0, s8 *, 7) + 1);
-    temp_v1 = M2C_FIELD(a0, u8 *, 0x142);
+    a0->step = (s8) (a0->step + 1);
+    temp_v1 = a0->strength;
     if (temp_v1 == 0) {
         pl_atck_nml(a0, NML_ANIM_CROUCH_LP);
         return;
@@ -360,13 +360,13 @@ void pl21_sit_p01(PLW *wk) {
     pl_atck_move();
 }
 
-void pl_atck_nml(s32, s32);
+void pl_atck_nml(PLW *, s32);
 void pl21_sit_k00();
-void pl21_sit_k00(s32 a0) {
+void pl21_sit_k00(PLW *a0) {
     u8 temp_v1;
 
-    M2C_FIELD(a0, s8 *, 7) = (s8) (M2C_FIELD(a0, s8 *, 7) + 1);
-    temp_v1 = M2C_FIELD(a0, u8 *, 0x142);
+    a0->step = (s8) (a0->step + 1);
+    temp_v1 = a0->strength;
     if (temp_v1 == 0) {
         pl_atck_nml(a0, NML_ANIM_CROUCH_LK);
         return;
@@ -394,51 +394,51 @@ void pl21_jatck_set(PLW *wk) {
         if ((u8) wk->is_kick == 0) {
             temp_v1 = wk->strength;
             if (temp_v1 == 0) {
-                pl_atck_nml((s32) wk, NML_ANIM_NJUMP_LP);
+                pl_atck_nml(wk, NML_ANIM_NJUMP_LP);
                 return;
             }
             if (temp_v1 == 1) {
-                pl_atck_nml((s32) wk, NML_ANIM_NJUMP_MP);
+                pl_atck_nml(wk, NML_ANIM_NJUMP_MP);
                 return;
             }
-            pl_atck_nml((s32) wk, NML_ANIM_NJUMP_HP);
+            pl_atck_nml(wk, NML_ANIM_NJUMP_HP);
             return;
         }
         temp_v1_2 = wk->strength;
         if (temp_v1_2 == 0) {
-            pl_atck_nml((s32) wk, NML_ANIM_NJUMP_LK);
+            pl_atck_nml(wk, NML_ANIM_NJUMP_LK);
             return;
         }
         if (temp_v1_2 == 1) {
-            pl_atck_nml((s32) wk, NML_ANIM_NJUMP_MK);
+            pl_atck_nml(wk, NML_ANIM_NJUMP_MK);
             return;
         }
-        pl_atck_nml((s32) wk, NML_ANIM_NJUMP_HK);
+        pl_atck_nml(wk, NML_ANIM_NJUMP_HK);
         return;
     }
     if ((u8) wk->is_kick == 0) {
         temp_v1_3 = wk->strength;
         if (temp_v1_3 == 0) {
-            pl_atck_nml((s32) wk, NML_ANIM_DJUMP_LP);
+            pl_atck_nml(wk, NML_ANIM_DJUMP_LP);
             return;
         }
         if (temp_v1_3 == 1) {
-            pl_atck_nml((s32) wk, NML_ANIM_DJUMP_MP);
+            pl_atck_nml(wk, NML_ANIM_DJUMP_MP);
             return;
         }
-        pl_atck_nml((s32) wk, NML_ANIM_DJUMP_HP);
+        pl_atck_nml(wk, NML_ANIM_DJUMP_HP);
         return;
     }
     temp_v1_4 = wk->strength;
     if (temp_v1_4 == 0) {
-        pl_atck_nml((s32) wk, NML_ANIM_DJUMP_LK);
+        pl_atck_nml(wk, NML_ANIM_DJUMP_LK);
         return;
     }
     if (temp_v1_4 == 1) {
-        pl_atck_nml((s32) wk, NML_ANIM_DJUMP_MK);
+        pl_atck_nml(wk, NML_ANIM_DJUMP_MK);
         return;
     }
-    pl_atck_nml((s32) wk, NML_ANIM_DJUMP_HK);
+    pl_atck_nml(wk, NML_ANIM_DJUMP_HK);
 }
 
 static s32 cmd_bgoro_ck(PLW *arg0);

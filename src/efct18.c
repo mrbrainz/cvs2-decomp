@@ -5,10 +5,10 @@ typedef struct { f32 x, y, z; } V3f;
 void efct18_ers();
 void efct18_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void efct18_move(void *arg0);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void efct18_move(PLW *arg0);
 s32 efct18_set();
-s32 efct18_set(void *arg0) {
+s32 efct18_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
@@ -16,8 +16,8 @@ s32 efct18_set(void *arg0) {
         temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))efct18_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
     }
     return (s32) temp_v0;
@@ -25,7 +25,7 @@ s32 efct18_set(void *arg0) {
 
 extern void *efct18_jmp_tbl__44[];
 extern s32 special_req_ck(void *);
-static void efct18_move(void *arg0) {
+static void efct18_move(PLW *arg0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     void *a1;

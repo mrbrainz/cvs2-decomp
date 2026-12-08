@@ -582,34 +582,34 @@ void pl2f_nml_p00(PLW *arg0, M2C_UNK arg1) {
     pl_atck_nml(arg0, var_a1);
 }
 
-void pl2f_nml_k00(void *arg0, s32 arg1) {
+void pl2f_nml_k00(PLW *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_v0;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    arg0->step = (s8) (arg0->step + 1);
+    arg0->dir = (u8) arg0->opp_dir;
     ((struct { s8 p[0x1af]; s8 v; } *)arg0)->v = 1;
-    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+    temp_v0 = arg0->strength;
     switch (temp_v0) {                              /* irregular */
     case 0:
-        var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) ? 6 : 7;
+        var_a1 = (arg0->target_dist < 0x30) ? 6 : 7;
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
             ((struct { s8 p[0x157]; s8 v; } *)arg0)->v = 1;
             ((struct { s8 p[0x90]; s32 v; } *)arg0)->v = 0;
             ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = 0;
             ((struct { s8 p[0x94]; s32 v; } *)arg0)->v = 0;
             var_a1 = 0x1E;
-            M2C_FIELD(arg0, s32 *, 0x9C) = (s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x384), s32 *, 0xC);
+            arg0->acc_y = (s32) M2C_FIELD(arg0->rate_tbl, s32 *, 0xC);
         } else {
-            var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) ? 8 : 9;
+            var_a1 = (arg0->target_dist < 0x30) ? 8 : 9;
         }
         break;
     case 2:
-        var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) ? 0xA : 0xB;
+        var_a1 = (arg0->target_dist < 0x34) ? 0xA : 0xB;
         break;
     }
     pl_atck_nml((s32) arg0, var_a1);

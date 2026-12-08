@@ -39,56 +39,56 @@ void ef_piyo_set(PLW *wk) {
     }
 }
 
-static void ef_piyo_move(void *arg0) {
-    ef_piyo_jmp_tbl__54[M2C_FIELD(arg0, s8 *, 4)]();
+static void ef_piyo_move(PLW *arg0) {
+    ef_piyo_jmp_tbl__54[arg0->routine_0]();
 }
 
-static void pos_set(s32 arg0);
+static void pos_set(PLW *arg0);
 extern u8 model_work[];
 extern struct { s16 x; s16 y; } piyo_pos_tbl[];
 extern struct { u8 a; u8 b; u16 c; } sdt_tbl[];
-void ef_piyo_int(void *arg0);
-void ef_piyo_int(void *arg0) {
+void ef_piyo_int(PLW *arg0);
+void ef_piyo_int(PLW *arg0) {
     s16 temp_a2;
     s32 temp_a1;
     s32 temp_a3;
     s32 var_v1;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = M2C_FIELD(arg0, void **, 0x18);
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    M2C_FIELD(arg0, s32 *, 0x90) = sdt_tbl[M2C_FIELD(arg0, s8 *, 0x23)].a;
-    temp_a2 = (s16) M2C_FIELD(arg0, s32 *, 0x90);
-    M2C_FIELD(arg0, s16 *, 0x88) = temp_a2;
-    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
-    M2C_FIELD(arg0, u16 *, 0xAC) = sdt_tbl[M2C_FIELD(arg0, s8 *, 0x23)].c;
-    if (M2C_FIELD(temp_v0, s8 *, 0xA4) == 0) {
-        var_v1 = M2C_FIELD(temp_v0, s16 *, 0x3E) + piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].x;
-        M2C_FIELD(arg0, s32 *, 0x94) = var_v1;
+    temp_v0 = arg0->owner;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    arg0->vel_x = sdt_tbl[arg0->unk_023].a;
+    temp_a2 = (s16) arg0->vel_x;
+    arg0->model_id = temp_a2;
+    arg0->model = (u8 *) (model_work + 0x20);
+    arg0->ang_z = sdt_tbl[arg0->unk_023].c;
+    if (temp_v0->dir == 0) {
+        var_v1 = temp_v0->pos_x + piyo_pos_tbl[temp_v0->char_id].x;
+        arg0->vel_y = var_v1;
     } else {
-        var_v1 = M2C_FIELD(temp_v0, s16 *, 0x3E) - piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].x;
-        M2C_FIELD(arg0, s32 *, 0x94) = var_v1;
+        var_v1 = temp_v0->pos_x - piyo_pos_tbl[temp_v0->char_id].x;
+        arg0->vel_y = var_v1;
     }
-    M2C_FIELD(arg0, s32 *, 0x98) = M2C_FIELD(temp_v0, s16 *, 0x42) + piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].y;
-    pos_set((s32) arg0);
-    M2C_FIELD(arg0, s8 *, 2) = 1;
+    arg0->acc_x = temp_v0->pos_y + piyo_pos_tbl[temp_v0->char_id].y;
+    pos_set(arg0);
+    arg0->disp_on = 1;
 }
 
-void ef_piyo_mov(s32 a0);
-void ef_piyo_mov(s32 a0) {
+void ef_piyo_mov(PLW *a0);
+void ef_piyo_mov(PLW *a0) {
     s8 var_a1;
-    void *temp_a2;
+    PLW *temp_a2;
 
-    temp_a2 = M2C_FIELD(a0, void **, 0x18);
-    var_a1 = M2C_FIELD(a0, s8 *, 1);
-    if (var_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
-        M2C_FIELD(a0, s8 *, 2) = 0;
-        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+    temp_a2 = a0->owner;
+    var_a1 = a0->char_id;
+    if (var_a1 != temp_a2->char_id) {
+        a0->disp_on = 0;
+        a0->routine_0 = (s8) (a0->routine_0 + 1);
         return;
     }
-    if ((M2C_FIELD(temp_a2, u8 *, 0x19A) == 0) && ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 1) || (M2C_FIELD(temp_a2, s8 *, 6) != 1) || (M2C_FIELD(temp_a2, u8 *, 0x186) != 6))) {
-        M2C_FIELD(a0, s8 *, 2) = 0;
-        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+    if ((temp_a2->dizzy_flag == 0) && ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 1) || (temp_a2->routine_2 != 1) || (M2C_FIELD(temp_a2, u8 *, 0x186) != 6))) {
+        a0->disp_on = 0;
+        a0->routine_0 = (s8) (a0->routine_0 + 1);
         return;
     }
     pos_set(a0);
@@ -96,7 +96,7 @@ void ef_piyo_mov(s32 a0) {
 
 f32 flCos(f32);
 f32 flSin(f32);
-static void pos_set(s32 arg0) {
+static void pos_set(PLW *arg0) {
     PLW *owner;
     PLW *wk;
     f32 c;
@@ -104,7 +104,7 @@ static void pos_set(s32 arg0) {
     f32 f;
     u16 t;
 
-    wk = (PLW *)arg0;
+    wk = arg0;
     owner = wk->owner;
     *(u16 *)&wk->ang_z += 0x200;
     c = flCos(3.1415927f * (360.0f * *(u16 *)&wk->ang_z / 65536.0f) / 180.0f);
@@ -132,9 +132,9 @@ static void pos_set(s32 arg0) {
     wk->scale_x = wk->scale_y = 2.0f * (0.5f + 0.5f * (f / 32768.0f));
 }
 
-void ef_piyo_die(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+void ef_piyo_die(PLW *arg0) {
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    arg0->disp_on = 0;
 }
 
 void ef_piyo_ers(void) {

@@ -356,44 +356,44 @@ void pl27_nml_p02(PLW *wk) {
     }
 }
 
-void pl27_nml_k00(void *arg0, M2C_UNK arg1);
-void pl27_nml_k00(void *arg0, M2C_UNK arg1) {
+void pl27_nml_k00(PLW *arg0, M2C_UNK arg1);
+void pl27_nml_k00(PLW *arg0, M2C_UNK arg1) {
     M2C_UNK var_a1;
     u8 temp_a2;
 
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_a2 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_a2 = arg0->strength;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
             ((struct { s8 p[0x90]; s32 v; } *)arg0)->v = 0x60000;
             ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = -0x6000;
-            if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-                M2C_FIELD(arg0, s32 *, 0x90) = (s32) -M2C_FIELD(arg0, s32 *, 0x90);
-                M2C_FIELD(arg0, s32 *, 0x98) = (s32) -M2C_FIELD(arg0, s32 *, 0x98);
+            if (arg0->dir == 0) {
+                arg0->vel_x = (s32) -arg0->vel_x;
+                arg0->acc_x = (s32) -arg0->acc_x;
             }
             var_a1 = 8;
         } else {
             ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
             ((struct { s8 p[0x90]; s32 v; } *)arg0)->v = 0x60000;
             ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = -0x6000;
-            if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-                M2C_FIELD(arg0, s32 *, 0x90) = (s32) -M2C_FIELD(arg0, s32 *, 0x90);
-                M2C_FIELD(arg0, s32 *, 0x98) = (s32) -M2C_FIELD(arg0, s32 *, 0x98);
+            if (arg0->dir == 0) {
+                arg0->vel_x = (s32) -arg0->vel_x;
+                arg0->acc_x = (s32) -arg0->acc_x;
             }
             var_a1 = 9;
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x38) {
+        if (arg0->target_dist < 0x38) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;

@@ -224,30 +224,30 @@ void pl0e_nml_p00(PLW *arg0, s32 arg1) {
 }
 
 void pl0e_nml_k00();
-void pl0e_nml_k00(void *arg0, s32 arg1) {
+void pl0e_nml_k00(PLW *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_v1;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_v1 = arg0->strength;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 8;
         } else {
             var_a1 = 9;
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x36) {
+        if (arg0->target_dist < 0x36) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;
@@ -2335,12 +2335,12 @@ void pl0e_nage01(PLW *wk) {
 }
 
 void pl0e_nage02();
-void pl0e_nage02(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x1E) = (s16) (M2C_FIELD(arg0, s16 *, 0x1E) - 1);
-    if (M2C_FIELD(arg0, s16 *, 0x1E) <= 0) {
-        M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+void pl0e_nage02(PLW *arg0) {
+    arg0->timer2 = (s16) (arg0->timer2 - 1);
+    if (arg0->timer2 <= 0) {
+        arg0->step = (s8) (arg0->step + 1);
         catch_out(arg0, (void *)0x15);
-        land_pos_set(M2C_FIELD(arg0, PLW **, 0x3B0));
+        land_pos_set(arg0->opp);
     }
 }
 

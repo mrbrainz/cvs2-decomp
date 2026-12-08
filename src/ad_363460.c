@@ -74,8 +74,8 @@ void ad_demo_set41(void) {
 }
 
 extern void (*ad_item40_jmp__64[])(void);
-void ad_item40(void *item);
-void ad_item40(void *item) {
+void ad_item40(PLW *item);
+void ad_item40(PLW *item) {
     ad_item40_jmp__64[*(signed char *)((char *)item + 0x20)]();
 }
 

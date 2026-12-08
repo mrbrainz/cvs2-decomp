@@ -2,9 +2,9 @@
 #include "plw.h"
 #include "m2c.h"
 
-static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4);
-void ef_explosion_set(void *arg0, s16 arg1, s16 arg2);
-void ef_explosion_set(void *arg0, s16 arg1, s16 arg2) {
+static void ef_work_comn(PLW *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4);
+void ef_explosion_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_explosion_set(PLW *arg0, s16 arg1, s16 arg2) {
     s8 r;
 
     if (*(s8 *)((u8 *)arg0 + 0xA4) != 0) {
@@ -21,7 +21,7 @@ void ef_explosion_set(void *arg0, s16 arg1, s16 arg2) {
 extern u8 model_work[];
 extern u8 set09_mdl_tbl[2];
 static void set09_mv(PLW *wk);
-static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
+static void ef_work_comn(PLW *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
 {
   struct 
   {
@@ -118,8 +118,8 @@ static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
     s8 p[0x1];
     s8 v;
   } *fa_temp_v0_1;
-  void *temp_v0;
-  temp_v0 = (void *) Pull_work(0, 3, 0);
+  PLW *temp_v0;
+  temp_v0 = (PLW *) Pull_work(0, 3, 0);
   fa_temp_v0_1 = (void *) temp_v0;
   fa_temp_v0_AC = (void *) temp_v0;
   fa_temp_v0_A4 = (void *) temp_v0;
@@ -142,7 +142,7 @@ static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
   if (temp_v0 != 0)
   {
     *((M2C_UNK **) (((s8 *) temp_v0) + 0x10)) = (void *) set09_mv;
-    *((void **) (((s8 *) temp_v0) + 0x18)) = arg0;
+    *((void **) (((s8 *) temp_v0) + 0x18)) = (void *) arg0;
     fa_temp_v0_1->v = (s8) (*((s8 *) (((s8 *) arg0) + 1)));
     fa_temp_v0_8C->v = (s8) (*((s8 *) (((s8 *) arg0) + 0x548)));
     fa_temp_v0_28->v = 0;
@@ -171,7 +171,7 @@ static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
 }
 
 static void set09_char_set();
-static s32 set09_char_move(void *arg0);
+static s32 set09_char_move(PLW *arg0);
 f32 motion_float_liner(s32, s32, s32);
 extern s32 mot_data_tbl_00395FC0[2][2];
 extern void *set09_char_tbl[2];
@@ -215,16 +215,16 @@ static void set09_mv(PLW *wk) {
 }
 
 extern u8 model_work[];
-static void set09_char_set(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, void **, 0xB8) = arg1;
+static void set09_char_set(PLW *arg0, void *arg1) {
+    arg0->frame = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
     M2C_FIELD(arg0, s8 *, 0x91) = (s8) M2C_FIELD(arg1, s8 *, 1);
     M2C_FIELD(arg0, s16 *, 0x92) = (s16) M2C_FIELD(arg1, s16 *, 2);
-    M2C_FIELD(arg0, s16 *, 0x88) = (s16) M2C_FIELD(arg1, s16 *, 2);
-    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x20);
+    arg0->model_id = (s16) M2C_FIELD(arg1, s16 *, 2);
+    arg0->model = (void *) (model_work + 0x20);
 }
 
-static s32 set09_char_move(void *arg0) {
+static s32 set09_char_move(PLW *arg0) {
     s8 *p = M2C_FIELD(arg0, s8 **, 0xB8);
     s32 r = 0;
 

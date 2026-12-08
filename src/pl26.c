@@ -257,27 +257,27 @@ void pl26_nml_p02(PLW *wk) {
 }
 
 void pl26_nml_k00();
-void pl26_nml_k00(void *arg0, s32 arg1) {
+void pl26_nml_k00(PLW *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_a2;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_a2 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_a2 = arg0->strength;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             var_a1 = 0x1E;
             ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
         } else {
-            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            if (arg0->target_dist < 0x30) {
                 var_a1 = 8;
             } else {
                 var_a1 = 9;
@@ -285,7 +285,7 @@ void pl26_nml_k00(void *arg0, s32 arg1) {
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+        if (arg0->target_dist < 0x34) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;

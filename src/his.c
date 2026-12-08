@@ -225,13 +225,13 @@ void history_option_move(void) {
     }
 }
 
-static void his_mode_move(void *arg0) {
-    his_mode_move_jp__144[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void his_mode_move(PLW *arg0) {
+    his_mode_move_jp__144[arg0->unk_023]();
 }
 
-s32 op_dead_check(s32);
+s32 op_dead_check(PLW *);
 void his_model_000();
-void his_model_000(s32 a0) {
+void his_model_000(PLW *a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a1;
@@ -268,7 +268,7 @@ void his_model_001(PLW *arg0) {
         arg0->pos3d_y = *(f32 *)((u8 *)his_model_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
         /* fallthrough */
     case 0x1:
-        if ((op_dead_check((s32) arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
             arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 6;
             arg0->unk_020 = (s8) Sys->unk_000[0xC];
@@ -276,7 +276,7 @@ void his_model_001(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -322,7 +322,7 @@ void his_model_002(PLW *arg0) {
         arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
@@ -342,7 +342,7 @@ void his_model_002(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer2 = (s16) (arg0->timer2 + 4);
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
@@ -380,7 +380,7 @@ void his_model_003(PLW *arg0) {
         }
         /* fallthrough */
     case 0x1:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
                 arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
@@ -390,7 +390,7 @@ void his_model_003(PLW *arg0) {
         }
         break;
     case 0x2:
-        if (op_dead_check((s32) arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -449,7 +449,7 @@ void his_model_004(PLW *arg0) {
         arg0->pos3d_y = arg0->unk_020 * -0x82;
         /* fallthrough */
     case 1:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
                 arg0->routine_0 += 1;
                 arg0->timer = 6;
@@ -460,7 +460,7 @@ void his_model_004(PLW *arg0) {
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -516,7 +516,7 @@ void his_model_005(PLW *arg0) {
         arg0->unk_021 = M2C_FIELD(Sys, s16 *, 0xC);
         /* fallthrough */
     case 1:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if (arg0->unk_021 != M2C_FIELD(Sys, s16 *, 0xC)) {
                 arg0->routine_0 += 1;
                 arg0->timer = 6;
@@ -527,7 +527,7 @@ void his_model_005(PLW *arg0) {
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -541,7 +541,7 @@ void his_model_005(PLW *arg0) {
 }
 
 void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
-void nfSetColor(s32);
+void nfSetColor(PLW *);
 void yes_no_disp_yu(s32, s32);
 extern char *his_data_clr_mes;
 void his_model_006(PLW *arg0);
@@ -574,9 +574,9 @@ struct vec3f_007 { f32 x, y, z; };
 extern u16 Psw[];
 void arrow_flash_move(PLW *, s32);
 s32 hr_scr_ok_check(s32);
-void his_model_007(s32 a0);
-void his_model_007(s32 a0) {
-    PLW *arg0 = (PLW *)a0;
+void his_model_007(PLW *a0);
+void his_model_007(PLW *a0) {
+    PLW *arg0 = a0;
     u16 sw;
     s8 temp_a1;
 

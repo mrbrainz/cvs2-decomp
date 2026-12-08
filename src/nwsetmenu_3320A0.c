@@ -12,8 +12,8 @@ s32 nwSetMenu_DataBase(void *arg0);
 s32 nwSetMenu_DataBase(void *arg0) {
     u8 *w = arg0;
     u8 temp_v1;
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
 
     temp_v1 = *(u8 *)(w + 2);
     switch (temp_v1) {                              /* irregular */
@@ -22,17 +22,17 @@ s32 nwSetMenu_DataBase(void *arg0) {
         tk_bg_set();
         tk_eff_set(1, 0x96, (s32 *) tk_eff_dummy);
         tk_eff_set(1, 0xB5, (s32 *) tk_eff_dummy);
-        temp_v0 = (void *) (tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv3_003322A0));
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
+        temp_v0 = (PLW *) tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv3_003322A0);
+        temp_v0->unk_020 = 0;
+        temp_v0->link = arg0;
         if (download_suu == 0) {
-            temp_v0_2 = (void *) (tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy));
-            M2C_FIELD(temp_v0_2, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_2, s32 *, 0x28) | 0x10);
-            M2C_FIELD(temp_v0_2, s32 *, 0x30) = 0xC0A00000;
-            M2C_FIELD(temp_v0_2, s32 *, 0x34) = 0x42860000;
-            M2C_FIELD(temp_v0_2, s32 *, 0x38) = 0x3F800000;
-            M2C_FIELD(temp_v0_2, s32 *, 0x48) = 0x3FD9999A;
-            M2C_FIELD(temp_v0_2, s32 *, 0x4C) = 0x3F8CCCCD;
+            temp_v0_2 = (PLW *) tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy);
+            temp_v0_2->disp_flags = (s32) (temp_v0_2->disp_flags | 0x10);
+            temp_v0_2->pos3d_x_bits = 0xC0A00000;
+            temp_v0_2->pos3d_y_bits = 0x42860000;
+            temp_v0_2->pos3d_z_bits = 0x3F800000;
+            temp_v0_2->scale_x_bits = 0x3FD9999A;
+            temp_v0_2->scale_y_bits = 0x3F8CCCCD;
         }
         net_time_disp();
 block_21:

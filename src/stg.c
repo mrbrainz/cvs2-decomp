@@ -261,7 +261,7 @@ void st08_move(void *arg0) {
     }
 }
 
-void CpSnd_st_vol_Req(s32, s32, u8);
+void CpSnd_st_vol_Req(PLW *, s32, u8);
 void st09_move(void *arg0);
 void st09_move(void *arg0) {
     s16 temp_v1;

@@ -2,9 +2,9 @@
 #include "plw.h"
 #include "m2c.h"
 
-void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
-void ef_ikari_set(void *arg0, s16 arg1, s16 arg2);
-void ef_ikari_set(void *arg0, s16 arg1, s16 arg2) {
+void ef_mark_comn_002C5330(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+void ef_ikari_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_ikari_set(PLW *arg0, s16 arg1, s16 arg2) {
     ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 0);
     ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 1);
     ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 2);
@@ -17,7 +17,7 @@ void ef_ikari_set(void *arg0, s16 arg1, s16 arg2) {
 static void ef_ikari_move();
 extern u8 model_work[];
 extern u8 set06_mdl_tbl[2];
-void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
+void ef_mark_comn_002C5330(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x21]; s8 v; } *fa_temp_v0_21;
     struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
@@ -42,9 +42,9 @@ void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     s16 var_v1;
     s64 temp_a2;
     s64 temp_a3;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
 
     fa_temp_v0_1 = (void *)temp_v0;
 
@@ -88,32 +88,32 @@ void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
 
     fa_temp_v0_20 = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = ef_ikari_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        fa_temp_v0_1->v = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->move = ef_ikari_move;
+        temp_v0->owner = arg0;
+        fa_temp_v0_1->v = (s8) arg0->char_id;
         temp_a2 = arg1;
         temp_a3 = arg2;
-        fa_temp_v0_8C->v = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        fa_temp_v0_8C->v = (s8) arg0->slot;
         fa_temp_v0_28->v = 0;
         fa_temp_v0_20->v = arg3;
         fa_temp_v0_21->v = arg4;
         fa_temp_v0_88->v = (s16) set06_mdl_tbl[fa_temp_v0_20->v];
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        temp_v0->model = (u8 *) (model_work + 0x20);
         fa_temp_v0_24->v = 0;
         fa_temp_v0_90->v = (s32) temp_a2;
         fa_temp_v0_94->v = (s32) temp_a3;
-        fa_temp_v0_3E->v = (s16) (M2C_FIELD(arg0, s16 *, 0x3E) + temp_a2);
-        if (M2C_FIELD(arg0, u16 *, 0xAC) & 0x8000) {
-            var_v1 = M2C_FIELD(arg0, s16 *, 0x42) - temp_a3;
+        fa_temp_v0_3E->v = (s16) (arg0->pos_x + temp_a2);
+        if ((u16) arg0->ang_z & 0x8000) {
+            var_v1 = arg0->pos_y - temp_a3;
             fa_temp_v0_42->v = var_v1;
         } else {
-            var_v1 = M2C_FIELD(arg0, s16 *, 0x42) + temp_a3;
+            var_v1 = arg0->pos_y + temp_a3;
             fa_temp_v0_42->v = var_v1;
         }
         fa_temp_v0_48->v = 0x3F800000;
         fa_temp_v0_4C->v = 0x3F800000;
         fa_temp_v0_50->v = 0x3F800000;
-        fa_temp_v0_A4->v = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
+        fa_temp_v0_A4->v = (s8) arg0->dir;
         fa_temp_v0_AC->v = 0;
         fa_temp_v0_28->v = (s32) (fa_temp_v0_28->v | 0x400);
         fa_temp_v0_6C->v = 0x3F800000;
@@ -125,11 +125,11 @@ void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     }
 }
 
-static void type00_move_002C54D0(void *arg0);
-static void type01_move_002C56F0(void *arg0);
+static void type00_move_002C54D0(PLW *arg0);
+static void type01_move_002C56F0(PLW *arg0);
 static void ef_ikari_move();
-static void ef_ikari_move(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0x20) == 0) {
+static void ef_ikari_move(PLW *arg0) {
+    if (arg0->unk_020 == 0) {
         type00_move_002C54D0(arg0);
         return;
     }
@@ -145,13 +145,13 @@ extern s32 mot_dataA_tbl[2];
 extern s8 set06_scl_cnt[2];
 extern s8 set06_alp_cnt[2];
 extern u8 set06_time_tbl[2];
-static void type00_move_002C54D0(void *arg0) {
+static void type00_move_002C54D0(PLW *arg0) {
     struct {
         s8 pad0[2]; s8 f2; s8 pad3; s8 f4; s8 pad5[0x17];
         s16 t1c; s16 t1e; s8 f20; u8 f21; s8 pad22[0x26];
         f32 f48; f32 f4c; s8 pad50[0x14]; f32 f64; f32 f68; f32 f6c;
         s8 pad70[0x3C]; u16 fac;
-    } *wk = arg0;
+    } *wk = (void *) arg0;
     f32 temp_f0;
     s8 st;
 
@@ -188,13 +188,13 @@ static void type00_move_002C54D0(void *arg0) {
     }
 }
 
-static void type01_move_002C56F0(void *arg0) {
+static void type01_move_002C56F0(PLW *arg0) {
     struct {
         s8 pad0[2]; s8 f2; s8 pad3; s8 f4; s8 pad5[0x17];
         s16 t1c; s16 t1e; s8 f20; u8 f21; s8 pad22[0x26];
         f32 f48; f32 f4c; s8 pad50[0x14]; f32 f64; f32 f68; f32 f6c;
         s8 pad70[0x1F]; u8 f8f;
-    } *wk = arg0;
+    } *wk = (void *) arg0;
     f32 temp_f0;
     s8 st;
 

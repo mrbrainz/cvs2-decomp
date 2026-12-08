@@ -490,23 +490,23 @@ void cs_snd_can(s32 arg0) {
     CpSnd_cm_sd_Req(0x93, 8);
 }
 
-void op_mode_move(void *arg0) {
-    op_mode_move_jp__326[M2C_FIELD(arg0, s8 *, 0x23)]();
+void op_mode_move(PLW *arg0) {
+    op_mode_move_jp__326[arg0->unk_023]();
 }
 
-s32 op_dead_check(s32 arg0);
-s32 op_dead_check(s32 arg0) {
+s32 op_dead_check(PLW *arg0);
+s32 op_dead_check(PLW *arg0) {
     if (M2C_FIELD(Sys, s16 *, 0xE) != 0) {
-        M2C_FIELD(arg0, s8 *, 4) = 0x63;
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->routine_0 = 0x63;
+        arg0->disp_on = 0;
         return 1;
     }
     return 0;
 }
 
-s32 op_dead_check(s32 arg0);
+s32 op_dead_check(PLW *arg0);
 void op_model_000();
-void op_model_000(s32 a0) {
+void op_model_000(PLW *a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a1;
@@ -543,7 +543,7 @@ void op_model_001(PLW *arg0) {
         arg0->timer = 0;
         /* fallthrough */
     case 1:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if (++arg0->timer >= arg0->timer2) {
                 arg0->timer = 0;
             }
@@ -580,14 +580,14 @@ void op_model_002(PLW *arg0, s32 arg1) {
         arg0->pos3d_y = dptofp(dpmul(0xC0542000LL << 0x20, litodp(M2C_FIELD(Sys, s16 *, 0xC))));
         /* fallthrough */
     case 1:
-        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
             arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = Sys->unk_000[0xC];
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -628,7 +628,7 @@ void op_model_003(PLW *wk) {
         wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
         wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
     case 1:
-        if (op_dead_check((s32)wk) == 0) {
+        if (op_dead_check(wk) == 0) {
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->routine_0++;
@@ -647,7 +647,7 @@ void op_model_003(PLW *wk) {
         }
         break;
     case 2:
-        if (op_dead_check((s32)wk) == 0) {
+        if (op_dead_check(wk) == 0) {
             wk->timer2 += 4;
             if (wk->timer2 > 0x168) {
                 wk->timer2 = 0;
@@ -665,8 +665,8 @@ void op_model_003(PLW *wk) {
 
 struct op_argb_t { f32 r, g, b, a; };
 extern struct op_argb_t op_argb_tbl[];
-static void op_model_004_sub(void *arg0);
-static void op_model_004_sub(void *arg0) {
+static void op_model_004_sub(PLW *arg0);
+static void op_model_004_sub(PLW *arg0) {
     if (*(s8 *)((u8 *)arg0 + 0x22) == M2C_FIELD(Sys, s16 *, 0xC)) {
         *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
     } else {
@@ -684,14 +684,14 @@ void op_model_004(PLW *arg0) {
         op_model_004_sub(arg0);
         /* fallthrough */
     case 1:
-        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
             arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -706,8 +706,8 @@ void op_model_004(PLW *arg0) {
 }
 
 void op_item_flash_sub(PLW *arg0);
-static M2C_UNK op_model_005_sub(void *arg0);
-static M2C_UNK op_model_005_sub(void *arg0) {
+static M2C_UNK op_model_005_sub(PLW *arg0);
+static M2C_UNK op_model_005_sub(PLW *arg0) {
     PLW *wk = arg0;
     s16 n;
 
@@ -731,7 +731,7 @@ static M2C_UNK op_model_005_sub(void *arg0) {
     }
 }
 
-static M2C_UNK op_model_005_sub(void *arg0);
+static M2C_UNK op_model_005_sub(PLW *arg0);
 void op_model_005(PLW *arg0);
 void op_model_005(PLW *arg0) {
     switch (arg0->routine_0) {
@@ -742,7 +742,7 @@ void op_model_005(PLW *arg0) {
         arg0->routine_1 = 0;
         /* fallthrough */
     case 1:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
                 arg0->routine_0 += 1;
                 arg0->timer = 6;
@@ -753,7 +753,7 @@ void op_model_005(PLW *arg0) {
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -768,8 +768,8 @@ void op_model_005(PLW *arg0) {
     }
 }
 
-static void op_model_006_sub(void *arg0);
-static void op_model_006_sub(void *arg0) {
+static void op_model_006_sub(PLW *arg0);
+static void op_model_006_sub(PLW *arg0) {
     if (*(s8 *)((u8 *)arg0 + 0x22) == Sys->unk_000[5]) {
         *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
     } else {
@@ -787,14 +787,14 @@ void op_model_006(PLW *arg0) {
         op_model_006_sub(arg0);
         /* fallthrough */
     case 1:
-        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
             arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = Sys->unk_000[5];
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -818,14 +818,14 @@ void op_model_007(PLW *arg0) {
         arg0->pos3d_y = Sys->unk_000[5] * -0x7A;
         /* fallthrough */
     case 1:
-        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
+        if ((op_dead_check(arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
             arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = Sys->unk_000[5];
         }
         break;
     case 2:
-        if (op_dead_check((s32)arg0) == 0) {
+        if (op_dead_check(arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
                 arg0->routine_0 = 1;
@@ -866,7 +866,7 @@ void op_model_008(PLW *wk) {
         wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
         wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
     case 1:
-        if (op_dead_check((s32)wk) == 0) {
+        if (op_dead_check(wk) == 0) {
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->routine_0++;
@@ -884,7 +884,7 @@ void op_model_008(PLW *wk) {
         }
         break;
     case 2:
-        if (op_dead_check((s32)wk) == 0) {
+        if (op_dead_check(wk) == 0) {
             wk->timer2 += 4;
             if (wk->timer2 > 0x168) {
                 wk->timer2 = 0;
