@@ -606,6 +606,14 @@ Results (`framedata_measure --redo --chars 5,8,10,13,22,30,36,38,41,44,47`, then
 wait; old and new rescored against the same `--harness` export): hit measured 1,938 -> 1,979, block 1,291 -> 1,329,
 none worse (try/scratch/d77/worse.py). The `--harness` export takes harness timing for 349 moves (was 315).
 
+### Blanka 3/31 and Kyosuke 3/10, 3/11 (D83, 2026-12-08)
+- **Blanka 3/31** = close 6MP / 4MP: `pl07_nml_p00` 0x1D7440 plays it for MP under distance 0x30 while +0x206 & 0xC.
+- **Kyosuke 3/10** is not a standing normal and not unused: `pl25_sit_k00` 0x240980 plays it for crouching HK while
+  +0x206 & 4 (3HK); its step 2 is `pl25_nml_k02` 0x240870 (jump cancel on hit). `pl25_nml_k00` 0x2407D0 plays 3/11
+  for every standing HK, with no distance test, so 3/11 is `stand HK`, not `far HK`.
+- Labels and inputs only (`fd_labels.NML_CHAR`): 2,834 moves before and after, no number changed. In all 48 characters
+  no other standing slot (0-11) is left unplayed by the `nml_p00` / `nml_k00` handlers.
+
 ### Dhalsim's normals complete (D74, 2026-12-06)
 D72 (crouch, jump) and D80 (standing) had already fixed the back-held inputs. This closes the rest:
 - **Slides** 2LK / 2MK / 2HK (3/33-35) are exported: the handler is `pl05_sk_tbl` 0x38C8E8, its runs in `fd_timing.MEASURED` (D66)
