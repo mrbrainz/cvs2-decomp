@@ -185,10 +185,12 @@ static int info_thread(SceSize args, void *argp)
             for (unsigned j = 0; j < sizeof k; j++) ((char *)&k)[j] = 0;
             k.size = sizeof k;
             if (sceKernelReferThreadDebugStatus(t->id, &k) < 0) continue;
-            if (kptr(k.thContext)) {
-                t->pc = k.thContext->EPC;
-                t->sp = k.thContext->gpr[28];
-                t->ra = k.thContext->gpr[30];
+            if (kptr(k.thContext)) {   /* 6.60 lays it out otherwise than the SDK: go by value */
+                const unsigned *w = (const unsigned *)k.thContext, lo = (unsigned)k.stack, hi = lo + (unsigned)k.stackSize;
+                for (int j = 0, n = 0; j < 96; j++) {
+                    if (n < 8 && !(w[j] & 3) && w[j] >= S->text_lo && w[j] < S->text_hi) t->code[n++] = w[j];
+                    if (!t->sp && !(w[j] & 7) && w[j] >= lo && w[j] < hi) t->sp = w[j];
+                }
             }
             if (kptr(k.scContext)) {
                 t->user_pc = k.scContext->epc;
