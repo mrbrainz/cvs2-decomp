@@ -51,6 +51,7 @@ Set in the game under Options, VIDEO (docs/native-port.md "VIDEO options"); kept
 |---|---|---|
 | `render_scale` | `auto` (= 1, default), `1`-`5`, `fit` | the picture is drawn at that multiple of 640x448; `fit` = smallest whole multiple of 448 lines covering the window's display (3x on 1080 lines, 5x on 2160), shrunk to fit |
 | `texture_filter` | `sprite=MODE,poly=MODE` | `sprite`: 2D draws (sprites, and triangle batches whose triangles each have one q: fighters, HUD, menus, flat layers); `poly`: the other triangles (3D stage geometry) |
+| `widescreen` | `off` (default), `on` | the 16:9 picture (Options, VIDEO, WIDESCREEN; docs/native-port.md "Widescreen"); `PORT_WIDESCREEN=1`/`0` wins at start |
 
 Modes: `native` (the game's own filter, default), `nearest`, `bilinear`, `scale2x` / `scale4x` (the texture upscaled
 with Scale2x once or twice, then sampled nearest; at 1x the same as `nearest`). Textures are cached per palette, so

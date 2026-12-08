@@ -152,9 +152,9 @@ uint32_t *port_framebuffer(void) {
     return p;
 }
 uint32_t *port_framebuffer_raw(void) {
-    if (!fb || fb_w != flWidth || fb_h != flHeight) {
+    if (!fb || fb_w != flWidth + 2 * port_wide || fb_h != flHeight) {
         free(fb);
-        fb_w = flWidth; fb_h = flHeight;
+        fb_w = flWidth + 2 * port_wide; fb_h = flHeight;
         fb = calloc((size_t)fb_w * (size_t)fb_h, 4);
     }
     return fb;

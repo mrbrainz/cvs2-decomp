@@ -676,11 +676,12 @@ static int xtri_span(const PortHalVertex *v, float cy, float area, float *lo, fl
     }
     return *lo <= *hi;
 }
+static int lvx0, lvx1;   /* P145: the batch's scissor columns: nothing is drawn, so nothing stamped, outside */
 /* the highest level among pixels [x0, x1) x [y0, y1) (set: write level there instead) */
 static uint32_t lv_rect(float fx0, float fy0, float fx1, float fy1, int set, uint32_t level) {
     if (!(fx0 == fx0 && fy0 == fy0 && fx1 == fx1 && fy1 == fy1)) { fx0 = fy0 = 0.0f; fx1 = (float)lvb_w; fy1 = (float)lvb_h; }   /* NaN: all */
-    int x0 = (int)fmaxf(0.0f, fx0), y0 = (int)fmaxf(0.0f, fy0);
-    int x1 = (int)fminf((float)lvb_w, fx1), y1 = (int)fminf((float)lvb_h, fy1);
+    int x0 = (int)fmaxf((float)lvx0, fx0), y0 = (int)fmaxf(0.0f, fy0);
+    int x1 = (int)fminf((float)lvx1, fx1), y1 = (int)fminf((float)lvb_h, fy1);
     uint32_t m = 0;
     for (int y = y0; y < y1; y++) {
         uint32_t *row = lvb + (size_t)y * lvb_w;
@@ -701,7 +702,7 @@ static int tri_spans(const PortHalVertex *v) {
         spy = realloc(spy, capsp * sizeof *spy); spx0 = realloc(spx0, capsp * sizeof *spx0); spx1 = realloc(spx1, capsp * sizeof *spx1);
     }
     if (!isfinite(area) || !isfinite(minx) || !isfinite(maxx) || !isfinite(miny) || !isfinite(maxy)) {   /* all */
-        for (int y = 0; y < lvb_h; y++) { spy[y] = y; spx0[y] = 0; spx1[y] = lvb_w; }
+        for (int y = 0; y < lvb_h; y++) { spy[y] = y; spx0[y] = lvx0; spx1[y] = lvx1; }
         return lvb_h;
     }
     if (area == 0) return 0;
@@ -722,6 +723,8 @@ static int tri_spans(const PortHalVertex *v) {
             if (!(exact || cx - lo < 2 * XMARGIN || hi - cx < 2 * XMARGIN) || xtri_in(v, area, cx, cy)) break;
             x1--;
         }
+        if (x0 < lvx0) x0 = lvx0;
+        if (x1 > lvx1) x1 = lvx1;
         if (x0 < x1) { spy[n] = py; spx0[n] = x0; spx1[n] = x1; n++; }
     }
     return n;
@@ -753,8 +756,8 @@ static uint32_t lv_prim(int xb, const PortHalVertex *tri3, float x0, float y0, f
             for (uint32_t i = caplrect; i < n; i++) { lrect[i].x0 = lrect[i].y0 = INT_MAX; lrect[i].x1 = lrect[i].y1 = INT_MIN; }
             caplrect = n;
         }
-        const int ix0 = (int)fmaxf(0.0f, x0), iy0 = (int)fmaxf(0.0f, y0);
-        const int ix1 = (int)fminf((float)lvb_w, x1), iy1 = (int)fminf((float)lvb_h, y1);
+        const int ix0 = (int)fmaxf((float)lvx0, x0), iy0 = (int)fmaxf(0.0f, y0);
+        const int ix1 = (int)fminf((float)lvx1, x1), iy1 = (int)fminf((float)lvb_h, y1);
         if (ix0 < ix1 && iy0 < iy1) {
             if (ix0 < lrect[level].x0) lrect[level].x0 = ix0;
             if (iy0 < lrect[level].y0) lrect[level].y0 = iy0;
@@ -824,6 +827,10 @@ static void s_draw(const PortHalBatch *batch) {
     const int nat_exact = nat && !fast_math && scale == 1.0f && scale_y == 1.0f;
     const int snap = tri ? 3 : nex ? 5 : stq ? 2 : nat_exact ? 4 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
     if (xb && !xany) lv_start();
+    if (xany) {
+        lvx0 = (int)fmaxf(0.0f, floorf(b->state.sx0 * scale));
+        lvx1 = (int)fminf((float)lvb_w, ceilf((b->state.sx1 + 1) * scale));
+    }
     const int lv = xany;   /* P197: levels from the frame's first shader-blended draw on */
     const uint32_t np_max = b->count / (b->prim == PORT_HAL_SPRITES ? 2 : 3);
     if (lv && np_max > caplvp) { caplvp = np_max * 2; lvp = realloc(lvp, caplvp * sizeof *lvp); }
@@ -1049,7 +1056,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         if (SDL_WaitAndAcquireGPUSwapchainTexture(cmd, win, &sw, &sw_w, &sw_h) && sw) {
             SDL_GPUBlitInfo bi = {0};
             int r[4];
-            port_gfx_fit_rect((int)sw_w, (int)sw_h, vw, vh, vo_aspect43, vo_integer, r);   /* P205: in 448-line units */
+            port_gfx_fit_rect((int)sw_w, (int)sw_h, vw, vh, vo_aspect43 && vw > 640 ? 2 : vo_aspect43, vo_integer, r);   /* P205: in 448-line units */
             bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
             bi.destination.texture = sw; bi.destination.x = (Uint32)r[0]; bi.destination.y = (Uint32)r[1];
             bi.destination.w = (Uint32)r[2]; bi.destination.h = (Uint32)r[3];
@@ -1207,15 +1214,31 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     if (!dev || cmd || n < 1 || n > 5) return 0;
     if (tfilter[0] != filter_2d || tfilter[1] != filter_3d) for (int i = 1; i < MAX_TEX; i++) drop_pk(i);   /* P198: made for the old filter */
     tfilter[0] = filter_2d; tfilter[1] = filter_3d;
-    if (tw_ == vw * n && th_ == vh * n) return 1;
+    return port_hal_sdl3_set_width(vw, n);
+}
+/* P145: the same for the virtual width; a frame of another width starts black. The window follows when it had the old
+ * frame's shape. */
+int port_hal_sdl3_set_width(int w, int n) {
+    const int old = vw;
+    if (!dev || cmd || n < 1 || n > 5) return 0;
+    if (w == vw && tw_ == vw * n && th_ == vh * n) return 1;
     SDL_GPUTextureCreateInfo tci = {0};
     SDL_GPUTexture *nrt, *nrtc, *nd;
     tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
     tci.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci.layer_count_or_depth = 1; tci.num_levels = 1;
-    tci.width = (Uint32)vw; tci.height = (Uint32)vh;
+    tci.width = (Uint32)w; tci.height = (Uint32)vh;
+    if (w != old) {
+        SDL_GPUTransferBufferCreateInfo dn = { SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (Uint32)(w * vh * 4), 0 };
+        SDL_GPUTransferBuffer *nb = SDL_CreateGPUTransferBuffer(dev, &dn);
+        SDL_GPUTexture *nt = nb ? SDL_CreateGPUTexture(dev, &tci) : NULL;
+        if (!nt) { if (nb) SDL_ReleaseGPUTransferBuffer(dev, nb); return 0; }
+        SDL_ReleaseGPUTransferBuffer(dev, rdback);
+        if (rbt) SDL_ReleaseGPUTexture(dev, rbt);
+        rdback = nb; rbt = nt;
+    }
     if (!rbt && !(rbt = SDL_CreateGPUTexture(dev, &tci))) return 0;
-    tci.width = (Uint32)(vw * n); tci.height = (Uint32)(vh * n);
+    tci.width = (Uint32)(w * n); tci.height = (Uint32)(vh * n);
     nrt = SDL_CreateGPUTexture(dev, &tci);
     tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     nrtc = SDL_CreateGPUTexture(dev, &tci);
@@ -1223,13 +1246,18 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     nd = SDL_CreateGPUTexture(dev, &tci);
     if (!nrt || !nrtc || !nd) {   /* keep the old target */
         fprintf(stderr, "[video] render scale %dx: %s\n", n, SDL_GetError());
+        if (w != old) { SDL_ReleaseGPUTexture(dev, rbt); rbt = NULL; }
         if (nrt) SDL_ReleaseGPUTexture(dev, nrt);
         if (nrtc) SDL_ReleaseGPUTexture(dev, nrtc);
         if (nd) SDL_ReleaseGPUTexture(dev, nd);
         return 0;
     }
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
-    if (s_depth_valid) {
+    if (w != old) {
+        SDL_GPUColorTargetInfo ct = {0};
+        ct.texture = nrt; ct.clear_color.a = 1.0f; ct.load_op = SDL_GPU_LOADOP_CLEAR; ct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_EndGPURenderPass(SDL_BeginGPURenderPass(c, &ct, 1, NULL));
+    } else if (s_depth_valid) {
         SDL_GPUBlitInfo bi = {0};
         bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
         bi.destination.texture = nrt; bi.destination.w = (Uint32)(vw * n); bi.destination.h = (Uint32)(vh * n);
@@ -1240,7 +1268,13 @@ int port_hal_sdl3_set_video(int n, int filter_2d, int filter_3d) {
     SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, rtc); SDL_ReleaseGPUTexture(dev, depth);
     rt = nrt; rtc = nrtc; depth = nd;
     s_depth_valid = false;
+    vw = w;
     tw_ = vw * n; th_ = vh * n;
+    if (w != old && win && !vo_fs) {
+        int ww, wh;
+        if (SDL_GetWindowSize(win, &ww, &wh) && abs(ww * 3 * 640 - wh * 4 * old) < 8 * 640)
+            SDL_SetWindowSize(win, (wh * 4 * w + 960) / (3 * 640), wh);
+    }
     scale = scale_y = (float)n;
     rb_virtual = n > 1;
     { const char *e = getenv("CVS2_GS_EXACT"); fast_math = n > 1 && !(e && *e == '1'); }
