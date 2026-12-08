@@ -15,30 +15,12 @@ const match = (matched, asm) => JSON.stringify({ inventory: {
 
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'readme-progress-'));
-  fs.mkdirSync(path.join(dir, 'docs/archive'), { recursive: true });
-  const active = (key, phases, acts) => `(window.BACKLOGS ||= {})[${JSON.stringify(key)}] = ${JSON.stringify({ data: { phases, activities: acts } })};\n`;
-  const archive = (key, acts) => `(window.BACKLOG_ARCHIVES ||= {})[${JSON.stringify(key)}] = ${JSON.stringify(acts)};\n`;
-  fs.writeFileSync(path.join(dir, 'docs/port-backlog.js'), active('port',
-    [{ id: 'Q1', name: 'Reach a fight' }, { id: 'Q2', name: 'Picture' }, { id: 'Q3', name: 'PSP' }],
-    [{ id: 'P2', phase: 'Q2', status: 'Backlog' }, { id: 'P3', phase: 'Q3', status: 'Ready' }]));
-  fs.writeFileSync(path.join(dir, 'docs/archive/port-backlog-done.js'), archive('port',
-    [{ id: 'P1', phase: 'Q1', status: 'Done' }, { id: 'P4', phase: 'Q2', status: 'Done' }, { id: 'P5', phase: 'Q1', status: "Won't fix" }]));
-  fs.writeFileSync(path.join(dir, 'docs/research-backlog.js'), active('research', [{ id: 'T1', name: 'Targets' }], []));
   fs.writeFileSync(path.join(dir, 'README.md'), '# title\nsummary line\n\n## Setup\nsteps\n');
   fs.writeFileSync(path.join(dir, 'm.json'), match(10934, 330));
   return dir;
 }
 const run = (dir, ...args) => execFileSync('node', [tool, ...args], { cwd: dir, encoding: 'utf8',
   env: { ...process.env, README_PROGRESS_ROOT: dir }, stdio: ['ignore', 'pipe', 'pipe'] });
-
-test('milestones count Done archive tickets against open ones, ignoring Won\'t fix', async () => {
-  const dir = fixture();
-  const { milestones } = await import(tool);
-  const [port, research] = milestones(dir);
-  assert.deepEqual(JSON.parse(JSON.stringify(port.phases.map(p => [p.id, p.done, p.total, p.status]))),
-    [['Q1', 1, 1, 'done'], ['Q2', 1, 2, 'progress'], ['Q3', 0, 1, 'planned']]);
-  assert.deepEqual([...research.phases.map(p => p.status)], ['planned']);
-});
 
 test('generate inserts one block after the summary, is idempotent, and --check passes', () => {
   const dir = fixture();
@@ -48,7 +30,7 @@ test('generate inserts one block after the summary, is idempotent, and --check p
   assert.match(once, /\| \*\*Game code\*\* \| 10,934 \| 11,264 \| 330 \| \*\*97\.07%\*\* \|/);
   assert.match(once, /game%20code%20matched-97\.07%25-brightgreen/);
   assert.match(once, /game%20code%20matched-97\.07%25-brightgreen\) !\[library code matched\]\(https:\/\/img\.shields\.io\/badge\/library%20code%20matched-17\.17%25-blue\)/);
-  assert.match(once, /\| Picture \| 🚧 In progress \| 1 of 2 \| `█████░░░░░` \|/);
+  assert.doesNotMatch(once, /milestone/i);
   assert.match(once, /## Setup\nsteps\n$/);
   run(dir, '--match-json', 'm.json');
   assert.equal(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'), once);
@@ -78,11 +60,14 @@ test('--check fails when the match numbers change; missing build keeps stored nu
   assert.match(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'), /10,934/);
 });
 
-test('hook stages the block on a path-limited commit of a backlog file, in both indexes', () => {
+test('hook stages the block on a path-limited commit of a src file, in both indexes', () => {
   const dir = fixture();
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
   run(dir, '--match-json', 'm.json');
+  const readme = path.join(dir, 'README.md'); // stale block for the hook to repair
+  fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replace('| 10,934 |', '| 1 |'));
+  fs.mkdirSync(path.join(dir, 'src')); fs.writeFileSync(path.join(dir, 'src/a.c'), 'int a;\n');
   git('add', '.'); git('commit', '-q', '-m', 'base');
   fs.mkdirSync(path.join(dir, '.githooks'));
   // Hook without a build: --match-json absent, so stats.json supplies the numbers.
@@ -90,13 +75,9 @@ test('hook stages the block on a path-limited commit of a backlog file, in both 
   fs.writeFileSync(path.join(dir, '.githooks/post-commit'), `#!/bin/sh\nREADME_PROGRESS_ROOT="${dir}" node "${tool}" --post-commit\n`, { mode: 0o755 });
   git('config', 'core.hooksPath', '.githooks');
   git('add', '.githooks'); git('commit', '-q', '-m', 'hook');
-  const done = "(window.BACKLOG_ARCHIVES ||= {})[\"port\"] = " + JSON.stringify([
-    { id: 'P1', phase: 'Q1', status: 'Done' }, { id: 'P4', phase: 'Q2', status: 'Done' }, { id: 'P2', phase: 'Q2', status: 'Done' }]) + ';\n';
-  fs.writeFileSync(path.join(dir, 'docs/archive/port-backlog-done.js'), done);
-  const port = fs.readFileSync(path.join(dir, 'docs/port-backlog.js'), 'utf8').replace(/\{"id":"P2","phase":"Q2","status":"Backlog"\},/, '');
-  fs.writeFileSync(path.join(dir, 'docs/port-backlog.js'), port);
-  git('commit', '-q', '-m', 'P2 done', '--', 'docs/port-backlog.js', 'docs/archive/port-backlog-done.js');
-  assert.match(git('show', 'HEAD:README.md'), /\| Picture \| ✅ Done \| 2 of 2 \|/);
+  fs.writeFileSync(path.join(dir, 'src/a.c'), 'int b;\n');
+  git('commit', '-q', '-m', 'src', '--', 'src/a.c');
+  assert.match(git('show', 'HEAD:README.md'), /\| 10,934 \|/);
   assert.equal(git('status', '--porcelain'), '', git('diff') + '\n--cached--\n' + git('diff', '--cached'));
 });
 
