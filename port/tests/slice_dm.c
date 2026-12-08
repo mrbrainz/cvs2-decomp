@@ -567,7 +567,7 @@ int main(int argc, char **argv) {
 
     /* 10. dm_data_set end to end: damage_set (no parry/JD: no input, so blocking_ok_ck/jd_ok_ck return 0) ->
        hit (no_guard_sub) or guard (grd_enable_ck, guard-crush meter +0x1A9) -> calc_main -> hs_timer_set on the
-       real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
+       real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (src/dm.c) -> hit_mark_set
        -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
         static const char *hit_holes = "Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set";
