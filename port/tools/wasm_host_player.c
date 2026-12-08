@@ -206,7 +206,7 @@ static void player_error(const char *fmt, ...) {
 /* P103. The dialog comes once (game.ini no_gpu_notice=shown), and never after the first frame: the freeze watchdog
    would take the wait for a freeze. */
 void nh_no_gpu_notice(void) {
-    static const char msg[] = "No graphics driver the game can use was found (on Windows and Linux it needs Vulkan). "
+    static const char msg[] = "No graphics driver the game can use was found (it needs Direct3D 11 or Vulkan on Windows, Vulkan on Linux). "
                               "The game draws on the processor instead and may run slowly. A newer graphics driver may fix this.";
     const char *v = ini_get("no_gpu_notice");
     fprintf(stderr, "[host] %s\n", msg);

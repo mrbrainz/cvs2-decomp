@@ -87,6 +87,7 @@ jobs:
           python3 port/tools/test_guest_image.py
           python3 port/tools/test_release_check.py
           python3 port/tools/hal_spirv.py --check   # P103: SPIR-V made from the current GLSL
+          python3 port/tools/hal_dxbc.py --check    # P103: and the Direct3D 11 bytecode
 
   # P103: the native game itself (docs/native-port.md "Linux and Windows"). No disc and no disc data: the module is
   # compiled from src/ and port/ (P216, P217), and the runs here stop before they would need the disc. The module goes
