@@ -4,7 +4,7 @@
  *  - a CPU exception: cvs2exc.prx (../exc, kernel mode) parked the thread and
  *    left the registers (settings.txt crash_prx=on only);
  *  - a freeze: no game frame for FREEZE_POLLS. The game is left running, a
- *    recovery is noted;
+ *    recovery is noted. Also when HOME, Exit finds the game stuck;
  *  - a session that just stopped (battery, hard hang): cvs2_run.txt, written at
  *    each change of scene, is still there at the next start.
  * Nothing here allocates: the heap may be what broke.
@@ -39,7 +39,7 @@ static char ring[RING];
 static unsigned ring_n;     /* bytes ever written */
 static char scene[128];
 static volatile unsigned scene_n, frames;
-static volatile int ended;
+static volatile int ended, home;
 static SceUID main_thid = -1, crash_thid = -1, report_thid = -1;
 static int reports, run_on;
 
@@ -274,9 +274,17 @@ static void last_session(void) {
     reports = 0;
 }
 
+static void freeze(void) {
+    state();
+    last_log();
+    threads();
+    p("==== end ====\n");
+    out_close();
+}
+
 static int report_thread(SceSize args, void *argp) {
     unsigned seen = 0, scene_seen = 0;
-    int still = 0, frozen = 0;
+    int still = 0, frozen = 0, stuck = 0;   /* stuck: frozen, kept after HOME */
     (void)args;
     (void)argp;
     last_session();
@@ -291,16 +299,23 @@ static int report_thread(SceSize args, void *argp) {
         }
         if (frames != seen || psp_plat_suspended() || psp_plat_exit_requested()) {
             if (frozen && frames != seen && report_open("the game went on after that freeze")) out_close();
+            if (frames != seen) stuck = 0;
             seen = frames;
             still = frozen = 0;
         } else if (seen && ++still == FREEZE_POLLS && report_open("FREEZE")) {
-            frozen = 1;
+            frozen = stuck = 1;
             p("no new frame for %u s\n", FREEZE_POLLS * (POLL_US / 1000) / 1000);
-            state();
-            last_log();
-            threads();
-            p("==== end ====\n");
-            out_close();
+            freeze();
+        }
+        if (home) {
+            unsigned f = frames;
+            sceKernelDelayThread(POLL_US);
+            if (f != frames || ended) break;   /* only slow to end */
+            if (report_open("FREEZE, ended by HOME, Exit")) {
+                if (stuck) { p("the freeze above\n"); out_close(); }
+                else freeze();
+            }
+            break;
         }
     }
     if (run_on) sceIoRemove(run_path);
@@ -367,6 +382,12 @@ void psp_crash_prx(int on) {
     else sceIoRemove(prx_path);   /* left by a session that had it on */
 }
 
+void psp_crash_home(void) {
+    SceUInt us = 4000000;
+    home = 1;
+    if (report_thid >= 0) sceKernelWaitThreadEnd(report_thid, &us);
+}
+
 void psp_crash_end(void) {
     SceUInt us = 1000000;
     ended = 1;
@@ -381,7 +402,7 @@ static int test_thread(SceSize args, void *argp) {
 }
 
 void psp_crash_test(int kind) {
-    psp_log(kind == 2 ? "[crash] FREEZETEST\n" : "[crash] CRASHTEST\n");
+    psp_log((kind & 1) == 0 ? "[crash] FREEZETEST\n" : "[crash] CRASHTEST\n");
     if (kind == 3) {
         SceUID t = sceKernelCreateThread("cvs2_test", test_thread, 0x18, 0x1000, PSP_THREAD_ATTR_USER, NULL);
         if (t >= 0) sceKernelStartThread(t, 0, NULL);
@@ -396,5 +417,6 @@ void psp_crash_test(int kind) {
         S.crashed = 1;
         sceKernelSleepThread();
     }
-    while (kind == 2) __asm__ volatile("nop");
+    if (kind == 4) psp_plat_test_exit();
+    while (kind == 2 || kind == 4) __asm__ volatile("nop");
 }

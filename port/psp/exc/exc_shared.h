@@ -11,7 +11,7 @@ enum { EXC_STATUS = 32, EXC_LO, EXC_HI, EXC_BADVADDR, EXC_CAUSE, EXC_EPC, EXC_FS
 typedef struct ExcThread {
     int id;                    /* in: asked for by the game */
     unsigned code[8];          /* words of its saved registers that point into the game's code: pc, ra.. */
-    unsigned sp;               /* the first that points into its stack */
+    unsigned sp;               /* 0: its registers are the kernel's, in a system call */
     unsigned user_pc, user_ra, user_sp;   /* its last system call */
 } ExcThread;
 

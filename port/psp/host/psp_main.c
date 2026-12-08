@@ -259,7 +259,7 @@ static void crash_tick(void) {
         psp_crash_scene(b);
     }
     if (crash_at && frame == crash_at) psp_crash_test(getenv("THREAD") ? 3 : 1);
-    if (freeze_at && frame == freeze_at) psp_crash_test(2);
+    if (freeze_at && frame == freeze_at) psp_crash_test(getenv("HOME_EXIT") ? 4 : 2);
 }
 
 void port_on_frame(void) {
