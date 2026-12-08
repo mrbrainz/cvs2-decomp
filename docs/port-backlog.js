@@ -387,20 +387,23 @@
     "id": "P150",
     "order": 26,
     "phase": "Q11",
-    "size": "L",
+    "size": "M",
     "status": "Backlog",
     "depends": [
      "P130"
     ],
     "row": "Match / Matching / automatch",
     "read": [
-     "docs/native-port.md section 2",
-     "docs/research-backlog.js D46"
+     "docs/native-port.md section 2 (Signature adapters) and \"Parity baselines\" (Adapters on the path)",
+     "port/tools/wasm_link.py",
+     "port/tools/adapter_scan.py",
+     "port/tools/parity.py (adapters)",
+     "docs/matching/readability.md"
     ],
-    "title": "ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes",
-    "description": "Replace the spike fixups (port/tools/wasm_fix.py, wasm_link.py adapters) with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, static functions named by asm jump tables, dispatchers calling table[i]() with no argument, wrappers matched void whose callers read the result (bup* in vms; other TUs not audited), and the call signature mismatches (about 194 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting. 2026-12-02: research T5 (D10, D46-D48, D53) also edits src/ for readability under the same byte-identical rule; D46's pilot findings on pointer retyping apply here. Every wasm_fix.py edit this ticket replaces with a source fix also removes a 'stale fix' clash for those sweeps.",
-    "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
-    "note": "2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md.",
+    "title": "Audit the signature adapters that fill in 0 for an argument or result",
+    "description": "Where a caller and a definition disagree, port/tools/wasm_link.py generates an adapter (port/build/game/wasm/adapters.txt) that passes 0 for a missing argument or returns 0 for a missing result, where the PS2 used whatever the register held. Of the 759 adapters in the 2026-12-08 build, 584 return 0 and 52 pass 0 (23 do both, so 613 to check; text count). Most are harmless: the caller drops the result or the callee ignores the argument. P158 reviewed the 92 adapters called on the title path; P211 (Kim's jump ran on address 0) shows what a missed one does. Check the rest: for each, does a caller use the result, or does the callee read the argument? Where one does, read the original instructions and fix the prototype, call or return in src/, keeping the build byte-identical. If no byte-identical source form exists, fix it in live_args.py or wasm_fix.py and say why. Fixes outside src/ also need the Port / Game slice row.",
+    "done_when": "Every adapter in adapters.txt that passes or returns 0 is listed as harmless (result unused or argument unread) or fixed, with the PS2 address for each fix; a check fails the build or a test when a new unreviewed one appears; ninja stays byte-identical and make -C port paritytest passes.",
+    "note": "2026-12-08 (user): rescoped from \"ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes\" (size L). Dropped: removing every wasm_fix.py edit and all adapters, and building without EMULATE_FUNCTION_POINTER_CASTS. The workarounds run all modes equal to the baselines, and the plugin rule hooks (port/shims/host_rules.c) now rely on the cast emulation. Prototype and pointer cleanup can come with readability edits to src/. Where docs/native-port.md names P150 as the source fix for those workarounds, they now stay. 2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
