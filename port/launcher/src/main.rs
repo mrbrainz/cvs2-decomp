@@ -15,6 +15,41 @@ use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
+static IMPORTING: AtomicBool = AtomicBool::new(false);
+
+/// `import-progress`: the import of `name` is `percent` done (None: not known yet).
+#[derive(Serialize, Clone)]
+struct Progress {
+    name: String,
+    percent: Option<u64>,
+}
+
+/// Stages one plugin at a time, telling the window how far it is.
+fn import(app: &AppHandle, src: &Path) -> Result<core::Staged, String> {
+    if IMPORTING.swap(true, Ordering::SeqCst) {
+        return Err("Another mod is still being imported.".into());
+    }
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            IMPORTING.store(false, Ordering::SeqCst);
+        }
+    }
+    let _done = Done;
+    let name: String = src.file_name().unwrap_or(src.as_os_str()).to_string_lossy().into();
+    let tell = |percent| {
+        let _ = app.emit("import-progress", Progress { name: name.clone(), percent });
+    };
+    tell(None);
+    let mut last = None;
+    core::stage_with(&dirs().1, src, &mut |done, total| {
+        let percent = done.saturating_mul(100).checked_div(total).map(|p| p.min(100));
+        if percent != last {
+            last = percent;
+            tell(percent);
+        }
+    })
+}
 
 #[derive(Serialize)]
 struct State {
@@ -84,15 +119,16 @@ async fn pick_plugin(app: AppHandle, folder: bool) -> Result<Option<core::Staged
     let picked = if folder { d.blocking_pick_folder() } else { d.add_filter("Plugin", &["cvs2plugin", "zip"]).blocking_pick_file() };
     let Some(p) = picked else { return Ok(None) };
     let p = p.into_path().map_err(|e| e.to_string())?;
-    core::stage(&dirs().1, &p).map(Some)
+    import(&app, &p).map(Some)
 }
 
-#[tauri::command]
-fn stage_plugin(path: String) -> Result<core::Staged, String> {
-    core::stage(&dirs().1, Path::new(&path))
+// (async): off the main thread, which draws the window; a texture pack is close to 1 GB.
+#[tauri::command(async)]
+fn stage_plugin(app: AppHandle, path: String) -> Result<core::Staged, String> {
+    import(&app, Path::new(&path))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn install_plugin(staging: String, enable: bool) -> Result<String, String> {
     let save = dirs().1;
     let id = core::commit_install(&save, Path::new(&staging))?;
@@ -102,7 +138,7 @@ fn install_plugin(staging: String, enable: bool) -> Result<String, String> {
     Ok(id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn discard_plugin(staging: String) {
     core::discard(&dirs().1, Path::new(&staging));
 }

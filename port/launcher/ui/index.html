@@ -42,6 +42,9 @@
   .switch input:disabled + i { opacity: .4; cursor: default; }
   #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; text-align: center; color: var(--dim); margin-top: 10px; font-size: 13px; }
   body.dragging #drop { border-color: var(--accent); color: var(--fg); }
+  #drop progress:not([hidden]) { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
+  body.busy.dragging #drop { border-color: var(--line); color: var(--dim); }
+  [inert] { opacity: .45; }
   .confirm { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: var(--accent); }
   footer { font-size: 12px; color: var(--dim); margin-top: 6px; }
   #banner:empty { display: none; }
@@ -67,10 +70,10 @@
   </section>
 
   <section>
-    <h2><span>Mods</span><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></h2>
+    <h2><span>Mods</span><div id="adds"><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></div></h2>
     <div id="staged"></div>
     <div id="plugins"></div>
-    <div id="drop">Drop a .cvs2plugin, .zip or plugin folder here to import it</div>
+    <div id="drop"><div id="droptext" role="status"></div><progress id="bar" max="100" hidden></progress></div>
   </section>
 
   <section>
@@ -85,7 +88,30 @@ const T = window.__TAURI__;
 const call = (cmd, args) => T.core.invoke(cmd, args);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
-let st = null, staged = null;
+let st = null, staged = null, busy = false;
+const DROP = "Drop a .cvs2plugin, .zip or plugin folder here to import it";
+$("droptext").textContent = DROP;
+
+// One change to the mods at a time: until `work` settles, the mod controls, Play and drops are off.
+function setBusy(on) {
+  busy = on;
+  document.body.classList.toggle("busy", on);
+  for (const id of ["adds", "staged", "plugins"]) $(id).inert = on;
+  setPlay();
+  if (!on) { $("droptext").textContent = DROP; $("bar").hidden = true; }
+}
+async function exclusive(work) {
+  if (busy) return;
+  setBusy(true);
+  try { await work(); } catch (e) { fail(e); } finally { setBusy(false); }
+}
+function showProgress({name, percent}) {
+  if (!busy) return;
+  $("droptext").textContent = `Importing ${name}…` + (percent == null ? "" : ` ${percent}%`);
+  $("bar").hidden = false;
+  if (percent == null) $("bar").removeAttribute("value"); else $("bar").value = percent;
+}
+function setPlay() { $("play").disabled = busy || !st || !!st.disc_error || !st.game || st.running; }
 
 function banner(text, report) {
   $("banner").innerHTML = text ? esc(text) + (report ? ' <button class="s" id="rep">Show report</button>' : "") : "";
@@ -99,7 +125,7 @@ async function refresh() {
   $("discmsg").innerHTML = st.disc_error ? `<span class="${st.disc ? "bad" : "warn"}">${esc(st.disc_error)}</span>`
                                          : '<span class="ok">✓ Capcom vs. SNK 2 (SLUS-20246)</span>';
   $("save").textContent = st.save_dir;
-  $("play").disabled = !!st.disc_error || !st.game || st.running;
+  setPlay();
   $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
   if (!st.game) banner("The game is missing from this app: rebuild it with make -C port app.");
   const list = $("plugins");
@@ -118,10 +144,10 @@ async function refresh() {
       <button class="s" data-rm="${i}">Remove</button>
     </div>`).join("");
   list.querySelectorAll("input[data-i]").forEach(el => el.onchange = () =>
-    call("set_enabled", {id: st.plugins[el.dataset.i].folder, on: el.checked}).then(refresh, e => { fail(e); refresh(); }));
+    exclusive(() => call("set_enabled", {id: st.plugins[el.dataset.i].folder, on: el.checked}).then(refresh, e => { fail(e); return refresh(); })));
   list.querySelectorAll("button[data-rm]").forEach(el => el.onclick = () => {
     const p = st.plugins[el.dataset.rm];
-    call("remove_plugin", {id: p.folder, name: p.name}).then(refresh, fail);
+    exclusive(() => call("remove_plugin", {id: p.folder, name: p.name}).then(refresh));
   });
 }
 
@@ -134,21 +160,22 @@ function showStaged(s) {
       <div class="dim">${s.replaces != null ? `Replaces the installed version ${esc(s.replaces)}.` : "New mod."}</div>
       <div class="row" style="margin-top:8px"><button class="s" id="inst">Install and turn on</button>
       <button class="s" id="inst0">Install</button><button class="s" id="cancel">Cancel</button></div></section>`;
-  const go = enable => call("install_plugin", {staging: s.staging, enable}).then(() => { staged = null; showStaged(null); banner(""); refresh(); }, fail);
+  const go = enable => exclusive(() => call("install_plugin", {staging: s.staging, enable}).then(() => { staged = null; showStaged(null); banner(""); return refresh(); }));
   $("inst").onclick = () => go(true);
   $("inst0").onclick = () => go(false);
   $("cancel").onclick = () => showStaged(null);
 }
-const stageResult = p => p.then(s => { if (s) { banner(""); showStaged(s); } }, fail);
+const importMod = (cmd, args) => exclusive(() => call(cmd, args).then(s => { if (s) { banner(""); showStaged(s); } }));
 
 $("pickiso").onclick = () => call("pick_disc", {folder: false}).then(() => { banner(""); refresh(); }, fail);
 $("pickdir").onclick = () => call("pick_disc", {folder: true}).then(() => { banner(""); refresh(); }, fail);
-$("addzip").onclick = () => stageResult(call("pick_plugin", {folder: false}));
-$("adddir").onclick = () => stageResult(call("pick_plugin", {folder: true}));
+$("addzip").onclick = () => importMod("pick_plugin", {folder: false});
+$("adddir").onclick = () => importMod("pick_plugin", {folder: true});
 $("savedir").onclick = () => call("reveal", {which: "save"}).catch(fail);
 $("play").onclick = () => { banner(""); call("play").then(refresh, fail); };
 
-T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) stageResult(call("stage_plugin", {path: e.payload[0]})); });
+T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) importMod("stage_plugin", {path: e.payload[0]}); });
+T.event.listen("import-progress", e => showProgress(e.payload));
 T.event.listen("tauri://drag-enter", () => document.body.classList.add("dragging"));
 T.event.listen("tauri://drag-leave", () => document.body.classList.remove("dragging"));
 T.event.listen("game-exit", e => { banner(e.payload.message, e.payload.report); refresh(); });

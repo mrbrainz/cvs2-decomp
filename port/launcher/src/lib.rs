@@ -494,14 +494,24 @@ pub struct Staged {
 /// Copies a plugin (a folder holding plugin.json, a .cvs2plugin/.zip file with plugin.json at its top or inside one
 /// top folder) into `plugins/.staging-<n>/` and checks its manifest. Nothing is installed until commit_install.
 pub fn stage(save: &Path, src: &Path) -> Result<Staged, String> {
+    stage_with(save, src, &mut |_, _| {})
+}
+
+/// `stage`, calling `progress(bytes written, bytes in all)` as the files are written.
+pub fn stage_with(save: &Path, src: &Path, progress: &mut dyn FnMut(u64, u64)) -> Result<Staged, String> {
     let root = plugins_dir(save);
     fs::create_dir_all(&root).map_err(|e| format!("cannot make {}: {e}", root.display()))?;
     let staging = (0..1000).map(|n| root.join(format!(".staging-{n}"))).find(|p| !p.exists()).ok_or("too many staging folders")?;
     let r = (|| {
         if src.is_dir() {
-            copy_tree(src, &staging)?;
+            let total = tree_size(src);
+            let mut done = 0;
+            copy_tree(src, &staging, &mut |n| {
+                done += n;
+                progress(done, total);
+            })?;
         } else {
-            unzip(src, &staging)?;
+            unzip(src, &staging, progress)?;
         }
         let top = plugin_top(&staging)?;
         let m = read_manifest(&top)?;
@@ -577,24 +587,59 @@ fn plugin_top(staging: &Path) -> Result<PathBuf, String> {
     }
 }
 
-fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
+/// Bytes copy_tree would copy (links skipped, unreadable entries count 0).
+fn tree_size(dir: &Path) -> u64 {
+    fs::read_dir(dir).map_or(0, |d| {
+        d.flatten()
+            .map(|e| match e.metadata() {
+                Ok(m) if m.is_dir() => tree_size(&e.path()),
+                Ok(m) if m.is_file() => m.len(),
+                _ => 0,
+            })
+            .sum()
+    })
+}
+
+fn copy_tree(from: &Path, to: &Path, wrote: &mut dyn FnMut(u64)) -> Result<(), String> {
     fs::create_dir_all(to).map_err(|e| e.to_string())?;
     for e in fs::read_dir(from).map_err(|e| format!("cannot read {}: {e}", from.display()))?.flatten() {
         let t = e.file_type().map_err(|e| e.to_string())?;
         let dest = to.join(e.file_name());
         if t.is_dir() {
-            copy_tree(&e.path(), &dest)?;
+            copy_tree(&e.path(), &dest, wrote)?;
         } else if t.is_file() {
-            fs::copy(e.path(), &dest).map_err(|err| format!("cannot copy {}: {err}", e.path().display()))?;
+            wrote(fs::copy(e.path(), &dest).map_err(|err| format!("cannot copy {}: {err}", e.path().display()))?);
         } // links are skipped: a plugin is plain files
     }
     Ok(())
 }
 
-fn unzip(zip_path: &Path, to: &Path) -> Result<(), String> {
+/// Counts what passes through to a file being unpacked, so one big file still shows progress.
+struct Counted<'a> {
+    out: fs::File,
+    done: &'a mut u64,
+    total: u64,
+    progress: &'a mut dyn FnMut(u64, u64),
+}
+
+impl Write for Counted<'_> {
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+        let n = self.out.write(b)?;
+        *self.done += n as u64;
+        (self.progress)(*self.done, self.total);
+        Ok(n)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.out.flush()
+    }
+}
+
+fn unzip(zip_path: &Path, to: &Path, progress: &mut dyn FnMut(u64, u64)) -> Result<(), String> {
     let f = fs::File::open(zip_path).map_err(|e| format!("cannot open {}: {e}", zip_path.display()))?;
     let mut z = zip::ZipArchive::new(f).map_err(|_| format!("{} is not a plugin folder or zip", zip_path.display()))?;
     fs::create_dir_all(to).map_err(|e| e.to_string())?;
+    let total = z.decompressed_size().and_then(|n| u64::try_from(n).ok()).unwrap_or(0); // 0: unknown
+    let mut done = 0;
     for i in 0..z.len() {
         let mut e = z.by_index(i).map_err(|e| e.to_string())?;
         let Some(rel) = e.enclosed_name() else { return Err(format!("unsafe path in zip: {}", e.name().unwrap_or_default())) };
@@ -606,7 +651,8 @@ fn unzip(zip_path: &Path, to: &Path) -> Result<(), String> {
             fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
         } else if e.is_file() {
             fs::create_dir_all(dest.parent().unwrap()).map_err(|e| e.to_string())?;
-            let mut out = fs::File::create(&dest).map_err(|e| e.to_string())?;
+            let out = fs::File::create(&dest).map_err(|e| e.to_string())?;
+            let mut out = Counted { out, done: &mut done, total, progress: &mut *progress };
             std::io::copy(&mut e, &mut out).map_err(|err| format!("cannot unpack {}: {err}", rel.display()))?;
         }
     }
