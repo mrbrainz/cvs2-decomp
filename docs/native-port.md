@@ -176,7 +176,7 @@ runs `check`, which compares it with the matching build where there is one and s
 in config/symbol_addrs.txt, for example). `hole_report.py` gets TU addresses from config/cvs2.yaml, and `live_args.py`
 reads include/plw.h: it used to read the copy in `port/build/hostinc`, and without that folder `dm` and `pl15` were
 rewritten differently. The relinked ELF is temporary; no build output holds it. The module still depends on the host:
-`hole_stubs.py` asks the host's libc which names exist.
+`hole_stubs.py` asks the host's libc and libm which names exist.
 
 Costs: the module grew from 0.27 MB
 to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). With every game TU
@@ -823,7 +823,8 @@ signature is silent undefined behaviour instead of an adapter or a trap, and it 
   itself. Ours (`wasm_host_wasm2c.c`) takes only the main thread's accesses to guest memory.
 - **GPU**: Vulkan on both, with SPIR-V made from the GLSL in `port_hal_shaders.h` (`port/tools/hal_spirv.py`; tracked,
   so a build needs no shader compiler; CI checks it is current). There is no DXIL, so D3D12 is not used. Without
-  Vulkan the game falls back to the CPU raster.
+  Vulkan the game falls back to the CPU raster, shown in the same window by SDL's 2D renderer (`port_hal_sdl3_cpu_window`),
+  and says so in a dialog the first time (game.ini `no_gpu_notice=shown`). `SDL_GPU_DRIVER=none` tries this path anywhere.
 
 | P68 script, 2,600 flips, against macOS arm64 | State hashes | Sound PCM | Title frame, 3 fight frames |
 |---|---|---|---|

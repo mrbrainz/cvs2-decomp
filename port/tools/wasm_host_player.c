@@ -203,6 +203,22 @@ static void player_error(const char *fmt, ...) {
     exit(2);
 }
 
+/* P103. The dialog comes once (game.ini no_gpu_notice=shown), and never after the first frame: the freeze watchdog
+   would take the wait for a freeze. */
+void nh_no_gpu_notice(void) {
+    static const char msg[] = "No graphics driver the game can use was found (on Windows and Linux it needs Vulkan). "
+                              "The game draws on the processor instead and may run slowly. A newer graphics driver may fix this.";
+    const char *v = ini_get("no_gpu_notice");
+    fprintf(stderr, "[host] %s\n", msg);
+    if (!dialogs() || frames_seen || (v && !strcmp(v, "shown"))) return;
+    nh_error_dialog(msg);
+    ini_set("no_gpu_notice", "shown");
+    ini_write();
+}
+void nh_no_window(void) {
+    if (player) player_error("The game could not open a window.");
+}
+
 static void usage(void) {
     puts("Usage: boot_slice [--play] [--disc IMAGE.iso|DIR] [--save DIR] [options] [P70 capture]\n"
          "  --play        run as the game (on by default when no PORT_* variable is set)\n"
@@ -615,7 +631,9 @@ void nh_present(uint32_t rgba, uint32_t w, uint32_t h) {
     static int on = -1;
     uint64_t bytes = (uint64_t)w * h * 4;
     if (on < 0) on = player && nh_reports_on();
-    if (!on || !bytes || w > 4096 || h > 4096 || rgba + bytes > nh_mem_size()) return;
+    if (!bytes || w > 4096 || h > 4096 || rgba + bytes > nh_mem_size()) return;
+    nh_cpu_present(nh_mem() + rgba, (int)w, (int)h);
+    if (!on) return;
     if ((int)w != cpu_w || (int)h != cpu_h) {
         free(cpu_frame);
         cpu_frame = malloc(bytes);

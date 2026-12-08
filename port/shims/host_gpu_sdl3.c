@@ -38,6 +38,8 @@ typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, xblend
 
 static SDL_GPUDevice *dev;
 static SDL_Window *win;
+static SDL_Renderer *cpu_ren;   /* P103: presents CPU frames when there is no device (port_hal_sdl3_cpu_window) */
+static SDL_Texture *cpu_tex;
 static SDL_GPUTexture *rt, *rtc, *depth, *dummy;
 static unsigned long xruns;   /* P171: target copies (render-pass breaks; P197: one per level), PORT_HAL_XBLEND_STATS */
 static SDL_GPUSampler *samp[2][2][2];   /* [linear][clamp_u][clamp_v] */
@@ -135,7 +137,7 @@ static bool open_window(const char *title) {
     if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
     SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
     win = SDL_CreateWindow(title, ww, wh, flags);
-    if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
+    if (!win || (dev ? !SDL_ClaimWindowForGPUDevice(dev, win) : !(cpu_ren = SDL_CreateRenderer(win, NULL)))) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
     vo_win_w = ww; vo_win_h = wh;
     /* As F11 does, from the windowed size: created with SDL_WINDOW_FULLSCREEN, macOS showed a screen-wide window for the
        first 20 frames (SDL 3.4.20), which was saved as the windowed size and came back on leaving fullscreen. */
@@ -150,7 +152,8 @@ static bool open_window(const char *title) {
         else { fprintf(stderr, "[video] fullscreen: %s\n", SDL_GetError()); vo_fs = 0; }
         SDL_SetWindowOpacity(win, 1.0f);
     }
-    if (!vsync) {
+    if (cpu_ren) { if (!SDL_SetRenderVSync(cpu_ren, vsync)) vsync = 0; }
+    else if (!vsync) {
         SDL_GPUPresentMode m = SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
                              : SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_MAILBOX) ? SDL_GPU_PRESENTMODE_MAILBOX
                              : SDL_GPU_PRESENTMODE_VSYNC;
@@ -190,6 +193,38 @@ int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen) {
     if (!win || vo_win_w <= 0) return 0;
     *w = vo_win_w; *h = vo_win_h; *fullscreen = vo_fs;
     return 1;
+}
+
+/* P103: no GPU device: the same window with SDL's 2D renderer (Direct3D 11, OpenGL or software). */
+int port_hal_sdl3_cpu_window(const char *title) {
+    if (dev || win) return 0;
+    if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return 0; }
+    if (!open_window(title)) {
+        if (win) SDL_DestroyWindow(win);
+        win = NULL;
+        return 0;
+    }
+    fprintf(stderr, "[video] CPU frames shown by SDL renderer %s\n", SDL_GetRendererName(cpu_ren));
+    return 1;
+}
+void port_hal_sdl3_cpu_present(const uint32_t *rgba, int w, int h) {
+    int ow = 0, oh = 0, r[4];
+    if (!cpu_ren) return;
+    track_window();
+    if (!cpu_tex || cpu_tex->w != w || cpu_tex->h != h) {
+        if (cpu_tex) SDL_DestroyTexture(cpu_tex);
+        cpu_tex = SDL_CreateTexture(cpu_ren, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (!cpu_tex) { fprintf(stderr, "[hal-sdl3] frame texture: %s\n", SDL_GetError()); return; }
+        SDL_SetTextureBlendMode(cpu_tex, SDL_BLENDMODE_NONE);   /* GS alpha */
+    }
+    SDL_UpdateTexture(cpu_tex, NULL, rgba, w * 4);
+    SDL_GetCurrentRenderOutputSize(cpu_ren, &ow, &oh);
+    port_gfx_fit_rect(ow, oh, w, h, vo_aspect43, vo_integer, r);
+    SDL_SetTextureScaleMode(cpu_tex, vo_linear || r[2] < w ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+    SDL_SetRenderDrawColor(cpu_ren, 0, 0, 0, 255);
+    SDL_RenderClear(cpu_ren);   /* black bars */
+    SDL_RenderTexture(cpu_ren, cpu_tex, NULL, &(SDL_FRect){ (float)r[0], (float)r[1], (float)r[2], (float)r[3] });
+    SDL_RenderPresent(cpu_ren);
 }
 
 static bool s_create(const PortHalTargetDesc *d) {

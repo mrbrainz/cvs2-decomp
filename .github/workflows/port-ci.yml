@@ -129,6 +129,8 @@ jobs:
         run: WASM_TEST_MODULE="$PWD/ci/test" python3 port/tools/test_wasm_native.py
       - name: wasm32 module
         run: make -s -C port bootslice-wasm WASM_BOOT="$PWD/ci/wasm" 2>&1 | grep -v 'prototype-less function'
+      - name: No stub in place of a maths function
+        run: test -s ci/wasm/holes.c && ! grep -wE 'sqrt|sin|cos|atan2' ci/wasm/holes.c
       - name: Game with GCC and Clang
         run: |
           for cc in gcc clang; do
