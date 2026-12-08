@@ -331,29 +331,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P138",
-    "order": 36,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P137",
-     "P133"
-    ],
-    "row": "Match / Live dashboard",
-    "read": [
-     "docs/hd-art-gallery.md",
-     "docs/hd-gallery.html",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "docs/assets.md Sprite sets"
-    ],
-    "title": "HD gallery: outlier and audit queues",
-    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. The gallery still never writes coord.db.",
-    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, and the dashboard Rust tests cover the new queues.",
-    "note": "2026-12-04: frame-level review of sprite sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
-    "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
-   },
-   {
     "id": "P135",
     "order": 37,
     "phase": "Q10",
@@ -378,31 +355,6 @@
     "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
     "note": "2026-12-07 (backlog triage): sprite chars removed (out of HD scope, user 2026-12-04).",
     "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
-   },
-   {
-    "id": "P125",
-    "order": 42,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P113",
-     "P114",
-     "P132",
-     "P198"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "assets/hd/SPEC.md (P115)",
-     "pack format doc (P114)",
-     "tools/tex.py",
-     "tools/ss.py"
-    ],
-    "title": "Recipe packs: build an HD pack locally from the user's own disc",
-    "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
-    "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
-    "note": "2026-12-07 (backlog triage): depends on P198: done_when needs the game to load the pack.",
-    "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
    },
    {
     "id": "P124",
@@ -566,46 +518,6 @@
     "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
    },
    {
-    "id": "P220",
-    "order": 88,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P217"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "port/psp/tools/psp_build.py",
-     "config/guest_pointers.txt",
-     "port/tools/guest_image.py",
-     ".github/workflows/psp-release.yml"
-    ],
-    "title": "PSP build without the disc or the matching build",
-    "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
-    "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
-    "origin": "P217 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P221",
-    "order": 89,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P133"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/assets.md",
-     "tools/hd_catalogue.py"
-    ],
-    "title": "HD catalogue: which textures the run-time ST scrollers reach",
-    "description": "P133's tile field comes from model ST only. Objects with disp_flags 0x4000 scroll ST at run time, so their textures also need seam checks. Trace them to textures; 560 loaded textures have no tile value.",
-    "done_when": "Every texture a 0x4000 scroller draws is marked in the catalogue with an address or capture, and test_hd_catalogue.py covers it.",
-    "origin": "P133 (2026-12-07, night swarm)"
-   },
-   {
     "id": "P222",
     "order": 90,
     "phase": "Q11",
@@ -622,23 +534,6 @@
     "title": "Attract demo clock: frames or real time by default (user decides)",
     "description": "Retail times the attract demo by frames (acr_timer 0x3F259C, 16,667 us a vsync); the native game uses the host clock, so slow frames shorten scenes in flips but should keep them in time with the music. Ask the user which is the default.",
     "done_when": "The user's choice is recorded and is the default behaviour.",
-    "origin": "P194 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P223",
-    "order": 91,
-    "phase": "Q11",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/shims/host_impl.c"
-    ],
-    "title": "flMISCGetTimeOfDay fills its argument",
-    "description": "Retail 0x34CAC0 writes two words through its pointer; the shim ignores it, so ad_demo_move00 stores uninitialised values in keep_sec, keep_usec and keep_ck_sec. No reader found in src/, so it looks harmless. Reproduce: port/tests/pads/modes/attract.pad.",
-    "done_when": "The shim writes both words as retail does; make -C port test and mode_sweep.sh attract pass.",
-    "category": "Bug",
     "origin": "P194 (2026-12-07, night swarm)"
    },
    {
@@ -724,6 +619,7 @@
    "P113",
    "P114",
    "P12",
+   "P125",
    "P126",
    "P127",
    "P128",
@@ -735,6 +631,7 @@
    "P134",
    "P136",
    "P137",
+   "P138",
    "P139",
    "P14",
    "P140",
@@ -816,6 +713,9 @@
    "P217",
    "P218",
    "P22",
+   "P220",
+   "P221",
+   "P223",
    "P23",
    "P24",
    "P25",

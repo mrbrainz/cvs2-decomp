@@ -1670,6 +1670,29 @@
   "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
  },
  {
+  "id": "P138",
+  "order": 36,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P137",
+   "P133"
+  ],
+  "row": "Match / Live dashboard",
+  "read": [
+   "docs/hd-art-gallery.md",
+   "docs/hd-gallery.html",
+   "tools/dashboard-tauri/core/src/gallery.rs",
+   "docs/assets.md Sprite sets"
+  ],
+  "title": "HD gallery: outlier and audit queues",
+  "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. The gallery still never writes coord.db.",
+  "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, and the dashboard Rust tests cover the new queues.",
+  "note": "2026-12-04: frame-level review of sprite sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-08 (night swarm 2, 8ebfe7ec): outlier and audit queues with keyboard review; Rust and page tests on synthetic data (the real queues are empty). Not yet seen in the app window.",
+  "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
+ },
+ {
   "id": "P49",
   "order": 40,
   "phase": "Q3",
@@ -1724,6 +1747,31 @@
   "done_when": "The scripted hadouken run keeps flipping past the projectile, and the gated capture md5 is unchanged.",
   "note": "2026-11-09 DONE. Cause: the probe's guest closure (tools/recomp_closure.py) did not contain pshl00_00_move 0x29B440. pshl00_set builds its address in code (lui + addiu $v1,-0x4BC0 at 0x29B3C4) and Hitck_move calls it later through the PLW move pointer (JALR 0x2D85AC); the runtime logged [guest-branch:missing-target] and the main thread went Dormant (EeScheduler snapshot: thread 1 status 5, pc 0x29B440, ra 0x2D85B4) while the ADX vsync thread kept running. Fix (commit 37e0fde4): inventory() also follows address-taken edges, i.e. an included body that builds the exact start of a generated function with lui + addiu/ori pulls it in (test_recomp_closure test_address_taken_edge). Closure 12,922 -> 13,216 bodies. Scripted hadouken x2 (try/scratch/p05/moves.sh MOVES=...) keeps flipping to 6201 with no stall or missing target; gated capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 unchanged; fight 30.0 flips/s, menus 47.8. Targets reached only through pointers stored in data tables are still not covered (none hit so far).",
   "origin": "User live test of P05, 2026-11-09"
+ },
+ {
+  "id": "P125",
+  "order": 42,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P113",
+   "P114",
+   "P132",
+   "P198"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "assets/hd/SPEC.md (P115)",
+   "pack format doc (P114)",
+   "tools/tex.py",
+   "tools/ss.py"
+  ],
+  "title": "Recipe packs: build an HD pack locally from the user's own disc",
+  "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
+  "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
+  "note": "2026-12-07 (backlog triage): depends on P198: done_when needs the game to load the pack. 2026-12-08 (night swarm 2, be5b227f): tools/hd_build_pack.py and hd_recipes/sample-pack.toml; a fresh clone plus the ISO builds 150 images, two builds hash equal, the native game draws them (P68, 2X). seedvr2 recipes UNVERIFIED; needs numpy and Pillow.",
+  "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
  },
  {
   "id": "P53",
@@ -3938,5 +3986,65 @@
   "done_when": "claytest and motiontest pass; title/ranking 3D scenes, cpExecuteClay 3D fight effects, and all stages (st00-st09, incl. locked stages 8/9) render with accurate lighting, fog/specular/fade and 2D/3D depth ordering in PPSSPP.",
   "note": "2026-12-06: Done (commit 1b80a8a7, wired in a078d8b2). Added psp_gu_3d_eabi.{h,c} + psp_gu_mesh.{h,c} (indexed GE vertex buffers, 256 KB EDRAM static mesh pool + RAM fallback, contiguous same-material strip merge, VFPU bbox reject & near-plane check, NormalModel/NormalModel2 shader families) wired into psp_clay.c, plus tests/claytest/. PPSSPP claytest: [claytest] ALL PASSED (draws=12 tris=30 rej=1 edram=5). Unified EBOOT.PBP Title (701f) + P68 3v3 (2,600f): 0 OOMs, 29,504 KB free; test_psp_build/test_pack_psar/test_make_icon0 13/13 pass.",
   "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P220",
+  "order": 88,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P217"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/psp/tools/psp_build.py",
+   "config/guest_pointers.txt",
+   "port/tools/guest_image.py",
+   ".github/workflows/psp-release.yml"
+  ],
+  "title": "PSP build without the disc or the matching build",
+  "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
+  "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
+  "note": "2026-12-08 (night swarm 2, c91624f3): a fresh clone with no disc inputs builds the release base EBOOT, identical to the one beside the matching build; check_release_eboot.py passes; P68 equal in PPSSPP. psp-release.yml edited, not run. Also fixed: rebuilding in a kept build folder turned 3 real calls into holes.",
+  "origin": "P217 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P221",
+  "order": 89,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P133"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/assets.md",
+   "tools/hd_catalogue.py"
+  ],
+  "title": "HD catalogue: which textures the run-time ST scrollers reach",
+  "description": "P133's tile field comes from model ST only. Objects with disp_flags 0x4000 scroll ST at run time, so their textures also need seam checks. Trace them to textures; 560 loaded textures have no tile value.",
+  "done_when": "Every texture a 0x4000 scroller draws is marked in the catalogue with an address or capture, and test_hd_catalogue.py covers it.",
+  "note": "2026-12-08 (night swarm 2, a69de44c): tools/hd_scroll.py lists every 0x4000 store with its address; 51 textures carry scroll in catalogue version 3. Evidence is code and tables, not captures; the lobby load id 0x39 comes from its loader calls.",
+  "origin": "P133 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P223",
+  "order": 91,
+  "phase": "Q11",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/shims/host_impl.c"
+  ],
+  "title": "flMISCGetTimeOfDay fills its argument",
+  "description": "Retail 0x34CAC0 writes two words through its pointer; the shim ignores it, so ad_demo_move00 stores uninitialised values in keep_sec, keep_usec and keep_ck_sec. No reader found in src/, so it looks harmless. Reproduce: port/tests/pads/modes/attract.pad.",
+  "done_when": "The shim writes both words as retail does; make -C port test and mode_sweep.sh attract pass.",
+  "note": "2026-12-08 (night swarm 2, 147cd861): the shim stores acr_timer in both words and returns 0, as retail 0x34CAC0; make test and the attract sweep pass.",
+  "category": "Bug",
+  "origin": "P194 (2026-12-07, night swarm)"
  }
 ];

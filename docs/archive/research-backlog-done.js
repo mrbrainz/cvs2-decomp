@@ -135,6 +135,24 @@
   "note": "2026-11-23: Done. Harness follow-up executed: legacy loader repaired (scratch try/session77_two.py, try/d07_training.py); real pl_init + Sys+0x13D=1 clears W+5 via pl_to_normal 0x2726D4 with no W5Z reset; real player_check ran 92 times, P0 dash super melee-hits P1 (damage_set 0x148EE4, calls 123..140); shell result equals s84d. docs/mechanics.md D07. 2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0."
  },
  {
+  "id": "D43",
+  "order": 7,
+  "phase": "T1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Library GCC trials (not built)",
+  "read": [
+   "tools/libmatch/libgcc/sprint/",
+   "CONTEXT.md (Open decisions: libraries stay asm)"
+  ],
+  "title": "Try ee-gcc on the two sprint newlib functions",
+  "description": "2026-12-01, split from D40. TU sprint (`__sprint_0011C640`, `__sbprintf_0011C688`) is GCC-compiled newlib (sd/ld saves, daddu) and was classed library by the user on 2026-12-01; the from-asm drafts are kept in tools/libmatch/libgcc/sprint/ and were never compiled with ee-gcc. Compile both with the ee-gcc 2.9 -O2 -G0 setup used for the other library trials and compare with the target asm. This is a trial only: libraries stay asm in the build and no GCC rule is planned (Open decisions).",
+  "done_when": "Both drafts compiled with ee-gcc and compared with the target; the result (match or the remaining diff) recorded in tools/libmatch and in the note.",
+  "note": "2026-12-08 (night swarm 2, 51142b07): both match with ee-gcc2.9-991111 -O2 -G0 -Wa,-mips4; kept as trials in tools/libmatch.",
+  "origin": "Loose end from the sprint reclassification, 2026-12-01"
+ },
+ {
   "id": "D08",
   "order": 8,
   "phase": "T3",
@@ -1480,5 +1498,25 @@
   "done_when": "Each listed move is fixed (export or runner) or recorded with its cause in docs/chardata.md; anything unconfirmed is UNVERIFIED; tests pass.",
   "origin": "D73 split, user 2026-12-06.",
   "note": "2026-12-06 (b44e9ce4): user's harness-timing decision (D75) applied. Own-animation timing differences (code-driven specials and super-freeze specials) take the harness numbers: 50 moves, 50 hit / 46 block sides; super freeze is a step-handler hold (pl0b_sp65 0x1E8250 holds record 23 for 21 frames), not a runner artefact. Every harness move lists its step-table handlers (harness.steps, 225/225). Advantage-only differences keep the export values and add adv_<side>_harness (27 hit / 7 block: later hits juggling, a later frame connecting at the harness gap; causes UNVERIFIED beyond the logs). Hit timing 1,628 -> 1,678, block 1,116 -> 1,162, adv hit 1,024 -> 1,048, block 1,119 -> 1,155; none worse. Left: 200-flip record 72/33 and a Ken re-run (2 block sides) in D72; jump normals on hit 31 are the definition."
+ },
+ {
+  "id": "D83",
+  "order": 232,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md",
+   "src/pl07.c pl07_nml_p00",
+   "src/pl25.c pl25_nml_k00"
+  ],
+  "title": "Frame data inputs: Kyosuke close HK and Blanka 3/31",
+  "description": "Found by P88: the export lists Kyosuke close HK (3/10) as playable, but pl25_nml_k00 plays 3/11 for every standing HK; and it gives Blanka 3/31 as 5MP, which is close MP with left or right held.",
+  "done_when": "The export marks or labels both as the code plays them, with addresses, and the frame data tests pass.",
+  "note": "2026-12-08 (night swarm 2, 322eb1be): Kyosuke 3/10 is 3HK (pl25_sit_k00 0x240980), 3/11 every standing HK (pl25_nml_k00 0x2407D0); Blanka 3/31 is close 6MP/4MP (pl07_nml_p00 0x1D7440).",
+  "category": "Bug",
+  "origin": "P88 (2026-12-07, night swarm)"
  }
 ];
