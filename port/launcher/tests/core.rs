@@ -47,6 +47,21 @@ fn plugin_zip(path: &Path, m: &serde_json::Value, top: Option<&str>, extra: Opti
     z.finish().unwrap();
 }
 
+#[test]
+fn import_reports_progress() {
+    let d = tmp("progress");
+    let m = manifest("p", "texture-pack");
+    plugin_zip(&d.join("p.zip"), &m, None, None);
+    for src in [d.join("p.zip"), plugin_folder(&d.join("p"), &m)] {
+        let mut seen = vec![];
+        stage_with(&d.join("save"), &src, &mut |done, total| seen.push((done, total))).unwrap();
+        let all = m.to_string().len() as u64 + 1; // plugin.json and the one-byte data file
+        assert!(seen.windows(2).all(|w| w[0].0 < w[1].0), "{seen:?}");
+        assert_eq!(seen.last(), Some(&(all, all)));
+    }
+    let _ = fs::remove_dir_all(&d);
+}
+
 fn install(save: &Path, src: &Path) -> String {
     let s = stage(save, src).unwrap();
     commit_install(save, Path::new(&s.staging)).unwrap()
