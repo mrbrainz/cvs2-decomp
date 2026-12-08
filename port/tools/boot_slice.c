@@ -458,6 +458,7 @@ static void parity_init(void) {
    in where it is not linked (the 64-bit slice, whose headers do not keep the guest's 4-byte pointers) */
 __attribute__((weak)) void fd_on_input(void) {}
 __attribute__((weak)) void fd_on_flip(void) {}
+__attribute__((weak)) void pad_pipe_on_input(unsigned flip) {}   /* P224: tools/pad_pipe.c, the same way */
 
 void port_snd_pump(void);   /* P155: host_snd.c (port_snd.h not included: <stdint.h>) */
 extern void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio);
@@ -510,6 +511,7 @@ void port_on_input(void) {
     if (timing) work_began = now_ms();
     scripted_pad();
     fd_on_input();
+    pad_pipe_on_input(frame + 1);
 }
 
 void port_on_frame(void) {
