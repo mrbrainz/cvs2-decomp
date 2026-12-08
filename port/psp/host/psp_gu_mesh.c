@@ -103,7 +103,7 @@ static OUTLINE int same_words(const void *a, const void *b, int n)
     return 1;
 }
 static float g_proj[16];
-static float g_proj_a, g_proj_b;   /* perspective: clip z = a * w + b */
+static float g_proj_a1, g_proj_b;   /* perspective: clip z = a * w + b; a is near -1, so a + 1 is kept */
 static int   g_proj_set;
 static int   g_linear = 1, g_repeat = 1;
 static int   g_live_edram;
@@ -117,8 +117,9 @@ void psp_gu_mesh_set_projection(const float proj[16])
     if (!proj) return;
     memcpy(g_proj, proj, sizeof g_proj);
     if (g_proj[11] != 0.0f) {
-        g_proj_a = g_proj[10] / g_proj[11];
-        g_proj_b = g_proj[14] - g_proj_a * g_proj[15];
+        const float a = g_proj[10] / g_proj[11];
+        g_proj_a1 = a + 1.0f;
+        g_proj_b = g_proj[14] - a * g_proj[15];
     }
 }
 
@@ -1130,6 +1131,14 @@ static float zdepth(float z, float w)
     return d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
 }
 
+/* The same for a perspective w, without the rounding of z / w + 1: the game
+ * has layers 1e-7 apart. */
+static float zpersp(float w)
+{
+    float d = w > 0.0f ? (g_proj_a1 + g_proj_b / w) * 0.5f : 1.0f;
+    return d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
+}
+
 /* Smallest w of the box inside the guard band, for a mesh that goes through
  * the clipper: the box of a ground tile under the camera reaches behind it,
  * what is drawn of the tile does not. 0 when the eye is inside the box. */
@@ -1188,16 +1197,16 @@ static OUTLINE void depth_map(const float m[16], const float bb[6], const float 
     const float ex = bb[3] - cx, ey = bb[4] - cy, ez = bb[5] - cz;
     const float w = cx * m[3] + cy * m[7] + cz * m[11] + m[15];
     const float rw = ex * fabsf(m[3]) + ey * fabsf(m[7]) + ez * fabsf(m[11]);
-    float lo, hi, k = 1.0f, c = 0.0f;
+    float lo, hi, k = 1.0f, c = -1.0f;   /* depth -1..1: k * (z / w + 1) + c */
     uint32_t *p;
     int r;
     if (g_proj_set) {
         if (g_proj[11] != 0.0f) {   /* perspective: z = a * w + b */
-            lo = zdepth(g_proj_a * (w + rw) + g_proj_b, w + rw);
-            hi = zdepth(g_proj_a * (w - rw) + g_proj_b, w - rw);
+            lo = zpersp(w + rw);
+            hi = zpersp(w - rw);
             if (RARE(clip && hi > psp_gu_2d_zfar)) {
                 const float nw = near_w(clip, bb);
-                if (nw > w - rw) hi = zdepth(g_proj_a * nw + g_proj_b, nw);
+                if (nw > w - rw) hi = zpersp(nw);
             }
         } else {
             float z = cx * m[2] + cy * m[6] + cz * m[10] + m[14];
@@ -1209,12 +1218,16 @@ static OUTLINE void depth_map(const float m[16], const float bb[6], const float 
         if (hi <= psp_gu_2d_zfar) {
             if (hi > psp_gu_2d_zmax) psp_gu_2d_zmax = hi;
             k = PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar;
-            c = k - 1.0f;
+            c = -1.0f;
+            if (lo >= PSP_GU_2D_HUD_Z - PSP_GU_2D_HUD_HALF && hi <= PSP_GU_2D_HUD_Z + PSP_GU_2D_HUD_HALF) {
+                c = 2.0f * (k - PSP_GU_2D_HUD_SLOPE) * PSP_GU_2D_HUD_Z - 1.0f;
+                k = PSP_GU_2D_HUD_SLOPE;
+            }
         } else {
             float dlo = psp_gu_2d_depth(lo);
             if (hi - lo < 1e-4f) hi = lo + 1e-4f;   /* flat mesh: the map's own slope there */
             k = (psp_gu_2d_depth(hi) - dlo) / (hi - lo);
-            c = 2.0f * (dlo - k * lo) - 1.0f + k;
+            c = 2.0f * (dlo - k * lo) - 1.0f;
         }
     }
     if (g_exec.proj_valid && g_exec.zk == k && g_exec.zc == c) return;
@@ -1224,7 +1237,7 @@ static OUTLINE void depth_map(const float m[16], const float bb[6], const float 
         const float *q = &g_proj[r * 4];
         *p++ = GE_F(0x3F, q[0]);
         *p++ = GE_F(0x3F, q[1]);
-        *p++ = GE_F(0x3F, g_proj_set ? (q[2] * k + q[3] * c) * 0.9999f : q[2]);
+        *p++ = GE_F(0x3F, g_proj_set ? ((q[2] + q[3]) * k + q[3] * c) * 0.9999f : q[2]);
         *p++ = GE_F(0x3F, q[3]);
     }
     *psp_gu_curp = p;

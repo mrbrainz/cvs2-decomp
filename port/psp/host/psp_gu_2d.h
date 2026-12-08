@@ -157,6 +157,13 @@ void psp_gu_2d_flush(void);
  * GEQUAL tests order draws as on the GS. */
 #define PSP_GU_2D_DEPTH_SPLIT (1.0f / 32.0f)
 #define PSP_GU_2D_DEPTH_FAR   0.62f
+/* The fight HUD's models stand 100 to 100.4 from their camera, layers (frame,
+ * portrait, TV noise) 0.01 apart: 1e-6 in z, about one step. This slice gets 8
+ * steps per 1e-6 around its middle. It then overlaps the depths next to it
+ * (+- 0.0002 at most), where nothing else of a fight is. */
+#define PSP_GU_2D_HUD_Z     0.00965f
+#define PSP_GU_2D_HUD_HALF  0.00002f
+#define PSP_GU_2D_HUD_SLOPE 122.0f
 extern float psp_gu_2d_zfar, psp_gu_2d_zmax;
 static inline float psp_gu_2d_depth(float z)
 {
@@ -165,7 +172,12 @@ static inline float psp_gu_2d_depth(float z)
     if (z >= 1.0f) return 1.0f;
     if (z >= split) return 0.625f + (z - split) * (0.375f / (1.0f - split));
     if (z > psp_gu_2d_zmax) psp_gu_2d_zmax = z;
-    if (z <= psp_gu_2d_zfar) return z * (PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar);
+    if (z <= psp_gu_2d_zfar) {
+        const float d = z - PSP_GU_2D_HUD_Z;
+        if (d >= -PSP_GU_2D_HUD_HALF && d <= PSP_GU_2D_HUD_HALF)
+            return PSP_GU_2D_HUD_Z * (PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar) + d * PSP_GU_2D_HUD_SLOPE;
+        return z * (PSP_GU_2D_DEPTH_FAR / psp_gu_2d_zfar);
+    }
     return PSP_GU_2D_DEPTH_FAR + (z - psp_gu_2d_zfar) * ((0.625f - PSP_GU_2D_DEPTH_FAR) / (split - psp_gu_2d_zfar));
 }
 
