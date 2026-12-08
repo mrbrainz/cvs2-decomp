@@ -46,11 +46,12 @@ Build f056358, 2026-12-08. Milestones below follow the backlog phases (tickets D
 <!-- progress:end -->
 
 ## Setup
-1. Extract your disc to `disc/` (`7z x -odisc <your.iso>`); `disc/SLUS_202.46` must match the sha1 in `config/cvs2.yaml`.
-2. Put the MW PS2 compiler (mwcps2-2.4-001213) in `tools/compilers/mwcps2-2.4-001213/` and wibo in `tools/bin/`.
-3. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-4. `sh tools/setup_vendor.sh` (clones m2c and decomp-permuter at pinned commits; applies `tools/m2c-call-clobbers.patch`)
-5. `.venv/bin/splat split config/cvs2.yaml`
+
+Follow [CONTRIBUTING](.github/CONTRIBUTING.md): your own disc and compiler, then `configure.py` and `ninja`, ending in
+`OK: byte-identical`. It also covers picking a ticket and sending a change.
+
+For new matching work, `sh tools/setup_vendor.sh` also fetches m2c and decomp-permuter at pinned commits and applies
+`tools/m2c-call-clobbers.patch`.
 
 ## Matching dashboard
 
@@ -58,6 +59,9 @@ Double-click **Matching Dashboard.command**: opens the native app (`tools/dashbo
 or falls back to the Python server. Shows progress, queue and runs; its Pipeline tab starts matching runs and integrates matches.
 Guide: docs/matching-dashboard.md. Matching workflow: docs/parallel-matching.md. All matching state is the local SQLite store
 `try/matching/matching.db`.
+
+`python3 tools/objdiff_report.py` writes the progress above, split into game and library code, as an
+[objdiff](https://github.com/encounter/objdiff) report (`build/report.json`, after `ninja`).
 
 See CONTEXT.md and NOTES.md.
 
