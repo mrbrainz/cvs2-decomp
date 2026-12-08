@@ -76,7 +76,7 @@ Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit
 ## Hard rules
 - **Never commit** ISO/ELF, extracted assets, splat asm/bin, `.s`, Ghidra DBs, or anything byte-derived from the disc. Hook: `git config core.hooksPath .githooks`. Add files by name; never `git add -A`/`.`.
 - **Verify, don't guess.** Unconfirmed → `maybe_`/`_UNK`/`UNVERIFIED`. Struct fields need evidence (address + xref).
-- Ask first: large installs, Docker pulls, system settings, deleting, history rewrites, pushing.
+- Ask first: large installs, Docker pulls, system settings, deleting, history rewrites, pushing, starting a CI run (Port CI is manual only: `gh workflow run port-ci.yml --ref <branch>`).
 - **No PS2Recomp**: the recomp was removed (P202); don't rebuild it, link it or add code against it. Old behaviour is in git (d4da66e3) for reference only.
 - Blockers (compiler, VU microcode, overlays): present options, don't silently work around. Small commits per milestone.
 

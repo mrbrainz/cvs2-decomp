@@ -582,8 +582,9 @@ def build_all(args):
                             capture_output=True, text=True, check=True).stdout.strip()
     psp_sys = nm_syms(psp_nm, [p for p in psp_libs if p.exists()] + [pathlib.Path(libgcc)], ['-g', '--defined-only'])
     psp_sys |= {
-        'psp_log', 'psp_game_dir', 'psp_mem_report', 'psp_fseeko_shim',
+        'psp_log', 'psp_log_start', 'psp_game_dir', 'psp_mem_report', 'psp_fseeko_shim',
         'psp_lseek_shim', 'psp_read_file_range', 'psp_mkdir_shim', 'psp_eboot_path',
+        'psp_gu_shown', 'psp_crash_frame', 'psp_crash_scene', 'psp_crash_test', 'psp_crash_prx',
         'port_asm_hole', 'port_guest_image', 'port_guest_image_init',
         'port_data_unresolved', '__dso_handle', '_gp',
         '__real_fseeko', '__real_lseek', '__real_fputs', '__real_fputc',

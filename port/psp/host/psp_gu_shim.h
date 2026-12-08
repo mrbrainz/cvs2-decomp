@@ -37,7 +37,8 @@ void psp_gu_term(void);
 int  psp_gu_start(int ctype, void *list);
 int  psp_gu_finish(void);
 int  psp_gu_sync(int mode, int what);
-void psp_gu_present(void);          /* psp_gu_finish + flip when the GE is done */
+void psp_gu_present(int hold);      /* psp_gu_finish + flip when the GE is done; hold = no flip */
+unsigned psp_gu_shown(void);
 void psp_gu_present_vblank(void);   /* call after each vblank wait */
 int  psp_gu_present_late(unsigned last);   /* 1 = just missed the vblank after `last`: go on */
 void psp_gu_present_wait(void);

@@ -9,6 +9,7 @@
 #include "port_gfx.h"
 #include "port_guest_main.h"
 #include "port_pad.h"
+#include "psp_crash.h"
 #include "psp_entry.h"
 #include "psp_fpu.h"
 #include "psp_disc.h"
@@ -43,6 +44,8 @@ void demo_wait00(void);
 extern void (*demo_wait_jmp__145[])();
 void port_pad_set_keys(int port, unsigned buttons);
 void port_snd_pump(void);
+
+extern s8 stage_type;
 
 static unsigned frame, frame_limit = 800;
 static int title_entry, past_title, live_mode;
@@ -230,10 +233,33 @@ void port_on_input(void) {
         port_pad_set_keys(0, psp_pad_buttons());
         port_pad_set_keys(1, 0);
         if (psp_pad_stretch_toggled())
-            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode());
+            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode() ? PSP_GU_2D_SCREEN_STRETCH : PSP_GU_2D_SCREEN_FIT);
     } else {
         scripted_pad();
     }
+}
+
+/* For cvs2_crash.txt: where the game is, and the deliberate crash or freeze of
+ * CRASHTEST=N (THREAD=1: off the main thread) or FREEZETEST=N, at frame N. */
+static void crash_tick(void) {
+    static unsigned crash_at, freeze_at, last = ~0u;
+    unsigned now = (unsigned)(SystemWork[0] << 24 | SystemWork[1] << 16 | (stage_type & 0xFF) << 8) ^
+                   (unsigned)((player_work[0].char_id & 0xFF) * 251 + (player_work[1].char_id & 0xFF));
+    if (!frame) {
+        const char *e;
+        if ((e = getenv("CRASHTEST")) != NULL) crash_at = (unsigned)strtoul(e, NULL, 10);
+        if ((e = getenv("FREEZETEST")) != NULL) freeze_at = (unsigned)strtoul(e, NULL, 10);
+    }
+    psp_crash_frame(frame + 1);
+    if (now != last) {
+        char b[128];
+        last = now;
+        snprintf(b, sizeof b, "from frame %u: mode %d/%d, stage %d, characters %02x and %02x", frame, SystemWork[0],
+                 SystemWork[1], stage_type, player_work[0].char_id & 0xFF, player_work[1].char_id & 0xFF);
+        psp_crash_scene(b);
+    }
+    if (crash_at && frame == crash_at) psp_crash_test(getenv("THREAD") ? 3 : 1);
+    if (freeze_at && frame == freeze_at) psp_crash_test(getenv("HOME_EXIT") ? 4 : 2);
 }
 
 void port_on_frame(void) {
@@ -254,6 +280,7 @@ void port_on_frame(void) {
         snprintf(tag, sizeof tag, "frame_%u", frame);
         psp_mem_hwm_report(tag, 0);
     }
+    crash_tick();
     ++frame;
     if (live_mode) psp_power_tick();
     if (live_mode && psp_plat_exit_requested() && !psp_saveui_active()) finish();
@@ -314,14 +341,19 @@ int cvs2_psp_run(void) {
         live_mode = !is_headless_run;
     }
 
-    if (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH")) {
+    /* Scripted runs ignore settings.txt unless SETTINGS=1. They log; play logs with log=on, or LOG=1 in env.txt. */
+    if (getenv("SETTINGS") || (!getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH"))) {
         char sp[256];
         PspSettings s;
         snprintf(sp, sizeof sp, "%s/settings.txt", gd);
         if (psp_settings_load_or_create(&s, sp, NULL) == 0)
             psp_settings_apply(&s);
         psp_1p_init(psp_settings_unlock_all());
+        psp_log_start(psp_settings_log_enabled() || getenv("LOG") || !live_mode);
+    } else {
+        psp_log_start(1);
     }
+    psp_crash_prx(psp_settings_crash_prx());
     psp_staff_init(1);
     psp_disc_open();
     load_pad_script();
@@ -358,7 +390,7 @@ int cvs2_psp_run(void) {
         else if (!port_disc_image())
             setenv("PORT_DISC_DIR", def_disc, 1);
     }
-    /* The card files of pad-script and headless runs; in play only read once, to import an old save (host_save.c) */
+    /* The card files of pad-script and headless runs */
     if (!getenv("PORT_SAVE_DIR")) setenv("PORT_SAVE_DIR", getenv("SAVE_DIR") ? getenv("SAVE_DIR") : def_save, 1);
     if (!getenv("PORT_SAVE_FLOW"))
         setenv("PORT_SAVE_FLOW", live_mode && !getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") ? "desktop" : "card", 1);

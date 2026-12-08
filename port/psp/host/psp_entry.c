@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include "psp_crash.h"
 #include "psp_entry.h"
 #include "psp_platform.h"
 
@@ -32,8 +33,11 @@ static char lp[224];
 #define LOG_PATH (lp[0] ? lp : gpath(lp, sizeof lp, "cvs2_psp.log"))
 static int log_ok;
 int psp_log_screen;
+static char early[4096];   /* lines before psp_log_start; with the log off, kept in case the game fails to start */
+static unsigned early_n;
 
 void psp_log(const char *s) {
+    if (s != early) psp_crash_note(s);
     if (psp_log_screen)
         pspDebugScreenPrintf("%s", s);
     if (log_ok) {
@@ -42,7 +46,24 @@ void psp_log(const char *s) {
             sceIoWrite(fd, s, strlen(s));
             sceIoClose(fd);
         }
+    } else if (early_n + strlen(s) < sizeof early) {
+        strcpy(early + early_n, s);
+        early_n += strlen(s);
     }
+}
+
+void psp_log_start(int on) {
+    char prev[224];
+    int screen = psp_log_screen;
+    if (log_ok) return;
+    gpath(prev, sizeof prev, "cvs2_psp.prev.log");
+    sceIoRemove(prev);
+    if (!on) { sceIoRemove(LOG_PATH); return; }
+    sceIoRename(LOG_PATH, prev);
+    log_ok = 1;
+    psp_log_screen = 0;
+    psp_log(early);
+    psp_log_screen = screen;
 }
 
 /* EABI32 bridge shims (single pointer arg) */
@@ -105,12 +126,8 @@ void psp_mem_report(const char *when) {
     psp_log(b);
 }
 
-static volatile int main_done;
-
 int main(int argc, char **argv) {
     int rc;
-    char prev[224];
-    SceUID fd;
 
     psp_eboot_path = argc > 0 ? argv[0] : NULL;
     if (psp_eboot_path) {
@@ -125,25 +142,18 @@ int main(int argc, char **argv) {
     psp_plat_init();
     pspDebugScreenInit();
 
-    gpath(prev, sizeof prev, "cvs2_psp.prev.log");
-    sceIoRemove(prev);
-    sceIoRename(LOG_PATH, prev);
-    fd = sceIoOpen(LOG_PATH, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
-    if (fd >= 0) {
-        sceIoClose(fd);
-        log_ok = 1;
-    }
-
     psp_log("[host] start\n");
     psp_prx_image_report();
+    psp_crash_init();
     rc = cvs2_psp_run();
-    main_done = 1;
-    psp_plat_mark_main_done();
+    if (rc) psp_log_start(1);
     {
         char line[64];
         sniprintf(line, sizeof line, "[host] done rc=%d\n", rc);
         psp_log(line);
     }
+    psp_crash_end();
+    psp_plat_mark_main_done();   /* last: after HOME, Exit the game is ended at once */
     sceKernelExitGame();
     return 0;
 }

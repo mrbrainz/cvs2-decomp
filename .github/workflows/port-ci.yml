@@ -1,14 +1,8 @@
+# Manual only: Actions > "Port CI" > Run workflow, or `gh workflow run port-ci.yml --ref <branch>`.
+# No push or pull request starts it.
 name: Port CI
 
 on:
-  push:
-    paths:
-      - 'port/**'
-      - '.github/workflows/port-ci.yml'
-  pull_request:
-    paths:
-      - 'port/**'
-      - '.github/workflows/port-ci.yml'
   workflow_dispatch:
 
 permissions:

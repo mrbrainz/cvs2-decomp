@@ -404,23 +404,33 @@ float psp_gu_2d_zfar = 0.999f * PSP_GU_2D_DEPTH_SPLIT, psp_gu_2d_zmax;
 
 /* Fit the far depths to the last frame: room to spare while the scene moves
  * nearer, tight to the last 90 frames once it has not for that long
- * (8 frames after a cut to a much farther scene). */
+ * (8 frames after a cut to a much farther scene). Frames without 3D do not
+ * count; after 120 of them the next scene starts wide, then with room to
+ * spare: a title still fading in must not be fitted to its first frame. */
 static void fit_depth(void)
 {
-    static int still;
+    static int still, empty = 120;
     static float top;   /* largest of this stretch */
+    const float wide = 0.999f * PSP_GU_2D_DEPTH_SPLIT;
     float z = psp_gu_2d_zmax;
     psp_gu_2d_zmax = 0.0f;
-    if (z > psp_gu_2d_zfar) {
+    if (z <= 0.0f) {
+        if (empty < 120 && ++empty == 120) psp_gu_2d_zfar = wide;
+        return;
+    }
+    if (z > psp_gu_2d_zfar || empty == 120) {
         z *= 1.5f;
     } else {
         if (z > top) top = z;
-        if (++still < (top * 3.0f < psp_gu_2d_zfar ? 8 : 90) || top <= 0.0f) return;
+        if (++still < (top * 3.0f < psp_gu_2d_zfar ? 8 : 90)) {
+            empty = 0;
+            return;
+        }
         z = top * 1.01f;
     }
-    still = 0;
+    still = empty = 0;
     top = 0.0f;
-    psp_gu_2d_zfar = z < 0.0001f ? 0.0001f : z > 0.999f * PSP_GU_2D_DEPTH_SPLIT ? 0.999f * PSP_GU_2D_DEPTH_SPLIT : z;
+    psp_gu_2d_zfar = z < 0.0001f ? 0.0001f : z > wide ? wide : z;
 }
 
 void psp_gu_2d_begin_frame(void)
@@ -462,7 +472,9 @@ void psp_gu_2d_end_frame(void)
     list_open();
     psp_gu_2d_flush();
     if (overlay) overlay_frame();
-    else psp_gu_present();
+    /* A cut to a much nearer scene: this one frame has the old scene's depths
+     * and would show its layers mixed up (fit_depth puts the next one right). */
+    else psp_gu_present(psp_gu_2d_zmax > psp_gu_2d_zfar * 4.0f);
     G.list_open = 0;
     G.list_half ^= 1;
     G.textured = 0;   /* frame_end may drop the EDRAM copies: bind again */
@@ -487,6 +499,11 @@ void psp_gu_2d_clear(int mode, uint32_t argb)
         flags = GU_DEPTH_BUFFER_BIT;
         G.stats.clears_z++;
     } else {
+        if (G.screen_mode == PSP_GU_2D_SCREEN_FIT) {   /* the side bars stay black */
+            psp_gu_clear_color(0xFF000000u);
+            psp_gu_clear(GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT);
+            psp_gu_scissor(G.map.x_off, G.map.y_off, G.map.out_w, G.map.out_h);
+        }
         psp_gu_clear_color(argb_to_abgr(argb));
         flags = GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT;
         G.stats.clears_cz++;

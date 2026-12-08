@@ -116,6 +116,7 @@ void psp_settings_default(PspSettings *s) {
     apply_buttons_preset(s, PSP_BUTTONS_STOCK);
     s->analog_deadzone = 16;
     s->log_enabled = 0;
+    s->crash_prx = 0;
 }
 
 const char *psp_settings_screen_name(int screen_mode) {
@@ -154,6 +155,7 @@ int psp_settings_save(const PspSettings *s, const char *path) {
     fputs("unlock=", f); fputs(s->unlock_all ? "all" : "stock", f); fputc('\n', f);
     fputs("buttons=", f); fputs(psp_settings_buttons_name(s->buttons_preset), f); fputc('\n', f);
     fputs("log=", f); fputs(s->log_enabled ? "on" : "off", f); fputc('\n', f);
+    fputs("crash_prx=", f); fputs(s->crash_prx ? "on" : "off", f); fputc('\n', f);
     fclose(f);
     return 0;
 }
@@ -207,6 +209,9 @@ int psp_settings_load_or_create(PspSettings *s, const char *path, int *created) 
         } else if (ieq(k, "log")) {
             if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->log_enabled = 1;
             else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->log_enabled = 0;
+        } else if (ieq(k, "crash_prx")) {
+            if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->crash_prx = 1;
+            else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->crash_prx = 0;
         }
     }
     fclose(f);
@@ -244,6 +249,8 @@ void psp_settings_apply(const PspSettings *s) {
         append_str(msg, sizeof msg, psp_settings_buttons_name(s->buttons_preset));
         append_str(msg, sizeof msg, " log=");
         append_str(msg, sizeof msg, s->log_enabled ? "on" : "off");
+        append_str(msg, sizeof msg, " crash_prx=");
+        append_str(msg, sizeof msg, s->crash_prx ? "on" : "off");
         append_str(msg, sizeof msg, "\n");
         psp_log(msg);
     }
@@ -258,3 +265,4 @@ int psp_settings_screen_mode(void) { return g_settings.screen_mode; }
 int psp_settings_color16(void) { return g_settings.color16; }
 int psp_settings_unlock_all(void) { return g_settings.unlock_all; }
 int psp_settings_log_enabled(void) { return g_settings.log_enabled; }
+int psp_settings_crash_prx(void) { return g_settings.crash_prx; }
