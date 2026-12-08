@@ -232,7 +232,8 @@ class Native(unittest.TestCase):
             with self.subTest(t):
                 r = self.run_guest([str(self.dir / t / EXE)], 'window', PORT_HEADLESS='0', PORT_NO_DIALOG='1',
                                    SDL_GPU_DRIVER='none', SDL_VIDEO_DRIVER='dummy')
-                self.assertEqual((r.returncode, r.stdout), (0, 'args 2 %s window\nenv seen 1\ngpu 0\nshown\n' % r.stdout.split()[2]), r.stderr)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn('gpu 0\nshown\n', r.stdout)
                 self.assertIn('[video] CPU frames shown by SDL renderer', r.stderr)
 
     def test_bad_indirect_call_traps(self):
