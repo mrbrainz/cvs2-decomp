@@ -160,7 +160,8 @@ Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, man
 Reads only: `try/matching/matching.db` (SQLite WAL, read-only connections), `build/SLUS_202.46.elf`, `config/cvs2.yaml`,
 `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `CONTEXT.md` (row owners), `git log`. The server serves the page
 and sanitized JSON only, never manifests, tokens or raw recovery history. C source and assembly leave only through
-`POST /api/workbench` (below), which needs the page's run-control token; nothing is exported.
+`POST /api/workbench` and `/api/structs` (below), which need the page's run-control token; nothing is exported. A draft may include
+only project headers: other includes, `INCLUDE_ASM` and `.incbin` are refused before anything is compiled.
 
 | Route | Purpose |
 |---|---|
@@ -236,3 +237,23 @@ Python server has no `/api/workbench`. Backend `tools/match_workbench.py`; sourc
 Measured 2026-12-08 on the host with a load average of 12 to 20: 445 matched functions picked at random all compiled back to 0 differences;
 compile and diff took 0.45 s median, 0.62 s at the 90th percentile, 2.7 s worst. Promotion in a separate clone with one function
 put back to assembly took 56 s and stayed byte-identical. Tests: `tools/test_match_workbench.py`, `core/tests/control.rs`.
+
+## Structs and symbols (R165)
+
+**Structs and symbols…** in the Pipeline tab; app only, backend `tools/match_structs.py`.
+
+- **PLW fields**: `include/fields/PLW.txt` beside the loads and stores the original executable makes through each field. Accesses
+  come from functions whose C definition takes `PLW *` (8,072 on 2026-12-08); a register counts only while it holds that argument on every
+  path, so pointers reached another way (`wk->owner`, globals) are not covered. Conflicts: `width`, `sign`, `float`, and accesses
+  outside every field (`unnamed`). A conflict is a lead, not proof: `swc1` at 0x03C in `bat_100_init` is a 12-byte position copy,
+  and some functions reuse the struct for something else.
+- **Save, add or remove a field** edits `PLW.txt`, runs `gen_struct.py`, and for one named file also `plw_type.py` and `plw_fields.py`.
+  Changing a name rewrites its `->name` uses in `src/`; it is refused when another struct or the port and tools use that name.
+- **Symbols**: search `config/symbol_addrs.txt` by name or address and rename. The name changes in `symbol_addrs.txt`, `c_data.txt`,
+  `guest_pointers.txt` (then `guest_image.py check`), `src/` and `include/` (not in strings or prose), and the assembly is split again. Names the port, tools or other data files use are
+  refused, and so is a rename that changes the frame-data export, whose labels are published.
+
+Every change is one transaction: integration lock, free ownership rows (Matching / automatch, Shared headers; Frame data and Game slice / build
+for a rename), committed inputs, then `ninja`, `check.py` and `coverage.py --check`, then a commit of just those files. A failure or
+interrupt puts every file back and rebuilds. After a hard kill the journal `try/matching/struct-edit.json` makes the next change undo
+it first, unless someone has edited those files since. Tests: `tools/test_match_structs.py`, `core/tests/control.rs`.

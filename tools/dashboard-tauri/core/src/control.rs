@@ -868,6 +868,11 @@ impl Controller {
                 Err(e) => err(400, redact(&e.to_string())),
             };
         }
+        self.integration_start(&mut st, args, &folder, result)
+    }
+
+    /// Run `args` in the one integration slot, with this session's row authority.
+    fn integration_start(&self, st: &mut State, mut args: Vec<String>, folder: &Path, result: PathBuf) -> Reply {
         if let Some(owner) = &self.row_authority {
             args.extend(["--row-owner".into(), owner.clone()]);
         }
@@ -880,6 +885,43 @@ impl Controller {
                 (202, json!({ "started": true }))
             }
             Err(e) => err(400, redact(&e.to_string())),
+        }
+    }
+
+    /// R165 Structs & symbols (`tools/match_structs.py`): `map` and `symbols` read; `edit` (PLW.txt) and `rename` are
+    /// transactions with the byte-identical build as gate, behind the integration guards and in its slot. The request
+    /// travels as a JSON file, never on a command line.
+    pub fn structs(&self, body: &[u8]) -> Reply {
+        let data = match Self::object(body) {
+            Ok(d) if self.token_ok(&d) => d,
+            _ => return err(403, NEEDS_TOKEN),
+        };
+        let action = data.get("action").and_then(Value::as_str).unwrap_or("");
+        let mut req = data.clone();
+        req.as_object_mut().map(|o| o.remove("token"));
+        match action {
+            "map" | "symbols" => match json_tool(&self.root, &["tools/match_structs.py".as_ref(), action.as_ref()], &req) {
+                Ok(v) => (200, v),
+                Err(e) => err(400, redact(&e).chars().take(500).collect::<String>()),
+            },
+            "edit" | "rename" => {
+                let mut st = self.st.lock().unwrap();
+                let active = self.ladder_running(&st);
+                if let Some(r) = self.ladder_reason(&st).or_else(|| active.then(|| "A ladder run is active.".to_string())) {
+                    return err(409, r);
+                }
+                let folder = match pipeline_folder(&self.root, &self.store) {
+                    Ok(f) => f,
+                    Err(e) => return err(400, redact(&e.to_string())),
+                };
+                let (request, result) = (folder.join("request.json"), folder.join("result.json"));
+                if let Err(e) = std::fs::write(&request, req.to_string()) {
+                    return err(400, redact(&e.to_string()));
+                }
+                let args = ["python3", "tools/match_structs.py", action, "--request", &request.display().to_string(), "--result", &result.display().to_string()].iter().map(|s| s.to_string()).collect();
+                self.integration_start(&mut st, args, &folder, result)
+            }
+            _ => err(400, "Unknown structs action."),
         }
     }
 
