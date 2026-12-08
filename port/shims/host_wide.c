@@ -27,8 +27,8 @@ void port_wide_begin_frame(void) {
     if (easy_select) easy_select--;
 }
 
-/* How the draws are placed in the wide frame. HUD draws wait for the end of their work: its side depends on all of it. */
-static enum { PLAIN, BACKDROP, WIPE, EDGES, HUD, SIDES, UNDER, MIRROR } how;
+/* How the draws are placed in the wide frame. Some wait for the end of their work: its side depends on all of it. */
+static enum { PLAIN, BACKDROP, WIPE, EDGES, UNDER, MIRROR, HUD, SIDES, SLANT, SLANT2 } how;   /* from HUD on: held */
 static float move_x;
 static int mirror;                                         /* MIRROR: the axis, from x 640 */
 typedef struct { PortHalPrim prim; PortHalState st; PortHalVertex v[3]; int n; } Held;
@@ -53,7 +53,7 @@ static void place(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
 void port_wide_submit(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
     Held *h = &held[nheld];
     if (!port_wide) { port_gpu_submit(prim, st, v, (uint32_t)n); return; }
-    if ((how != HUD && how != SIDES) || nheld == (int)(sizeof held / sizeof *held)) { place(prim, st, v, n); return; }
+    if (how < HUD || nheld == (int)(sizeof held / sizeof *held)) { place(prim, st, v, n); return; }
     h->prim = prim; h->st = *st; h->n = n;
     memcpy(h->v, v, (size_t)n * sizeof *v);
     nheld++;
@@ -118,7 +118,7 @@ static void *menu_move;                                    /* cs_menu_move, the 
 void cs_menu_000(void *wk) { menu_move = *(void **)((unsigned char *)wk + 0x10); cs_menu_000__matched(wk); }
 void sel_item01(void *wk);                                 /* arcade groove select: the two big panels */
 void sel_item10(void *wk);                                 /* arcade character select */
-int EasySelectMainMove__matched(void);                     /* the select of training and colour edit (src/esel.c) */
+int EasySelectMainMove__matched(void);                     /* the select of every mode but arcade (src/esel.c) */
 int EasySelectMainMove(void) { easy_select = 2; return EasySelectMainMove__matched(); }
 
 static int in_under = PLAIN, skip_back = -1;               /* -1: none */
@@ -133,10 +133,10 @@ static int work_how(const unsigned char *w, int kind, int set, int id) {
     if (kind == 9) return WIPE;
     if (set == 0x60 && id <= 6) return BACKDROP;           /* orange wall and its flames: sel_item00, op_model_001 */
     if (set == 0x40 && move == menu_move && ((w[0x23] == 0 && id == 0) || w[0x23] == 5)) return EDGES;   /* title line, red bars */
-    if (set == 0x40 && move == (void *)sel_item10 && (id == 0x20 || id == 0x23)) return EDGES;   /* red and blue panels */
+    if (set == 0x40 && move == (void *)sel_item10 && (id == 0x20 || id == 0x23)) return SLANT2;   /* red and blue panels */
     if (set == 0x40 && move == (void *)sel_item01 && (w[0x20] < 2 || w[0x20] == 3)) return SIDES;
-    if (set == 0x40 && easy_select && ((w[0x20] == 2 && id >= 1 && id <= 4) || (w[0x20] == 0xC && id == 6) ||
-                                       (w[0x20] == 0xB && id == 0xA) || (w[0x20] == 0 && (id == 0xB || id == 0xC)))) return EDGES;
+    if (set == 0x40 && easy_select && ((w[0x20] == 2 && id >= 1 && id <= 4) || (w[0x20] == 0xC && id == 6))) return EDGES;
+    if (set == 0x40 && easy_select && ((w[0x20] == 0xB && id == 0xA) || (w[0x20] == 0 && (id == 0xB || id == 0xC)))) return SLANT;
     return PLAIN;
 }
 void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
@@ -155,6 +155,16 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
         }
     if (how == HUD) move_x = x0 + x1 < 600 ? -MARGIN : x0 + x1 > 680 ? MARGIN : 0;
     if (how == SIDES) move_x = x0 + x1 < 640 ? -79 : 79;   /* they end 28 columns outside the 4:3 picture */
+    if (how == SLANT || how == SLANT2) {                   /* panels with 45 degree sides that fall outwards (SLANT2: the right one's rise) */
+        const int left = x0 + x1 < 640;
+        for (i = 0; i < nheld; i++)
+            for (k = 0; k < held[i].n; k++) {
+                PortHalVertex *v = &held[i].v[k];
+                if (left ? v->x > x0 + 6 : v->x < x1 - 6) continue;   /* only the outer side moves out */
+                v->x += left ? -MARGIN : MARGIN;
+                v->y += how == SLANT2 && !left ? -MARGIN : MARGIN;
+            }
+    }
     for (i = 0; i < nheld; i++) place(held[i].prim, &held[i].st, held[i].v, held[i].n);
     nheld = 0;
     move_x = 0;
