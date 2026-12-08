@@ -45,9 +45,9 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | opus/night swarm 2 2026-12-08 | claimed |
-| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
+| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | opus/night swarm 2 2026-12-08 | claimed |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | opus/night swarm 2 2026-12-08 | claimed |
-| Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
+| Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | opus/night swarm 2 2026-12-08 | claimed (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, docs/chardata.md | opus/night swarm 2 2026-12-08 | claimed |
 | Port | Render/draw | port/shims/host_{draw,render,fit,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | opus/P180 2026-12-08 | claimed |
