@@ -10,8 +10,8 @@ match_progress.py prints; the tool stops if they differ. It writes names, addres
 - matched = compiled from C in the byte-identical build: 100, or 0 for INCLUDE_ASM. Functions matched only in
   tools/libmatch stay asm in the build, so they are not matched here.
 - complete = no INCLUDE_ASM left in the unit. Data is not measured (total_data is absent).
-`objdiff-cli report generate` gives close but different numbers: it skips 3 size-0 functions and scores some INCLUDE_ASM
-functions as matched."""
+`objdiff-cli report generate` gives close but different numbers: it skips 3 size-0 functions and scores 45 INCLUDE_ASM
+functions as matched (docs/matching/mwcc-upstream-issues.md, issue 1)."""
 import argparse
 import json
 from pathlib import Path
