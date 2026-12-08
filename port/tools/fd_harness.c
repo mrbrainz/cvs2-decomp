@@ -27,6 +27,7 @@
  *                          means the attacker, "p1" in the JSON too
  *   PORT_FD_PLAIN=1        P88: no test aids (turbo, guard bar and stun as the game has them), so the pads alone replay
  *                          the run; a '|' move still makes the dummy HUMAN
+ *   PORT_FD_VS=1           P225: a versus fight: both pads play, so a '|' move writes nothing to CS_Train_Work
  *   PORT_FD_PAD=file       P88: "flip mask0 mask1" whenever the pads the harness holds change; the flip is
  *                          PORT_BOOT_PAD's (port/tools/char_sweep.py writes the pad script from it)
  *                          and two moves in a row that cannot start end the run ("[fd] stuck at move N")
@@ -62,7 +63,7 @@ static int move_tok[MAX_MOVES], move_end[MAX_MOVES], move_p2[MAX_MOVES], p2_tok,
 static long dist = -1, guard = -1, move_dist[MAX_MOVES];
 static uint32_t unlock;
 static FILE *out, *padlog;
-static int me, plain, last_skip = -2;        /* P88: the attacker's slot; no test aids; last move skipped in WAIT */
+static int me, plain, vs, last_skip = -2;        /* P88: the attacker's slot; no test aids; last move skipped in WAIT */
 
 static uint32_t rd32(uintptr_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
 static int16_t rd16(uintptr_t a) { int16_t v; memcpy(&v, (const void *)a, 2); return v; }
@@ -91,6 +92,7 @@ static void init(void) {
     if ((p = getenv("PORT_FD_UNLOCK"))) unlock = (uint32_t)strtoul(p, NULL, 16);
     me = (p = getenv("PORT_FD_SIDE")) && *p == '1';
     plain = (p = getenv("PORT_FD_PLAIN")) && *p == '1';
+    vs = (p = getenv("PORT_FD_VS")) && *p == '1';
     if ((p = getenv("PORT_FD_PAD")) && !(padlog = fopen(p, "w"))) { perror(p); exit(2); }
     p = getenv("PORT_FD_INPUT");
     while (p && *p && nmoves < MAX_MOVES) {
@@ -272,7 +274,7 @@ void fd_on_flip(void) {
     flip_n++;                                                 /* numbered from 1, as the parity trace's flips */
     if (SystemWork[0] == 2) {
         if (!plain) SystemWork[0x117] = 0;                                /* turbo off (D12 test aid) */
-        if (state != WAIT || flip_n >= start_flip) {          /* D82: the dummy is HUMAN only for moves with a P2 pad */
+        if (!vs && (state != WAIT || flip_n >= start_flip)) {          /* D82: the dummy is HUMAN only for moves with a P2 pad */
             unsigned char *train = (unsigned char *)&CS_Train_Work;
             int want = move_p2[cur] < move_end[cur];
             if (want != human) {
