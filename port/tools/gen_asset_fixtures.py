@@ -35,7 +35,7 @@ def amo():
              + chunk(0x800, 4, b"".join(struct.pack("<3f", *v) for v in verts))
              + chunk(0x4000, 4, b"".join(struct.pack("<2f", v[0], v[1]) for v in verts)))
     model = chunk(2, 5, attrs)
-    mat = lambda has, tx, r: chunk(0, 1, struct.pack("<13fi200xI", r, 0.5, 0.25, 1, *([0.0] * 8), 10.0, has, tx))
+    mat = lambda has, tx, r: chunk(0, 1, struct.pack("<13fi200xI", *([0.0] * 4), r, 0.5, 0.25, 1, *([0.0] * 4), 10.0, has, tx))
     blocks = (chunk(1, 1, model) + chunk(2, 2, mat(1, 1, 1.0) + mat(0, 0, 0.5))
               + chunk(4, 2, chunk(0, 1, struct.pack("<3I", 3, 32, 32)) + chunk(0, 1, struct.pack("<3I", 7, 64, 32))))
     body = struct.pack("<3I", 7, 3, 12 + len(blocks)) + blocks

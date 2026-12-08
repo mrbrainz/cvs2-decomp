@@ -18,8 +18,9 @@ All offsets are from the start of the entry. AMO (accessors plAMO* / Get*AMOMode
            0x800 vertices  f32[3]      0x1000 normals f32[3]
            0x4000 st       f32[2]      0x8000 vertex colour f32[4]
            (weights / matrix indices: GetWeight*/GetMatrixIndex*, other bits)
-  material item data: f32 diffuse[4], f32 ambient[4], f32 specular[4], f32 power,
-         +0x34 s32 has texture, +0x100 u32 AMO texture item (plAMOSetMaterialData 0x138250)
+  material item data: f32 ambient[4], f32 diffuse[4], f32 specular[4], f32 power,
+         +0x34 s32 has texture, +0x100 u32 AMO texture item (plAMOSetMaterialData 0x138250;
+         where each vector goes: docs/assets.md "AMO models")
   texture item data: u32 index (record of the texture archive), u32 width, u32 height, ...
 
 flCreateClayHandle / flPS2ConvClayData then turn this into VU1 DMA packets (runtime only).
@@ -80,7 +81,7 @@ def parse(d):
             for _, _, ip, _ in chunks(d, p, c):
                 f = struct.unpack_from("<13f", d, ip)
                 mats.append(ip)
-                out["materials"].append({"diffuse": f[0:4], "ambient": f[4:8],
+                out["materials"].append({"ambient": f[0:4], "diffuse": f[4:8],
                                          "specular": f[8:12], "power": f[12]})
         elif t == 4:
             for _, _, ip, _ in chunks(d, p, c):
