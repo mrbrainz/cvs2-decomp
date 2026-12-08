@@ -18,6 +18,26 @@
   "note": "2026-10-31: matched with s32 return and caller cast (s8)na_check() == 1, integrated in 5042b48."
  },
  {
+  "id": "D49",
+  "order": 1,
+  "phase": "T5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Docs / Operating manual",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/backlog-workflow.md",
+   "README.md"
+  ],
+  "title": "CONTRIBUTING guide for human contributors",
+  "description": "CONTEXT.md is written for agents. Write a short CONTRIBUTING guide for people: supply your own disc, configure.py then ninja to check.py OK, how to pick and claim a ticket, the never-commit-disc-derived-bytes rule and the pre-commit hook, the readability rules from D46, and how to send a change. Put it where GitHub shows it (.github/CONTRIBUTING.md avoids a new root file) and link it from README.md and docs/README.md.",
+  "done_when": "Guide committed and linked; following it alone in a fresh worktree with the user's disc reaches a byte-identical build.",
+  "note": "2026-12-08 (e6f54019, night swarm 2): .github/CONTRIBUTING.md written and linked; its steps, followed in a bare worktree with the user's disc, reach a byte-identical build (local copies stood in for the pip, compiler and wibo downloads; Linux steps UNVERIFIED).",
+  "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+ },
+ {
   "id": "D01",
   "order": 2,
   "phase": "T1",
