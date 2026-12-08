@@ -1179,7 +1179,7 @@ Texture packs: docs/plugins.md "Texture packs" (P198).
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
-Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
+Native wasm32, and the PSP over its system savedata (port/psp/README.md "Saves"); port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
 - **Storage.** The game still builds and checks its own images (`make_savedata`, `anal_vms_image`, src/vms.c). The bup/Vms calls are answered from plain files in `port_save_dir()` (per-user folder; `PORT_SAVE_DIR` overrides): system.sav (0x13A0: options, records, unlocks, colour and groove edits), replay0-9.sav, network.sav, written as `.tmp` then renamed. One save location; the second PS2 slot reads as absent.
 - **Boot and autosave.** `auto_load` loads system.sav, or writes a fresh one, in one frame with no window. `AutoSave` writes at once and is always on. Unlock notices still show.
 - **Options.** Entry 4 draws RESET SAVE DATA in the other entries' lettering, put together from their own sheets (AFS02 #184, host_options.c `label_draw`), where the MEMORY CARD model was drawn (`draw_work_model_sub`). It opens a yes/no screen (NO first); YES deletes the files and reloads the image `make_savedata` built before the first load (the boot defaults).

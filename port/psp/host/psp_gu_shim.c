@@ -123,6 +123,15 @@ void psp_gu_present(void)
     gu_draw_buffer.disp_buffer  = drawn;
 }
 
+void psp_gu_present_drawn(void)
+{
+    void *drawn = gu_draw_buffer.frame_buffer;
+    present_fb = (char *)sceGeEdramGetAddr() + (unsigned)drawn;
+    present_set(PSP_DISPLAY_SETBUF_NEXTFRAME);
+    gu_draw_buffer.frame_buffer = gu_draw_buffer.disp_buffer;
+    gu_draw_buffer.disp_buffer  = drawn;
+}
+
 /* After the vblank wait: a vblank between present_done's count and its call
  * would leave the flip for the next one. */
 void psp_gu_present_vblank(void)

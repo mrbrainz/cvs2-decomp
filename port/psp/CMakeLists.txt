@@ -48,10 +48,11 @@ if(CVS2_PSP_PROFILE)
     -Wl,--wrap=flTransSS -Wl,--wrap=flReloadTexture)
 endif()
 
+file(GLOB PORT_SHIMS CONFIGURE_DEPENDS "${CVS2_ROOT}/port/shims/*.c" "${CVS2_ROOT}/port/shims/*.h")
 add_custom_command(
   OUTPUT ${PSP_OUTPUTS}
   COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/psp_build.py" ${PSP_BUILD_ARGS}
-  DEPENDS "${PSP_DIR}/tools/psp_build.py"
+  DEPENDS "${PSP_DIR}/tools/psp_build.py" ${PORT_SHIMS}
           "${PSP_DIR}/host/psp_main.c"
           "${PSP_DIR}/host/libc_o32.c"
           "${PSP_DIR}/host/psp_stubs.c"
