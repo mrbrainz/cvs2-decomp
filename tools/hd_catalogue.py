@@ -197,18 +197,8 @@ def texture_items(entry, d, stage, load_ids, name=None):
 
 # ------------------------------------------------------------------ model ST (which textures tile)
 def material_textures(d):
-    """Texture record index per AMO material, as plAMOSetMaterialData reads it: material +0x34 set -> first word of
-    AMO texture [material +0x100], else 0 (clay.py's "texture" is the +0x34 flag)."""
-    amo, = struct.unpack_from("<I", d)
-    _, n, _ = struct.unpack_from("<3I", d, amo)
-    mats, texs = [], []
-    for t, c, p, _ in clay.chunks(d, amo + 12, n):
-        if t == 2:
-            for _, _, ip, _ in clay.chunks(d, p, c):
-                mats.append(struct.unpack_from("<I", d, ip + 0x100)[0] if struct.unpack_from("<I", d, ip + 0x34)[0] else None)
-        elif t == 4:
-            texs = [struct.unpack_from("<I", d, ip)[0] for _, _, ip, _ in clay.chunks(d, p, c)]
-    return [0 if m is None or m >= len(texs) else texs[m] for m in mats]
+    """Texture record index per AMO material; a material with no texture gets record 0, as in plAMOSetMaterialData."""
+    return [max(m["texture"], 0) for m in clay.parse(d)["materials"]]
 
 
 def crosses(lo, hi, eps):

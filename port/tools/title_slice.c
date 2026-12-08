@@ -493,8 +493,8 @@ static void load_title_resources(void) {
     if (port_load_ptx_file(font, &title_font_handle, 1) != 1 || !title_font_handle)
         unexpected_boundary("title system font PTX");
     /* AMO material +0x100 selects a texture record; AR_set_material then uses
-       that record's index through TexCtrlWork/TexWork. The PMD export omits
-       +0x100, so retain the 21 ordinals verified in guest RAM at flip 760. */
+       that record's index through TexCtrlWork/TexWork. PMD exports before
+       TD-116 hold the +0x34 flag (1) instead of that index, so retain the 21 ordinals verified in guest RAM at flip 760. */
     static const unsigned char material_record[21] = {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18, 17
     };
@@ -507,7 +507,8 @@ static void load_title_resources(void) {
     };
     for (i = 0; i < 21; i++) {
         unsigned rec = material_record[i], picture;
-        if (rec >= title_model.n_tex || title_model.mat[i].texture != 1)
+        if (rec >= title_model.n_tex || (title_model.mat[i].texture != 1 &&
+            title_model.mat[i].texture != (int32_t)title_model.tex[rec].index))
             unexpected_boundary("title material AMO record");
         picture = material_picture[i];
         if (picture != 0xff) {

@@ -1,4 +1,6 @@
 """TD-067: asset decoders on synthetic inputs built from each format's documented layout (no disc bytes)."""
+import contextlib
+import io
 import os
 import random
 import struct
@@ -31,6 +33,35 @@ class ClayVertexColors(unittest.TestCase):
         model["attrs"][0x8000] = (2, 12)
         with self.assertRaisesRegex(ValueError, "integral"):
             clay.pvc_pack(bytes(12) + struct.pack("<f", 255.5) + rgba[4:], {"models": [model]})
+
+
+def amo_file(materials, tex_ids):
+    """Model file with no models: materials = [(+0x34 has texture, +0x100 AMO texture)], AMO texture k has index tex_ids[k]."""
+    chunk = lambda kind, n, data: struct.pack("<3I", kind, n, 12 + len(data)) + data
+    mats = b"".join(chunk(0, 1, struct.pack("<13fI200xI", *[0.5] * 13, has, k)) for has, k in materials)
+    texs = b"".join(chunk(0, 1, struct.pack("<3I", t, 64, 64)) for t in tex_ids)
+    body = chunk(2, len(materials), mats) + chunk(4, len(tex_ids), texs)
+    return struct.pack("<4I", 16, 0, 0, 0) + struct.pack("<3I", 6, 2, 12 + len(body)) + body
+
+
+class ClayMaterialTexture(unittest.TestCase):
+    DATA = amo_file([(1, 2), (1, 0), (0, 1)], [4, 9, 6])   # TD-116: +0x100 -> AMO texture -> its index; flag 0 = none
+
+    def test_pmd_binds_texture_at_0x100(self):
+        pmd = clay.pmd_pack(clay.parse(self.DATA), [])
+        mats = 16 + 3 * 12
+        self.assertEqual([struct.unpack_from("<i", pmd, mats + 56 * i + 52)[0] for i in range(3)], [6, 4, -1])
+
+    def test_obj_binds_texture_at_0x100(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(f"{d}/m", "wb") as f:
+                f.write(self.DATA)
+            with contextlib.redirect_stdout(io.StringIO()):
+                clay.main(["obj", f"{d}/m", d])
+            with open(f"{d}/amom.mtl") as f:
+                lines = f.read().split()
+        self.assertEqual([x for x in lines if x.endswith(".png") or x.startswith("mat")],
+                         ["mat0", "tex6.png", "mat1", "tex4.png", "mat2"])
 
 
 class Melt(unittest.TestCase):
