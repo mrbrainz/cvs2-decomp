@@ -925,6 +925,14 @@ impl Controller {
         }
     }
 
+    /// R164 PCSX2 runtime view (`runtime.rs`). It drives the emulator and returns game memory, so every action needs the token.
+    pub fn runtime(&self, body: &[u8]) -> Reply {
+        match Self::object(body) {
+            Ok(d) if self.token_ok(&d) => crate::runtime::handle(&self.root, &d),
+            _ => err(403, NEEDS_TOKEN),
+        }
+    }
+
     /// Record what an integration refused in the message log once its process ends.
     fn integration_done(&self, result: &Path, log: &Path) -> Box<dyn FnOnce(Option<i32>) + Send> {
         let (root, result, log) = (self.root.clone(), result.to_path_buf(), log.to_path_buf());

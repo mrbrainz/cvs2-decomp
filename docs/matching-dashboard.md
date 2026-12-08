@@ -160,7 +160,7 @@ Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, man
 Reads only: `try/matching/matching.db` (SQLite WAL, read-only connections), `build/SLUS_202.46.elf`, `config/cvs2.yaml`,
 `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `CONTEXT.md` (row owners), `git log`. The server serves the page
 and sanitized JSON only, never manifests, tokens or raw recovery history. C source and assembly leave only through
-`POST /api/workbench` and `/api/structs` (below), which need the page's run-control token; nothing is exported. A draft may include
+`POST /api/workbench`, `/api/structs` and `/api/runtime` (below), which need the page's run-control token; nothing is exported. A draft may include
 only project headers: other includes, `INCLUDE_ASM` and `.incbin` are refused before anything is compiled.
 
 | Route | Purpose |
@@ -257,3 +257,25 @@ Every change is one transaction: integration lock, free ownership rows (Matching
 for a rename), committed inputs, then `ninja`, `check.py` and `coverage.py --check`, then a commit of just those files. A failure or
 interrupt puts every file back and rebuilds. After a hard kill the journal `try/matching/struct-edit.json` makes the next change undo
 it first, unless someone has edited those files since. Tests: `tools/test_match_structs.py`, `core/tests/control.rs`.
+
+## PCSX2 runtime (R164)
+
+App only, with run control on. The page asks `127.0.0.1:21512` (the patched PCSX2's DebugServer, `tools/pcsx2-debugserver/`) for its
+state every 5 s, every second while the view is open or an entry breakpoint waits. The top bar then shows the state with **Pause/Resume**,
+**Step**, **Next frame** (to 0x001359D4 in `flFlip`) and save states; the state button opens the view. Backend `core/src/runtime.rs`,
+one route `POST /api/runtime`; it starts no emulator, writes no emulator memory or registers, and never clears breakpoints in bulk.
+
+- **Pause before read** (PCSX2/pcsx2#14589) is enforced in the backend. PCSX2 reports "paused" before its CPU thread stops, so a read
+  needs pc and cycle count unchanged for 80 ms, checks again before every single read and at the end, and otherwise returns nothing.
+- **Break on entry in PCSX2** in the workbench sets a breakpoint and resumes a paused game. When the game calls the function, `a0`-`a3` are
+  shown with the types of its C definition, and `PLW *` arguments with their main fields. The breakpoint stays until removed.
+- **View**: both players' PLW fields (`PLW.txt`), changes since the last stop, "stop when written" watchpoints, breakpoints with a PCSX2
+  condition, registers and call stack. Picking a field gives a `traced (PCSX2, date)` citation to copy into docs/mechanics.md.
+- **Patched game**: code 0x100000-0x37C77F is compared with `disc/SLUS_202.46` at the first stop, the places PCSX2's Full Frame Mode changes
+  at every stop. A difference, or a missing ELF, shows a warning and gives no citation. Patches that change only data are not seen.
+- **Step** treats a branch and its delay slot as one step and removes its temporary breakpoints. One that is not reached (2 s, frame 3 s)
+  ends paused with a note.
+- **Save/Load state** asks first, uses PINE (slot 28011, one client at a time) and only for SLUS-20246.
+
+Checked 2026-12-08 against a mock DebugServer only, also one holding real memory from two save states (clean: no difference; PRO
+disc: 83 changed instructions). UNVERIFIED with a running PCSX2. Tests: `core/tests/runtime.rs`, `tools/test_match_runtime.py`.
