@@ -676,11 +676,12 @@ static int xtri_span(const PortHalVertex *v, float cy, float area, float *lo, fl
     }
     return *lo <= *hi;
 }
+static int lvx0, lvx1;   /* P145: the batch's scissor columns: nothing is drawn, so nothing stamped, outside */
 /* the highest level among pixels [x0, x1) x [y0, y1) (set: write level there instead) */
 static uint32_t lv_rect(float fx0, float fy0, float fx1, float fy1, int set, uint32_t level) {
     if (!(fx0 == fx0 && fy0 == fy0 && fx1 == fx1 && fy1 == fy1)) { fx0 = fy0 = 0.0f; fx1 = (float)lvb_w; fy1 = (float)lvb_h; }   /* NaN: all */
-    int x0 = (int)fmaxf(0.0f, fx0), y0 = (int)fmaxf(0.0f, fy0);
-    int x1 = (int)fminf((float)lvb_w, fx1), y1 = (int)fminf((float)lvb_h, fy1);
+    int x0 = (int)fmaxf((float)lvx0, fx0), y0 = (int)fmaxf(0.0f, fy0);
+    int x1 = (int)fminf((float)lvx1, fx1), y1 = (int)fminf((float)lvb_h, fy1);
     uint32_t m = 0;
     for (int y = y0; y < y1; y++) {
         uint32_t *row = lvb + (size_t)y * lvb_w;
@@ -701,7 +702,7 @@ static int tri_spans(const PortHalVertex *v) {
         spy = realloc(spy, capsp * sizeof *spy); spx0 = realloc(spx0, capsp * sizeof *spx0); spx1 = realloc(spx1, capsp * sizeof *spx1);
     }
     if (!isfinite(area) || !isfinite(minx) || !isfinite(maxx) || !isfinite(miny) || !isfinite(maxy)) {   /* all */
-        for (int y = 0; y < lvb_h; y++) { spy[y] = y; spx0[y] = 0; spx1[y] = lvb_w; }
+        for (int y = 0; y < lvb_h; y++) { spy[y] = y; spx0[y] = lvx0; spx1[y] = lvx1; }
         return lvb_h;
     }
     if (area == 0) return 0;
@@ -722,6 +723,8 @@ static int tri_spans(const PortHalVertex *v) {
             if (!(exact || cx - lo < 2 * XMARGIN || hi - cx < 2 * XMARGIN) || xtri_in(v, area, cx, cy)) break;
             x1--;
         }
+        if (x0 < lvx0) x0 = lvx0;
+        if (x1 > lvx1) x1 = lvx1;
         if (x0 < x1) { spy[n] = py; spx0[n] = x0; spx1[n] = x1; n++; }
     }
     return n;
@@ -753,8 +756,8 @@ static uint32_t lv_prim(int xb, const PortHalVertex *tri3, float x0, float y0, f
             for (uint32_t i = caplrect; i < n; i++) { lrect[i].x0 = lrect[i].y0 = INT_MAX; lrect[i].x1 = lrect[i].y1 = INT_MIN; }
             caplrect = n;
         }
-        const int ix0 = (int)fmaxf(0.0f, x0), iy0 = (int)fmaxf(0.0f, y0);
-        const int ix1 = (int)fminf((float)lvb_w, x1), iy1 = (int)fminf((float)lvb_h, y1);
+        const int ix0 = (int)fmaxf((float)lvx0, x0), iy0 = (int)fmaxf(0.0f, y0);
+        const int ix1 = (int)fminf((float)lvx1, x1), iy1 = (int)fminf((float)lvb_h, y1);
         if (ix0 < ix1 && iy0 < iy1) {
             if (ix0 < lrect[level].x0) lrect[level].x0 = ix0;
             if (iy0 < lrect[level].y0) lrect[level].y0 = iy0;
@@ -824,6 +827,10 @@ static void s_draw(const PortHalBatch *batch) {
     const int nat_exact = nat && !fast_math && scale == 1.0f && scale_y == 1.0f;
     const int snap = tri ? 3 : nex ? 5 : stq ? 2 : nat_exact ? 4 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
     if (xb && !xany) lv_start();
+    if (xany) {
+        lvx0 = (int)fmaxf(0.0f, floorf(b->state.sx0 * scale));
+        lvx1 = (int)fminf((float)lvb_w, ceilf((b->state.sx1 + 1) * scale));
+    }
     const int lv = xany;   /* P197: levels from the frame's first shader-blended draw on */
     const uint32_t np_max = b->count / (b->prim == PORT_HAL_SPRITES ? 2 : 3);
     if (lv && np_max > caplvp) { caplvp = np_max * 2; lvp = realloc(lvp, caplvp * sizeof *lvp); }

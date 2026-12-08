@@ -1250,6 +1250,10 @@ path only: the CPU raster and the PSP stay 4:3 (`port_wide` is the constant 0 ou
 | st08 castle roof | 71 | 71 | sky and town |
 | st09 burning city | 85 | 79 | dark buildings, sky |
 
+Only the two side strips take the stretched art (scissor), and the blend levels (P197) are stamped inside the scissor only.
+Frame time headless with readback, a fight at the left end, off -> on: st00 15.3 -> 13.8 ms, st02 13.6 -> 13.4, st05 9.3 ->
+13.9, st06 10.0 -> 14.0, st09 12.4 -> 13.1 (one run each). Not yet timed in a window.
+
 The fill is the stage's own art, not new art: its joint shows at the ends of the scroll on st04, st05 and st08 (and faintly
 in st08's sky elsewhere). Test aid: `PORT_BOOT_SCROLL=frame:ff00ff` steps the fight camera through its range and draws the
 stage alone over that colour. `make -C port videotest` covers the option (live, saved, next start, off again).

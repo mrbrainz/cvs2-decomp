@@ -35,6 +35,11 @@ typedef struct { PortHalPrim prim; PortHalState st; PortHalVertex v[3]; int n; }
 static Held held[1024];
 static int nheld;
 
+static void clipped(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n, int sx0, int sx1) {
+    st->sx0 = (int16_t)sx0;
+    st->sx1 = (int16_t)sx1;
+    port_gpu_submit(prim, st, v, (uint32_t)n);
+}
 static void place(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
     int i;
     for (i = 0; i < n; i++) {
@@ -46,9 +51,12 @@ static void place(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
         else if (how == EDGES) x += x < 4 ? -MARGIN - 4 : x > 636 ? MARGIN + 4 : 0;
         v[i].x = x + move_x + (float)port_wide;
     }
-    st->sx0 = (int16_t)(port_wide - lo);
-    st->sx1 = (int16_t)(port_wide + flWidth + hi - 1);
-    port_gpu_submit(prim, st, v, (uint32_t)n);
+    if (how == UNDER) {                                    /* the 4:3 part is covered anyway: the two side strips only */
+        float x0 = v[0].x, x1 = v[0].x;
+        for (i = 1; i < n; i++) { if (v[i].x < x0) x0 = v[i].x; if (v[i].x > x1) x1 = v[i].x; }
+        if (x0 < (float)port_wide) clipped(prim, st, v, n, 0, port_wide - 1);
+        if (x1 >= (float)(port_wide + flWidth)) clipped(prim, st, v, n, port_wide + flWidth, 2 * port_wide + flWidth - 1);
+    } else clipped(prim, st, v, n, port_wide - lo, port_wide + flWidth + hi - 1);
 }
 void port_wide_submit(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
     Held *h = &held[nheld];
