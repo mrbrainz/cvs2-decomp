@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include "psp_crash.h"
 #include "psp_entry.h"
 #include "psp_platform.h"
 
@@ -36,6 +37,7 @@ static char early[4096];   /* lines before psp_log_start; with the log off, kept
 static unsigned early_n;
 
 void psp_log(const char *s) {
+    if (s != early) psp_crash_note(s);
     if (psp_log_screen)
         pspDebugScreenPrintf("%s", s);
     if (log_ok) {
@@ -144,6 +146,7 @@ int main(int argc, char **argv) {
 
     psp_log("[host] start\n");
     psp_prx_image_report();
+    psp_crash_init();
     rc = cvs2_psp_run();
     if (rc) psp_log_start(1);
     main_done = 1;
@@ -153,6 +156,7 @@ int main(int argc, char **argv) {
         sniprintf(line, sizeof line, "[host] done rc=%d\n", rc);
         psp_log(line);
     }
+    psp_crash_end();
     sceKernelExitGame();
     return 0;
 }

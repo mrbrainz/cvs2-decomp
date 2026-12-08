@@ -29,7 +29,7 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `color=32|16` (default `32`, `GU_PSM_8888` vs `GU_PSM_5650`)
 - `unlock=stock|all` (default `stock`; `all` enables Shin Akuma, Ultimate Rugal, EX characters, and stages 8–9 via `psp_1p_init()`)
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
-- `log=off|on` (default `off`: no `cvs2_psp.log`, and old ones are removed, unless the game exits with an error; `on` writes it and prints on screen). `LOG=1` in `env.txt` writes it in play whatever the setting; scripted and headless runs always log.
+- `log=off|on` (default `off`: no `cvs2_psp.log`, and old ones are removed, unless the game exits with an error; crash reports are written all the same; `on` writes it and prints on screen). `LOG=1` in `env.txt` writes it in play whatever the setting; scripted and headless runs always log.
 - `L+R+Select` switches stretch/fit in play. The analog nub is not read (`psp_pad_analog` has no caller), so `pad_deadzone` does nothing. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
 - `VS MODE` and `REPLAY` are greyed out (`psp_1p.c`): one pad, and only VS MODE records replays.
   The d-pad moves are our own there, so every open mode can be reached, and the menu's layers are 6 times as far apart
@@ -66,9 +66,11 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 ## Profiling, Hardware Debug & Hot-Code Ordering (`P180`)
 
 - **Frame profiler**: set `PROFILE=1` in `env.txt` (`psp_prof.c`) to log per-stage frame timings every 300 frames.
-- **Kernel exception reporter**: `port/psp/exc/` builds `cvs2exc.prx` (exception handler + 1 s main-thread watchdog).
+- **Crash reports (`P226`)**: `cvs2_crash.txt` in the game folder, whatever `log=` says. `host/psp_crash.c` (user mode, a report thread of its own) writes one for a CPU exception (registers, return addresses on the stack, last 4 KB of log, every thread, GE registers; then a screen, X exits), for a freeze (no game frame for 15 s; the game is left running) and, at the next start, for a session that just stopped (`cvs2_run.txt`, written at each change of scene, is still there). Exceptions need `cvs2exc.prx` (`port/psp/exc/`, kernel mode): the EBOOT carries it, writes it to the game folder and loads it through kubridge; under `host0:` PSPLink's handler is used instead.
+  - `python3 port/psp/tools/crash_report.py cvs2_crash.txt [ELF]` names the addresses; the ELF must be that build's `cvs2_psp.elf`, so keep it with each packed EBOOT.
+  - Tests, in `env.txt`: `CRASHTEST=700` (with `THREAD=1`: off the main thread), `FREEZETEST=700` (game frame). PPSSPP has no exceptions: there `CRASHTEST` only checks the writing. The kernel handler on a real PSP is UNVERIFIED.
 - **Hot-routine link ordering**: `port/psp/tools/hot_order.py <ELF> <HOT.TXT...> -o port/psp/hot_order.ld` ranks called functions from `-DCVS2_PSP_HOTPROF=ON` runs so hot `.text.<name>` sections are packed first.
-- **Real PSP over USB (PSPLink)**: `port/psp/tools/psplink.sh host` starts `usbhostfs_pc` on `build/psplink/host`; `port/psp/tools/psplink.sh run` launches `build/port-psp/cvs2_psp.prx` (and `cvs2exc.prx` if built).
+- **Real PSP over USB (PSPLink)**: `port/psp/tools/psplink.sh host` starts `usbhostfs_pc` on `build/psplink/host`; `port/psp/tools/psplink.sh run` launches `build/port-psp/cvs2_psp.prx`.
 
 ## P14 PRX Image Trim & RAM Budget (PSP-2000+, `MEMSIZE=1`)
 
