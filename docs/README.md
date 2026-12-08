@@ -2,12 +2,14 @@
 
 | Path | Contents |
 |---|---|
+| [../.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) | Guide for human contributors: build from your own disc, pick a ticket, send a change |
 | HISTORY.md, archive/ | Session handoffs; dated older history and completed tickets |
 | ownership.md | Full file lists for the CONTEXT.md Ownership rows |
 | backlogs.html, *-backlog.js, matching-roadmap.js, tech-debt.js, backlog-workflow.md | Backlog board and ticket data (`tools/backlog.mjs`) |
 | TECH_DEBT.md | Tech-debt notes |
 | parallel-matching.md, matching-worker.md, scratch-lifecycle.md | Matching workflow, worker brief, scratch policy |
 | matching-swarm.md | Orchestrator + matcher-subagent swarm: rules, lean worker profile, token ledger and evaluation |
+| [matching/mwcc-findings.md](matching/mwcc-findings.md) | Public write-up: how MWCC 2.4.1 for PS2 behaves, with small examples (D50). Draft upstream issues, not posted: [matching/mwcc-upstream-issues.md](matching/mwcc-upstream-issues.md) |
 | matching/ | Matching write-ups: attempts schema, lessons, near-miss, twins, backends, benchmarks, struct-view results, PLW cleanup survey (plw-cleanup.md), readability pilot (readability.md) |
 | matching-dashboard.*, hand-matches.json | Dashboard guide, contract, fixtures; hand-match data |
 | cvs2-pro-survey.md | Survey of Capcom vs SNK 2 Pro patch: data vs code diff and plugin design |
