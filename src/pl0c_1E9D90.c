@@ -186,30 +186,30 @@ void pl0c_nml_p00(PLW *arg0, s32 arg1) {
 }
 
 void pl0c_nml_k00();
-void pl0c_nml_k00(void *arg0, s32 arg1) {
+void pl0c_nml_k00(PLW *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_v1;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_v1 = arg0->strength;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x28) {
+        if (arg0->target_dist < 0x28) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 8;
         } else {
             var_a1 = 9;
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;

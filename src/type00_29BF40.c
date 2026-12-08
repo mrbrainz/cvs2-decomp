@@ -42,16 +42,16 @@ s32 pshl02_set(PLW *arg0, s32 arg1, s32 arg2) {
 
 extern void (*pshl02_move_jmp_tbl__44[2])();
 static void pshl02_move();
-static void pshl02_move(void *arg0) {
-    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+static void pshl02_move(PLW *arg0) {
+    if (arg0->owner->char_id != arg0->char_id) {
         Push_hitck();
         return;
     }
-    pshl02_move_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)]();
+    pshl02_move_jmp_tbl__44[arg0->unk_020]();
 }
 
-void type00_move_0029C060(void *arg0) {
-    type00_move_jmp_tbl__52[M2C_FIELD(arg0, s8 *, 4)]();
+void type00_move_0029C060(PLW *arg0) {
+    type00_move_jmp_tbl__52[arg0->routine_0]();
 }
 
 s32 fptosi(f32);
@@ -134,8 +134,8 @@ block_4:;
 
 extern void (*pshl02_00_die_tbl__76[2])();
 void type00_die();
-void type00_die(void *arg0) {
-    pshl02_00_die_tbl__76[M2C_FIELD(arg0, s8 *, 5)]();
+void type00_die(PLW *arg0) {
+    pshl02_00_die_tbl__76[arg0->routine_1]();
 }
 
 void type00_die_int(PLW *arg0);
@@ -168,19 +168,19 @@ void type00_die_int(PLW *arg0) {
 
 M2C_UNK shell_char_move();
 void type00_die_mov();
-void type00_die_mov(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 5) = 0;
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+void type00_die_mov(PLW *arg0) {
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->routine_1 = 0;
+        arg0->disp_on = 0;
     }
     shell_char_move();
 }
 
 extern void (*type01_move_jmp_tbl__100[])();
 void type01_move_0029C3B0();
-void type01_move_0029C3B0(void *arg0) {
-    type01_move_jmp_tbl__100[M2C_FIELD(arg0, s8 *, 4)]();
+void type01_move_0029C3B0(PLW *arg0) {
+    type01_move_jmp_tbl__100[arg0->routine_0]();
 }
 
 void type01_mov_0029C4C0(PLW *arg0, s32 unused_a1, s8 unused_a2, s32 unused_a3);
@@ -227,45 +227,45 @@ void type01_mov_0029C4C0(PLW *arg0, s32 unused_a1, s8 unused_a2, s32 unused_a3) 
     s16 temp_s2;
     s16 temp_s2_2;
     s16 temp_s2_3;
-    void *temp_s0;
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if ((M2C_FIELD(temp_s0, s8 *, 4) != 1) || (M2C_FIELD(temp_s0, s8 *, 5) != 0) || (M2C_FIELD(temp_s0, s8 *, 6) != 8)) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 0) = 2;
+    temp_s0 = arg0->owner;
+    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8)) {
+        arg0->disp_on = 0;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->work_status = 2;
         return;
     }
-    temp_a2 = M2C_FIELD(arg0, s16 *, 0x1C);
-    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (temp_a2 - 1);
+    temp_a2 = arg0->timer;
+    arg0->timer = (s16) (temp_a2 - 1);
     if (temp_a2 == 0) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 0) = 2;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 0;
+        arg0->work_status = 2;
         return;
     }
-    if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
-        temp_s2 = M2C_FIELD(temp_s0, s16 *, 0x3E);
-        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2 - (s16)(72.0f * M2C_FIELD(temp_s0, f32 *, 0x48));
+    if (temp_s0->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        arg0->pos_x = temp_s2 - (s16)(72.0f * temp_s0->scale_x);
     } else {
-        temp_s2_2 = M2C_FIELD(temp_s0, s16 *, 0x3E);
-        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2_2 + (s16)(72.0f * M2C_FIELD(temp_s0, f32 *, 0x48));
+        temp_s2_2 = temp_s0->pos_x;
+        arg0->pos_x = temp_s2_2 + (s16)(72.0f * temp_s0->scale_x);
     }
-    temp_s2_3 = M2C_FIELD(temp_s0, s16 *, 0x42);
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (temp_s2_3 + (s16)(58.0f * M2C_FIELD(temp_s0, f32 *, 0x4C)));
+    temp_s2_3 = temp_s0->pos_y;
+    arg0->pos_y = (s16) (temp_s2_3 + (s16)(58.0f * temp_s0->scale_y));
 }
 
 void pshl02_die();
-void pshl02_die(void *arg0) {
-    void *temp_a1;
+void pshl02_die(PLW *arg0) {
+    PLW *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
-    M2C_FIELD(arg0, s8 *, 4) += 1;
-    M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+    temp_a1 = arg0->owner;
+    arg0->routine_0 += 1;
+    temp_a1->shell_cnt -= 1;
+    arg0->disp_on = 0;
 }
 
-void pshl02_ers(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+void pshl02_ers(PLW *arg0) {
+    arg0->disp_on = 0;
     Push_hitck();
 }

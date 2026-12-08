@@ -16,19 +16,19 @@ void efct2a_set(PLW *arg0) {
     efct_set_0028D020(arg0);
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
 static void free_move_0028D090(PLW *wk);
-void free_set_0028CF20(void *arg0) {
-    void *temp_v0;
+void free_set_0028CF20(PLW *arg0) {
+    PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_0028D090;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -52,17 +52,17 @@ s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 static void efct_move_0028D120(PLW *wk);
-void efct_set_0028D020(void *arg0) {
-    void *temp_v0;
+void efct_set_0028D020(PLW *arg0) {
+    PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct_move_0028D120;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -148,36 +148,36 @@ void efct_int_0028D260(PLW *wk) {
     wk->blend_dst = BLEND_ONE;
 }
 
-void free_mov_0028D320(void *arg0);
-void free_mov_0028D320(void *arg0) {
-    void *temp_s0;
+void free_mov_0028D320(PLW *arg0);
+void free_mov_0028D320(PLW *arg0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+    temp_s0 = arg0->owner;
+    if (arg0->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
-    free_char_set_0028DC00((PLW *)arg0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    free_char_set_0028DC00(arg0);
+    arg0->dir = (s8) temp_s0->dir;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
-    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
-    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) - 1);
+    arg0->obj_prio = (s8) temp_s0->obj_prio;
+    arg0->sort_prio = (s8) (temp_s0->sort_prio - 1);
 }
 
-void efct_mov_0028D3B0(void *arg0);
-void efct_mov_0028D3B0(void *arg0) {
-    void *temp_s0;
+void efct_mov_0028D3B0(PLW *arg0);
+void efct_mov_0028D3B0(PLW *arg0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+    temp_s0 = arg0->owner;
+    if (arg0->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
-    efct_char_set_0028DC80((PLW *)arg0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    efct_char_set_0028DC80(arg0);
+    arg0->dir = (s8) temp_s0->dir;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
-    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
-    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) + 1);
+    arg0->obj_prio = (s8) temp_s0->obj_prio;
+    arg0->sort_prio = (s8) (temp_s0->sort_prio + 1);
 }
 
 extern void (*pls2a_jmp_tbl__96[])();
@@ -358,12 +358,12 @@ void type03_int_0028D990(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x3E);
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->obj_prio = 2;
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = M2C_FIELD(temp_s0, s16 *, 0xA6);
+    wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s1->dir;
     wk->disp_on = 1;
     wk->scale_x = temp_s0->scale_x;

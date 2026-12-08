@@ -79,7 +79,7 @@ s32 em_jatck_ck(PLW *wk) {
 }
 
 extern void *Hitck_chain_top;
-s32 em_guard_sub(void *arg0);
+s32 em_guard_sub(PLW *arg0);
 s32 em_guard_ck(PLW *arg0) {
     u8 *temp_a2;
     u8 *var_a3;
@@ -111,24 +111,24 @@ s32 em_guard_ck(PLW *arg0) {
     return em_guard_sub(arg0);
 }
 
-s32 em_guard_sub(void *arg0);
-s32 em_guard_sub(void *arg0) {
+s32 em_guard_sub(PLW *arg0);
+s32 em_guard_sub(PLW *arg0) {
     s8 temp_v1;
     u8 temp_v0;
-    void *temp_a1;
+    PLW *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x3B0);
-    if ((M2C_FIELD(arg0, s8 *, 0x157) != 0) && (M2C_FIELD(temp_a1, s8 *, 0x157) == 0)) {
+    temp_a1 = arg0->opp;
+    if ((arg0->air_flag != 0) && (temp_a1->air_flag == 0)) {
         return 0;
     }
     if (M2C_FIELD(temp_a1, u8 *, 0x197) != 0) {
         return 1;
     }
-    temp_v1 = M2C_FIELD(M2C_FIELD(temp_a1, void **, 0x3A4), s8 *, 3);
+    temp_v1 = M2C_FIELD(temp_a1->frame_attr, s8 *, 3);
     if (temp_v1 < 0) {
         return 0;
     }
-    temp_v0 = M2C_FIELD(temp_a1, u8 *, 0x1AF);
+    temp_v0 = temp_a1->atck_flag;
     if ((temp_v0 != 0) && (temp_v0 & 0xFF) && (temp_v1 >= 0)) {
         return (M2C_FIELD(temp_a1, u8 *, 0x1B5) != 0) ^ 1;
     }
@@ -170,21 +170,21 @@ block_4:;
 }
 
 extern u8 pl_delta_tbl[];
-s32 em_delta_ck(void *arg0);
-s32 em_delta_ck(void *arg0) {
+s32 em_delta_ck(PLW *arg0);
+s32 em_delta_ck(PLW *arg0) {
     s32 temp_v1;
     u8 temp_a1;
     s32 ypos, threshold, ground;
 
     if (M2C_FIELD(arg0, u16 *, 0x49C) & 0x80) {
-        if (*((u8 *)pl_delta_tbl + M2C_FIELD(arg0, s8 *, 1)) == 1) {
-            ground = M2C_FIELD(arg0, s16 *, 0x20E);
-            ypos = M2C_FIELD(arg0, s16 *, 0x42);
+        if (*((u8 *)pl_delta_tbl + arg0->char_id) == 1) {
+            ground = arg0->ground_y;
+            ypos = arg0->pos_y;
             threshold = ground + 0x20;
-            if (ypos > threshold && M2C_FIELD(arg0, s8 *, 0x22) != 0) {
-            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1E0);
+            if (ypos > threshold && arg0->unk_022 != 0) {
+            temp_a1 = (u8) arg0->wall_edge;
             if (temp_a1 != 0) {
-                temp_v1 = M2C_FIELD(arg0, s32 *, 0x90);
+                temp_v1 = arg0->vel_x;
                 if (temp_v1 > 0) {
                     if (temp_a1 == 2) {
                         return 1;

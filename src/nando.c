@@ -158,9 +158,9 @@ static void nando_em_set(void) {
     nando_em_set_sub(&player_work[1]);
 }
 
-static void nando_em_set_sub(void *arg0) {
-    if ((M2C_FIELD(arg0, s8 *, 0x549) != 0) && (M2C_FIELD(arg0, s8 *, 0) != 0)) {
-        M2C_FIELD(arg0, s8 *, 0x1DD) = (s8) Sys->unk_03B[0xC7];
+static void nando_em_set_sub(PLW *arg0) {
+    if ((arg0->is_cpu != 0) && (arg0->work_status != 0)) {
+        arg0->em_level = (s8) Sys->unk_03B[0xC7];
     }
 }
 
@@ -182,7 +182,7 @@ static void nando_cut(void) {
 extern u8 cont_adj_tbl[];
 extern s8 nando_cont_cnt;
 void cont_nando();
-void cont_nando(void *arg0) {
+void cont_nando(PLW *arg0) {
 
     if (Sys->unk_000[0x2F] == 0) {
         stage_nando();
@@ -281,11 +281,11 @@ void special_nando(void) {
 }
 
 static s32 nando_check_ck();
-void super_nando(void *arg0);
-void super_nando(void *arg0) {
+void super_nando(PLW *arg0);
+void super_nando(PLW *arg0) {
     M2C_FIELD(arg0, s8 *, 0x197) = 1;
     if (nando_check_ck(arg0) == 0) {
-        nando_calc((s16) (M2C_FIELD(arg0, u8 *, 0x142) + 3));
+        nando_calc((s16) (arg0->strength + 3));
     }
 }
 

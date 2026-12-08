@@ -98,7 +98,7 @@ static void demo_spr_work_pull(s16 arg0);
 extern s32 pl_mt[];
 extern s8 stage_type;
 s32 player_face_type_check(s32, s32);
-void load_tex_player(s32);
+void load_tex_player(PLW *);
 void flMeltTransInitialize(s32);
 void sdStVoiceLoadN();
 void fog_set_stage();
@@ -140,7 +140,7 @@ void demo_play00(void) {
                 var_s1->unk_1D7[0] = 3;
             }
             var_s1->unk_518[0x25] = player_face_type_check((s32) var_s1->slot, (s32) var_s1->unk_518[0x14]);
-            load_tex_player((s32) var_s1);
+            load_tex_player(var_s1);
             flMeltTransInitialize((s32) (pl_mt + (var_s1->slot * 5)));
             var_s0 += 1;
             var_s1 += 1;
@@ -369,17 +369,17 @@ void demo_wait02(void) {
 }
 
 static void demo_spr_work_pull(s16 arg0) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 5, 1));
+    temp_v0 = (PLW *) Pull_work(0, 5, 1);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = demo_spr_work_move;
-        M2C_FIELD(temp_v0, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x8000;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = arg0;
-        M2C_FIELD(temp_v0, s32 *, 0x34) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x30) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x38) = 0x41100000;
+        temp_v0->move = demo_spr_work_move;
+        temp_v0->disp_on = 1;
+        temp_v0->disp_flags = 0x8000;
+        temp_v0->model_id = arg0;
+        temp_v0->pos3d_y_bits = 0;
+        temp_v0->pos3d_x_bits = 0;
+        temp_v0->pos3d_z_bits = 0x41100000;
     }
 }
 

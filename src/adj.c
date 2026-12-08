@@ -602,11 +602,11 @@ extern u8 adjust_set00_tbl[];
 static void display_set00(void) {
     s32 i;
     u8 *tbl;
-    void *w;
+    PLW *w;
 
     tbl = adjust_set00_tbl;
     for (i = 0; (u32)i < 0x14; i++) {
-        w = (void *)Pull_work(0, 3, 0);
+        w = (PLW *) Pull_work(0, 3, 0);
         if (w == 0) {
             return;
         }

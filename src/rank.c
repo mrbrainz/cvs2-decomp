@@ -4,11 +4,11 @@
 
 s32 fptosi(f32);
 extern f32 cam_w[];
-s32 get_2d_pan(void *arg0);
-s32 get_2d_pan(void *arg0) {
+s32 get_2d_pan(PLW *arg0);
+s32 get_2d_pan(PLW *arg0) {
     s32 var_v1;
 
-    var_v1 = (s16) fptosi((f32) M2C_FIELD(arg0, s16 *, 0x3E) -
+    var_v1 = (s16) fptosi((f32) arg0->pos_x -
                           (((384.0f * cam_w[0]) / 640.0f) - 192.0f));
     if (var_v1 < 0) {
         var_v1 = 0;
@@ -19,11 +19,11 @@ s32 get_2d_pan(void *arg0) {
     return var_v1 & 0xFFFF;
 }
 
-s32 get_2d_pan2(void *arg0);
-s32 get_2d_pan2(void *arg0) {
+s32 get_2d_pan2(PLW *arg0);
+s32 get_2d_pan2(PLW *arg0) {
     s16 x;
 
-    x = (s16) fptosi(M2C_FIELD(arg0, f32 *, 0x30) - (((384.0f * cam_w[0]) / 640.0f) - 192.0f));
+    x = (s16) fptosi(arg0->pos3d_x - (((384.0f * cam_w[0]) / 640.0f) - 192.0f));
     if (x < 0) {
         x = 0;
     }
@@ -45,7 +45,7 @@ void Ranking_demo(void) {
 }
 
 void play_demo_work_set();
-void load_req_player(s32, s32, s32);
+void load_req_player(PLW *, s32, s32);
 void load_req(s32);
 void Palette_Init();
 void load_set(s32);
@@ -63,8 +63,8 @@ static void rank_demo00(void) {
     if (Sys->unk_000[0x26] & 1) {
         play_demo_work_set();
         load_req(0);
-        load_req_player((s32) player_work, (s32) player_work->chr_id, 0);
-        load_req_player((s32) &player_work[1], (s32) player_work[1].chr_id, 0);
+        load_req_player(player_work, (s32) player_work->chr_id, 0);
+        load_req_player(&player_work[1], (s32) player_work[1].chr_id, 0);
         if (Sys->unk_03B[0x1A] == 1) {
             Sys->unk_03B[0x1A] = 2;
             load_req(2);

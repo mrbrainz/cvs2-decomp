@@ -785,7 +785,7 @@ void pl_sel_sub_grb(PLW *wk) {
     u8 *p;
 
     temp_a1 = wk->unk_518[0x14];
-    pad = M2C_FIELD(wk, u16 **, 0x4EC);
+    pad = wk->psw_src;
     temp_a0 = pad[2] | pad[8];
     if (temp_a0 & 1) {
         wk->unk_518[0x14] = temp_a1 - 1;
@@ -1340,7 +1340,7 @@ void tex_sel_sub_grb(PLW *wk) {
     u8 *p;
 
     temp_a1 = wk->unk_518[0x14];
-    pad = M2C_FIELD(wk, u16 **, 0x4EC);
+    pad = wk->psw_src;
     temp_a0 = pad[2] | pad[8];
     if (temp_a0 & 4) {
         wk->unk_518[0x14] = temp_a1 - 1;
@@ -1496,7 +1496,7 @@ void sel_stage(PLW *wk) {
 
     p = player_work;
     for (i = 0; i < 2; i++, p++) {
-        pad = M2C_FIELD(p, u16 **, 0x4EC);
+        pad = p->psw_src;
         sw = pad[2] | pad[8];
         if (sw & 4) {
             stage_type--;

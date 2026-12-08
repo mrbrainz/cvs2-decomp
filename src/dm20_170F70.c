@@ -2,7 +2,7 @@
 #include "plw.h"
 void dm20_01_work_move_01_01(PLW *wk); /* D16: a0 accesses fit PLW */
 void dm20_01_work_move_05(PLW *wk); /* D16: a0 accesses fit PLW */
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void dm20_01_mes_move(void);
 static void dm20_01_cam_move(void);
@@ -301,7 +301,7 @@ static void dm20_01_work_set(void) {
     s32 var_s0;
     s32 var_s1;
     s8 temp_v1;
-    void *var_v0;
+    PLW *var_v0;
 
     var_s0 = 0;
     var_s1 = 0;
@@ -312,24 +312,24 @@ static void dm20_01_work_set(void) {
             break;
         }
         if (temp_v1 == 0x36) {
-            var_v0 = (void *)Pull_work(0, 6, 0);
+            var_v0 = Pull_work(0, 6, 0);
             if (var_v0 == 0) {
                 return;
             }
         } else {
-            var_v0 = (void *)Pull_work(0, 3, 0);
+            var_v0 = Pull_work(0, 3, 0);
             if (var_v0 == 0) {
                 break;
             }
         }
-        M2C_FIELD(var_v0, void (**)(PLW *), 0x10) = dm20_01_work_move;
-        M2C_FIELD(var_v0, s32 *, 0x9C) = var_s0;
+        var_v0->move = dm20_01_work_move;
+        var_v0->acc_y = var_s0;
         var_s0 += 1;
-        M2C_FIELD(var_v0, s8 *, 0x23) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 3];
-        M2C_FIELD(var_v0, s8 *, 0x20) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 2];
-        M2C_FIELD(var_v0, s8 *, 0x22) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1];
+        var_v0->unk_023 = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 3];
+        var_v0->unk_020 = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 2];
+        var_v0->unk_022 = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1];
         var_s1 += 4;
-        M2C_FIELD(var_v0, s8 *, 2) = 0;
+        var_v0->disp_on = 0;
     }
 }
 

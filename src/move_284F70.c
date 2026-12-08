@@ -9,24 +9,24 @@ s32 Push_work();
 void pl20_eff_erase();
 
 void pl20_eff_main(PLW *wk);
-void pl20_eff_set(void *arg0, s8 arg1, s8 arg2);
-void pl20_eff_set(void *arg0, s8 arg1, s8 arg2) {
+void pl20_eff_set(PLW *arg0, s8 arg1, s8 arg2);
+void pl20_eff_set(PLW *arg0, s8 arg1, s8 arg2) {
     u8 *temp_a0;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pl20_eff_main;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
-        temp_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), void **, 0x14);
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->unk_021 = arg2;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = (s8) arg0->obj_prio;
+        temp_v0->sort_prio = -1;
+        temp_a0 = M2C_FIELD(arg0->cd, void **, 0x14);
         M2C_FIELD(temp_v0, void **, 0xBC) = (void *) (temp_a0 + M2C_FIELD(temp_a0, s32 *, 0xC));
     }
 }
@@ -51,7 +51,7 @@ void pl20_eff_main(PLW *wk) {
     wk->scale_z = temp_a2->scale_z;
     *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)((u8 *)temp_a2 + 0x60);
     wk->disp_flags = temp_a2->disp_flags;
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         eff_jmp_tbl__45[wk->routine_0](wk, temp_a1, temp_a2, temp_a3);
     }
 }
@@ -424,7 +424,7 @@ void move_7001(PLW *wk) {
         ef_char_move(wk);
         wk->timer += 1;
         wk->timer &= 1;
-        wk->disp_on = (s8) M2C_FIELD(wk, s16 *, 0x1C);
+        wk->disp_on = (s8) wk->timer;
     }
     if (var_s0 != 0) {
         wk->routine_0 += 1;

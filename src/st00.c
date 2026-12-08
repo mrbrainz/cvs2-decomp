@@ -160,11 +160,11 @@ void st00_06_move(void *arg0) {
 struct stage_v3 { f32 x,y,z; };
 void stage_wk_move();
 static void st00_07_check_sub();
-static void st00_07_check_sub(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (M2C_FIELD(arg1, s8 *, 0x157) != 0)) {
-        M2C_FIELD(arg0, s8 *, 4) = 1;
-        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-        M2C_FIELD(arg0, void **, 0x18) = arg1;
+static void st00_07_check_sub(PLW *arg0, PLW *arg1) {
+    if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (arg1->air_flag != 0)) {
+        arg0->routine_0 = 1;
+        arg0->timer = 0;
+        arg0->owner = arg1;
     }
 }
 
@@ -286,30 +286,30 @@ void st00_08_move(PLW *arg0) {
 
 extern u8 st00_09_pull_type_pos[];
 extern u8 st00_09_pull_type_tbl[];
-static void *st00_09_pull_sub(s32 arg0, s32 arg1);
-static void *st00_09_pull_sub(s32 arg0, s32 arg1) {
+static void *st00_09_pull_sub(PLW *arg0, s32 arg1);
+static void *st00_09_pull_sub(PLW *arg0, s32 arg1) {
     void *temp_a1;
     void *temp_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_s0 = st00_09_pull_type_tbl + (arg1 * 2);
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     if (temp_v0 == 0) {
         return 0;
     }
-    M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-    M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) M2C_FIELD(temp_s0, s8 *, 0);
+    temp_v0->move = stage_wk_move;
+    temp_v0->unk_023 = (s8) M2C_FIELD(temp_s0, s8 *, 0);
     temp_a1 = st00_09_pull_type_pos + (arg1 * 0xC);
-    M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
-    M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-    M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) (M2C_FIELD(temp_s0, s8 *, 1) & 0x3F);
-    M2C_FIELD(temp_v0, s8 *, 0x22) = (s8) (M2C_FIELD(temp_s0, s8 *, 1) & 0x40);
-    M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+    temp_v0->model_id = (s16) temp_v0->unk_023;
+    temp_v0->model = model_work;
+    temp_v0->unk_020 = (s8) (M2C_FIELD(temp_s0, s8 *, 1) & 0x3F);
+    temp_v0->unk_022 = (s8) (M2C_FIELD(temp_s0, s8 *, 1) & 0x40);
+    temp_v0->timer = 0;
     *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)temp_a1;
     *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)((u8 *)temp_v0 + 0x54);
-    M2C_FIELD(temp_v0, s32 *, 0x28) = 0x1001;
-    M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
-    M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+    temp_v0->disp_flags = 0x1001;
+    M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) ((s32) arg0 + 0xC0);
+    temp_v0->owner = arg0;
     return temp_v0;
 }
 
@@ -321,7 +321,7 @@ f32 stg_tblrevs_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
 void st00_09_move(void *arg0);
 void st00_09_move(void *arg0) {
     PLW *wk = (PLW *)arg0;
-    s32 s1;
+    PLW *s1;
     s16 t;
     f32 r;
 
@@ -329,12 +329,12 @@ void st00_09_move(void *arg0) {
         wk->routine_0 += 1;
         wk->disp_flags = 7;
         if (wk->unk_022 == 0) {
-            s1 = (s32)st00_09_pull_sub((s32)wk, 0);
-            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 1), 2);
-            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 3), 4);
+            s1 = st00_09_pull_sub(wk, 0);
+            st00_09_pull_sub((PLW *) st00_09_pull_sub(s1, 1), 2);
+            st00_09_pull_sub((PLW *) st00_09_pull_sub(s1, 3), 4);
         } else {
-            s1 = (s32)st00_09_pull_sub((s32)wk, 5);
-            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 6), 7);
+            s1 = st00_09_pull_sub(wk, 5);
+            st00_09_pull_sub((PLW *) st00_09_pull_sub(s1, 6), 7);
             st00_09_pull_sub(s1, 8);
         }
     }

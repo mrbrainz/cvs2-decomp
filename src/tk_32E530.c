@@ -132,7 +132,7 @@ extern f32 vs_rank_pos_tbl[][2];
 void vs_rank_set(s64 arg0);
 void vs_rank_set(s64 arg0) {
     s32 var_v1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     if (USER_PL_ID == 0) {
         if (arg0 == 0) {
@@ -148,18 +148,18 @@ void vs_rank_set(s64 arg0) {
     if ((s8) var_v1 >= 0x14) {
         var_v1 = 0x13;
     }
-    temp_v0 = (void *) (tk_eff_set(2, *(s16 *)((u8 *)rank_set_tbl + ((s8) var_v1 * 2)), (s32 *) tk_eff_dummy));
-    M2C_FIELD(temp_v0, f32 *, 0x30) = vs_rank_pos_tbl[(s8) arg0][0];
-    M2C_FIELD(temp_v0, f32 *, 0x34) = vs_rank_pos_tbl[(s8) arg0][1];
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0;
-    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    temp_v0 = (PLW *) tk_eff_set(2, *(s16 *)((u8 *)rank_set_tbl + ((s8) var_v1 * 2)), (s32 *) tk_eff_dummy);
+    temp_v0->pos3d_x = vs_rank_pos_tbl[(s8) arg0][0];
+    temp_v0->pos3d_y = vs_rank_pos_tbl[(s8) arg0][1];
+    temp_v0->pl_slot = (s8) arg0;
+    temp_v0->unk_020 = 0;
 }
 
 extern f32 re_rank_pos_tbl[][2];
 void re_rank_set(s64 arg0);
 void re_rank_set(s64 arg0) {
     s32 var_v1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     if (USER_PL_ID == 0) {
         if (arg0 == 0) {
@@ -175,32 +175,32 @@ void re_rank_set(s64 arg0) {
     if ((s8) var_v1 >= 0x14) {
         var_v1 = 0x13;
     }
-    temp_v0 = (void *) (tk_eff_set(2, *(s16 *)((u8 *)rank_set_tbl + ((s8) var_v1 * 2)), (s32 *) tk_eff_dummy));
-    M2C_FIELD(temp_v0, f32 *, 0x30) = re_rank_pos_tbl[(s8) arg0][0];
-    M2C_FIELD(temp_v0, f32 *, 0x34) = re_rank_pos_tbl[(s8) arg0][1];
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0;
-    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    temp_v0 = (PLW *) tk_eff_set(2, *(s16 *)((u8 *)rank_set_tbl + ((s8) var_v1 * 2)), (s32 *) tk_eff_dummy);
+    temp_v0->pos3d_x = re_rank_pos_tbl[(s8) arg0][0];
+    temp_v0->pos3d_y = re_rank_pos_tbl[(s8) arg0][1];
+    temp_v0->pl_slot = (s8) arg0;
+    temp_v0->unk_020 = 0;
 }
 
 extern s8 Play_Junle;
 void tk_plate_re(PLW *wk);
 void vs_char_set(void);
 void vs_char_set(void) {
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
 
     net_char_load(2);
     tk_bg_set();
     tk_eff_set(2, (s16) (Play_Junle + 4), (s32 *) tk_eff_dummy);
     tk_eff_set(2, 0xC, (s32 *) tk_eff_dummy);
-    temp_v0 = (void *) (tk_eff_set(2, 0, (s32 *) tk_plate_re));
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
-    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-    M2C_FIELD(temp_v0, s8 *, 2) = 0;
-    temp_v0_2 = (void *) (tk_eff_set(2, 0, (s32 *) tk_plate_re));
-    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 1;
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
-    M2C_FIELD(temp_v0_2, s8 *, 2) = 0;
+    temp_v0 = (PLW *) tk_eff_set(2, 0, (s32 *) tk_plate_re);
+    temp_v0->pl_slot = 0;
+    temp_v0->unk_020 = 0;
+    temp_v0->disp_on = 0;
+    temp_v0_2 = (PLW *) tk_eff_set(2, 0, (s32 *) tk_plate_re);
+    temp_v0_2->pl_slot = 1;
+    temp_v0_2->unk_020 = 0;
+    temp_v0_2->disp_on = 0;
     vs_rank_set(0);
     vs_rank_set(1);
     tk_eff_set(2, 0xB, (s32 *) tk_side_vs);
@@ -407,47 +407,47 @@ extern u8 MAX_REBATTLE;
 extern f32 re_cursor_pos_x_tbl[];
 void result_char_set(void);
 void result_char_set(void) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
-    void *temp_v0_6;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
+    PLW *temp_v0_6;
 
     tk_bg_set();
     tk_eff_set(2, 0xF, (s32 *)(void (*)())tk_disp_user03);
     tk_eff_set(2, 0x10, (s32 *) tk_eff_dummy);
     if (((s32) (u16) BATTLE_CNT >= (s32) MAX_REBATTLE) || (Play_Junle != 0)) {
-        temp_v0 = (void *) (tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy));
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
-        M2C_FIELD(temp_v0, f32 *, 0x48) = 1.0f;
-        M2C_FIELD(temp_v0, f32 *, 0x4C) = 1.05f;
-        M2C_FIELD(temp_v0, f32 *, 0x50) = 1.0f;
-        M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) re_cursor_pos_x_tbl[0];
-        M2C_FIELD(temp_v0, s32 *, 0x34) = 0xC2F00000;
-        temp_v0_2 = (void *) (tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy));
-        M2C_FIELD(temp_v0_2, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_2, s32 *, 0x28) | 0x10);
-        M2C_FIELD(temp_v0_2, f32 *, 0x48) = 1.0f;
-        M2C_FIELD(temp_v0_2, f32 *, 0x4C) = 1.05f;
-        M2C_FIELD(temp_v0_2, f32 *, 0x50) = 1.0f;
-        M2C_FIELD(temp_v0_2, f32 *, 0x30) = (f32) re_cursor_pos_x_tbl[2];
-        M2C_FIELD(temp_v0_2, s32 *, 0x34) = 0xC2F00000;
+        temp_v0 = (PLW *) tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy);
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x10);
+        temp_v0->scale_x = 1.0f;
+        temp_v0->scale_y = 1.05f;
+        temp_v0->scale_z = 1.0f;
+        temp_v0->pos3d_x = (f32) re_cursor_pos_x_tbl[0];
+        temp_v0->pos3d_y_bits = 0xC2F00000;
+        temp_v0_2 = (PLW *) tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy);
+        temp_v0_2->disp_flags = (s32) (temp_v0_2->disp_flags | 0x10);
+        temp_v0_2->scale_x = 1.0f;
+        temp_v0_2->scale_y = 1.05f;
+        temp_v0_2->scale_z = 1.0f;
+        temp_v0_2->pos3d_x = (f32) re_cursor_pos_x_tbl[2];
+        temp_v0_2->pos3d_y_bits = 0xC2F00000;
     }
     tk_eff_set(2, 0xB, (s32 *)(void (*)())tk_side_vs);
-    temp_v0_3 = (void *) (tk_eff_set(2, 0, (s32 *)tk_plate_re));
-    M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 0;
-    M2C_FIELD(temp_v0_3, s8 *, 0x20) = 1;
-    M2C_FIELD(temp_v0_3, s8 *, 2) = 0;
-    temp_v0_4 = (void *) (tk_eff_set(2, 0, (s32 *)tk_plate_re));
-    M2C_FIELD(temp_v0_4, s8 *, 0x8C) = 1;
-    M2C_FIELD(temp_v0_4, s8 *, 0x20) = 1;
-    M2C_FIELD(temp_v0_4, s8 *, 2) = 0;
+    temp_v0_3 = (PLW *) tk_eff_set(2, 0, (s32 *)tk_plate_re);
+    temp_v0_3->pl_slot = 0;
+    temp_v0_3->unk_020 = 1;
+    temp_v0_3->disp_on = 0;
+    temp_v0_4 = (PLW *) tk_eff_set(2, 0, (s32 *)tk_plate_re);
+    temp_v0_4->pl_slot = 1;
+    temp_v0_4->unk_020 = 1;
+    temp_v0_4->disp_on = 0;
     re_rank_set(0);
     re_rank_set(1);
-    temp_v0_5 = (void *) (tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re));
-    M2C_FIELD(temp_v0_5, s8 *, 0x8C) = 0;
-    M2C_FIELD(temp_v0_5, s8 *, 0x20) = 0;
-    temp_v0_6 = (void *) (tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re));
-    M2C_FIELD(temp_v0_6, s8 *, 0x8C) = 1;
-    M2C_FIELD(temp_v0_6, s8 *, 0x20) = 1;
+    temp_v0_5 = (PLW *) tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re);
+    temp_v0_5->pl_slot = 0;
+    temp_v0_5->unk_020 = 0;
+    temp_v0_6 = (PLW *) tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re);
+    temp_v0_6->pl_slot = 1;
+    temp_v0_6->unk_020 = 1;
 }

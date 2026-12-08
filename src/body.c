@@ -1426,8 +1426,8 @@ static void game_round_end_ck(void) {
     }
 }
 
-static void stage_clr_check(PLW *arg0, void *arg1);
-static void round_win_cnt_up(void *arg0);
+static void stage_clr_check(PLW *arg0, PLW *arg1);
+static void round_win_cnt_up(PLW *arg0);
 M2C_UNK game_round_next(void) {
 #pragma divbyzerocheck on
     PLW *p1;
@@ -1690,7 +1690,7 @@ static s32 recover_hp_calc_s(PLW *wk) {
 }
 
 static void complete_check();
-static void stage_clr_check(PLW *arg0, void *arg1) {
+static void stage_clr_check(PLW *arg0, PLW *arg1) {
     s32 temp_a2;
     s32 temp_a2_3;
     s8 temp_a2_2;
@@ -1723,7 +1723,7 @@ static void stage_clr_check(PLW *arg0, void *arg1) {
     }
 }
 
-static void round_win_cnt_up(void *arg0) {
+static void round_win_cnt_up(PLW *arg0) {
     struct { s8 p[0x53c]; s8 v; } *fa_arg0_53C;
 
     fa_arg0_53C = (void *)arg0;
@@ -1735,7 +1735,7 @@ static void round_win_cnt_up(void *arg0) {
     }
 }
 
-static void complete_check(void *arg0) {
+static void complete_check(PLW *arg0) {
 
     if (Sys->unk_03B[0x13] != 1) {
         if (M2C_FIELD(arg0, s8 *, 0x52E) == 0) {
@@ -2150,15 +2150,15 @@ void oder_sel_sub(PLW *wk) {
 }
 
 static s32 oder_shot_ck();
-static s32 oder_shot_ck(void *arg0) {
+static s32 oder_shot_ck(PLW *arg0) {
     s32 var_v0;
     u16 temp_a2;
 
     var_v0 = -1;
-    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+    if (arg0->is_cpu != 0) {
         return -1;
     }
-    temp_a2 = *M2C_FIELD(arg0, u16 **, 0x4EC);
+    temp_a2 = *arg0->psw_src;
     if ((temp_a2 & BTN_LL) == BTN_LL) {
         return 0;
     }

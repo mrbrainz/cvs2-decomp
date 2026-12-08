@@ -1166,15 +1166,15 @@ static s32 pet_run_ck(PLW *arg0) {
 }
 
 static s32 pet_turn_ck(PLW *arg0) {
-    void *temp_a1 = arg0->owner;
+    PLW *temp_a1 = arg0->owner;
 
-    if (arg0->dir != M2C_FIELD(temp_a1, s8 *, 0xA4)) {
+    if (arg0->dir != temp_a1->dir) {
 
-    arg0->dir = M2C_FIELD(temp_a1, s8 *, 0xA4);
+    arg0->dir = temp_a1->dir;
     arg0->unk_022 = 2;
     arg0->step = 0;
     {
-        u8 *temp_v1 = M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xA0), void **, 0x14);
+        u8 *temp_v1 = M2C_FIELD(temp_a1->cd, void **, 0x14);
         shell_char_set((PLW *) arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 3);
     }
     return 1;

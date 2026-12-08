@@ -403,7 +403,7 @@ static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
 
 static void hr_work_move();
 void hr_work_mov00();
-static void hr_work_mov01(void *arg0);
+static void hr_work_mov01(PLW *arg0);
 void hr_work_mov02(PLW *arg0);
 void hr_work_mov03(PLW *wk);
 extern u8 model_work[];
@@ -417,68 +417,68 @@ static void hr_work_set(void) {
     s32 half;
     s16 *x = &coin_boss_x;
     s8 *mdl = &coin_boss_mdl;
-    void *temp_v0;
+    PLW *temp_v0;
 
     for (i = 0; i < 4; i++, x++, mdl++) {
         y = coin_boss_y;
         j = 0;
         half = i / 2;
         for (; j < 5; j++) {
-            temp_v0 = (void *)Pull_work(0, 3, 0);
+            temp_v0 = (PLW *) Pull_work(0, 3, 0);
             if (temp_v0 == 0) {
                 return;
             }
-            M2C_FIELD(temp_v0, void (**)(), 0x10) = hr_work_move;
-            M2C_FIELD(temp_v0, s8 *, 0x23) = i;
-            M2C_FIELD(temp_v0, s32 *, 0x98) = j;
-            M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-            M2C_FIELD(temp_v0, f32 *, 0x30) = (f32)*x;
-            M2C_FIELD(temp_v0, f32 *, 0x34) = (f32)*y;
+            temp_v0->move = hr_work_move;
+            temp_v0->unk_023 = i;
+            temp_v0->acc_x = j;
+            temp_v0->disp_flags = 1;
+            temp_v0->pos3d_x = (f32)*x;
+            temp_v0->pos3d_y = (f32)*y;
             if (half == 0) {
-                M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC4684000;
+                temp_v0->pos3d_z_bits = 0xC4684000;
             } else {
-                M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC4683F5C;
+                temp_v0->pos3d_z_bits = 0xC4683F5C;
             }
-            M2C_FIELD(temp_v0, s8 *, 0x21) = *mdl;
+            temp_v0->unk_021 = *mdl;
             y++;
-            M2C_FIELD(temp_v0, s16 *, 0x88) = (u8)M2C_FIELD(temp_v0, s8 *, 0x21);
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
-            M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-            M2C_FIELD(temp_v0, s32 *, 0x9C) = 0;
-            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+            temp_v0->model_id = (u8)temp_v0->unk_021;
+            temp_v0->model = model_work + 0x40;
+            temp_v0->timer = 0;
+            temp_v0->acc_y = 0;
+            temp_v0->disp_on = 0;
         }
     }
 }
 
-static void hr_work_move(void *arg0) {
+static void hr_work_move(PLW *arg0) {
     static void (*jp[])() = { hr_work_mov00, hr_work_mov01, hr_work_mov02, hr_work_mov03 };
     if (Sys->unk_000[6] < 6) {
         Push_work();
         return;
     }
-    jp[M2C_FIELD(arg0, s8 *, 0x23)]();
+    jp[arg0->unk_023]();
 }
 
-static void hr_boss_check(void *arg0);
+static void hr_boss_check(PLW *arg0);
 extern u8 model_work[];
 void hr_work_mov00();
-void hr_work_mov00(void *arg0) {
+void hr_work_mov00(PLW *arg0) {
     hr_boss_check(arg0);
-    M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, u8 *, 0x21) + M2C_FIELD(arg0, s16 *, 0x9C));
-    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+    arg0->model_id = (s16) ((u8) arg0->unk_021 + M2C_FIELD(arg0, s16 *, 0x9C));
+    arg0->model = (void *) (model_work + 0x40);
 }
 
-static void hr_work_mov01(void *arg0);
-static void hr_work_mov01(void *arg0) {
+static void hr_work_mov01(PLW *arg0);
+static void hr_work_mov01(PLW *arg0) {
     s8 *p;
     s32 row = M2C_FIELD(Sys, s16 *, 0x16);
     s32 col = M2C_FIELD(Sys, s16 *, 0x14);
     p = (s8 *)RankingWork.v_u8 + row * 0x160;
-    p += (col + M2C_FIELD(arg0, s32 *, 0x98)) << 5;
+    p += (col + arg0->acc_x) << 5;
     if (p[7] & 0x80) {
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->disp_on = 1;
     } else {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
     }
 }
 
@@ -555,18 +555,18 @@ void hr_work_mov03(PLW *wk) {
     }
 }
 
-static void hr_boss_check(void *arg0) {
+static void hr_boss_check(PLW *arg0) {
     s8 *p;
     s16 n;
     s32 row = M2C_FIELD(Sys, s16 *, 0x16);
     s32 col = M2C_FIELD(Sys, s16 *, 0x14);
     p = (s8 *)RankingWork.v_u8 + row * 0x160;
-    p += (col + M2C_FIELD(arg0, s32 *, 0x98)) << 5;
+    p += (col + arg0->acc_x) << 5;
     if (n = p[7] & 0x7F) {
-        M2C_FIELD(arg0, s32 *, 0x9C) = n - 1;
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->acc_y = n - 1;
+        arg0->disp_on = 1;
     } else {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
     }
 }
 

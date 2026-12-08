@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 void dm23_mes_move(void);
 static void dm23_cam_move(void);

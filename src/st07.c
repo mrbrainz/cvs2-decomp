@@ -18,9 +18,9 @@ void st07_00_move(void) {
 }
 
 static void st07_01_check_sub();
-static void st07_01_check_sub(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (M2C_FIELD(arg1, s8 *, 0x157) == 0) && (M2C_FIELD(arg1, u8 *, 0x1E0) != 0)) {
-        M2C_FIELD(arg0, s16 *, 0x1E) = 0xA;
+static void st07_01_check_sub(PLW *arg0, PLW *arg1) {
+    if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (arg1->air_flag == 0) && ((u8) arg1->wall_edge != 0)) {
+        arg0->timer2 = 0xA;
     }
 }
 
@@ -623,23 +623,23 @@ void st07_0b_move(void *arg0) {
 void stage_wk_move();
 extern u8 model_work[];
 extern s8 st07_0c_pull_type_tbl[8];
-static void st07_0c_pull_sub(s32 arg0, s32 arg1);
-static void st07_0c_pull_sub(s32 arg0, s32 arg1) {
+static void st07_0c_pull_sub(PLW *arg0, s32 arg1);
+static void st07_0c_pull_sub(PLW *arg0, s32 arg1) {
     s32 temp_a1;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         temp_a1 = arg1 * 2;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) st07_0c_pull_type_tbl[temp_a1];
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) st07_0c_pull_type_tbl[1 + temp_a1];
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x1000;
-        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        temp_v0->unk_023 = (s8) st07_0c_pull_type_tbl[temp_a1];
+        temp_v0->model_id = (s16) temp_v0->unk_023;
+        temp_v0->model = model_work;
+        temp_v0->unk_020 = (s8) st07_0c_pull_type_tbl[1 + temp_a1];
+        temp_v0->timer = 0;
+        temp_v0->disp_flags = 0x1000;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) ((s32) arg0 + 0xC0);
+        temp_v0->owner = arg0;
     }
 }
 
@@ -667,8 +667,8 @@ void st07_0c_move(void *arg0) {
         }
         wk->routine_0 = st + 1;
         wk->disp_flags = 7;
-        st07_0c_pull_sub((s32)wk, wk->unk_022 * 2);
-        st07_0c_pull_sub((s32)wk, wk->unk_022 * 2 + 1);
+        st07_0c_pull_sub(wk, wk->unk_022 * 2);
+        st07_0c_pull_sub(wk, wk->unk_022 * 2 + 1);
         /* fallthrough */
     case 1:
         if (scroll_work.f3E_s8 < 2) {

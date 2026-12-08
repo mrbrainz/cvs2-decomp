@@ -112,17 +112,17 @@ static void wipe_screen_mv(PLW *wk);
 void wipe_in00(void);
 void wipe_in00(void) {
     s32 var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     Work_chain_init(9);
     var_s0 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 9, 0));
+    temp_v0 = (PLW *) Pull_work(0, 9, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)wipe_screen_mv;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        temp_v0->unk_020 = var_s0;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        temp_v0->unk_023 = 0;
         if (var_s0 >= 9) {
             ScreenWork[0x3] = 0x20;
             ScreenWork[0x5] = (s32) (ScreenWork[0x5] + 1);
@@ -166,17 +166,17 @@ M2C_UNK sdRequestDisableN();
 void wipe_out00(void);
 void wipe_out00(void) {
     s32 var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     Work_chain_init(9);
     var_s0 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 9, 0));
+    temp_v0 = (PLW *) Pull_work(0, 9, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)wipe_screen_mv;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        temp_v0->unk_020 = var_s0;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 1;
+        temp_v0->unk_023 = 1;
         if (var_s0 >= 9) {
             sdAllSeOffN();
             CpSnd_cm_sd_Req(0x9E, 8);

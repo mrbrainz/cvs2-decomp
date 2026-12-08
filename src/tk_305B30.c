@@ -52,20 +52,20 @@ extern u8 model_work[];
 void *tk_eff_set(s8 arg0, s16 arg1, void *arg2);
 void *tk_eff_set(s8 arg0, s16 arg1, void *arg2) {
     PLW *wk;
-    void *r;
+    PLW *r;
 
-    wk = r = (void *)Pull_work(0, 3, 1);
+    wk = r = (PLW *) Pull_work(0, 3, 1);
     if (r == 0) {
         return 0;
     }
-    M2C_FIELD(wk, s8 *, 2) = 1;
+    wk->disp_on = 1;
     M2C_FIELD(wk, void **, 0x10) = arg2;
-    M2C_FIELD(wk, s32 *, 0x28) = 1;
-    M2C_FIELD(wk, s32 *, 0x64) = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x6C) = 0x3F800000;
-    M2C_FIELD(wk, s16 *, 0x88) = arg1;
-    M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+    wk->disp_flags = 1;
+    wk->color_r_bits = 0x3F800000;
+    wk->color_g_bits = 0x3F800000;
+    wk->color_b_bits = 0x3F800000;
+    wk->model_id = arg1;
+    wk->model = (void *) (model_work + 0x40);
     nwSet_ModelDefaultPos(wk, arg0, arg1);
     return r;
 }
@@ -73,20 +73,20 @@ void *tk_eff_set(s8 arg0, s16 arg1, void *arg2) {
 extern u8 model_work[];
 void *tk_eff_set2(s16 arg0, s32 arg1);
 void *tk_eff_set2(s16 arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
     if (temp_v0 == 0) {
         return 0;
     }
-    M2C_FIELD(temp_v0, s8 *, 2) = 1;
+    temp_v0->disp_on = 1;
     M2C_FIELD(temp_v0, s32 *, 0x10) = arg1;
-    M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-    M2C_FIELD(temp_v0, s32 *, 0x64) = 0x3F800000;
-    M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
-    M2C_FIELD(temp_v0, s16 *, 0x88) = arg0;
-    M2C_FIELD(temp_v0, void **, 0x2C) = (void *) (model_work + 0x80);
+    temp_v0->disp_flags = 1;
+    temp_v0->color_r_bits = 0x3F800000;
+    temp_v0->color_g_bits = 0x3F800000;
+    temp_v0->color_b_bits = 0x3F800000;
+    temp_v0->model_id = arg0;
+    temp_v0->model = (void *) (model_work + 0x80);
     return temp_v0;
 }
 
@@ -111,7 +111,7 @@ extern s16 rank_set_tbl[];
 void *tk_eff_set(s8 arg0, s16 arg1, void *arg2);
 void tk_rank_set(s8 rank, f32 x, f32 y);
 void tk_rank_set(s8 rank, f32 x, f32 y) {
-    void *eff;
+    PLW *eff;
 
     if (rank >= 20) {
         rank = 19;
@@ -170,7 +170,7 @@ s8 win_player_ck(void) {
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
 void netInit_Cursor();
-void netInit_Cursor(void *arg0) {
+void netInit_Cursor(PLW *arg0) {
     M2C_FIELD(arg0, s8 *, 0x92) = 0;
     M2C_FIELD(arg0, s16 *, 0x90) = 0;
 }
@@ -203,7 +203,7 @@ void tk_bright_sub(PLW *wk) {
 }
 
 s32 tk_kettei_sub();
-s32 tk_kettei_sub(void *arg0) {
+s32 tk_kettei_sub(PLW *arg0) {
     s32 var_v0;
     s32 var_v0_2;
     s8 temp_v1;
@@ -215,7 +215,7 @@ s32 tk_kettei_sub(void *arg0) {
     case 0:
         M2C_FIELD(temp_a1, s8 *, 2) = (s8) (M2C_FIELD(temp_a1, s8 *, 2) + 1);
         M2C_FIELD(arg0, s16 *, 0x90) = 0x10;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x400);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x400);
 block_16:
         break;
     case 1:
@@ -223,13 +223,13 @@ block_16:
         var_v0 = 0x3F800000;
         if (M2C_FIELD(arg0, s16 *, 0x90) & 1) {
             var_v0 = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x64) = var_v0;
+            arg0->color_b_bits = 0x3F000000;
+            arg0->color_g_bits = 0x3F000000;
+            arg0->color_r_bits = var_v0;
         } else {
-            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-            M2C_FIELD(arg0, s32 *, 0x64) = var_v0;
+            arg0->color_b_bits = 0x3F800000;
+            arg0->color_g_bits = 0x3F800000;
+            arg0->color_r_bits = var_v0;
         }
         if (M2C_FIELD(arg0, s16 *, 0x90) == 0) {
             M2C_FIELD(temp_a1, s8 *, 2) = (s8) (M2C_FIELD(temp_a1, s8 *, 2) + 1);
@@ -241,13 +241,13 @@ block_16:
         var_v0_2 = 0x3F800000;
         if (M2C_FIELD(arg0, s16 *, 0x90) & 1) {
             var_v0_2 = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-            M2C_FIELD(arg0, s32 *, 0x64) = var_v0_2;
+            arg0->color_b_bits = 0x3F000000;
+            arg0->color_g_bits = 0x3F000000;
+            arg0->color_r_bits = var_v0_2;
         } else {
-            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-            M2C_FIELD(arg0, s32 *, 0x64) = var_v0_2;
+            arg0->color_b_bits = 0x3F800000;
+            arg0->color_g_bits = 0x3F800000;
+            arg0->color_r_bits = var_v0_2;
         }
         return 1;
     }

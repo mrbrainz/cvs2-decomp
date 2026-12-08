@@ -1,14 +1,14 @@
 #include "common.h"
 #include "plw.h"
 static void dm22_work_mov(PLW *wk); /* D16: a0 accesses fit PLW */
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern f32 dm22_campos_tbl[4][3];
 extern f32 dm22_camtar_tbl[4][3];
 extern f32 dm22_fad_tbl[2][4];
 #include "m2c.h"
 static void dm22_cam_init(void);
-static void dm22_work_flash(void *arg0);
+static void dm22_work_flash(PLW *arg0);
 s32 Push_work();
 void dm22_work_mov01();
 
@@ -386,7 +386,7 @@ typedef struct {
     u8 pad2c[0x58];
     f32 f84;
 } Dm22FlashWork;
-static void dm22_work_flash(void *arg0) {
+static void dm22_work_flash(PLW *arg0) {
     Dm22FlashWork *w = (Dm22FlashWork *)arg0;
     s32 half;
 
@@ -413,11 +413,11 @@ static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }
 
-static void st08_01_move(void *arg0);
+static void st08_01_move(PLW *arg0);
 typedef struct { f32 x, y, z; } st08_V3f;
 extern u8 st08_pos_tbl[];
 static s32 st08_01_set(void) {
-    void *temp_v0;
+    PLW *temp_v0;
     s32 var_s0;
     st08_V3f *var_s1;
 
@@ -428,10 +428,10 @@ static s32 st08_01_set(void) {
         if (temp_v0 == 0) {
             break;
         }
-        M2C_FIELD(temp_v0, void (**)(void *), 0x10) = st08_01_move;
+        temp_v0->move = st08_01_move;
         *(u8 *)((u8 *)temp_v0 + 0x23) = (u8)((var_s0 % 5) + 9);
         *(s16 *)((u8 *)temp_v0 + 0x88) = (s16)*(u8 *)((u8 *)temp_v0 + 0x23);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *)(model_work + 0x40);
+        temp_v0->model = (u8 *)(model_work + 0x40);
         *(s8 *)((u8 *)temp_v0 + 0x21) = (s8)var_s0;
         *(s16 *)((u8 *)temp_v0 + 0x1C) = 0;
         *(st08_V3f *)((u8 *)temp_v0 + 0x54) = *var_s1;
@@ -446,8 +446,8 @@ static s32 st08_01_set(void) {
 
 extern u8 model_work[];
 s32 fptodp(f32);
-static void st08_01_move(void *arg0);
-static void st08_01_move(void *arg0) {
+static void st08_01_move(PLW *arg0);
+static void st08_01_move(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
@@ -459,13 +459,13 @@ static void st08_01_move(void *arg0) {
     fa_arg0_30 = (void *)arg0;
     fa_arg0_1C = (void *)arg0;
     if (_dpfle(fptodp(fa_arg0_34->v), -40.0) != 0) {
-        fa_arg0_30->v = (f32) M2C_FIELD(arg0, f32 *, 0x54);
+        fa_arg0_30->v = (f32) arg0->unk_054;
         fa_arg0_34->v = 40.0f;
     }
     fa_arg0_30->v = (f32) (0.1f + fa_arg0_30->v);
     fa_arg0_34->v = (f32) (fa_arg0_34->v - 2.0f);
-    fa_arg0_88->v = (s16) (((s32) (M2C_FIELD(arg0, s8 *, 0x23) + fa_arg0_1C->v) % 5) + 9);
-    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    fa_arg0_88->v = (s16) (((s32) (arg0->unk_023 + fa_arg0_1C->v) % 5) + 9);
+    arg0->model = (u8 *) (model_work + 0x40);
     temp_v1 = fa_arg0_1C->v + 1;
     fa_arg0_1C->v = temp_v1;
     if ((s16) temp_v1 >= 5) {

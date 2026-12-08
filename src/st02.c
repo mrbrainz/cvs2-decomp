@@ -88,7 +88,7 @@ void st02_03_move(PLW *wk) {
         if (t >= wk->unk_022 * 3) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21) += 1;
-            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+            if ((u8) wk->unk_021 >= 6) {
                 wk->routine_0 = 1;
             }
         }
@@ -101,32 +101,32 @@ void st02_03_move(PLW *wk) {
 
 void stage_wk_move();
 extern u8 st02_s007_pos[];
-static void st02_04_pull_sub(s32 arg0, s32 arg1);
-static void st02_04_pull_sub(s32 arg0, s32 arg1) {
-    void *temp_v0;
+static void st02_04_pull_sub(PLW *arg0, s32 arg1);
+static void st02_04_pull_sub(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
     void *temp_v1;
 
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 7;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 5;
+        temp_v0->move = stage_wk_move;
+        temp_v0->unk_023 = 7;
+        temp_v0->model_id = (s16) temp_v0->unk_023;
+        temp_v0->model = model_work;
+        temp_v0->unk_020 = 5;
         temp_v1 = st02_s007_pos + (arg1 * 0xC);
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        temp_v0->timer = 0;
         { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x54) = *(struct vec3 *)((char *)temp_v1 + 0); }
         { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x30) = *(struct vec3 *)((char *)temp_v0 + 0x54); }
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x1013;
-        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        temp_v0->disp_flags = 0x1013;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) ((s32) arg0 + 0xC0);
+        temp_v0->owner = arg0;
     }
 }
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st02_04_pos[];
-static void st02_04_pull_sub2(s32 arg0);
-static void st02_04_pull_sub2(s32 arg0) {
+static void st02_04_pull_sub2(PLW *arg0);
+static void st02_04_pull_sub2(PLW *arg0) {
     struct { s8 p[0x100]; s32 v; } *fa_temp_v0_100;
     struct { s8 p[0x104]; s32 v; } *fa_temp_v0_104;
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
@@ -138,9 +138,9 @@ static void st02_04_pull_sub2(s32 arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
     struct { s8 p[0xbc]; s32 v; } *fa_temp_v0_BC;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
 
     fa_temp_v0_BC = (void *)temp_v0;
 
@@ -164,10 +164,10 @@ static void st02_04_pull_sub2(s32 arg0) {
 
     fa_temp_v0_100 = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
-        fa_temp_v0_23->v = (s8) (M2C_FIELD(arg0, s8 *, 0x22) + 0x16);
+        temp_v0->move = stage_wk_move;
+        fa_temp_v0_23->v = (s8) (arg0->unk_022 + 0x16);
         fa_temp_v0_88->v = (s16) fa_temp_v0_23->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_20->v = 7;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_1E->v = 0;
@@ -179,13 +179,13 @@ static void st02_04_pull_sub2(s32 arg0) {
         *(struct stage_copy3 *)((u8 *)temp_v0 + 0x7C) = *(struct stage_copy3 *)((u8 *)arg0 + 0x7C);
         fa_temp_v0_22->v = 0;
         fa_temp_v0_28->v = 0x501F;
-        fa_temp_v0_BC->v = (s32) (arg0 + 0xC0);
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_BC->v = (s32) ((s32) arg0 + 0xC0);
+        fa_temp_v0_18->v = (s32) arg0;
     }
 }
 
-static void st02_04_pull_sub3(s32 arg0, s8 arg1);
-static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
+static void st02_04_pull_sub3(PLW *arg0, s8 arg1);
+static void st02_04_pull_sub3(PLW *arg0, s8 arg1) {
     struct { s8 p[0x100]; s32 v; } *fa_temp_v0_100;
     struct { s8 p[0x104]; s32 v; } *fa_temp_v0_104;
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
@@ -196,9 +196,9 @@ static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
     struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
     struct { s8 p[0x60]; s32 v; } *fa_temp_v0_60;
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
 
     fa_temp_v0_88 = (void *)temp_v0;
 
@@ -220,10 +220,10 @@ static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
 
     fa_temp_v0_100 = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_23->v = 0x15;
         fa_temp_v0_88->v = (s16) fa_temp_v0_23->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_20->v = 8;
         fa_temp_v0_23->v = arg1;
         fa_temp_v0_1C->v = 0;
@@ -236,7 +236,7 @@ static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
         fa_temp_v0_22->v = 0;
         fa_temp_v0_60->v = 0x3F800000;
         fa_temp_v0_28->v = 0x403F;
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_18->v = (s32) arg0;
     }
 }
 
@@ -273,9 +273,9 @@ void st02_04_move(PLW *wk) {
         wk->routine_0 = st + 1;
         st02_car = 0;
         wk->disp_flags = 0x1F;
-        st02_04_pull_sub2((s32)wk);
-        st02_04_pull_sub((s32)wk, 0);
-        st02_04_pull_sub((s32)wk, 1);
+        st02_04_pull_sub2(wk);
+        st02_04_pull_sub(wk, 0);
+        st02_04_pull_sub(wk, 1);
         wk->unk_08F = 0;
         wk->step = 0;
     }
@@ -303,7 +303,7 @@ void st02_04_move(PLW *wk) {
     tbl = smoke_tbl_adrs[wk->unk_022];
     for (i = 0; (s8)i < smoke_num_tbl[wk->unk_022]; i = (s8)(i + 1), tbl++) {
         if (wk->timer == *tbl) {
-            st02_04_pull_sub3((s32)wk, (s8)i);
+            st02_04_pull_sub3(wk, (s8)i);
             if ((u32)((s8)i - 7) < 2U) {
                 hit = 1;
                 st02_car |= 1 << wk->unk_022;
@@ -406,7 +406,7 @@ void st02_06_move(PLW *wk) {
         if ((s16)++wk->timer >= wk->unk_022 * 3) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21)++;
-            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+            if ((u8) wk->unk_021 >= 6) {
                 wk->routine_0++;
             }
         } else {
@@ -419,7 +419,7 @@ void st02_06_move(PLW *wk) {
             if ((s16)++wk->timer >= 0x30) {
                 wk->timer = 0;
                 M2C_FIELD(wk, u8 *, 0x21)++;
-                if (M2C_FIELD(wk, u8 *, 0x21) >= 4) {
+                if ((u8) wk->unk_021 >= 4) {
                     wk->routine_0 = 1;
                 }
             } else {
@@ -528,7 +528,7 @@ void st02_09_move(PLW *wk) {
         if (t >= wk->unk_022 * 3) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21) += 1;
-            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+            if ((u8) wk->unk_021 >= 6) {
                 wk->routine_0 = 1;
             }
         } else {

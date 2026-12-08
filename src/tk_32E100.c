@@ -131,8 +131,8 @@ static void tk_dialog_mv03_0032E240(void *arg0);
 void nwSetEff_AutoFight(s8 arg0, s32 arg1);
 void nwSetEff_AutoFight(s8 arg0, s32 arg1) {
     s64 temp_s0;
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
 
     dialog_flag = -1;
     dialog_act = 1;
@@ -140,14 +140,14 @@ void nwSetEff_AutoFight(s8 arg0, s32 arg1) {
     temp_s0 = arg0;
     tk_machiai_set(temp_s0);
     tk_disp_dialog(0xC);
-    temp_v0 = (void *) (tk_eff_set(1, 0x37, (void *)tk_dialog_mv02_0032E100));
+    temp_v0 = (PLW *) tk_eff_set(1, 0x37, (void *)tk_dialog_mv02_0032E100);
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
-    M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) temp_s0;
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
-    temp_v0_2 = (void *) (tk_eff_set(1, 0xAA, (void *)tk_dialog_mv02_0032E100));
+    temp_v0->unk_020 = (s8) temp_s0;
+    temp_v0->pl_slot = 0;
+    temp_v0_2 = (PLW *) tk_eff_set(1, 0xAA, (void *)tk_dialog_mv02_0032E100);
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = (s8) temp_s0;
-    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 1;
+    temp_v0_2->unk_020 = (s8) temp_s0;
+    temp_v0_2->pl_slot = 1;
     M2C_FIELD(tk_eff_set(1, 0x1B, (void *)tk_dialog_mv03_0032E240), s32 *, 0x14) = arg1;
     net_time_disp();
 }

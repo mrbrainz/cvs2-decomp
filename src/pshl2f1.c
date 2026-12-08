@@ -146,10 +146,10 @@ void pshl2f0_die(PLW *wk) {
 void pshl2f0_die0(PLW *a0);
 void pshl2f0_die0(PLW *a0) {
     s8 temp_v1;
-    void *temp_v0 = a0->owner;
+    PLW *temp_v0 = a0->owner;
 
     a0->routine_1 = (s8)(a0->routine_1 + 1);
-    M2C_FIELD(temp_v0, s32 *, 0x3AC) = 0;
+    temp_v0->shell = 0;
     temp_v1 = a0->hit_flag;
     if (temp_v1 != 0) {
         if (temp_v1 != -2) {

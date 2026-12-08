@@ -228,21 +228,21 @@ void pl22_nml_p00(PLW *arg0, s32 arg1) {
         }
         break;
     }
-    pl_atck_nml((s32) arg0, var_a1);
+    pl_atck_nml(arg0, var_a1);
 }
 
-void pl_atck_nml(s32, s32);
-void pl22_nml_k00(void *arg0, M2C_UNK arg1);
-void pl22_nml_k00(void *arg0, M2C_UNK arg1) {
+void pl_atck_nml(PLW *, s32);
+void pl22_nml_k00(PLW *arg0, M2C_UNK arg1);
+void pl22_nml_k00(PLW *arg0, M2C_UNK arg1) {
     M2C_UNK var_a1;
     u8 temp_a2;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_a2 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_a2 = arg0->strength;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
@@ -250,14 +250,14 @@ void pl22_nml_k00(void *arg0, M2C_UNK arg1) {
         break;
     case 1:
         ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 3;
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->target_dist < 0x30) {
             var_a1 = 8;
         } else {
             var_a1 = 9;
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x38) {
+        if (arg0->target_dist < 0x38) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;
@@ -265,7 +265,7 @@ void pl22_nml_k00(void *arg0, M2C_UNK arg1) {
         }
         break;
     }
-    pl_atck_nml((s32) arg0, var_a1);
+    pl_atck_nml(arg0, var_a1);
 }
 
 void pl22_nml_k02();
@@ -287,11 +287,11 @@ void pl22_nml_k03(PLW *wk) {
 }
 
 void pl22_sit_p00();
-void pl22_sit_p00(s32 a0) {
+void pl22_sit_p00(PLW *a0) {
     u8 temp_v1;
 
-    M2C_FIELD(a0, s8 *, 7) = (s8) (M2C_FIELD(a0, s8 *, 7) + 1);
-    temp_v1 = M2C_FIELD(a0, u8 *, 0x142);
+    a0->step = (s8) (a0->step + 1);
+    temp_v1 = a0->strength;
     if (temp_v1 == 0) {
         pl_atck_nml(a0, NML_ANIM_CROUCH_LP);
         return;
@@ -310,14 +310,14 @@ void pl22_sit_k00(PLW *wk) {
     wk->step += 1;
     temp_v1 = wk->strength;
     if (temp_v1 == 0) {
-        pl_atck_nml((s32) wk, NML_ANIM_CROUCH_LK);
+        pl_atck_nml(wk, NML_ANIM_CROUCH_LK);
         return;
     }
     if (temp_v1 == 1) {
-        pl_atck_nml((s32) wk, NML_ANIM_CROUCH_MK);
+        pl_atck_nml(wk, NML_ANIM_CROUCH_MK);
         return;
     }
-    pl_atck_nml((s32) wk, NML_ANIM_CROUCH_HK);
+    pl_atck_nml(wk, NML_ANIM_CROUCH_HK);
     wk->step = 2;
     wk->vel_x = 0x80000;
     wk->acc_x = -0x6000;
@@ -346,26 +346,26 @@ void pl22_jatck_set(PLW *wk) {
             temp_a1 = wk->strength;
             switch (temp_a1) {
             case 0:
-                pl_atck_nml((s32) wk, (s32) 0x12);
+                pl_atck_nml(wk, (s32) 0x12);
                 break;
             case 1:
-                pl_atck_nml((s32) wk, (s32) 0x13);
+                pl_atck_nml(wk, (s32) 0x13);
                 break;
             case 2:
-                pl_atck_nml((s32) wk, (s32) 0x14);
+                pl_atck_nml(wk, (s32) 0x14);
                 break;
             }
         } else {
             temp_a1_2 = wk->strength;
             switch (temp_a1_2) {
             case 0:
-                pl_atck_nml((s32) wk, (s32) 0x15);
+                pl_atck_nml(wk, (s32) 0x15);
                 break;
             case 1:
-                pl_atck_nml((s32) wk, (s32) 0x16);
+                pl_atck_nml(wk, (s32) 0x16);
                 break;
             case 2:
-                pl_atck_nml((s32) wk, (s32) 0x17);
+                pl_atck_nml(wk, (s32) 0x17);
                 break;
             }
         }
@@ -373,26 +373,26 @@ void pl22_jatck_set(PLW *wk) {
         temp_a1_3 = wk->strength;
         switch (temp_a1_3) {
         case 0:
-            pl_atck_nml((s32) wk, (s32) 0x18);
+            pl_atck_nml(wk, (s32) 0x18);
             break;
         case 1:
-            pl_atck_nml((s32) wk, (s32) 0x19);
+            pl_atck_nml(wk, (s32) 0x19);
             break;
         case 2:
-            pl_atck_nml((s32) wk, (s32) 0x1A);
+            pl_atck_nml(wk, (s32) 0x1A);
             break;
         }
     } else {
         temp_a1_4 = wk->strength;
         switch (temp_a1_4) {
         case 0:
-            pl_atck_nml((s32) wk, (s32) 0x1B);
+            pl_atck_nml(wk, (s32) 0x1B);
             break;
         case 1:
-            pl_atck_nml((s32) wk, (s32) 0x1C);
+            pl_atck_nml(wk, (s32) 0x1C);
             break;
         case 2:
-            pl_atck_nml((s32) wk, (s32) 0x1D);
+            pl_atck_nml(wk, (s32) 0x1D);
             break;
         }
     }
