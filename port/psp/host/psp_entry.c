@@ -126,8 +126,6 @@ void psp_mem_report(const char *when) {
     psp_log(b);
 }
 
-static volatile int main_done;
-
 int main(int argc, char **argv) {
     int rc;
 
@@ -149,14 +147,13 @@ int main(int argc, char **argv) {
     psp_crash_init();
     rc = cvs2_psp_run();
     if (rc) psp_log_start(1);
-    main_done = 1;
-    psp_plat_mark_main_done();
     {
         char line[64];
         sniprintf(line, sizeof line, "[host] done rc=%d\n", rc);
         psp_log(line);
     }
     psp_crash_end();
+    psp_plat_mark_main_done();   /* last: after HOME, Exit the game is ended at once */
     sceKernelExitGame();
     return 0;
 }
