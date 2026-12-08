@@ -384,27 +384,6 @@
     "note": "2026-12-08 (6dd097fb): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
-   },
-   {
-    "id": "P228",
-    "order": 96,
-    "phase": "Q7",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P180"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "port/psp/README.md",
-     "src/bt.c",
-     "src/cs_2DACE0.c (CS_PauseMove03)",
-     "port/psp/host/psp_pad.c"
-    ],
-    "title": "PSP: button config for one player with L and R only, centred, in Options and the pause menu",
-    "description": "The PSP shows the PS2 button config (button_config_move 0x337380, src/bt.c; CS_PauseMove03 0x2DC4D0): both players, R1, R2, L1, L2 and VIBRATE. The PSP has one pad, two triggers and no vibration; its L acts as R2 and its R as R1. On both screens show player 1 only, centred: the four face buttons, R (the R1 setting, H punch by default) and L (the R2 setting, H kick by default), then default settings and return. Hide L1, L2, VIBRATE and player 2. The pad mapping itself stays.",
-    "done_when": "In Options and in the pause menu the PSP lists only the four face buttons, L, R, default settings and return, for player 1, centred; the cursor skips the hidden entries; L starts as H kick and R as H punch; a change made on one screen shows on the other and works in a fight; desktop screens are unchanged.",
-    "origin": "User 2026-12-08"
    }
   ],
   "completed_ids": [
@@ -530,6 +509,7 @@
    "P223",
    "P224",
    "P225",
+   "P228",
    "P23",
    "P24",
    "P25",

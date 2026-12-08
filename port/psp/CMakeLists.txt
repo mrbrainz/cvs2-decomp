@@ -102,6 +102,7 @@ add_custom_command(
           "${PSP_DIR}/host/psp_settings.h"
           "${PSP_DIR}/host/psp_1p.c"
           "${PSP_DIR}/host/psp_1p.h"
+          "${PSP_DIR}/host/psp_keycfg.c"
           "${PSP_DIR}/host/psp_staff.c"
           "${PSP_DIR}/host/psp_staff.h"
           "${PSP_DIR}/host/psp_parity.c"

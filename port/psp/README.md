@@ -32,6 +32,7 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `log=off|on` (default `off`: no `cvs2_psp.log`, and old ones are removed, unless the game exits with an error; crash reports are written all the same; `on` writes it and prints on screen). `LOG=1` in `env.txt` writes it in play whatever the setting; scripted and headless runs always log.
 - `crash_prx=off|on` (default `off`: the game never writes `cvs2exc.prx`, and removes one left in the game folder; `on` writes and loads it, so CPU crashes are reported and freeze reports say where each thread is). A `settings.txt` from before this setting needs the line added.
 - `L+R+Select` switches stretch/fit in play. The analog nub is not read (`psp_pad_analog` has no caller), so `pad_deadzone` does nothing. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
+- CONTROLLER SETTINGS (Options and the pause menu, `psp_keycfg.c`) shows player 1 only: the face buttons, `R` (the game's R1, H punch) and `L` (R2, H kick). L1, L2 and VIBRATE are hidden.
 - `VS MODE` and `REPLAY` are greyed out (`psp_1p.c`): one pad, and only VS MODE records replays.
   The d-pad moves are our own there, so every open mode can be reached, and the menu's layers are 6 times as far apart
   (the 16-bit depth buffer).
