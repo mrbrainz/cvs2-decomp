@@ -62,13 +62,18 @@ static void *at(uint32_t off, uint64_t bytes) {
 
 /* P199: the Options VIDEO settings (port/shims/host_options.c). A change waits for the next begin_frame, as the target
    can only be remade between frames. A target the module itself scales (PORT_GPU_SCALE) is left alone. */
-static int vid[3] = { 1, 0, 0 }, vid_ok, vid_dirty;
+#define VID_WIDE_W 854          /* P145: 640 + 2 * 107 columns, 16:9 at the 4:3 picture's pixel shape */
+static int vid[4] = { 1, 0, 0, 0 }, vid_ok, vid_dirty, vid_own, vid_wide;   /* vid_wide: the target is that wide */
 static const char *vid_from[2] = { "default", "default" };
 #ifdef PORT_HAVE_SDL3_GPU
 static void video_apply(void) {
     static const char *const f[] = { "native", "nearest", "bilinear", "scale2x", "scale4x" };
     int n = vid[0] == 6 ? port_hal_sdl3_fit_scale() : vid[0];
     vid_dirty = 0;
+    if (vid_wide != vid[3]) {
+        if (!port_hal_sdl3_set_width(vid[3] ? VID_WIDE_W : 640, n)) fprintf(stderr, "[video] widescreen %s not applied\n", vid[3] ? "on" : "off");
+        else fprintf(stderr, "[video] widescreen %s\n", (vid_wide = vid[3]) ? "on" : "off");
+    }
     if (!port_hal_sdl3_set_video(n, vid[1], vid[2])) { fprintf(stderr, "[video] render scale %dx not applied\n", n); return; }
     fprintf(stderr, "[video] render scale %dx%s (%s), textures sprite=%s,poly=%s (%s)\n", n, vid[0] == 6 ? " fit" : "", vid_from[0],
             f[vid[1]], f[vid[2]], vid_from[1]);
@@ -77,16 +82,17 @@ static void video_apply(void) {
 int32_t nh_hal_video(int32_t op, int32_t value) {
     int fit = 1;
     if (!vid_ok) { nh_video_load(vid, vid_from); vid_ok = 1; }
+    if (op == 3) return vid_wide << 6;   /* each frame, after begin_frame (port/shims/host_wide.c) */
     if (op) {
-        const int v[3] = { value & 0xFF, value >> 8 & 0xFF, value >> 16 & 0xFF };
+        const int v[4] = { value & 0x3F, value >> 8 & 0xFF, value >> 16 & 0xFF, value >> 7 & 1 };
         if (v[0] < 1 || v[0] > 6 || v[1] > 4 || v[2] > 4) return 0;
-        if (memcmp(v, vid, sizeof v)) { memcpy(vid, v, sizeof v); vid_from[0] = vid_from[1] = "Options"; vid_dirty = 1; }
+        if (memcmp(v, vid, sizeof v)) { if (memcmp(v, vid, 3 * sizeof *v)) vid_from[0] = vid_from[1] = "Options"; memcpy(vid, v, sizeof v); vid_dirty = 1; }
         if (op == 2) nh_video_store(vid);
     }
 #ifdef PORT_HAVE_SDL3_GPU
     fit = port_hal_sdl3_fit_scale();
 #endif
-    return vid[0] | vid[1] << 8 | vid[2] << 16 | fit << 24;
+    return vid[0] | vid_wide << 6 | vid[3] << 7 | vid[1] << 8 | vid[2] << 16 | fit << 24;
 }
 
 #ifdef PORT_HAVE_SDL3_GPU
@@ -113,7 +119,6 @@ void nh_cpu_present(const void *rgba, int w, int h) {
 #endif
 }
 
-static int vid_own;
 uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t headless) {
     PortHalTargetDesc d = { w, h, scale, scale_y, headless != 0, "Capcom vs. SNK 2 (native)" };
     if (gpu) return 1;

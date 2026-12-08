@@ -245,8 +245,8 @@ static void screenshot(void) {
         px = (const unsigned char *)port_framebuffer();      /* bytes R, G, B, A */
         snprintf(path, sizeof path, "shot_%04u.ppm", frame);
         if (!(f = fopen(path, "wb"))) { perror(path); exit(2); }
-        fprintf(f, "P6\n%d %d\n255\n", flWidth, flHeight);
-        for (i = 0; i < flWidth * flHeight; i++) fwrite(px + 4 * i, 1, 3, f);
+        fprintf(f, "P6\n%d %d\n255\n", flWidth + 2 * port_wide, flHeight);
+        for (i = 0; i < (flWidth + 2 * port_wide) * flHeight; i++) fwrite(px + 4 * i, 1, 3, f);
         fclose(f);
     }
 }
@@ -458,6 +458,7 @@ static void parity_init(void) {
    in where it is not linked (the 64-bit slice, whose headers do not keep the guest's 4-byte pointers) */
 __attribute__((weak)) void fd_on_input(void) {}
 __attribute__((weak)) void fd_on_flip(void) {}
+__attribute__((weak)) void pad_pipe_on_input(unsigned flip) {}   /* P224: tools/pad_pipe.c, the same way */
 
 void port_snd_pump(void);   /* P155: host_snd.c (port_snd.h not included: <stdint.h>) */
 extern void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio);
@@ -505,11 +506,33 @@ void port_on_flip(void) {
     if (timing && frame > timing_from && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
 }
 
+/* P145 test aid, PORT_BOOT_SCROLL=frame:colour (hex): from that frame the fight camera steps through its range (x -192 to
+   192 by 16, y 0, 16, 32; three frames each) and only the stage is drawn, over the colour: in 16:9, what shows
+   in that colour has no art behind it. */
+#ifdef __EMSCRIPTEN__
+static void scroll_probe(void) {
+    extern unsigned char scroll_work[];
+    extern int port_wide_probe;
+    const char *e = getenv("PORT_BOOT_SCROLL"), *c = e ? strchr(e, ':') : NULL;
+    int n = c ? (int)frame - atoi(e) : -1;
+    if (n < 0) return;
+    port_wide_probe = (int)strtoul(c + 1, NULL, 16);
+    n = n / 3 % 75;
+    scroll_work[0] = 2;                           /* scr_exit: the game leaves the scroll alone */
+    *(short *)(scroll_work + 6) = (short)(n / 3 * 16 - 192);
+    *(short *)(scroll_work + 10) = (short)(n % 3 * 16);
+}
+#else
+static void scroll_probe(void) {}
+#endif
+
 void port_on_input(void) {
+    scroll_probe();
     port_snd_pump();                              /* after the guest flFlip, as the recomp's on_flip_post */
     if (timing) work_began = now_ms();
     scripted_pad();
     fd_on_input();
+    pad_pipe_on_input(frame + 1);
 }
 
 void port_on_frame(void) {

@@ -76,7 +76,7 @@ int port_asm_hole(const char *name) {
 
 /* Announcer boundary doubles: retain hole logging, expose return and call args. */
 static s8 announcer_ready;
-static s32 announcer_voice, announcer_priority;
+static s32 announcer_voice, announcer_priority, sd_last_id;   /* sd_last_id: the last sdRequestN id */
 s8 na_check(void) {
     port_asm_hole("na_check");
     return announcer_ready;
@@ -84,12 +84,13 @@ s8 na_check(void) {
 /* CpSnd_na_vo_Req is matched C (src/pl_2BD270.c): gated by CS_Option_Work[0xC], it calls
    sdRequestN(0x11, voice, priority, 0). The shim's observer logs the request as "sdRequestN". */
 static void sd_request_seen(int code, unsigned id, int pan, int prio) {
+    sd_last_id = (s32)id;
     if (strlen(hole_log) + 12 < sizeof(hole_log)) { if (hole_log[0]) strcat(hole_log, ","); strcat(hole_log, "sdRequestN"); }
     if (code == 0x11 && prio == 0) { announcer_voice = (s32)id; announcer_priority = pan; }
     else announcer_voice = announcer_priority = -2;
 }
 
-/* Rnd (0x19F780, asm) and CpSnd_pl_vo_Req (0x2BD3F0, asm): scripted / recording doubles that keep
+/* Rnd (0x19F780) and CpSnd_pl_vo_Req (0x2BD3F0): scripted / recording doubles that keep
    hole logging, so the matched pl_dm1_sd / pl_counter_sd / pl_all_stop bodies run for real. */
 static u32 rnd_seq[8]; static int rnd_n, rnd_i;
 u32 Rnd(void) { port_asm_hole("Rnd"); return rnd_i < rnd_n ? rnd_seq[rnd_i++] : 0; }
@@ -167,6 +168,32 @@ static int elf_read(const char *path, u32 vaddr, void *dst, u32 size) {
     }
     fclose(f);
     return ok;
+}
+
+/* The reaction tables no_guard_set and dm_calc_die (matched C) call through: 50 EE code addresses each in the ELF,
+   mapped here to the matched host functions (addresses: config/symbol_addrs.txt). */
+#define DM_REACTIONS(X) X(147CD0, nml) X(147D80, head0) X(147DC0, head1) X(147E00, head2) X(147E40, body0) X(147E80, body1) \
+    X(147EC0, body2) X(147F00, sit0) X(147F10, sit1) X(147F20, sit2) X(147F30, tobi) X(147FA0, down) X(147FC0, vec) \
+    X(147FE0, ashi) X(148000, hbokki) X(148010, seiou) X(148020, bbokki) X(148030, kihon) X(148040, poison) X(148070, guru) \
+    X(1480B0, dkihon) X(1480D0, fdown) X(1480F0, pdown) X(148110, edown) X(148130, poidown) X(148150, die) X(148170, sleep) \
+    X(148190, ne) X(1481B0, kuzure) X(1481D0, ranbu) X(1481E0, land)
+#define X(addr, name) void dm_set_##name(PLW *);
+DM_REACTIONS(X)
+#undef X
+void (*dm_set_nml_jmp__536[50])(), (*dm_set_jmp_jmp__537[50])(), (*dm_set_die_jmp__612[50])();
+static int load_reactions(const char *elf, u32 vaddr, void (**dst)()) {
+#define X(addr, name) { 0x##addr, dm_set_##name },
+    static const struct { u32 addr; void (*fn)(PLW *); } fns[] = { DM_REACTIONS(X) };
+#undef X
+    u32 w[50];
+    int i, k, n = sizeof(fns) / sizeof(fns[0]);
+    if (!elf_read(elf, vaddr, w, sizeof(w))) return 0;
+    for (i = 0; i < 50; i++) {
+        for (k = 0; k < n && fns[k].addr != w[i]; k++) {}
+        if (k == n) { printf("slice_dm: 0x%X[%d] = 0x%X is no dm_set_* function\n", vaddr, i, w[i]); return 0; }
+        dst[i] = fns[k].fn;
+    }
+    return 1;
 }
 
 static int fails, checks;
@@ -354,7 +381,8 @@ int main(int argc, char **argv) {
         !elf_read(elf, 0x3F1550, set06_mdl_tbl, sizeof(set06_mdl_tbl)) ||
         !elf_read(elf, 0x3F1548, set06_scl_cnt, 2) || !elf_read(elf, 0x3F154C, set06_alp_cnt, 2) ||
         !elf_read(elf, 0x3F1554, set06_time_tbl, 2) || !elf_read(elf, 0x3F1558, init_time_tbl__62, 4) ||
-        !elf_read(elf, 0x395E30, init_ang_tbl__63, 12)) {
+        !elf_read(elf, 0x395E30, init_ang_tbl__63, 12) || !load_reactions(elf, 0x3814E0, dm_set_nml_jmp__536) ||
+        !load_reactions(elf, 0x3815B0, dm_set_jmp_jmp__537) || !load_reactions(elf, 0x381680, dm_set_die_jmp__612)) {
         printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
@@ -429,11 +457,14 @@ int main(int argc, char **argv) {
         calc_main(a, d);
         CHECK(hole_calls == 1 && sys_work.unk_150 == 300, "na_check calls %d, unk_150 %d", hole_calls, sys_work.unk_150);
 
-        /* 5. KO: calc_die_set writes through M2C_FIELD(def, s16 *, 0x146), then dm_calc_die (asm hole). */
+        /* 5. KO: calc_die_set writes through M2C_FIELD(def, s16 *, 0x146), then dm_calc_die
+           (matched C): vibration, dm_set_die (table entry 0), pl_die1_sd (pl_all_stop on the defender, ko_state 1). */
         setup(lv); d->vital = 1; d->guard_flag = 0;
-        hole_allowed = "dm_calc_die"; hole_calls = 0;
+        hole_allowed = "Vib_req,CpSnd_pl_vo_Req"; hole_log[0] = 0;
         calc_main(a, d);
-        CHECK(hole_calls == 1, "dm_calc_die calls %d", hole_calls);
+        CHECK(!strcmp(hole_log, "Vib_req,CpSnd_pl_vo_Req") && pl_voice_wk == d && pl_voice[0] == 0x36 &&
+              d->ko_state == 1 && d->down_flag == 1 && d->dm_kind == 13, "dm_calc_die: %s ko %d down %d kind %d", hole_log,
+              d->ko_state, d->down_flag, d->dm_kind);
         CHECK(d->vital == -1 && d->unk_146 == -1 && d->routine_0 == 1 && d->routine_1 == 1,
               "KO: vital %d unk_146 %d state %d/%d", d->vital, d->unk_146, d->routine_0, d->routine_1);
         CHECK(d->vital_max == 14400, "KO write leaked into vital_max (%d)", d->vital_max);
@@ -534,14 +565,13 @@ int main(int argc, char **argv) {
         hole_allowed = NULL;
     }
 
-    /* 10. dm_data_set end to end: damage_set (no parry/JD: blocking_ok_ck/jd_ok_ck holes return 0) ->
+    /* 10. dm_data_set end to end: damage_set (no parry/JD: no input, so blocking_ok_ck/jd_ok_ck return 0) ->
        hit (no_guard_sub) or guard (grd_enable_ck, guard-crush meter +0x1A9) -> calc_main -> hs_timer_set on the
-       real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
+       real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (src/dm.c) -> hit_mark_set
        -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,CpSnd_cm_vo_Req";
-        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,gc_ctr_set,"
-                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set";
+        static const char *hit_holes = "Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set";
+        static const char *grd_holes = "Vib_req,CpSnd_pl_vo_Req,ef_guard_set,ef_gcrush_set";
         PL_FRAME fr;
         int lv, hitstops = 0;
         memset(&fr, 0, sizeof(fr));
@@ -565,7 +595,7 @@ int main(int argc, char **argv) {
             if (d->hitstop) hitstops++;
         }
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req"), "hit holes: %s", hole_log);
+        CHECK(!strcmp(hole_log, "Vib_req,CpSnd_pl_vo_Req"), "hit holes: %s", hole_log);
         CHECK(a->hit_flag == 1 && d->routine_0 == 1 && d->routine_1 == 1 && d->routine_2 == 0 && d->step == 0 &&
               d->hb_kind == 2 && d->bound_kind == 7 && d->juggle_timer == 3 && d->down_timer == 9 && d->guard_delay == 120 &&
               d->piyo_reset_timer == 180 && d->guard_bar == 60 && d->guard_flag == 0 && keep_p2[5] == 0,
@@ -576,7 +606,8 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,CpSnd_pl_vo_Req,CpSnd_cm_vo_Req") && /* pl_kick0_sd matched: pl_all_stop voice + cm voice 4 */
+        CHECK(!strcmp(hole_log, "Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,CpSnd_pl_vo_Req,sdRequestN") && /* pl_kick0_sd: pl_all_stop voice + cm voice 4 */
+              sd_last_id == 4 &&
               scroll_work[0x4C] == 1 && *(s16 *)&scroll_work[0x58] == shake_time_tbl[1],
               "hit fx holes: %s", hole_log);
 
@@ -593,9 +624,9 @@ int main(int argc, char **argv) {
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->hit_flag == -1, "guard: hit_flag_set 153 %d", a->hit_flag);
         }
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,pl_guard_sd") ||
-              !strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,gc_ctr_set,pl_guard_sd"),
-              "guard holes: %s", hole_log);
+        /* pl_guard_sd (0x2BE270, matched): pl_all_stop, then cm voice 0x2C (guard meter >= 16). */
+        CHECK(!strcmp(hole_log, "Vib_req,CpSnd_pl_vo_Req,sdRequestN") && pl_voice[0] == 0x36 && sd_last_id == 0x2C,
+              "guard holes: %s voice %X", hole_log, sd_last_id);
         /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
         CHECK(d->guard_flag == 0 && dm_buff > 0, "low vs stand guard: 18E %d dm %d", d->guard_flag, dm_buff);
@@ -604,7 +635,7 @@ int main(int argc, char **argv) {
         hole_allowed = grd_holes; dm_data_set(a, d);
         CHECK(d->guard_crush == 1 && d->invuln_timer == 2 && d->guard_flag == 0 && d->guard_bar == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
               "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->guard_crush, d->invuln_timer, d->guard_bar, a->hitstop, d->hitstop);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,ef_gcrush_set"),
+        CHECK(!strcmp(hole_log, "Vib_req,ef_gcrush_set"),
               "crush holes: %s", hole_log);
         /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
         {
@@ -645,7 +676,7 @@ int main(int argc, char **argv) {
         int kind, crouch, air, flag;
         u8 frame_attr[4] = {0, 0, 0, 0};
         PLW owner;
-        const char *ng_holes = "Vib_req,slow_time_set,dm_calc_die,Rnd,CpSnd_pl_vo_Req,na_check";
+        const char *ng_holes = "Vib_req,Rnd,CpSnd_pl_vo_Req,na_check";
 #define NGSET() do { setup(10); d->frame_attr = frame_attr; hole_allowed = ng_holes; hole_log[0] = 0; hole_calls = 0; } while (0)
         for (kind = 0; kind < 12; kind++) for (crouch = 0; crouch < 2; crouch++) {
             int want = kind < 3 ? 6 + kind : kind;
@@ -686,10 +717,11 @@ int main(int argc, char **argv) {
         }
         for (kind = 0; kind < 4; kind++) {
             NGSET(); M2C_FIELD(&ab, s8 *, 0x13) = kind; M2C_FIELD(&ab, s8 *, 0x17) = 7;
-            M2C_FIELD(&ab, s8 *, 0x1D) = -3;
+            M2C_FIELD(&ab, s8 *, 0x1D) = 1;
             no_guard_set(a, d);
             CHECK(M2C_FIELD(d, s8 *, 0x213) == (kind == 2 ? 1 : 7), "attack kind %d flag 213", kind);
-            CHECK(strstr(hole_log, "slow_time_set,Vib_req") != NULL, "slow/vibration order %s", hole_log);
+            CHECK(!strncmp(hole_log, "Vib_req", 7) && sys_work.unk_125 == 0x14 && sys_work.unk_126[0] == 3 && sys_work.unk_126[1] == 3,
+                  "slow_time_set(d, 1) and vibration: %d %d/%d %s", sys_work.unk_125, sys_work.unk_126[0], sys_work.unk_126[1], hole_log);
         }
         for (air = 0; air < 2; air++) for (flag = 0; flag < 2; flag++) {
             NGSET(); d->dizzy_flag = air; d->air_flag = !air; d->ko_state = flag;
@@ -699,7 +731,8 @@ int main(int argc, char **argv) {
                   "air voice suppressed %d order %s", flag, hole_log);
         }
         NGSET(); d->vital = -1; no_guard_set(a, d);
-        CHECK(!strcmp(hole_log, "dm_calc_die"), "KO exits before reaction: %s", hole_log);
+        CHECK(!strcmp(hole_log, "Vib_req,CpSnd_pl_vo_Req") && d->ko_state == 1 && d->dm_kind == 13,
+              "KO exits before reaction (dm_calc_die only): %s", hole_log);
         NGSET(); sys_work.unk_150 = 0; M2C_FIELD(&ab, s8 *, 0x13) = 1;
         no_guard_set(a, d);
         CHECK(sys_work.unk_150 == 300 && strstr(hole_log, "na_check"), "announcer timer/order: %s", hole_log);
@@ -783,9 +816,9 @@ int main(int argc, char **argv) {
             for (j = 0; j < 26; j++)
                 if ((sd_elf[i] == sd_elf[j]) != (port_hit_sd_tbl[i] == port_hit_sd_tbl[j])) ok = 0;
         CHECK(ok && port_hit_sd_tbl[0] == port_hit_sd_tbl[11], "hit_sd_tbl shape differs from the ELF");
-        setup(10); hole_allowed = "pl_kick0_sd,pl_guard_sd,pl_punch0_sd,CpSnd_cm_vo_Req,CpSnd_pl_vo_Req"; hole_log[0] = 0;
+        setup(10); hole_allowed = "CpSnd_pl_vo_Req"; hole_log[0] = 0;
         pl_hit_tbl_sd(d, -1); pl_hit_tbl_sd(d, 3); pl_hit_tbl_sd(d, 10); pl_hit_tbl_sd(d, 11);
-        CHECK(!strcmp(hole_log, "CpSnd_pl_vo_Req,CpSnd_cm_vo_Req,pl_guard_sd,CpSnd_pl_vo_Req,CpSnd_cm_vo_Req"), "pl_hit_tbl_sd: %s", hole_log);
+        CHECK(!strcmp(hole_log, "CpSnd_pl_vo_Req,sdRequestN,CpSnd_pl_vo_Req,sdRequestN,CpSnd_pl_vo_Req,sdRequestN"), "pl_hit_tbl_sd: %s", hole_log);
 
         /* shl_slow_ck (0x1475A0): only for shells; def +0x182 = 1, owner/def +0x194 = 2/-2 (kind 2) or 1/-1. */
         setup(10); a->owner = &owner; memset(&owner, 0, sizeof(owner)); hole_allowed = NULL;
@@ -845,20 +878,21 @@ int main(int argc, char **argv) {
             hole_allowed = "ef_hit_comn,hit_efct_set"; ef_hit_set(d);
             CHECK(efcs == 3 && efc[0][0] == 3 && efc[0][1] == 8, "ef_hit_set char 8 +0x196: %d", efcs);
         }
-        /* super_add (0x14C590): gauge +0x1E2 by groove +0x1E9 (caps 168/144/192/216), level sounds on crossing. */
+        /* super_add (0x14C590): gauge +0x1E2 by groove +0x1E9 (caps 168/144/192/216), level sounds on crossing:
+           pl_gauge_max_sd (matched) makes one sdRequestN, or none while Sys +0x030 is 0x40. */
         {
             static const struct { s8 groove; s16 g0; s32 pts; s16 g1; const char *sd; } su[] = {
-                { 0, 50, 10, 60, "pl_gauge_max_sd" },   { 0, 100, 80, 168, "pl_gauge_max_sd,pl_gauge_max_sd" },
-                { 0, 10, 200, 168, "pl_gauge_max_sd,pl_gauge_max_sd,pl_gauge_max_sd" }, { 0, 168, 5, 168, "" },
-                { 0, 0, 55, 55, "" },                   { 1, 70, 5, 75, "pl_gauge_max_sd" },
-                { 1, 140, 10, 144, "pl_gauge_max_sd" }, { 2, 50, 100, 150, "" }, { 2, 190, 5, 192, "pl_gauge_max_sd" },
-                { 4, 70, 80, 150, "sdRequestN,sdRequestN" }, { 4, 200, 20, 216, "pl_gauge_max_sd,sdRequestN" },
+                { 0, 50, 10, 60, "sdRequestN" },   { 0, 100, 80, 168, "sdRequestN,sdRequestN" },
+                { 0, 10, 200, 168, "sdRequestN,sdRequestN,sdRequestN" }, { 0, 168, 5, 168, "" },
+                { 0, 0, 55, 55, "" },                   { 1, 70, 5, 75, "sdRequestN" },
+                { 1, 140, 10, 144, "sdRequestN" }, { 2, 50, 100, 150, "" }, { 2, 190, 5, 192, "sdRequestN" },
+                { 4, 70, 80, 150, "sdRequestN,sdRequestN" }, { 4, 200, 20, 216, "sdRequestN,sdRequestN" },
                 { 3, 10, 50, 10, "" }, { 5, 10, 50, 10, "" }, { -1, 10, 50, 10, "" },
                 { 0, 50, -60, 0, "" }, { 4, 100, -30, 70, "" },
             };
             for (i = 0; i < (int)(sizeof(su) / sizeof(su[0])); i++) {
                 setup(10); a->groove = su[i].groove; a->sp_gauge = su[i].g0;
-                hole_allowed = "pl_gauge_max_sd,sdRequestN"; hole_log[0] = 0;
+                hole_allowed = NULL; hole_log[0] = 0;
                 super_add(a, su[i].pts);
                 CHECK(a->sp_gauge == su[i].g1 && !strcmp(hole_log, su[i].sd) && a->gauge_delay == 0,
                       "super_add case %d: %d want %d (%s)", i, a->sp_gauge, su[i].g1, hole_log);
@@ -894,12 +928,12 @@ int main(int argc, char **argv) {
                 { 5, 0, 0, 0, 10, 14400, 12, "" },      { 5, 0, 0, 0, 10, 7200, 13, "" },
                 { 5, 0, 0, 0, 10, 3600, 15, "" },       { 5, 0, 0, 0, 0xFF, 100, 30, "" },
                 /* 0x7E stays 126 >= cap 72: super_calc -> sp_gauge_up_sub fires the groove-5 trigger. */
-                { 5, 0, 0, 0, 0x7E, 14400, 0, "ef_ikari_set,CpSnd_pl_vo_Req,pl_gauge_max_sd,pl_gauge_max_sd" },
+                { 5, 0, 0, 0, 0x7E, 14400, 0, "ef_ikari_set,CpSnd_pl_vo_Req,sdRequestN,sdRequestN" },
             };
             for (i = 0; i < (int)(sizeof(dp) / sizeof(dp[0])); i++) {
                 setup(dp[i].lv); d->groove = dp[i].groove; d->dm_kind = dp[i].g187; d->routine_2 = dp[i].act;
                 d->max_timer = dp[i].s208; d->vital = dp[i].vit; d->vital_max = 14400;
-                hole_allowed = "ef_ikari_set,CpSnd_pl_vo_Req,pl_gauge_max_sd"; hole_log[0] = 0;
+                hole_allowed = "ef_ikari_set,CpSnd_pl_vo_Req"; hole_log[0] = 0;
                 damage_point_set(d);
                 CHECK(d->sp_gauge == dp[i].g1 && !strcmp(hole_log, dp[i].log),
                       "damage_point_set case %d: gauge %d want %d (%s)", i, d->sp_gauge, dp[i].g1, hole_log);
@@ -909,23 +943,23 @@ int main(int argc, char **argv) {
         }
 
         /* super_calc (0x14C1B0): super_add plus grooves 3 (cap 100) and 5 (cap 72). */
-        setup(10); a->groove = 3; a->sp_gauge = 10; hole_allowed = "pl_gauge_max_sd"; hole_log[0] = 0;
+        setup(10); a->groove = 3; a->sp_gauge = 10; hole_allowed = NULL; hole_log[0] = 0;
         super_add(a, 50);
         CHECK(a->sp_gauge == 10 && !hole_log[0], "super_add groove 3 is a no-op");
         super_calc(a, 50);
         CHECK(a->sp_gauge == 60 && !hole_log[0], "super_calc groove 3: %d", a->sp_gauge);
         sys_work.unk_030 = 0x40; super_calc(a, 50);
-        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
+        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !hole_log[0],
               "super_calc groove 3 cap: %d 248 %d 208 %d (%s)", a->sp_gauge, a->unk_240[8], a->max_timer, hole_log);
         setup(10); a->groove = 0; a->sp_gauge = 50; hole_log[0] = 0; super_calc(a, 10);
-        CHECK(a->sp_gauge == 60 && !strcmp(hole_log, "pl_gauge_max_sd"), "super_calc groove 0: %s", hole_log);
+        CHECK(a->sp_gauge == 60 && !strcmp(hole_log, "sdRequestN"), "super_calc groove 0: %s", hole_log);
 
         /* sp_gauge_up_sub (0x271C60): groove 3 >= 100 and groove 5 >= 72 triggers, gated by +0x208. */
-        setup(10); a->groove = 3; a->sp_gauge = 99; hole_allowed = "pl_gauge_max_sd,ef_ikari_set,CpSnd_pl_vo_Req"; hole_log[0] = 0;
+        setup(10); a->groove = 3; a->sp_gauge = 99; hole_allowed = "ef_ikari_set,CpSnd_pl_vo_Req"; hole_log[0] = 0;
         sp_gauge_up_sub(a);
         CHECK(a->sp_gauge == 99 && a->max_timer == 0 && !hole_log[0], "sp_gauge_up_sub groove 3 below 100");
         a->sp_gauge = 120; sp_gauge_up_sub(a);
-        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
+        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !strcmp(hole_log, "sdRequestN"),
               "sp_gauge_up_sub groove 3: %s", hole_log);
         setup(10); a->groove = 5; a->sp_gauge = 80; a->vital = -1; hole_log[0] = 0; sp_gauge_up_sub(a);
         CHECK(a->sp_gauge == 0 && a->max_timer == 0 && !hole_log[0], "sp_gauge_up_sub groove 5 KO: %s", hole_log);

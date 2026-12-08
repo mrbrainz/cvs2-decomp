@@ -19,6 +19,12 @@ folder is a PORT_BOOT_PAD script. replay runs that script on the game alone, wit
 PORT_BOOT_STATE_HASH rows. Two kinds of boot need memory writes and are run twice through the harness instead: the
 hidden characters 45 and 46 (PORT_FD_UNLOCK) and 'p2' boots, where the dummy must attack (guard cancels, counters).
 P2 boots enter training with pad 2 alone, so the fighter under test is slot 1 and the dummy slot 0.
+
+--vs (P225; results in WORK/vs) plays what that fight does not reach, in a VS MODE single match against Kyo or Ryu, both
+players human, A groove for Haohmaru and C for the rest (vs_tries): the 53 Start moves, Haohmaru's two custom combo
+normals and Vega's three normals without his claw. Taunt = Start with LK held (cmd_start_check 0x2941A0); Start alone
+pauses (CS_PauseCheckSub 0x2DAF30 leaves it to the fight while LK is held). The state those moves need comes from the
+pads too: the opponent's taunts fill the fighter's gauge (provoke_gauge_up 0x14C070), its LPs knock the claw off.
 """
 import argparse
 import concurrent.futures
@@ -53,6 +59,9 @@ HOLD = {'trnp_lmp': 'LP+MP', 'trnp_lhp': 'LP+HP', 'trnp_mhp': 'MP+HP', 'trnp_lmk
 
 # the export's input misses what the code asks for: src/pl07.c pl07_nml_p00 plays 3/31 for close MP with left or right held
 NORMAL_TRIES = {(7, 31): ['6+MP', '4+MP']}
+START = '+LK+0x8*2'                        # raw pad bit 0x8 = Start
+VS_GROOVE = {43: 1}                        # presses of Down at groove select (C A P S N K)
+VS_FROM, VS_CONFIRM, VS_FIGHT = 1460, 1472, 2960   # port/tests/pads/sweep: select input, its confirm, first fight input
 # normals for a state a C groove training fight does not reach (src/pl08.c PLW+0x3C0 == 0; src/pl2b.c oricom_timer != 0)
 STATE = {**{(8, (3, n)): 'Vega without his claw' for n in (32, 33, 34)},
          **{(43, (3, n)): 'Haohmaru in an A groove custom combo' for n in (30, 31)},
@@ -107,6 +116,33 @@ def special_tokens(inp, st):
     return ([t, late] if late != t else [t]) + more
 
 
+def start_tokens(inp):
+    """'Start', '236+Start'...: the inputs to try; a plain taunt on the ground, then in a jump (Dan, Dhalsim)."""
+    d = inp.replace('+', '').replace('Start', '')
+    if not d:
+        return ['5' + START, '8*3,5*16,5' + START]
+    return [','.join(x + '*2' for x in d) + ',' + d[-1] + START]
+
+
+def fed(tok, flips):
+    """tok after `flips` flips in which the opponent does nothing but taunt."""
+    return '5*%d,%s|%s' % (flips, tok, ','.join(['5%s,5*8' % START] * (flips // 10)))
+
+
+def vs_tries(cid, case):
+    """The versus inputs of a case the training fight leaves out, or None."""
+    if 'Start' in case.get('input', ''):
+        t = start_tokens(case['input'])
+        return [fed(x, n) for n in (1500, 2500) for x in t] if case['cat'] == 'super' else t
+    if cid == 43 and case['anim'][1] in (30, 31):                # 3/31 close, 3/30 from 0x48 on: HP during the custom combo
+        return [fed('5+HP+HK*2,5*%d,5+HP*2' % k, n) for n in (1800, 2500) for k in (50, 70)]
+    if cid == 8 and case['anim'][1] in (32, 33, 34):             # close LP, crouching LP, far LP once the claw is off
+        press = ','.join(['5+LP*2,5*30,2*4,2+LP*2,5*30'] * 3)
+        return ['5*%d,%s,4*40,5*8,5+LP*2|%s,6*240' % (26 * n + 44, press, ','.join(['6*8,5+LP*2,5*16'] * n))
+                for n in (14, 18, 22, 26)]
+    return None
+
+
 def special_cases(cid, sp):
     """sp: fd_labels.SPECIALS[cid] (ids, inputs, super, air, names)."""
     out, skip = [], []
@@ -125,7 +161,7 @@ def special_cases(cid, sp):
             continue
         inp = ins[0]
         if 'Start' in inp:
-            skip.append(dict(base, why='Start opens the pause menu in training'))
+            skip.append(dict(base, str=None, input=inp, gap=160, why='played by --vs'))
         elif inp == '6PK':
             out.append(dict(base, cat='guard cancel', str=None, input=inp, gap=40, p2=True,
                             tries=['4*w,4*%d,6+MP+MK|5*4,5+LP' % n for n in (4, 13, 8)]))
@@ -139,7 +175,7 @@ def special_cases(cid, sp):
                 if first:
                     ground, air = [f + (',5*2,' + ground[0]) * n for f in first], []
                 tries = air + ground if sp['air'].get(i) else ground + air
-                out.append(dict(base, str=None if one else st, input=inp, gap=40 if first else 160 if inp.startswith('22') else GAPS[st],   # 22K often misses after the walk in
+                out.append(dict(base, str=None if one else st, input=inp, gap=40 if first else 160 if inp.startswith('22') else GAPS[st],   # the walk in ends where command_check's timer misses a 22 motion (docs/native-port.md P225)
                                 tries=tries))
     return out, skip
 
@@ -181,6 +217,17 @@ def cases(cid, moves, sp):
         skip.append(dict(c, why=STATE[cid, tuple(c['anim'])]))
     s, k = special_cases(cid, sp)
     return out + s, skip + k
+
+
+def vs_cases(cid, skipped):
+    """(cases, skipped) of the versus sweep, from what cases() left out."""
+    out = [dict(c, tries=vs_tries(cid, c)) for c in skipped if ('anim' in c or 'input' in c) and vs_tries(cid, c)]
+    for c in out:
+        c.pop('why')
+        if 'anim' in c:
+            c['gaps'] = [c['gap']] if c['anim'] != [3, 30] else [140]
+            c['gap'] = c['gaps'][0]
+    return out, []
 
 
 def p2_waits(tok):
@@ -236,6 +283,20 @@ def menu_prefix(cid, side):
     return pad, 1950 + fd.select_shift(sel)
 
 
+def vs_prefix(cid, side):
+    """menu_prefix for --vs: the menus of a P129 versus pad, then the groove and character on the fighter's pad."""
+    menu = (ROOT / 'port/tests/pads/modes/vs.pad').read_text().strip().split(',')
+    menu = [t for t in menu if int(t.split(':')[0]) < 2700]
+    out = ['%d:40:2:%d' % (1372 + 20 * i, side) for i in range(VS_GROOVE.get(cid, 0))]
+    f = VS_FROM
+    for k, n in fd.select_steps(cid, P2_START if side else 0):
+        out.append('%d:%x:%d:%d' % (f, fd.SELECT_STEPS[k][0], n, side))
+        f += n
+    shift = max(0, f + 8 - VS_CONFIRM)
+    menu = [t if int(t.split(':')[0]) < VS_CONFIRM else '%d:%s' % (int(t.split(':')[0]) + shift, t.split(':', 1)[1]) for t in menu]
+    return ','.join(menu + out), VS_FIGHT + shift
+
+
 def boot(args, out, cid, side, todo, p2, replay=False):
     """Runs one boot of todo [(case, input, gap)] (replay: again, from what that boot recorded): (return code, log)."""
     for mc in ('mc0', 'mc1'):
@@ -245,11 +306,13 @@ def boot(args, out, cid, side, todo, p2, replay=False):
     env.update(json.loads((out / 'env.json').read_text()) if replay else {})
     trace, log = ('trace2.csv', 'run2.log') if replay else ('trace.csv', 'run.log')
     if not replay:
-        prefix, start = menu_prefix(cid, side)
+        prefix, start = (vs_prefix if args.vs else menu_prefix)(cid, side)
         e = dict(PORT_BOOT_PAD=prefix, PORT_BOOT_FRAMES=str(6000 + 1400 * len(todo)), PORT_FD='fd.jsonl',
                  PORT_FD_PAD='pad.log', PORT_FD_PLAIN='1', PORT_FD_SIDE=str(side), PORT_FD_START=str(start),
                  PORT_FD_FRAMES=str(TAIL),
                  PORT_FD_INPUT=';'.join('%d/%s' % (g, fd.encode(t)) for _, t, g in todo))
+        if args.vs:
+            e.update(PORT_FD_VS='1', PORT_BOOT_FRAMES='40000')
         if cid in fd.UNLOCK:
             e['PORT_FD_UNLOCK'] = '%x' % fd.UNLOCK[cid]
         e.update(PORT_HEADLESS='1', PORT_GPU='1', PORT_NO_PACE='1', PORT_STALL_SECONDS='60', PORT_NO_DIALOG='1',
@@ -350,7 +413,7 @@ def sweep(args, cid, name, side, todo, skipped):
             stuck = re.search(r'\[fd\] stuck at move (\d+)', text)
             end = max((r[-1]['flip'] for r in by.values()), default=0)
             (out / 'pad.txt').write_text(pad_script((out / 'pad.log').read_text().splitlines() if (out / 'pad.log').exists()
-                                                    else [], menu_prefix(cid, side)[0], end + 2000) + '\n')
+                                                    else [], (vs_prefix if args.vs else menu_prefix)(cid, side)[0], end + 2000) + '\n')
             boots.append({'dir': str(out.relative_to(args.work)), 'p2': p2, 'moves': len(plan), 'last_flip': end,
                           'problem': bad, 'stuck': bool(stuck), 'trace': keep_trace(out / 'trace.csv')})
             for n, (i, t, _) in enumerate(plan):
@@ -491,10 +554,11 @@ def main(argv=None):
     ap.add_argument('--sides', default='p1,p2')
     ap.add_argument('--jobs', type=int, default=1)
     ap.add_argument('--wrap', default='', help='command put before each game run (a run-slot lock)')
+    ap.add_argument('--vs', action='store_true', help='the versus cases only (P225), results in WORK/vs')
     ap.add_argument('--redo', action='store_true')
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args(argv)
-    a.work = str(pathlib.Path(a.work).resolve())
+    a.work = str(pathlib.Path(a.work).resolve() / ('vs' if a.vs else ''))
     if a.cmd == 'report':
         report(a.work, a.v)
         return 0
@@ -515,6 +579,8 @@ def main(argv=None):
             if path.exists() and not a.redo:
                 return
             name, todo, skipped = moves[cid]
+            if a.vs:
+                todo, skipped = vs_cases(cid, skipped)
             res = sweep(a, cid, name, side, todo, skipped)
         elif path.exists():
             res = replay(a, path)

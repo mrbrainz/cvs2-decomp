@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern s16 bat_10_pos[64];
 extern s32 bat_10_rate[8];
@@ -13,29 +13,29 @@ s32 Push_work();
 void pl0e_bat_erase();
 
 void pl0e_bat_main(PLW *wk);
-void pl0e_bat_set(void *arg0, s8 arg1);
-void pl0e_bat_set(void *arg0, s8 arg1) {
+void pl0e_bat_set(PLW *arg0, s8 arg1);
+void pl0e_bat_set(PLW *arg0, s8 arg1) {
     u8 *temp_a0;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pl0e_bat_main;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 1;
+        temp_v0->unk_020 = arg1;
+        temp_v0->unk_023 = (s8) arg0->slot;
+        temp_v0->work_status = 1;
         M2C_FIELD(temp_v0, s8 *, 0xF0) = 8;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 3;
-        M2C_FIELD(temp_v0, void **, 0xA0) = (void *) M2C_FIELD(arg0, void **, 0xA0);
+        temp_v0->obj_prio = 3;
+        temp_v0->cd = (void *) arg0->cd;
         M2C_FIELD(temp_v0, s8 *, 0xA5) = 1;
-        M2C_FIELD(temp_v0, s16 *, 0xA6) = (s16) M2C_FIELD(arg0, s16 *, 0xA6);
-        M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
-        M2C_FIELD(temp_v0, s8 *, 0x27) = 5;
-        temp_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), void **, 0x14);
+        temp_v0->disp_prio = (s16) arg0->disp_prio;
+        temp_v0->blend_src = 4;
+        temp_v0->blend_dst = 5;
+        temp_a0 = M2C_FIELD(arg0->cd, void **, 0x14);
         M2C_FIELD(temp_v0, void **, 0xDC) = (void *) (temp_a0 + M2C_FIELD(temp_a0, s32 *, 0xC));
     }
 }
@@ -670,7 +670,7 @@ void bat_b00(PLW *wk) {
     PRIO_BAT_FR00_jp__323[wk->routine_0]();
 }
 
-void bat_b00_move(void *arg0);
+void bat_b00_move(PLW *arg0);
 extern u8 BAT_b00_data[];
 void bat_b00_init(PLW *arg0);
 void bat_b00_init(PLW *arg0) {
@@ -703,7 +703,7 @@ void bat_b00_init(PLW *arg0) {
     bat_b00_move(arg0);
 }
 
-void bat_b00_move(void *arg0) {
+void bat_b00_move(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x3c]; s32 v; } *fa_arg0_3C;
     struct { s8 p[0x40]; s32 v; } *fa_arg0_40;
@@ -724,9 +724,9 @@ void bat_b00_move(void *arg0) {
         fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
     }
     fa_arg0_98->v -= M2C_FIELD(temp_s0, s32 *, 0x28);
-    fa_arg0_3C->v += fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (fa_arg0_98->v + M2C_FIELD(arg0, s32 *, 0x90)));
+    fa_arg0_3C->v += fptosi(arg0->scale_x * (f32) (fa_arg0_98->v + arg0->vel_x));
     fa_arg0_9C->v -= M2C_FIELD(temp_s0, s32 *, 0x2C);
-    fa_arg0_40->v += fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (fa_arg0_9C->v + M2C_FIELD(arg0, s32 *, 0x94)));
+    fa_arg0_40->v += fptosi(arg0->scale_y * (f32) (fa_arg0_9C->v + arg0->vel_y));
     ef_char_move(arg0);
     bat_prio_set(arg0);
 }

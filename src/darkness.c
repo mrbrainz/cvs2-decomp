@@ -5,8 +5,8 @@
 struct batch_v3 { f32 x,y,z; };
 s32 fptosi(f32);
 static void darkness_eff_main(PLW *wk);
-void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
-void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
+void *darkness_eff_set(PLW *arg0, PLW *arg1, s8 arg2);
+void *darkness_eff_set(PLW *arg0, PLW *arg1, s8 arg2) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
     struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
@@ -22,11 +22,11 @@ void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
     struct { s8 p[0xa6]; s16 v; } *fa_temp_v0_A6;
     struct { s8 p[0xac]; u16 v; } *fa_temp_v0_AC;
     struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = 0;
 
-    if ((temp_v0 = (void *)Pull_work(0, 0, 0)) != 0) {
+    if ((temp_v0 = (PLW *) Pull_work(0, 0, 0)) != 0) {
         fa_temp_v0_1 = (void *)temp_v0;
         fa_temp_v0_AC = (void *)temp_v0;
         fa_temp_v0_A6 = (void *)temp_v0;
@@ -44,26 +44,26 @@ void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
         fa_temp_v0_20 = (void *)temp_v0;
 
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)darkness_eff_main;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg1;
-        fa_temp_v0_1->v = (s8) M2C_FIELD(arg1, s8 *, 1);
-        fa_temp_v0_8C->v = (s8) M2C_FIELD(arg1, s8 *, 0x548);
+        temp_v0->owner = arg1;
+        fa_temp_v0_1->v = (s8) arg1->char_id;
+        fa_temp_v0_8C->v = (s8) arg1->slot;
         fa_temp_v0_8E->v = 1;
-        fa_temp_v0_24->v = (s8) M2C_FIELD(arg1, s8 *, 0x24);
-        fa_temp_v0_8B->v = (s8) (M2C_FIELD(arg1, s8 *, 0x8B) - 1);
-        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
+        fa_temp_v0_24->v = (s8) arg1->obj_prio;
+        fa_temp_v0_8B->v = (s8) (arg1->sort_prio - 1);
+        temp_v0->link = arg0;
         fa_temp_v0_20->v = arg2;
-        fa_temp_v0_23->v = (s8) M2C_FIELD(arg1, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        fa_temp_v0_23->v = (s8) arg1->slot;
+        temp_v0->work_status = 1;
         *(struct batch_v3 *)((u8 *)temp_v0 + 0x3C) = *(struct batch_v3 *)((u8 *)arg0 + 0x3C);
-        fa_temp_v0_A4->v = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
+        fa_temp_v0_A4->v = (s8) arg0->dir;
         fa_temp_v0_A0->v = (s32) M2C_FIELD(arg0, s32 *, 0xA0);
         fa_temp_v0_AC->v = 0;
         if (fa_temp_v0_20->v != 0) {
             fa_temp_v0_AC->v = 0x8000;
-            fa_temp_v0_42->v = (s16) (fa_temp_v0_42->v + fptosi(128.0f * M2C_FIELD(temp_v0, f32 *, 0x4C)));
+            fa_temp_v0_42->v = (s16) (fa_temp_v0_42->v + fptosi(128.0f * temp_v0->scale_y));
         }
         fa_temp_v0_A5->v = 1;
-        fa_temp_v0_A6->v = (s16) M2C_FIELD(arg0, s16 *, 0xA6);
+        fa_temp_v0_A6->v = (s16) arg0->disp_prio;
         fa_temp_v0_26->v = 4;
         fa_temp_v0_27->v = 5;
     }

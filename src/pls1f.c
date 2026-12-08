@@ -8,29 +8,29 @@ typedef struct { f32 x, y, z; } V3f;
 void pls1f_ers();
 void pls1f_die();
 
-void free_set_00284270(void *arg0, s8 arg1, s32 arg2);
-static void efct_set_00284310(s32 arg0, s32 arg1, s32 arg2);
+void free_set_00284270(PLW *arg0, s8 arg1, s32 arg2);
+static void efct_set_00284310(PLW *arg0, s32 arg1, s32 arg2);
 void pls1f_set();
-void pls1f_set(s32 arg0, s32 arg1) {
+void pls1f_set(PLW *arg0, s32 arg1) {
     s32 temp_v1;
 
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        free_set_00284270((void *)(arg0), 1, 0);
+        free_set_00284270(arg0, 1, 0);
         efct_set_00284310(arg0, 2, 0);
         break;
     case 1:
-        free_set_00284270((void *)(arg0), 5, 1);
+        free_set_00284270(arg0, 5, 1);
         break;
     case 2:
-        free_set_00284270((void *)(arg0), 4, 2);
+        free_set_00284270(arg0, 4, 2);
         break;
     case 3:
-        free_set_00284270((void *)(arg0), 6, 3);
+        free_set_00284270(arg0, 6, 3);
         break;
     case 4:
-        free_set_00284270((void *)(arg0), 1, 4);
+        free_set_00284270(arg0, 1, 4);
         efct_set_00284310(arg0, 2, 1);
         break;
     }
@@ -39,38 +39,38 @@ void pls1f_set(s32 arg0, s32 arg1) {
 
 extern u8 free_mv_tbl__61_00393470[];
 
-void free_set_00284270(void *arg0, s8 arg1, s32 arg2) {
-    void *temp_v0;
+void free_set_00284270(PLW *arg0, s8 arg1, s32 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__61_00393470)[(arg2 & 0xFF)]);
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = (s8) arg0->obj_prio;
+        temp_v0->sort_prio = -1;
     }
 }
 
 extern M2C_UNK free_mv_tbl__68;
-static void efct_set_00284310(s32 arg0, s32 arg1, s32 arg2) {
-    void *temp_v0;
+static void efct_set_00284310(PLW *arg0, s32 arg1, s32 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) *(&free_mv_tbl__68 + (arg2 & 0xFF));
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = (s8) arg0->obj_prio;
+        temp_v0->sort_prio = 1;
     }
 }
 

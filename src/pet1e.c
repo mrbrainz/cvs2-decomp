@@ -3,14 +3,14 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
-static s32 basho_ck3(PLW *arg0, void *arg1);
+static s32 basho_ck3(PLW *arg0, PLW *arg1);
 void mv04_01(PLW *wk, PLW *other);
 void mv02_01(PLW *arg0, PLW *arg1);
 void mv0c_01();
 extern union { u8 v_u8[0xE / 1]; s8 v_s8[0xE / 1]; } foot_yure_t;
 static void pet1e_char_set(PLW *arg0, s32 arg1);
 static void efct_set_001AEBA0(PLW *wk);
-void mv0a_01(void *arg0, M2C_UNK arg1);
+void mv0a_01(PLW *arg0, M2C_UNK arg1);
 static s32 pet1e_hit_stop_ck(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
@@ -77,7 +77,7 @@ static void pet1e_move(PLW *wk) {
 
 s32 fptosi(f32);
 static void pet1e_char_set2(PLW *arg0, s32 arg1);
-void pet1e_mov(s32 arg0, s32 arg1, s32 arg2);
+void pet1e_mov(PLW *arg0, PLW *arg1, s32 arg2);
 void pet1e_int(PLW *wk, PLW *arg1);
 void pet1e_int(PLW *wk, PLW *arg1) {
     s32 tmp;
@@ -105,17 +105,17 @@ void pet1e_int(PLW *wk, PLW *arg1) {
     wk->blend_src = 4;
     wk->blend_dst = 5;
     M2C_FIELD(arg1, s16 *, 0x3CE) = 0;
-    pet1e_mov((s32) wk, (s32) arg1, (s32) py);
+    pet1e_mov(wk, arg1, (s32) py);
 }
 
 extern void (*pet1e_mv_jmp__59[])();
 s32 special_req_ck();
-void pet1e_mov(s32 arg0, s32 arg1, s32 arg2) {
+void pet1e_mov(PLW *arg0, PLW *arg1, s32 arg2) {
     PLW *other;
     PLW *wk;
 
-    wk = (PLW *)arg0;
-    other = (PLW *)arg1;
+    wk = arg0;
+    other = arg1;
     if (wk->char_id != other->char_id) {
         wk->disp_on = 0;
         pet1e_ers();
@@ -142,25 +142,25 @@ void pet1e_mv00(PLW *wk) {
     pet1e_mv00_jmp__72[wk->routine_2]();
 }
 
-static void prio_sub(PLW *wk, s32 unused, s32 arg2);
+static void prio_sub(PLW *wk, PLW *unused, s32 arg2);
 void mv00_01(PLW *arg0, PLW *arg1);
-void mv00_00(void *arg0, void *arg1);
-void mv00_00(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv00_00(PLW *arg0, void *arg1);
+void mv00_00(PLW *arg0, void *arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     M2C_FIELD(arg1, s8 *, 0x3C9) = 1;
     M2C_FIELD(arg1, s8 *, 0x3C0) = 0;
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
+    arg0->dir = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
     pet1e_char_set(arg0, 3);
-    prio_sub(arg0, (s32) arg1, 1);
+    prio_sub(arg0, (PLW *) arg1, 1);
     mv00_01(arg0, arg1);
 }
 
 void action_set();
 static s32 pet1e_ere_ck();
 void pet1e_pos_set();
-static s32 basho_ck(void *a0, s32 a1, s32 a2);
+static s32 basho_ck(PLW *a0, PLW *a1, s32 a2);
 s8 pl1e_get_dir(void *, M2C_UNK *);
-M2C_UNK pl1e_rate_sub(void *, M2C_UNK);
+M2C_UNK pl1e_rate_sub(PLW *, M2C_UNK);
 static s32 pet1e_amube_ck();
 static s32 pet1e_etwo_ck();
 static s32 pet1e_tukamaru_ck();
@@ -194,7 +194,7 @@ void mv00_01(PLW *arg0, PLW *arg1) {
     if (pet1e_iru_ck(arg0, arg1) != 0) return;
     if (pet1e_siri_ck(arg0, arg1) != 0) return;
     if (pet1e_foot_ck(arg0, arg1) != 0) return;
-    if (basho_ck(arg0, (s32) arg1, 4) == 0) {
+    if (basho_ck(arg0, arg1, 4) == 0) {
         pet1e_pos_set(arg0, arg1, sp50, 4);
         arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp50);
         pl1e_rate_sub(arg0, 0x78);
@@ -214,7 +214,7 @@ void pet1e_mv01(PLW *wk) {
     pet1e_mv01_jmp__117[wk->routine_2]();
 }
 
-void mv01_01(PLW *wk, void *arg1);
+void mv01_01(PLW *wk, PLW *arg1);
 PLW *pshl1e_set(PLW *, M2C_UNK, M2C_UNK);
 extern struct { s32 f0; s32 f1; } mv01_00_rate_t[];
 void mv01_00(PLW *arg0, PLW *arg1);
@@ -238,13 +238,13 @@ void mv01_00(PLW *arg0, PLW *arg1) {
     mv01_01(arg0, arg1);
 }
 
-void mv01_01(PLW *wk, void *arg1) {
+void mv01_01(PLW *wk, PLW *arg1) {
     s16 temp_a0;
 
     if (pet1e_hit_stop_ck(wk) == 0) {
         ef_char_move(wk);
         pl_rate_add(wk);
-        temp_a0 = M2C_FIELD(arg1, s16 *, 0x20E);
+        temp_a0 = arg1->ground_y;
         if (temp_a0 >= wk->pos_y) {
             wk->pos_y = temp_a0;
             action_set(wk, 2);
@@ -254,15 +254,15 @@ void mv01_01(PLW *wk, void *arg1) {
 
 extern void (*pet1e_mv02_jmp__137[2])();
 void pet1e_mv02();
-void pet1e_mv02(void *arg0, M2C_UNK arg1) {
+void pet1e_mv02(PLW *arg0, PLW *arg1) {
     if (pet1e_ere_ck() == 0) {
-        pet1e_mv02_jmp__137[M2C_FIELD(arg0, s8 *, 6)](arg0, arg1);
+        pet1e_mv02_jmp__137[arg0->routine_2](arg0, arg1);
     }
 }
 
 void mv02_00();
-void mv02_00(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv02_00(PLW *arg0, PLW *arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     pet1e_char_set(arg0, 3);
     M2C_FIELD(arg1, s8 *, 0x3C6) = 0;
     mv02_01(arg0, arg1);
@@ -296,7 +296,7 @@ void mv02_01(PLW *arg0, PLW *arg1) {
             }
         }
     }
-    if (basho_ck(arg0, (s32) arg1, 4) != 0) {
+    if (basho_ck(arg0, arg1, 4) != 0) {
         action_set(arg0, 0);
     }
 }
@@ -305,7 +305,7 @@ void pet1e_mv03(PLW *wk) {
     pet1e_mv03_jmp__168[wk->routine_2]();
 }
 
-void mv03_01(void *arg0, void *arg1);
+void mv03_01(PLW *arg0, void *arg1);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } mv03_00_rate_t[];
 void mv03_00(PLW *arg0, void *arg1);
 void mv03_00(PLW *arg0, void *arg1) {
@@ -327,29 +327,29 @@ void mv03_00(PLW *arg0, void *arg1) {
     mv03_01(arg0, arg1);
 }
 
-static s32 pet1e_hit_ck(void *arg0);
+static s32 pet1e_hit_ck(PLW *arg0);
 extern u8 mv03_time_t[3];
-void mv03_01(void *arg0, void *arg1) {
+void mv03_01(PLW *arg0, void *arg1) {
     ef_char_move(arg0);
     pl_rate_add(arg0);
     if (pet1e_hit_ck(arg0) == 1) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xA);
         pl_rate_clr(arg0);
-        if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-            M2C_FIELD(arg0, s8 *, 0x22) = 4;
+        if (arg0->dir == 0) {
+            arg0->unk_022 = 4;
         } else {
-            M2C_FIELD(arg0, s8 *, 0x22) = 0x1C;
+            arg0->unk_022 = 0x1C;
         }
-        M2C_FIELD(arg0, s16 *, 0x1C) = (s16) mv03_time_t[M2C_FIELD(arg0, s8 *, 0x25)];
-        M2C_FIELD(arg0, s16 *, 0x1E) = 0x14;
+        arg0->timer = (s16) mv03_time_t[arg0->pal_id];
+        arg0->timer2 = 0x14;
         M2C_FIELD(arg1, s16 *, 0x3CA) = 0x14;
         return;
     }
     if (pet1e_hit_ck(arg0) == -1) {
         action_set(arg0, 2);
     }
-    if (M2C_FIELD(arg0, s32 *, 0x94) >= 0) {
+    if (arg0->vel_y >= 0) {
         action_set(arg0, 2);
     }
 }
@@ -411,24 +411,24 @@ void mv03_02(PLW *wk, PLW *other) {
 
 extern void (*pet1e_mv04_jmp__217[])();
 void pet1e_mv04();
-void pet1e_mv04(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0)) {
+void pet1e_mv04(PLW *arg0, PLW *arg1) {
+    if ((arg1->routine_0 != 1) || (arg1->routine_1 != 0)) {
         action_set(arg0, 2);
         return;
     }
-    pet1e_mv04_jmp__217[M2C_FIELD(arg0, s8 *, 6)]();
+    pet1e_mv04_jmp__217[arg0->routine_2]();
 }
 
 void mv04_00(PLW *wk, PLW *other);
 void mv04_00(PLW *wk, PLW *other) {
     wk->routine_2 += 1;
-    prio_sub(wk, (s32) other, 0);
+    prio_sub(wk, other, 0);
     wk->dir = other->dir;
     mv04_01(wk, other);
 }
 
 extern s16 tomari_pos_t[];
-static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2);
+static s32 basho_ck2(PLW *arg0, s32 arg1, s32 arg2);
 void mv04_01(PLW *wk, PLW *other) {
     union {
         V3f f;
@@ -462,9 +462,9 @@ void mv04_02(void *arg0, void *arg1) {
 
     ef_char_move();
     *(u8 *) (dst + 0xA4) = *(u8 *) (src + 0x1B6);
-    if (pet1e_eye_ck(dst, src) == 0) {
+    if (pet1e_eye_ck((PLW *) dst, src) == 0) {
         if (*(s8 *) (src + 0x3C8) == 0) {
-            prio_sub((PLW *)dst, (s32)((s32)src), 1);
+            prio_sub((PLW *)dst, (PLW *) src, 1);
             action_set(dst, 2);
             return;
         }
@@ -476,12 +476,12 @@ void mv04_02(void *arg0, void *arg1) {
 
 extern void (*pet1e_mv05_jmp__246[])();
 void pet1e_mv05();
-void pet1e_mv05(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0)) {
+void pet1e_mv05(PLW *arg0, PLW *arg1) {
+    if ((arg1->routine_0 != 1) || (arg1->routine_1 != 0)) {
         action_set(arg0, 2);
         return;
     }
-    pet1e_mv05_jmp__246[M2C_FIELD(arg0, s8 *, 6)]();
+    pet1e_mv05_jmp__246[arg0->routine_2]();
 }
 
 void mv05_01(PLW *arg0, PLW *arg1);
@@ -490,14 +490,14 @@ void mv05_00(PLW *arg0, PLW *arg1) {
     s32 d;
 
     arg0->routine_2 += 1;
-    prio_sub(arg0, (s32) arg1, 0);
+    prio_sub(arg0, arg1, 0);
     arg0->dir = arg1->dir;
     arg0->pal_id = arg1->strength;
     arg0->vel_x = 0xC0000;
     arg0->acc_x = -0x20000;
     arg0->vel_y = -0x48000;
     arg0->acc_y = 0;
-    d = arg0->pos_y - (s16) (s32)((f32) M2C_FIELD(arg1, s16 *, 0x20E) + 64.0f * arg0->scale_y);
+    d = arg0->pos_y - (s16) (s32)((f32) arg1->ground_y + 64.0f * arg0->scale_y);
     arg0->vel_y = -((d / 10) << 0x10);
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -551,7 +551,7 @@ void mv05_02(PLW *wk, s32 arg1) {
         wk->timer = temp_a0 - 1;
         if (temp_a0 == 0) {
             pl_rate_clr(wk);
-            prio_sub(wk, arg1, 1);
+            prio_sub(wk, (PLW *) arg1, 1);
             action_set(wk, 2);
             return;
         }
@@ -561,23 +561,23 @@ void mv05_02(PLW *wk, s32 arg1) {
 
 extern void (*pet1e_mv06_jmp__280[])();
 void pet1e_mv06();
-void pet1e_mv06(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0)) {
+void pet1e_mv06(PLW *arg0, PLW *arg1) {
+    if ((arg1->routine_0 != 1) || (arg1->routine_1 != 0)) {
         action_set(arg0, 2);
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->disp_on = 1;
         return;
     }
-    pet1e_mv06_jmp__280[M2C_FIELD(arg0, s8 *, 6)]();
+    pet1e_mv06_jmp__280[arg0->routine_2]();
 }
 
 void mv06_01(PLW *wk, void *arg1);
-void mv06_00(void *arg0, void *arg1);
-void mv06_00(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
+void mv06_00(PLW *arg0, void *arg1);
+void mv06_00(PLW *arg0, void *arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
+    arg0->dir = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
     pet1e_char_set(arg0, 3);
     pl_rate_clr(arg0);
-    M2C_FIELD(arg0, s32 *, 0x94) = 0x60000;
+    arg0->vel_y = 0x60000;
     mv06_01(arg0, arg1);
 }
 
@@ -596,12 +596,12 @@ void mv06_01(PLW *wk, void *arg1) {
     }
 }
 
-void mv06_02(void *arg0, void *arg1);
-void mv06_02(void *arg0, void *arg1) {
+void mv06_02(PLW *arg0, void *arg1);
+void mv06_02(PLW *arg0, void *arg1) {
     ef_char_move(arg0);
     if (M2C_FIELD(arg1, s16 *, 0x3C2) == 0) {
         action_set(arg0, 2);
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->disp_on = 1;
     }
 }
 
@@ -611,33 +611,33 @@ void pet1e_mv07(PLW *wk) {
     pet1e_mv07_jmp__306[wk->routine_2]();
 }
 
-void mv07_01(void *arg0, M2C_UNK arg1);
-void mv07_00(void *arg0, M2C_UNK arg1);
-void mv07_00(void *arg0, M2C_UNK arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv07_01(PLW *arg0, M2C_UNK arg1);
+void mv07_00(PLW *arg0, M2C_UNK arg1);
+void mv07_00(PLW *arg0, M2C_UNK arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     pet1e_char_set(arg0, 3);
-    prio_sub(arg0, arg1, 0);
+    prio_sub(arg0, (PLW *) arg1, 0);
     mv07_01(arg0, arg1);
 }
 
-void mv07_01(void *arg0, M2C_UNK arg1) {
+void mv07_01(PLW *arg0, M2C_UNK arg1) {
     M2C_UNK sp30[4];
 
     ef_char_move(arg0);
     pet1e_pos_set(arg0, arg1, sp30, 0);
-    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
     pl1e_rate_sub(arg0, 0x64);
-    if (basho_ck(arg0, arg1, 0) != 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if (basho_ck(arg0, (PLW *) arg1, 0) != 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xC);
     }
 }
 
 void mv07_02();
-void mv07_02(void *arg0) {
+void mv07_02(PLW *arg0) {
     ef_char_move();
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xE);
     }
 }
@@ -652,33 +652,33 @@ void pet1e_mv08(PLW *wk) {
     pet1e_mv08_jmp__331[wk->routine_2]();
 }
 
-void mv08_01(void *arg0, M2C_UNK arg1);
-void mv08_00(void *arg0, M2C_UNK arg1);
-void mv08_00(void *arg0, M2C_UNK arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv08_01(PLW *arg0, M2C_UNK arg1);
+void mv08_00(PLW *arg0, M2C_UNK arg1);
+void mv08_00(PLW *arg0, M2C_UNK arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     pet1e_char_set(arg0, 3);
-    prio_sub(arg0, arg1, 1);
+    prio_sub(arg0, (PLW *) arg1, 1);
     mv08_01(arg0, arg1);
 }
 
-void mv08_01(void *arg0, M2C_UNK arg1) {
+void mv08_01(PLW *arg0, M2C_UNK arg1) {
     M2C_UNK sp30[4];
 
     ef_char_move(arg0);
     pet1e_pos_set(arg0, arg1, sp30, 2);
-    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
     pl1e_rate_sub(arg0, 0x64);
-    if (basho_ck(arg0, arg1, 2) != 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if (basho_ck(arg0, (PLW *) arg1, 2) != 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xC);
     }
 }
 
 void mv08_02();
-void mv08_02(void *arg0) {
+void mv08_02(PLW *arg0) {
     ef_char_move();
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xD);
     }
 }
@@ -706,7 +706,7 @@ void mv09_00(PLW *wk, void *src) {
     wk->routine_2 += 1;
     wk->dir = M2C_FIELD(src, s8 *, 0xA4);
     pet1e_char_set(wk, 0xE);
-    prio_sub(wk, (s32)src, 1);
+    prio_sub(wk, (PLW *) src, 1);
     pet1e_pos_set(wk, src, &pos, 6);
     *(Mv09Pos *)((u8 *)wk + 0x3C) = pos;
     mv09_01(wk, src);
@@ -724,8 +724,8 @@ void mv09_01(PLW *wk, s8 *arg1) {
     }
 }
 
-void mv09_02(s32 arg0, void *arg1);
-void mv09_02(s32 arg0, void *arg1) {
+void mv09_02(PLW *arg0, void *arg1);
+void mv09_02(PLW *arg0, void *arg1) {
     ef_char_move(arg0);
     if (M2C_FIELD(arg1, s8 *, 0xB0) == 2) {
         action_set(arg0, 2);
@@ -734,52 +734,52 @@ void mv09_02(s32 arg0, void *arg1) {
 
 extern void (*pet1e_mv0a_jmp__379[])();
 void pet1e_mv0a();
-void pet1e_mv0a(void *arg0, void *arg1) {
-    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0) || (M2C_FIELD(arg1, s8 *, 6) != 0) || (M2C_FIELD(arg1, u8 *, 0x1B7) != 0)) {
+void pet1e_mv0a(PLW *arg0, PLW *arg1) {
+    if ((arg1->routine_0 != 1) || (arg1->routine_1 != 0) || (arg1->routine_2 != 0) || (arg1->crouch != 0)) {
         M2C_FIELD(arg1, s16 *, 0x3CE) = 0;
         action_set(arg0, 2);
         return;
     }
-    pet1e_mv0a_jmp__379[M2C_FIELD(arg0, s8 *, 6)]();
+    pet1e_mv0a_jmp__379[arg0->routine_2]();
 }
 
-void mv0a_00(void *arg0, M2C_UNK arg1);
-void mv0a_00(void *arg0, M2C_UNK arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv0a_00(PLW *arg0, M2C_UNK arg1);
+void mv0a_00(PLW *arg0, M2C_UNK arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     pet1e_char_set(arg0, 3);
-    prio_sub(arg0, arg1, 1);
+    prio_sub(arg0, (PLW *) arg1, 1);
     mv0a_01(arg0, arg1);
 }
 
-void mv0a_01(void *arg0, M2C_UNK arg1) {
+void mv0a_01(PLW *arg0, M2C_UNK arg1) {
     M2C_UNK sp30[4];
 
     ef_char_move(arg0);
     pet1e_pos_set(arg0, arg1, sp30, 8);
-    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
     pl1e_rate_sub(arg0, 0x50);
-    if (basho_ck(arg0, arg1, 8) != 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if (basho_ck(arg0, (PLW *) arg1, 8) != 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 0xC);
     }
 }
 
 
-void mv0a_02(void *arg0, void *arg1);
-void mv0a_02(void *arg0, void *arg1) {
+void mv0a_02(PLW *arg0, void *arg1);
+void mv0a_02(PLW *arg0, void *arg1) {
     s16 var_v0;
 
     ef_char_move();
-    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) + fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
-        M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
+    if (arg0->dir == 0) {
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) + fptosi(arg0->scale_x * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        arg0->pos_x = var_v0;
     } else {
-        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) - fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
-        M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) - fptosi(arg0->scale_x * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        arg0->pos_x = var_v0;
     }
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(arg1, s16 *, 0x42) + fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (((s8 *)(foot_yure_t.v_u8 + 1))[M2C_FIELD(arg1, s8 *, 0xB1) * 2])));
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    arg0->pos_y = (s16) (M2C_FIELD(arg1, s16 *, 0x42) + fptosi(arg0->scale_y * (f32) (((s8 *)(foot_yure_t.v_u8 + 1))[M2C_FIELD(arg1, s8 *, 0xB1) * 2])));
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set(arg0, 8);
     }
 }
@@ -830,7 +830,7 @@ void pet1e_mv0b(PLW *wk) {
     pet1e_mv0b_jmp__423[wk->routine_2]();
 }
 
-void mv0b_01(PLW *wk, void *arg1);
+void mv0b_01(PLW *wk, PLW *arg1);
 extern struct { s32 f0; s32 f1; } mv0b_00_rate_t[];
 void mv0b_00(PLW *arg0, PLW *arg1);
 void mv0b_00(PLW *arg0, PLW *arg1) {
@@ -849,7 +849,7 @@ void mv0b_00(PLW *arg0, PLW *arg1) {
     mv0b_01(arg0, arg1);
 }
 
-void mv0b_01(PLW *wk, void *arg1) {
+void mv0b_01(PLW *wk, PLW *arg1) {
     s16 temp_a0;
     u8 timer;
 
@@ -879,11 +879,11 @@ void pet1e_mv0c(PLW *wk) {
     pet1e_mv0c_jmp__445[wk->routine_2]();
 }
 
-void mv0c_00(void *arg0, M2C_UNK arg1);
-void mv0c_00(void *arg0, M2C_UNK arg1) {
-    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+void mv0c_00(PLW *arg0, M2C_UNK arg1);
+void mv0c_00(PLW *arg0, M2C_UNK arg1) {
+    arg0->routine_2 = (s8) (arg0->routine_2 + 1);
     pet1e_char_set(arg0, 3);
-    prio_sub(arg0, arg1, 1);
+    prio_sub(arg0, (PLW *) arg1, 1);
     mv0c_01(arg0, arg1);
 }
 
@@ -916,10 +916,10 @@ void mv0c_01(PLW *wk, PLW *arg1) {
 }
 
 void mv0c_02();
-void mv0c_02(void *arg0) {
+void mv0c_02(PLW *arg0) {
     ef_char_move();
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pet1e_char_set2(arg0, 0xE);
     }
 }
@@ -938,102 +938,102 @@ void pet1e_ers(PLW *wk) {
     Push_work();
 }
 
-static s32 pet1e_ere_ck(void *arg0, void *arg1) {
+static s32 pet1e_ere_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 9) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 0xB);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_amube_ck(void *arg0, void *arg1) {
+static s32 pet1e_amube_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 1) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 1);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_etwo_ck(void *arg0, void *arg1) {
+static s32 pet1e_etwo_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 2) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 3);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_tukamaru_ck(void *arg0, void *arg1) {
+static s32 pet1e_tukamaru_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 3) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 4);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_eye_ck(void *arg0, void *arg1) {
+static s32 pet1e_eye_ck(PLW *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 1) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 1);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) M2C_FIELD(arg1, u8 *, 0x142);
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_iru_ck(void *arg0, void *arg1) {
+static s32 pet1e_iru_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 4) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 5);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_siri_ck(void *arg0, void *arg1) {
+static s32 pet1e_siri_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 5) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 6);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_win_ck(void *arg0, void *arg1) {
+static s32 pet1e_win_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 6) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 7);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
 }
 
-static s32 pet1e_win2_ck(void *arg0, void *arg1) {
+static s32 pet1e_win2_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 0xA) {
         if (M2C_FIELD(arg1, s32 *, 0x3D8) != 0) {
             if (M2C_FIELD(arg1, s8 *, 0x3DD) == 2) {
                 ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
                 ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
                 action_set(arg0, 0xC);
-                M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+                arg0->pal_id = (u8) arg1->strength;
                 return 1;
             }
         }
@@ -1041,24 +1041,24 @@ static s32 pet1e_win2_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_lose_ck(void *arg0, void *arg1) {
-    if (M2C_FIELD(arg1, s8 *, 4) == 1) {
-        if (M2C_FIELD(arg1, s8 *, 5) == 5) {
+static s32 pet1e_lose_ck(PLW *arg0, PLW *arg1) {
+    if (arg1->routine_0 == 1) {
+        if (arg1->routine_1 == 5) {
             M2C_FIELD(arg1, s8 *, 0x3C9) = 0;
             action_set(arg0, 8);
-            M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+            arg0->pal_id = (u8) arg1->strength;
             return 1;
         }
     }
     return 0;
 }
 
-static s32 pet1e_app_ck(void *arg0, void *arg1) {
+static s32 pet1e_app_ck(PLW *arg0, PLW *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 7) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
         ((struct { s8 p[0x3c9]; s8 v; } *)arg1)->v = 0;
         action_set(arg0, 9);
-        M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+        arg0->pal_id = (u8) arg1->strength;
         return 1;
     }
     return 0;
@@ -1101,7 +1101,7 @@ static s32 pet1e_foot_ck(PLW *wk, PLW *opp) {
     return 0;
 }
 
-void ef_char_set(void *, void *, s8);
+void ef_char_set(PLW *, void *, s8);
 static void pet1e_char_set(PLW *arg0, s32 arg1) {
     PLW *o;
     u8 *a;
@@ -1134,17 +1134,17 @@ static void pet1e_char_set2(PLW *arg0, s32 arg1) {
 
 
 void action_set(arg0, arg1)
-void *arg0;
+PLW *arg0;
 s32 arg1;
 {
-    M2C_FIELD(arg0, s8 *, 5) = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = 0;
-    M2C_FIELD(arg0, s8 *, 6) = 0;
-    M2C_FIELD(arg0, s32 *, 0x14) = 0;
+    arg0->routine_1 = arg1;
+    arg0->step = 0;
+    arg0->routine_2 = 0;
+    arg0->link = 0;
 }
 
 extern s16 tomari_pos_t[];
-static s32 basho_ck(void *a0, s32 a1, s32 a2) {
+static s32 basho_ck(PLW *a0, PLW *a1, s32 a2) {
     s16 px;
     s16 py;
     s32 a;
@@ -1152,15 +1152,15 @@ static s32 basho_ck(void *a0, s32 a1, s32 a2) {
     s32 dx;
     s32 dy;
 
-    if (((PLW *) a1)->dir != 0) {
-        px = ((PLW *) a1)->pos_x - (s16) (s32)(((PLW *) a0)->scale_x * (f32) tomari_pos_t[(u8) a2]);
+    if (a1->dir != 0) {
+        px = a1->pos_x - (s16) (s32)(a0->scale_x * (f32) tomari_pos_t[(u8) a2]);
     } else {
-        px = ((PLW *) a1)->pos_x + (s16) (s32)(((PLW *) a0)->scale_x * (f32) tomari_pos_t[(u8) a2]);
+        px = a1->pos_x + (s16) (s32)(a0->scale_x * (f32) tomari_pos_t[(u8) a2]);
     }
-    py = ((PLW *) a1)->pos_y + (s32)(((PLW *) a0)->scale_y * (f32) (&tomari_pos_t[1])[(u8) a2]);
-    dx = ((PLW *) a0)->pos_x - px;
+    py = a1->pos_y + (s32)(a0->scale_y * (f32) (&tomari_pos_t[1])[(u8) a2]);
+    dx = a0->pos_x - px;
     if (dx < 3 && dx > -3) {
-        dy = ((PLW *) a0)->pos_y - py;
+        dy = a0->pos_y - py;
         if (dy < 3 && dy > -3) {
             return 1;
         }
@@ -1168,13 +1168,13 @@ static s32 basho_ck(void *a0, s32 a1, s32 a2) {
     return 0;
 }
 
-static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2) {
+static s32 basho_ck2(PLW *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    temp_v0 = M2C_FIELD(arg0, s16 *, 0x3E) - (s16) arg1;
+    temp_v0 = arg0->pos_x - (s16) arg1;
     if ((temp_v0 < 3) && (temp_v0 > -3)) {
-        temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x42) - (s16) arg2;
+        temp_v0_2 = arg0->pos_y - (s16) arg2;
         if ((temp_v0_2 < 3) && (temp_v0_2 > -3)) {
             return 1;
         }
@@ -1182,7 +1182,7 @@ static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-static s32 basho_ck3(PLW *arg0, void *arg1) {
+static s32 basho_ck3(PLW *arg0, PLW *arg1) {
     PLW *t;
     s16 px;
     s16 py;
@@ -1212,7 +1212,7 @@ static s32 basho_ck3(PLW *arg0, void *arg1) {
     return 0;
 }
 
-static void prio_sub(PLW *wk, s32 unused, s32 arg2) {
+static void prio_sub(PLW *wk, PLW *unused, s32 arg2) {
     if (arg2 == 0) {
         wk->sort_prio = -1;
     } else {
@@ -1244,12 +1244,12 @@ static s32 pet1e_hit_stop_ck(void *arg0) {
     return 0;
 }
 
-static s32 pet1e_hit_ck(void *arg0) {
+static s32 pet1e_hit_ck(PLW *arg0) {
     s8 temp_v0;
     s8 temp_v1;
-    void *temp_a1;
+    PLW *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x14);
+    temp_a1 = arg0->link;
     if (temp_a1 != 0) {
         if ((((s8 *)temp_a1)[0] != 0) && (((s8 *)temp_a1)[1] == ((s8 *)arg0)[1]) && (((s8 *)temp_a1)[0x8C] == ((s8 *)arg0)[0x8C]) && (arg0 == *(void **)((s8 *)temp_a1 + 0x14))) {
             temp_v1 = ((s8 *)temp_a1)[4];

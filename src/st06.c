@@ -21,18 +21,18 @@ extern s8 st06_01_pull_type_tbl[8];
 static void st06_01_pull_sub(s32 arg0, s32 arg1);
 static void st06_01_pull_sub(s32 arg0, s32 arg1) {
     s32 temp_a1;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    temp_v0 = (PLW *) Pull_work(arg0, 7, 2);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         temp_a1 = arg1 * 2;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) st06_01_pull_type_tbl[temp_a1];
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) st06_01_pull_type_tbl[1 + temp_a1];
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x1000;
+        temp_v0->unk_023 = (s8) st06_01_pull_type_tbl[temp_a1];
+        temp_v0->model_id = (s16) temp_v0->unk_023;
+        temp_v0->model = model_work;
+        temp_v0->unk_020 = (s8) st06_01_pull_type_tbl[1 + temp_a1];
+        temp_v0->timer = 0;
+        temp_v0->disp_flags = 0x1000;
         M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
         M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
     }
@@ -76,8 +76,8 @@ void st06_02_move(PLW *wk) {
 
 struct stage_vec3 { f32 x,y,z; };
 extern u8 st06_s007_pos[];
-static void st06_03_pull_sub(s32 arg0, s32 arg1);
-static void st06_03_pull_sub(s32 arg0, s32 arg1) {
+static void st06_03_pull_sub(PLW *arg0, s32 arg1);
+static void st06_03_pull_sub(PLW *arg0, s32 arg1) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
@@ -85,11 +85,11 @@ static void st06_03_pull_sub(s32 arg0, s32 arg1) {
     struct { s8 p[0x80]; s32 v; } *fa_temp_v0_80;
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
     struct { s8 p[0xbc]; s32 v; } *fa_temp_v0_BC;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = 0;
 
-    if ((temp_v0 = (void *)Pull_work(arg0, 7, 2)) != 0) {
+    if ((temp_v0 = (PLW *) Pull_work(arg0, 7, 2)) != 0) {
         fa_temp_v0_BC = (void *)temp_v0;
 
         fa_temp_v0_88 = (void *)temp_v0;
@@ -103,10 +103,10 @@ static void st06_03_pull_sub(s32 arg0, s32 arg1) {
         fa_temp_v0_20 = (void *)temp_v0;
 
         fa_temp_v0_18 = (void *)temp_v0;
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        temp_v0->move = stage_wk_move;
         fa_temp_v0_23->v = (s8) (arg1 + 6);
         fa_temp_v0_88->v = (s16) fa_temp_v0_23->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        temp_v0->model = model_work;
         fa_temp_v0_20->v = (s8) (arg1 + 4);
         fa_temp_v0_28->v = 0x1014;
         if (arg1 != 0) {
@@ -115,8 +115,8 @@ static void st06_03_pull_sub(s32 arg0, s32 arg1) {
             *(struct stage_vec3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_vec3 *)st06_s007_pos;
             *(struct stage_vec3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_vec3 *)((u8 *)temp_v0 + 0x54);
         }
-        fa_temp_v0_BC->v = (s32) (arg0 + 0xC0);
-        fa_temp_v0_18->v = arg0;
+        fa_temp_v0_BC->v = (s32) ((s32) arg0 + 0xC0);
+        fa_temp_v0_18->v = (s32) arg0;
     }
 }
 
@@ -133,8 +133,8 @@ void st06_03_move(PLW *wk) {
     if (wk->routine_0 == 0) {
         wk->routine_0 += 1;
         wk->disp_flags = 0x1F;
-        st06_03_pull_sub((s32)wk, 0);
-        st06_03_pull_sub((s32)wk, 1);
+        st06_03_pull_sub(wk, 0);
+        st06_03_pull_sub(wk, 1);
         wk->vel_x = -1;
     }
     if (wk->vel_x != Sys->unk_03B[0xC6]) {
@@ -170,9 +170,9 @@ void st06_03_move(PLW *wk) {
 void st06_04_move(PLW *arg0);
 void st06_04_move(PLW *arg0) {
     s16 temp_v1_2;
-    void *temp_v1;
+    PLW *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_v1 = arg0->owner;
     *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
     temp_v1_2 = arg0->timer + 1;
     arg0->timer = temp_v1_2;
@@ -185,9 +185,9 @@ void st06_04_move(PLW *arg0) {
 void st06_05_move(PLW *arg0);
 void st06_05_move(PLW *arg0) {
     s16 temp_v1_2;
-    void *temp_v1;
+    PLW *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_v1 = arg0->owner;
     *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
     temp_v1_2 = arg0->timer + 1;
     arg0->timer = temp_v1_2;

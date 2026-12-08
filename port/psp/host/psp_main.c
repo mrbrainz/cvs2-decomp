@@ -24,6 +24,7 @@
 #include "psp_vblank.h"
 #include "psp_platform.h"
 #include "psp_power.h"
+#include "psp_saveui.h"
 #include "psp_prof.h"
 
 #ifdef CVS2_PSP_HOTPROF
@@ -79,9 +80,13 @@ static uint64_t fnv(const void *p, size_t n) {
     return h;
 }
 
+static void wait_vblank(void) { psp_plat_wait_vblank(); }
+
 static void finish(void) {
     int i;
     if (live_mode) {
+        psp_gu_2d_close_list();
+        psp_saveui_flush(wait_vblank);
         uint32_t draws = 0, tex_up = 0, flips = 0;
         psp_gpu_bridge_stats(&draws, &tex_up, &flips);
         printf("[gpu] draws=%u tex_uploads=%u flips=%u\n", draws, tex_up, flips);
@@ -251,7 +256,7 @@ void port_on_frame(void) {
     }
     ++frame;
     if (live_mode) psp_power_tick();
-    if (live_mode && psp_plat_exit_requested()) finish();
+    if (live_mode && psp_plat_exit_requested() && !psp_saveui_active()) finish();
     if (frame_limit > 0 && frame >= frame_limit) finish();
 }
 
@@ -353,7 +358,10 @@ int cvs2_psp_run(void) {
         else if (!port_disc_image())
             setenv("PORT_DISC_DIR", def_disc, 1);
     }
+    /* The card files of pad-script and headless runs; in play only read once, to import an old save (host_save.c) */
     if (!getenv("PORT_SAVE_DIR")) setenv("PORT_SAVE_DIR", getenv("SAVE_DIR") ? getenv("SAVE_DIR") : def_save, 1);
+    if (!getenv("PORT_SAVE_FLOW"))
+        setenv("PORT_SAVE_FLOW", live_mode && !getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") ? "desktop" : "card", 1);
 
     if (live_mode) {
         unsetenv("PORT_HEADLESS");

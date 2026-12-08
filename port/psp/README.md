@@ -31,6 +31,18 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
 - `log=off|on` (default `off`; toggles `cvs2_psp.log` and on-screen log output)
 
+## Saves (`P226`)
+
+In play, saves are the system's own: `ms0:/PSP/SAVEDATA/CVS2PSP00SYS` (options, records, unlocks, edits) and `CVS2PSP00RD0`-`RD9` (replays). The screens are the desktop ones (`port/shims/host_save.c`, `host_options.c`); `psp_saveui.c` is the storage and `psp_save.c` drives `sceUtilitySavedata`.
+- **Boot** loads the system data with no window. With none there, an old `<game folder>/save/mc0` and `mc1` are imported once (replays too; those files are only read), else a fresh save is written.
+- **Autosave** runs in the background, a step a frame: the new image to `DATA.BAK` (thread), the utility's AUTOSAVE, `DATA.BAK` removed. An equal image is not written again. A `DATA.BAK` found at boot means a save was cut short, and is used. A failed save is tried again every 5 s, 5 times, and at the next autosave. The power switch waits for a save (`sceKernelPowerLock`), and so does HOME -> Exit.
+- **Unreadable system data** is copied to `DATA.BAD` / `PARAM.BAD` in the slot before a fresh save replaces it.
+- **Replays** use the system's list dialogs, which stand for the game's slot screen. One replay is deleted from Options, RESET SAVE DATA, DELETE ONE REPLAY. RESET itself rewrites the system data and removes all replays.
+- `DATA.BIN` is 16 bytes longer than the data (encrypted, seen in PPSSPP): only the utility can read it.
+- All utility calls are made with no GE list open (the flip, `psp_gu_2d_overlay`); after a dialog textures and models upload again.
+- Pad-script and state-hash runs keep the PS2 card files in `<game folder>/save` (`PORT_SAVE_FLOW=desktop` or `card` in `env.txt` overrides). `PORT_SAVE_LOG=1` logs each load and save with the options block.
+- Checked in PPSSPP only: fresh start, import, reload, reset, replay save/load/delete, a cut-short save, damaged data, a failing write.
+
 ## Parity Suite (`P22`)
 
 ```bash
@@ -42,8 +54,10 @@ port/psp/tools/psp_parity.sh --list    # title p68 training color_edit option op
 
 Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB assets are embedded, and verified with `port/psp/tools/check_release_eboot.py` (checks `ICON0.PNG`, `ICON1.PMF`, `PIC0.PNG`, `PIC1.PNG`, `SND0.AT3`, and `DATA.PSAR` are empty).
 
+**No disc or matching build needed (`P220`).** `psp_build.py` takes the pointer words from `config/guest_pointers.txt` (P217) and `config/psp_pointers.txt`: the 329 words the PSP relocates besides the "data" ones, and 11 it does not (addresses only). `python3 port/psp/tools/psp_pointers.py update` writes the second list; each build checks both against the matching build where there is one. A clean checkout needs the newlib submodule (`git submodule update --init port/third_party/newlib`), Homebrew LLVM and pspdev. The same commit and toolchain give the same EBOOT from any folder; another LLVM or pspdev version may not. `psp-release.yml` follows this but has not been run.
+
 - **Python packer (`P181`)**: `port/psp/pack/psp_pack.py` validates `/SLUS_202.46` from the player's own PS2 disc image (`.iso`, `.bin`/`.cue`, `.cso`/`.zso`, `.zip`), packs `DATA.PSAR`, embeds XMB art (`port/psp/tools/xmb_art.py`), and optionally encodes `SND0.AT3` using `cvs2-snd0` (`port/psp/snd0/`).
-- **Go EBOOT Builder & Release Archives (`P182`)**: `port/psp/builder/` provides a standalone cross-platform GUI/CLI builder (`CvS2 EBOOT Builder`) with no Python dependency. `port/psp/release/package.sh <VER> <BASE_EBOOT> <OUTDIR>` (or `port/psp/release/draft.sh [VER]` for a local end-to-end build into `private/release-drafts/`) generates `windows.zip`, `macos.zip`, `linux-x64.tar.gz`, `linux-arm64.tar.gz`, `pypack.zip`, and `SHA256SUMS` with programmatic app icons (`macicon`, `winres`).
+- **Go EBOOT Builder & Release Archives (`P182`)**: `port/psp/builder/` provides a standalone cross-platform GUI/CLI builder (`CvS2 EBOOT Builder`) with no Python dependency. `port/psp/release/package.sh <VER> <BASE_EBOOT> <OUTDIR>` (or `port/psp/release/draft.sh [VER]` for a local end-to-end build into `private/release-drafts/`) generates `windows.zip`, `macos.zip`, `linux-x64.tar.gz`, `linux-arm64.tar.gz`, `pypack.zip`, and `SHA256SUMS` with the app icon from `docs/images/app-icon.png` (`macicon`, `winres`).
 
 ## Profiling, Hardware Debug & Hot-Code Ordering (`P180`)
 
@@ -84,7 +98,9 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 ## Real PSP-2003 Hardware Profile (`P180`, USB PSPLink)
 - **Current (2026-12-07, `55652de7`, 32-bit colour, frames read back and looked at).** The older figures below were taken while the 3D stage drew black; don't compare with them.
   - p68 fight: `GameTrans` 9.2 ms a frame (`flExecuteClay` 4.5) with the extra debug counters on; was 11-12.
-  - Nine stages, VS from the sweep pads (2,700-3,600 flips), `GameTrans` ms / late frames in 300, audio (1.5-1.7 ms a fill) not included: festival (st00) 10.3-10.7 / 2-3; Shanghai (st01) 12.1-12.5 / 9-12; desert (st02) 8.4-8.6 / 2-3; windmills (st03) 8.3-8.6 / 2; London (st04) 9.8-10.5 / 4-5; ice (st05) 8.4-8.6 / 2; st06 6.4-6.8, st07 6.6-6.8, st0a 5.0-5.2 / 0-2. No crash. Survival London was 31-40 fps before and has not been run again.
+  - Nine stages, VS from the sweep pads (2,700-3,600 flips), `GameTrans` ms / late frames in 300, audio (1.5-1.7 ms a fill) not included: festival (st00) 10.3-10.7 / 2-3; Shanghai (st01) 12.1-12.5 / 9-12; desert (st02) 8.4-8.6 / 2-3; windmills (st03) 8.3-8.6 / 2; London (st04) 9.8-10.5 / 4-5; ice (st05) 8.4-8.6 / 2; st06 6.4-6.8, st07 6.6-6.8, st0a 5.0-5.2 / 0-2. No crash. These are from before `983e778c`; with it four stages measured again: 1-4 late in 300 (Shanghai 1-4, London 1-2).
+  - `983e778c`, Survival London over 6,000 frames: about 130 late frames in the first fight before, a handful after; 0 audio underruns in every run (was 2-6). What it was: frames under 1 ms late lost a whole vblank (now shown at once up to 6 ms late, `psp_gu_present_late`); a 4 s looped sample decoded its whole loop again at each wrap (22 ms); `ADXF_ReadNw` and opening the image blocked the frame at a KO (20-37 ms each).
+  - Image loads run on the `cvs2_loader` thread and the game polls, as on the PS2. Pad scripts and state hashes load synchronously so runs repeat; `ASYNC_LOAD=1` / `0` in `env.txt` overrides.
   - Sprites (`psp_ss.c`): `flTransSS` 3.9 -> 0.8 ms in London. Tiles draw from the game's 128x128 T4 cache textures in batches; filtered or other formats use the shared path.
   - The clipper cuts only past the GE's 4096-pixel guard band (Shanghai 7.2 -> 3.4 ms).
   - VS is greyed out on the PSP, so VS pad scripts (`port/tests/pads/sweep/`) need `TWO_PADS=1` in `env.txt`; without it they land in Survival London.

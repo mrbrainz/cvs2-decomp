@@ -286,20 +286,49 @@ pub fn pipeline_status(root: &std::path::Path, store: &Store, live: Option<Live>
     })
 }
 
+const GATE_BLOCKERS: [&str; 5] = ["compile", "diff", "parked", "unchanged", "rejected"];
+
+/// `gate_blocker` (match_dashboard_cvs2.py): why an open target is stuck, as one GATE_BLOCKERS class.
+fn gate_blocker(row: &Value, rec: Option<&Value>, t0: &Value, gate: &str) -> Option<&'static str> {
+    if gate == "rejected" {
+        return Some("rejected");
+    }
+    if gate != "waiting" {
+        return None;
+    }
+    if crate::telemetry::truthy(&row["parked_reason"]) {
+        return Some("parked");
+    }
+    let no_compile = match rec.filter(|r| crate::telemetry::truthy(&r["tiers"])) {
+        Some(r) => r["best_score"].is_null(),
+        None => t0 == "skip",
+    };
+    if row["best_diff"].is_null() && no_compile {
+        return Some("compile");
+    }
+    let why = rec.and_then(|r| r["gate"].as_str()).unwrap_or("");
+    if why.starts_with("diff ") { Some("diff") } else if why.starts_with("unchanged-since") { Some("unchanged") } else { None }
+}
+
 /// None = HTTP 400.
 pub fn pipeline_targets(store: &Store, query: &BTreeMap<String, String>, now: DateTime<Utc>) -> Option<Value> {
     let get = |k: &str, d: &str| query.get(k).cloned().unwrap_or_else(|| d.to_string());
     let (status, sort) = (get("status", "open"), get("sort", "active"));
     let (stage, tu) = (get("stage", ""), get("tu", ""));
+    let (max_diff, blocker) = (get("max_diff", ""), get("blocker", ""));
     let q: String = get("q", "").chars().take(80).collect();
     if !db::PIPELINE_STATES.contains(&status.as_str())
         || !["active", "near", "name"].contains(&sort.as_str())
         || !(stage.is_empty() || TIERS.contains(&stage.as_str()))
         || (!tu.is_empty() && !tu.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+        || max_diff.len() > 4
+        || !max_diff.chars().all(|c| c.is_ascii_digit())
+        || !(blocker.is_empty() || GATE_BLOCKERS.contains(&blocker.as_str()))
     {
         return None;
     }
-    let found = db::pipeline_rows(store, &q, &status, &tu, &sort, if stage.is_empty() { Some(GRID_LIMIT) } else { None }).ok()?;
+    let narrow = !(stage.is_empty() && max_diff.is_empty() && blocker.is_empty()); // filtered here, not in SQL
+    let found = db::pipeline_rows(store, &q, &status, &tu, &sort, if narrow { None } else { Some(GRID_LIMIT) }).ok()?;
     let want: HashSet<String> = found.rows.iter().filter_map(|r| r["target"].as_str().map(str::to_string)).collect();
     let ladder: BTreeMap<String, Value> = db::ladder_load(store, Some(&want)).ok()?.into_iter().collect();
     let missing: Vec<String> = found.rows.iter().filter_map(|r| r["target"].as_str()).filter(|t| !ladder.contains_key(*t)).map(str::to_string).collect();
@@ -348,6 +377,11 @@ pub fn pipeline_targets(store: &Store, query: &BTreeMap<String, String>, now: Da
         } else {
             "waiting"
         };
+        if max_diff.parse::<f64>().map_or(false, |m| best.as_f64().map_or(true, |b| b > m))
+            || (!blocker.is_empty() && gate_blocker(r, ladder.get(target), &cells["t0"], gate) != Some(blocker.as_str()))
+        {
+            continue;
+        }
         let hb = r["heartbeat_at"].as_f64().filter(|h| *h != 0.0).and_then(|h| Utc.timestamp_micros((h * 1e6) as i64).single());
         let commit: String = r["commit_sha"].as_str().unwrap_or("").chars().take(7).collect();
         let current = ladder.get(target).and_then(|rec| rec.get("current")).filter(|c| c.is_string()).cloned().unwrap_or(Value::Null);
@@ -359,5 +393,5 @@ pub fn pipeline_targets(store: &Store, query: &BTreeMap<String, String>, now: Da
         }));
     }
     let shown: Vec<Value> = rows.iter().take(GRID_LIMIT as usize).cloned().collect();
-    Some(json!({"total": if stage.is_empty() { found.total } else { rows.len() as i64 }, "shown": shown.len(), "counts": found.counts, "tiers": TIERS, "rows": shown}))
+    Some(json!({"total": if narrow { rows.len() as i64 } else { found.total }, "shown": shown.len(), "counts": found.counts, "tiers": TIERS, "rows": shown}))
 }

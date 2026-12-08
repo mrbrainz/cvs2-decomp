@@ -3146,6 +3146,32 @@
   "done_when": "cargo test in tools/dashboard-tauri/ verifies payload parity with match_dashboard_cvs2.py, match_progress.py, and match_dashboard_json.py across CVS2 snapshots, target details, function map, and the R45 second-project fixture."
  },
  {
+  "id": "R162",
+  "order": 133,
+  "phase": "P1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R160"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/workbench-ux-design.md",
+   "docs/workbench-wireframes.html",
+   "docs/matching-dashboard.html",
+   "tools/dashboard-tauri/core/src/lib.rs",
+   "tools/cmpfn.py",
+   "tools/tucmp.py",
+   "tools/permute.py",
+   "tools/find_twins.py",
+   "tools/match_queue_integrate.py"
+  ],
+  "title": "Lift R28-R33 restriction and add the interactive Function Workbench IDE view (C editor + live ASM diff)",
+  "description": "Core IDE unblocker for the current Tauri app (View 3 in docs/workbench-wireframes.html). Lift the legacy R28-R33 restriction that blocked serving C source, target .s assembly and instruction diffs in the local desktop app. Add the interactive Function Workbench view with: (1) editable C draft pane loaded from matching.db attempts or src/<tu>.c, (2) side-by-side Target ASM vs Compiled ASM instruction diff powered by cmpfn.py / tucmp.py, (3) Cmd+Enter single-function compile-and-diff in under 1 second, (4) 1-click permute.py trigger for near-miss register swaps, (5) structural twin and callee signature reference tabs, and (6) 1-click Promote Match to src/ via match_queue_integrate.py.",
+  "done_when": "Clicking Open IDE on any function opens the split-pane Function Workbench in the Tauri app; editing C and pressing Cmd+Enter compiles via tucmp.py and renders the side-by-side ASM diff; promoting a 0-diff match integrates it into src/ and verifies the build; tests updated.",
+  "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-08 (night swarm 2, e837ea4f, ff4088c9): Function Workbench; median compile and diff 0.45 s (p90 0.62, worst 2.7); promote and permuter run for real in a throwaway clone. Not yet seen in the app window."
+ },
+ {
   "id": "R149",
   "order": 134,
   "phase": "P8",
@@ -3166,6 +3192,29 @@
   "description": "Implement the native Rust write and execution handlers in tools/dashboard-tauri/: (1) unified pipeline runner (/api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) that enforces row-ownership and spend-confirmation checks in Rust, holds an OS file lock across runs/restarts, and spawns/stops bounded matching child process groups cross-platform (POSIX process groups on macOS/Linux, Job Objects / CREATE_NEW_PROCESS_GROUP on Windows); and (2) native Rust backlog board writer (/api/backlog, /api/backlog/sync, /api/backlog/publish) enforcing SHA-256 base hashes, schema validation, archive sync, and path-limited git commit + push.",
   "done_when": "cargo test covers pipeline plan/start/stop/integrate/seed, spend-confirmation and ownership guards, cross-platform child process cleanup, and lossless backlog save/sync/publish parity with tools/backlog.mjs.",
   "note": "2026-11-04: Native Rust run control and backlog writer in tools/dashboard-tauri/core (control.rs, backlog.rs). /api/pipeline/plan|start|stop|integrate|seed enforce token, spend confirmation, Matching-row ownership, pipeline.lock (inherited by the daemon) and process groups in Rust; target selection stays in tools/ via helpers/control_helper.py; /api/backlog, /sync, /publish are byte-identical to backlog.mjs. Not ported: legacy /api/local-run/* and /api/ladder/* aliases (page unused), legacy try/runs manifest scan, Windows Job Objects (taskkill /T, UNVERIFIED). Tests: core/tests/control.rs (13)."
+ },
+ {
+  "id": "R163",
+  "order": 134,
+  "phase": "P1",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R160",
+   "R161"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/workbench-ux-design.md",
+   "docs/workbench-wireframes.html",
+   "docs/matching-dashboard.html",
+   "tools/dashboard-tauri/core/src/control.rs",
+   "tools/match_ladder.py"
+  ],
+  "title": "Unified Function Catalog multi-select and single-flow Pipeline Runner drawer (t0 -> t_fix -> t1..t4)",
+  "description": "Workflow cleanup quick win for the current app (View 2 in docs/workbench-wireframes.html). Merge the separate Local Pipeline Control and m2c runner forms into one slide-over Unified Pipeline Runner drawer. Add checkbox multi-select to the Function Catalog table so the user can filter by TU, state, diff score or gate blocker, check specific functions (or entire TUs), choose stages (t0, t_fix, t1-t2, t3, t4), launch a run and tail live per-worker stdout.",
+  "done_when": "Separate pipeline/m2c forms are replaced by the unified runner drawer; multi-selecting functions in the catalog and launching selected stages executes them in order and streams live progress; cargo and adapter tests pass.",
+  "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. Partly done: the Pipeline tab already has a single run form (runform); multi-select remains. 2026-12-08 (night swarm 2, c3ea4143): runner drawer, multi-select, chosen steps, live output; the ladder test used stand-in steps. Not yet seen in the app window."
  },
  {
   "id": "R150",
@@ -3209,6 +3258,31 @@
   "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
   "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation.",
   "note": "2026-11-04: cargo tauri build --bundles app makes 'CVS2 Matching Dashboard.app' (16.7 MiB); tauri-plugin-single-instance (relaunch via the .command keeps one process, verified) and window-state (UNVERIFIED: save on quit not exercised); flags --root, --project-json, --allow-local-run, --local-row-owner; exe-relative checkout discovery (works from cwd /); dashboard page embedded for standalone projects. Verified in the built app: live checkout (pipeline/status, board, 200 rows) and the R47 second-project fixture (contract 1.0, 6 panels, title 'Lantern Shrine'). Matching Dashboard.command launches the .app when present. .github/workflows/dashboard-tauri.yml (workflow_dispatch + dashboard-v* tags; macOS app/dmg, Windows nsis/msi, Linux appimage/deb) parses; its Windows/Linux jobs are UNVERIFIED until first run. icons/ is gitignored and generated from app/icon-source.svg. docs/matching-dashboard.md 'Native app' section."
+ },
+ {
+  "id": "R165",
+  "order": 136,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R162",
+   "D51"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/workbench-ux-design.md",
+   "docs/workbench-wireframes.html",
+   "include/fields/PLW.txt",
+   "tools/gen_struct.py",
+   "tools/plw_fields.py",
+   "tools/plw_type.py",
+   "tools/symbol_addrs.py"
+  ],
+  "title": "Structs, Symbols & Data Workspace (PLW.txt offset editor, ASM width validator, symbol_addrs.txt renamer)",
+  "description": "Add View 4 (Structs, Symbols & Data in docs/workbench-wireframes.html) to the Tauri Workbench so struct and symbol work no longer requires manual CLI scripts. Include: (1) interactive PLW.txt offset map table showing ASM access instructions (lb/lh/lw/lwc1) and highlighting width conflicts across all TUs, (2) 1-click header regeneration (gen_struct.py -> include/plw.h) and field rewrites (plw_fields.py / plw_type.py), and (3) global symbol browser and renamer synced to config/symbol_addrs.txt.",
+  "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification.",
+  "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-06: frame-data labels embed game function names from config/symbol_addrs.txt via tools/fd_labels.py (e.g. 'special N ... [pl01_sp20]'; 304 names in the export that day), and the export is what external frame-data consumers read. Renaming a pl* (or other label-bearing) function changes that label text: before and after any rename run `python3 tools/framedata.py export --json OUT.json` (to two files) and compare them with `python3 tools/framedata_diff.py BEFORE.json AFTER.json`; only the expected label changes may appear, and record them in the commit. D51 (versioned frame-data schema) is a dependency (user 2026-12-06), so such changes become a schema version bump. 2026-12-08 (night swarm 2, 564de495): PLW map with width conflicts, field edits and symbol renames behind the byte-identical build with rollback; run for real in a throwaway clone. Not yet seen in the app window."
  },
  {
   "id": "R152",

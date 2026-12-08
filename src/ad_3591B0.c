@@ -146,8 +146,8 @@ void ad_demo_set03(void) {
 }
 
 extern void (*ad_item00_jmp__90[])(void);
-void ad_item00(void *item);
-void ad_item00(void *item) {
+void ad_item00(PLW *item);
+void ad_item00(PLW *item) {
     ad_item00_jmp__90[*(signed char *)((char *)item + 0x20)]();
 }
 

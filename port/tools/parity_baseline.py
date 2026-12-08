@@ -9,15 +9,17 @@ against one gitignored folder, BASE (default try/parity_baseline):
   BASE/title/               cold boot to the title entry (pad 150:4000:4,700:0008:6, empty cards, 701 flips):
                             trace.csv, ram_<flip>.ram, frame_<flip>.png|ppm, sound.log, sound.pcm
   BASE/p68/                 port/tests/pads/p68_fight.pad from port/tests/cards, 2,600 flips: same files
-  BASE/modes/<mode>/        each port/tools/mode_sweep.sh mode: trace.csv, sound.log, sound.pcm, last.png|ppm
+  BASE/modes/<mode>/        each port/tools/mode_sweep.sh mode: trace.csv, sound.log, sound.pcm, and four
+                            native pictures frame_<flip>.ppm (TD-115)
 
 Frames, RAM and sound are derived from the disc: the folder is never committed. Differences accepted on purpose (the
 native port may do better than the PS2) go to the tracked allow list port/tools/parity_allow.txt with a reason, or
 the entry is re-recorded from the native build with `record-native ... --reason`.
 
-  record-native ENTRY --from DIR --reason TEXT
+  record-native ENTRY --from DIR --reason TEXT [--pictures]
                                 copy a native run's outputs (paritytest's WASM_BOOT, mode_sweep's nat_<mode>, ...)
-                                over the entry; the manifest keeps the previous source in its history
+                                over the entry; the manifest keeps the previous source in its history;
+                                --pictures replaces only the entry's pictures and keeps its trace, RAM and sound
   show [ENTRY]                  the manifest (one entry)
   path ENTRY                    the entry's folder (Makefile)
   check [ENTRY ...]             every file the manifest names is present
@@ -93,15 +95,44 @@ WHAT = {"title": "cold boot to the title entry (701 flips): state trace, RAM blo
 
 
 def what(entry):
-    return WHAT.get(entry) or "mode sweep %s: state trace, sound requests and capture, last frame" % entry[6:]
+    return WHAT.get(entry) or "mode sweep %s: state trace, sound requests and capture, pictures" % entry[6:]
 
 
 # Native outputs under their baseline names: paritytest/boot_run (trace.csv, ram_<f>.ram, shot_<f>.ppm,
-# sound.log from run.log) and mode_sweep nat_<mode> (trace.csv, run.log, shot_<stop-2>.ppm, sound.pcm).
+# sound.log from run.log) and mode_sweep nat_<mode> (trace.csv, run.log, shot_<f>.ppm, sound.pcm).
+def copy_shots(src, d):
+    shots = sorted(Path(src).glob("shot_*.ppm"))
+    for p in shots:
+        shutil.copy2(p, d / ("frame_%d.ppm" % int(p.stem.split("_")[1])))
+    return shots
+
+
+def record_pictures(args, base, src):
+    """TD-115: the entry keeps its trace, RAM and sound; its pictures become the native run's."""
+    manifest, d = load(base), base / args.entry
+    rec = manifest["entries"].get(args.entry)
+    if not rec or not d.exists():
+        sys.exit("parity_baseline: %s is not recorded" % args.entry)
+    if not any(src.glob("shot_*.ppm")):
+        sys.exit("parity_baseline: %s has no shot_*.ppm" % src)
+    for old in [p for g in ("last.*", "frame_*") for p in d.glob(g)]:
+        old.unlink()
+    shots = copy_shots(src, d)
+    rec["files"], rec["what"] = files_of(d), what(args.entry)
+    rec["pictures"] = {"source": "native", "git": git_head(), "date": datetime.date.today().isoformat(),
+                       "build_sha256": sha256(args.bin) if args.bin and Path(args.bin).exists() else None,
+                       "command": "record-native --pictures --from %s" % src, "reason": args.reason}
+    save(manifest, base)
+    print("%s: %d native pictures from %s" % (args.entry, len(shots), src))
+    return 0
+
+
 def record_native(args):
     base, src = Path(args.base), Path(getattr(args, "from"))
     if not (src / "trace.csv").exists():
         sys.exit("parity_baseline: %s has no trace.csv" % src)
+    if getattr(args, "pictures", False):
+        return record_pictures(args, base, src)
     d = base / args.entry
     manifest = load(base)
     old = manifest["entries"].get(args.entry)
@@ -114,10 +145,7 @@ def record_native(args):
     shutil.copy2(src / "trace.csv", d / "trace.csv")
     for p in src.glob("ram_*.ram"):
         shutil.copy2(p, d / p.name)
-    for p in src.glob("shot_*.ppm"):
-        n = int(p.stem.split("_")[1])
-        name = "last.ppm" if args.entry.startswith("modes/") else "frame_%d.ppm" % n
-        shutil.copy2(p, d / name)
+    copy_shots(src, d)
     for p in ("sound.pcm",):
         if (src / p).exists():
             shutil.copy2(src / p, d / p)
@@ -170,6 +198,7 @@ def main():
     n.add_argument("--from", required=True, help="the native run's directory")
     n.add_argument("--reason", required=True, help="why the native result is the new reference")
     n.add_argument("--bin", help="the native build, for its hash")
+    n.add_argument("--pictures", action="store_true", help="replace only the entry's pictures")
     n.set_defaults(fn=record_native)
     s = sub.add_parser("show")
     s.add_argument("entry", nargs="?")

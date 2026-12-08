@@ -52,7 +52,7 @@ P70 capture. Since P161 the build links every game TU (below), not the TUs of `b
 
 ### Every game TU (P161, 2026-11-28)
 
-`tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/candidates.py` `LIB` does not class
+`tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/library.py` does not class
 as library, plus `flcreatetexturefrommemory`. All of them compile and link; all 570 `src/` TUs also compile for the
 64-bit slice (`make nativeall`; 558 before). The title entry is still frame 702 and `dump.txt` is byte-identical to
 the 37-TU build, with empty cards and with `BOOT_CARDS=tests/cards`, under node, wasm2c and w2c2 (w2c2: empty cards).
@@ -469,7 +469,7 @@ reason or by re-recording the entry from the native build, never by forcing nati
 |---|---|---|---|
 | `title` | cold boot, pad `150:4000:4,700:0008:6`, empty cards, to the title entry (701 flips) | `trace.csv`, `ram_<flip>.ram` and `frame_<flip>.png` at 60, 156, 300, 457, 458, 600, 700, 701, `sound.log`, `sound.pcm`, `entry.txt` | `make -C port paritytest` |
 | `p68` | `port/tests/pads/p68_fight.pad`, cards `port/tests/cards`, 2,600 flips | as title, at 600, 793, 794, 1554, 1800, 2200, 2598 | `make -C port parityfight` (P155 sound, P154/P195 frames) |
-| `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `last.png`, `cards_after/` | `port/tools/mode_sweep.sh` (P157, P193) |
+| `modes/<mode>` | each `mode_sweep.sh` mode, same pad, cards, HP aid and stop flip | `trace.csv`, `sound.log`, `sound.pcm`, `cards_after/`, native pictures `frame_<flip>.ppm` at stop/4, stop/2 (color_edit 1320), 3*stop/4 and stop-2 (TD-115) | `port/tools/mode_sweep.sh` (P157, P193) |
 | `inputs` | the start cards `port/tests/cards/mc0`, `mc1` (local, untracked; restore them from here) | `mc0/`, `mc1/` | re-recording |
 
 `manifest.json` gives each entry what it holds, its source (`recomp` or `native`), the build's SHA-256, the ELF's, the
@@ -482,6 +482,8 @@ recomp's `bgm start` notes; `sound.pcm` is the headless capture (48 kHz stereo s
   `python3 port/tools/parity_baseline.py record-native modes/vs --from try/scratch/modes/nat_vs --reason "..."
   --bin try/scratch/p151/wasm2c/boot_slice`. The entry before is kept as `<entry>.previous`; `show [ENTRY]` prints
   the manifest and `check` that every file is there.
+  `--pictures` replaces only the entry's pictures (after an intended change of the picture): trace, RAM and sound stay,
+  and the manifest notes the pictures' build under `pictures`.
 - **Allow list** `port/tools/parity_allow.txt` (tracked: reasons only, no disc data): `ENTRY CHECK SELECTOR REASON`,
   e.g. `modes/arcade trace *@17134- load latency (P183)`. `parity.py trace|ram|sound|frame --allow FILE --entry
   ENTRY` reports allowed differences apart; `--strict` (`PARITY_STRICT=1` on the make targets and the sweep) exits 1
@@ -573,7 +575,10 @@ in the dumps at 790-795, besides the title-path ones:
 (`PORT_BOOT_STRICT=1`: the first hole aborts the run) with the same pad, cards and HP test aid
 (`PORT_BOOT_ONE_HP`/`FULL_HP`) as the recomp probe had, then compares the state-hash traces. Since P200 the
 reference is the frozen `try/parity_baseline/modes/<mode>` (until P202 the sweep could also run the probe), and
-the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). `hole_report`
+the sweep also compares the sound request logs and captures (`nat_<mode>/parity.txt`, `sound.txt`). Since TD-115
+(2026-12-08) it exits 1 when a run does not reach its stop flip with 0 holes (the load-latency allow rules had accepted
+the rows a trapped run lacks) and compares four pictures a mode with native ones (`PORT_GPU=1
+PORT_NO_PACE=1` in the environment plays all ten modes in about 30 minutes; the CPU raster takes hours). `hole_report`
 lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the shims or newlib supply). What it took:
 
 - **Inline-asm game code**: `CS_PauseMove072`/`082` are MWCC `static asm` bodies that the wasm build drops; host bodies
@@ -626,7 +631,8 @@ All ten modes ran again to their last frame with strict holes and strict parity 
 **Fixed clock (P194, 2026-12-07).** The input that varied from run to run after the arcade ending is the host's wall
 clock, read by `flMISCGetMicroSecond` (`host_impl.c`): `AdDemoMain` 0x3675B0 (attract demo, entered from the title)
 times its scenes by `ck_sec` 0x3F296C, the microseconds since `keep_msec` 0x3F297C. Retail has no wall clock there:
-`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C, which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
+`flMISCGetMicroSecond` 0x34CAE0 returns `acr_timer` 0x3F259C (and `flMISCGetTimeOfDay` 0x34CAC0 stores it in both
+words of its argument, P223), which `VBlankInIrq` 0x13C050 steps by 0x411B (16,667)
 a frame. `PORT_FIXED_CLOCK=1` (test aid, off by default; `host_time.c`) counts that clock by vsync in the same steps,
 and the RTC (`sceCdReadClock`, `flMISCGetDate`) from 2001-09-13 00:00. `mode_sweep.sh` and `determinism.py` set it.
 Two `NATIVE_ONLY=1 mode_sweep.sh arcade` runs now give byte-identical traces over all 37,000 flips (the run returns to
@@ -645,23 +651,77 @@ first call of each function:
 - `here_come_select` (P2 Start at 1000 in P1's character select, 6,000 flips): the same through `sel_main` 0x1B5230,
   1001-1312, match at 2514.
 
+**Every fighter's moves (P88, 2026-12-07; versus P225, 2026-12-08).** `make -C port charsweep` (`port/tools/char_sweep.py`,
+results in `try/char_sweep`) plays every fighter as P1 and P2 in C groove training, proves each move from game state and
+replays every boot's pad script with equal state traces. `--vs` plays the moves that fight leaves out, in a VS MODE
+single match with both pads:
+
+- **Start moves (53)**: a taunt is Start pressed while LK is held (`cmd_start_check` 0x2941A0: lever2_trg 0x8000 and
+  lever2 0x10); Dan's 236/214/236236+Start ask the same (`cmd_st_ck_shot` 0x295170). Start alone pauses;
+  `CS_PauseCheckSub` 0x2DAF30 ignores it while LK is held, in training too. Dan's Chohatsu Densetsu needs gauge: the opponent's
+  taunts fill it (`provoke_gauge_up` 0x14C070).
+- **Haohmaru 3/30, 3/31**: far and close HP in an A groove custom combo (`pl2b_nml_p00` 0x2537C0, PLW+0x15A != 0), the gauge
+  filled the same way.
+- **Vega 3/32-3/34**: LP without his claw (`pl08_nml_p00` 0x1DAC20, PLW+0x3C0 == 0). Hits and guarded hits count
+  (`pl_dm_init0` 0x26CEA0 sets PLW+0x3C2); after eight, each one drops the claw one time in four
+  (`efct08_nail_mov` 0x17C2A0, `nail_remove_ck` 0x17C3F0). He picks it up by standing on it (`nail_mv1` 0x17C7F0).
+- **Test aid**: Shin Akuma and God Rugal are unlocked for the select screen (`PORT_FD_UNLOCK`), so their second run is
+  through the harness too. Nothing else is written; every other second run is the pad script on the game alone.
+
+**22K after a walk is input timing** (Kim `cmd_haki_ck` 0x20B4E0). `cmd_22k_tbl` 0x394070 is neutral, down, neutral,
+down, kick. `cmd_ck_init` 0x2942F0 takes the first neutral at once and `cmd_check_next` 0x295E10 gives the next step 12 updates;
+`cmd_ck_move` 0x2943E0 resets on the 12th without reading the lever and the 13th is `cmd_ck_init` again, so a first
+down on either is lost. The code therefore drops the motion after 12, 13, 25 or 26 updates of neutral. Measured in training with
+turbo off (one update a flip), back held 14 flips, then 9 to 27 flips of neutral: exactly those four miss. With turbo on
+10, 20 and 21 flips miss, and so did all ten walk-ins, whose wait is about 10 flips; with turbo off all ten came out.
+
 **Stages 8 and 9 (P129, 2026-12-07).** Stage select offers stage 8 with Sys+0x179 bit 0 and stage 9 with bit 1
 (`esel_sel_stg` 0x2E5970); `CS_GameConfigSet` 0x1A1AF0 copies the byte from `CS_Option_Work`+0x1F (0x517B6F), which the
-save keeps. The unlock route, read from the code (not played):
+save keeps. The unlock route, read from the code and played by pad (P224):
 
-1. `BossBattleCheck` 0x14DF10 runs after the win at the fifth arcade stage and grants the final boss for two of three
-   conditions. Akuma (13) or Rugal (25), on stage 8: PLW+0x54B bit 0 (the midboss, M. Bison 10 or Geese 22, met: `CpuHereCheck` 0x14DD10); GP
-   (PLW+0x530 + PLW+0x4E4) of 1,000,000; finish counters Sys+0x14A + Sys+0x14C of 4 or Sys+0x17C of 2 (per slot;
-   what counts as one UNVERIFIED). Shin Akuma (45) or God Rugal (46), on stage 9: the midboss beaten (bit 0x20 as
-   well); GP of 1,500,000; Sys+0x14C above 0. `BossBattleSet` 0x14E170 sets the stage.
-2. Beating the boss: `ending_set` 0x195BC0 sets Sys+0x176 bit 0 (13 or 25, while `CS_Option_Work`+0xD is 0) or bit 1
-   (45 or 46, while that character is locked in Sys+0x168).
-3. After the ending `auto_save00` 0x33E400 turns bit 0 into `CS_Option_Work`+0x1F bit 0 and bit 1 into bit 1.
+1. The midboss, M. Bison (10) or Geese (22): after the fourth stage win `CpuHereCheck` 0x14DD10 puts him in (Sys+0x11E)
+   when the human has no time over (PLW+0x545, set by `pl_time_over` 0x272640, won or lost), was hit first by the CPU in
+   fewer than 6 rounds (PLW+0x543, `no_guard_set` 0x1477E0 and `catch_out` 0x2968F0) and lost fewer than 3 rounds to a
+   super (Sys+0x17A, below). Sys+0x17E picks the pair, random without a taunt, else (taunts PLW+0x544 - 1) & 3: 0 Bison
+   and Akuma, 1 Geese and Akuma, 2 Bison and Rugal, 3 Geese and Rugal. PLW+0x54B bit 0 = met (`win_demo01` 0x14E660), 0x20 and 0x40 = beaten (`body_exit` 0x1931A0).
+2. `BossBattleCheck` 0x14DF10 runs after the win at the fifth arcade stage and grants the final boss for two of three
+   conditions. Shin Akuma (45) or God Rugal (46), on stage 9, is tried first: the midboss beaten; GP (PLW+0x530 +
+   PLW+0x4E4) of 1,500,000; a Finest KO (Sys+0x14C above 0). Else Akuma (13) or Rugal (25), on stage 8: the midboss met;
+   GP of 1,000,000; Sys+0x14A + Sys+0x14C of 4 or Sys+0x17C of 2. `BossBattleSet` 0x14E170 sets the stage.
+3. Beating the boss: `ending_set` 0x195BC0 sets Sys+0x176 bit 0 (13 or 25, while `CS_Option_Work`+0xD is 0) or bit 1
+   (45 or 46, while that character is locked in Sys+0x168). One run meets one boss, so both stages take two runs.
+4. After the ending, the staff roll and the game over screen `auto_save00` 0x33E400 turns bit 0 into
+   `CS_Option_Work`+0x1F bit 0 and bit 1 into bit 1.
+
+**The finish counters** (P224), one byte per slot, counted by `sign_control` 0x2C89C0 at each round's KO, capped at 99,
+cleared by `to_game_init` 0x19F5F0. `fko_mark_add` 0x147060 leaves the finish in PLW+0x53B: 5 (a Finest KO) when the KO
+bonus is over 50,000, else the last hit's ATKBOX.kind (2 super), or 4 in a custom combo.
+- Sys+0x14A: KOs by a super or in a custom combo that are not a Finest KO. Sys+0x14C: Finest KOs.
+- Sys+0x17C: both kinds, K groove only. Sys+0x17A: both kinds scored by the CPU against this slot.
+- The bonus is `fko_level_tbl` 0x3C6940 [finish][what the loser was doing]. The column comes from `keep_p1`/`keep_p2`,
+  the loser's routine before the combo began (`hit_check_sub` 0x146800 does not update it while he is being hit), so over
+  50,000 means: a level 3 super on an opponent in a special move; a super of any level or a custom combo on an
+  opponent in a super; a special move on a super whose attack box is out.
+
+**Played by pad (P224, 2026-12-08).** `PORT_GPU=1 make -C port stageunlocktest` (`port/tools/arcade_bot.py check`) starts
+from an empty save folder in the desktop save flow, with no test aid:
+
+| Boot | Arcade run | Saved +0x1F |
+|---|---|---|
+| port/tests/pads/unlock/st08.pad, empty save | Bison, 4 super finishes, then Rugal (25) on stage 8 | 1 |
+| port/tests/pads/unlock/st09.pad, from that save | Bison, 1 Finest KO, then God Rugal (46) on stage 9 | 3 |
+
+The next boot's training stage select offers 0-11 and starts a fight on 8 and on 9; an empty save offers neither. Both
+pads play Ryu, C groove, SINGLE MATCH; the first sets DIFFICULTY lowest, TIME LIMIT none and ROUNDS (1P SINGLE) 1 in
+Options. `arcade_bot.py play` made them: a player program that reads the fighters through `port/tools/pad_pipe.c`
+(`PORT_PAD_PIPE`, no command writes memory) and holds the pad. The pads hold about 43,000 flips each of fixed input: a
+change to the game's random numbers or load timing breaks them, and `play` has to make them again
+(st08 took seed 10, st09 seed 1).
 
 `download_data_set(0)` 0x1A21E0 also opens everything (`CS_SecretOpen` 0x1A1FA0); it is network code. Survival plays
 Evil Ryu (15) and Orochi Iori (31) on stage 8 and 45 and 46 on stage 9 without the unlock (`suv_stage_set` 0x300CE0).
 
-The sweep does not earn it: `PORT_BOOT_UNLOCK_STAGES=3` (test aid, `boot_slice.c`) sets the two bits of 0x517B6F, and
+The sweep does not earn it, to stay short: `PORT_BOOT_UNLOCK_STAGES=3` (test aid, `boot_slice.c`) sets the two bits of 0x517B6F, and
 `port/tests/pads/sweep/st08_S.pad` and `st09_N.pad` pick the stages (three and two Ups from RANDOM; both need the
 aid at 3, or they pick other stages). Run: `python3 port/tools/determinism.py record --native --pad
 port/tests/pads/sweep/st08_S.pad --env PORT_BOOT_UNLOCK_STAGES=3 --stop-flip 8000 --min-fight-nodes 1 --seconds 3600
@@ -1156,7 +1216,7 @@ message, `PORT_HIDPI=0` in the environment wins over `--hidpi on`, and `--scale 
 `make -C port bootslice-native` built (it does not rebuild it) and prints that the bundle contains code derived from
 the user's disc, so it is never published, uploaded or committed. The bundle has these parts:
 - `Contents/MacOS/cvs2-launcher` is the launcher, a Tauri app in port/launcher. Its build output goes to
-  build/launcher. `icons/` is generated from icon.svg, our own art.
+  build/launcher. `icons/` is generated from docs/images/app-icon.png (the user's art, 2026-12-08).
 - `Contents/MacOS/cvs2-game` is the native game. It is relinked to `Contents/Frameworks/libSDL3.0.dylib`, a copy
   of Homebrew's library. The build checks that SDL3 needs only system libraries.
 - `Contents/Resources/NOT-FOR-DISTRIBUTION.txt` is a notice saying the bundle must not be shared.
@@ -1204,7 +1264,7 @@ Texture packs: docs/plugins.md "Texture packs" (P198).
 
 ### Saves like a desktop app (P191, 2026-12-05)
 
-Native wasm32 only; port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
+Native wasm32, and the PSP over its system savedata (port/psp/README.md "Saves"); port/shims/host_save.c overrides game functions (shim wins, the matched body stays as `<name>__matched`). `PORT_SAVE_FLOW=card`, or any `PORT_BOOT_PAD` script, keeps the PS2 card flow: those scripts were recorded against the recomp's card screens.
 - **Storage.** The game still builds and checks its own images (`make_savedata`, `anal_vms_image`, src/vms.c). The bup/Vms calls are answered from plain files in `port_save_dir()` (per-user folder; `PORT_SAVE_DIR` overrides): system.sav (0x13A0: options, records, unlocks, colour and groove edits), replay0-9.sav, network.sav, written as `.tmp` then renamed. One save location; the second PS2 slot reads as absent.
 - **Boot and autosave.** `auto_load` loads system.sav, or writes a fresh one, in one frame with no window. `AutoSave` writes at once and is always on. Unlock notices still show.
 - **Options.** Entry 4 draws RESET SAVE DATA in the other entries' lettering, put together from their own sheets (AFS02 #184, host_options.c `label_draw`), where the MEMORY CARD model was drawn (`draw_work_model_sub`). It opens a yes/no screen (NO first); YES deletes the files and reloads the image `make_savedata` built before the first load (the boot defaults).
@@ -1220,7 +1280,7 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 (`flPS2SetDispalyXY` is only read by the old SDL2 path).
 
 - **Screen.** PICTURE (NORMAL, 4K CRISP, or CUSTOM when the rest matches neither), RENDER SCALE (1X-5X, FIT), SPRITES and
-  3D STAGES (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), EXIT. LEFT/RIGHT change a value; cancel or EXIT leaves.
+  3D STAGES (NATIVE, NEAREST, BILINEAR, SCALE2X, SCALE4X), WIDESCREEN (OFF, 16:9; P145, below), EXIT. LEFT/RIGHT change a value; cancel or EXIT leaves.
 - **Applied at once.** The host (wasm_host_hal.c `nh_hal_video`, import `port_hal_host_video`) applies a change before the
   next frame: `port_hal_sdl3_set_video` remakes the colour, copy and depth targets and carries the picture over. The log
   names scale, filters and their source. Readback (headless frames) stays 640x448; `PORT_HAL_SHOTS=frame,...` writes the
@@ -1232,6 +1292,50 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 - **Texture packs** (P198) show above 1x only (docs/plugins.md "Texture packs").
 - **Checks.** `make -C port videotest` (4X, 4K CRISP, NORMAL: live, saved, next start; NORMAL equals the vanilla frame; a
   render plugin is refused), `launchertest`.
+
+### Widescreen (P145, 2026-12-08)
+
+A true 16:9 picture: Options, VIDEO, WIDESCREEN or `widescreen=on` in game.ini; off by default. Desktop program with the GPU
+path only: the CPU raster and the PSP stay 4:3 (`port_wide` is the constant 0 outside the wasm module).
+
+- **Frame.** 854x448: 107 columns more on each side of the game's 640, same pixel shape (854/640 x 4/3 = 1.779). The game
+  keeps its screen coordinates and projections; port/shims/host_wide.c adds the offset when a vertex goes to the HAL and
+  opens the scissor. Clip space (`flPS2CLIPPROJ`) and the effect cull (`cpExecuteClay`, x -200 to 840) reach past the new
+  edges. `port_hal_sdl3_set_width` remakes the targets live; a window of the old frame's shape follows.
+- **Game state is untouched.** Only drawing functions are replaced: camera (`camera_move` 0x145DB0: x = 1.625 x scroll),
+  scroll limits (`ScrollInit` 0x2C0D00: x +-0xC0, y 0 to 0x20) and fighters' walls (`pl_range_ck` 0x274A10: scroll +-0xA0)
+  are the game's, so fighters still turn at the 4:3 edges. The P68 state trace is the same with the option on and off.
+- **Fight HUD.** Drawn on the gauge grid (`draw_game`, src/draw_1788B0.c): each work moves to the frame edge on its side; the
+  timer and round calls stay in the middle. Names go with their bars (`FontPut` from `draw_playe_name`).
+- **Fades, super flash.** A flat `flps0D00` quad over 0 to 640 covers the frame.
+- **Diamond wipe and menu backdrop.** Enlarged evenly by 854/640 (wipe: chain 9, src/screen.c, about the centre; backdrop:
+  permanent model set `model_work`+0x60 ids 0-6, about the bottom edge). Menus and text are centred at their own size; the
+  mode select's and character select's bars and panels run out to the frame edge. Logo and system message screens are black at the sides.
+- **Story scenes.** Arcade scenes built for 640 columns (dm20, the stage behind panels, and dm21 to dm25) stay 4:3 with black
+  sides; the TV noise before the ranking does too. Opening, champion scene, staff roll and ranking fill the frame.
+- **Stages** (`stage_type`). Where a stage's art ends inside the frame, the same art stretched to 854/640 of its width is
+  drawn first and the Z buffer cleared (`stage_under`). The 4:3 picture is always covered, so the stretched one covers the
+  frame. Widest strip filled this way, of 107 columns, measured with `PORT_BOOT_SCROLL` over the whole scroll range:
+
+| Stage | Left | Right | What shows |
+|---|---|---|---|
+| st00, st01, st0a, training | 0 | 0 | own art everywhere |
+| st02 desert | 79 | 78 | sky both sides; at the right end the dunes' mirror image, over torn mesh |
+| st03 windmills | 76 | 61 | clouds left, ground at the right end |
+| st04 London | 58 | 78 | fog, street front at the right end |
+| st05 ice | 97 | 74 | ice wall at the left end, sky and a second iceberg right |
+| st06 rooftop | 99 | 78 | building at each end, sky in the top corners |
+| st07 arena | 87 | 67 | sky, at most 32 lines in the top corners |
+| st08 castle roof | 71 | 71 | sky and town |
+| st09 burning city | 85 | 79 | dark buildings, sky |
+
+Only the two side strips take the stretched art (scissor), and the blend levels (P197) are stamped inside the scissor only.
+Frame time headless with readback, a fight at the left end, off -> on: st00 15.3 -> 13.8 ms, st02 13.6 -> 13.4, st05 9.3 ->
+13.9, st06 10.0 -> 14.0, st09 12.4 -> 13.1 (one run each). Not yet timed in a window.
+
+The fill is the stage's own art, not new art: its joint shows at the ends of the scroll on st04, st05 and st08 (and faintly
+in st08's sky elsewhere). Test aid: `PORT_BOOT_SCROLL=frame:ff00ff` steps the fight camera through its range and draws the
+stage alone over that colour. `make -C port videotest` covers the option (live, saved, next start, off again).
 
 ### Native picture acceptance (P154, 2026-12-06)
 
@@ -1266,9 +1370,9 @@ Ranking (title 600, 700, 701) 21,715-25,789, order select 8,413, fight 10,041-11
 field (temporary y / 2 in the CPU raster) the ranking falls to 1,352-1,861, order select to 595 and the fight to
 1,727-2,036: single lines at edges and tile borders (rounding), no missing draw.
 
-**Not covered by the baselines:** `last.png` of all ten modes is the same boot frame (flip 150, the memory-card message):
-the probe saved the first non-black frame, not the last. Menus and fights outside the P68 script were looked at in a
-replay of real play (5,131 flips, 39 frames), not compared with a reference.
+**Not covered by the recomp's baselines:** it left no mode picture (`last.png` of all ten modes was one boot frame, flip
+150; dropped in TD-115). Menus and fights outside the P68 script were looked at in a replay of real play (5,131 flips,
+39 frames). The mode pictures the sweep compares since TD-115 are native ones: they catch a change, not an old fault.
 
 **Stubs and holes.** Of the `fl*`/`pl*`/`ml*` names linked game code takes from the shims (109), none is a hole and none a
 no-op stub. The game-called holes left are lobby, modem, keyboard and dictionary code (library, not linked); the only
@@ -1340,7 +1444,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 
 ## 5. Library TUs kept as asm: how each runs
 
-All 254 TUs that `candidates.LIB` classes as library (2,645 functions) fall in one group below. "Hidden" means the
+All 254 TUs that `config/library_tus.txt` classes as library (2,645 functions) fall in one group below. "Hidden" means the
 feature is not offered and the entry points return a failure; nothing is matched. Some of these TUs have matched C
 already; it is compiled only where a group says so.
 

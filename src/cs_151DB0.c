@@ -606,7 +606,7 @@ static s8 cs_menu_in_check(void) {
 extern u8 model_work[];
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 void mode_cover_set(void) {
-    void *wk;
+    PLW *wk;
     s8 *p;
 
     if (CS_Option_Work.unk_00[0xD] == 0) {
@@ -737,8 +737,8 @@ void cs_menu_000(PLW *wk) {
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->routine_0 = temp_v1 + 1;
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x400);
+        wk->disp_on = 1;
+        wk->disp_flags = (s32) (wk->disp_flags | 0x400);
         /* fallthrough */
     case 1:
         if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
@@ -763,8 +763,8 @@ void cs_menu_001(PLW *wk) {
     switch (step) {
     case 0:
         wk->routine_0++;
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s32 *, 0x28) |= 0x410;
+        wk->disp_on = 1;
+        wk->disp_flags |= 0x410;
         lozenge_reset(wk);
         /* fallthrough */
     case 1:
@@ -775,52 +775,52 @@ void cs_menu_001(PLW *wk) {
             case 2:
                 wk->routine_0++;
                 *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos2[0];
-                M2C_FIELD(wk, f32 *, 0x48) = 1.0f;
-                M2C_FIELD(wk, f32 *, 0x4C) = 0.0f;
-                M2C_FIELD(wk, s16 *, 0x1C) = 30;
-                M2C_FIELD(wk, f32 *, 0x74) = 1.0f / M2C_FIELD(wk, s16 *, 0x1C);
+                wk->scale_x = 1.0f;
+                wk->scale_y = 0.0f;
+                wk->timer = 30;
+                wk->unk_074 = 1.0f / wk->timer;
                 break;
             case 4:
             case 5:
             case 6:
                 wk->routine_0 = 5;
-                M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+                wk->scale_y = 1.0f;
                 lozenge_reset(wk);
                 *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
                 break;
             }
         } else {
             *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
-            M2C_FIELD(wk, s8 *, 0x21) = Sys->unk_03B[0xB];
+            wk->unk_021 = Sys->unk_03B[0xB];
             lozenge_sub(wk);
         }
         break;
     case 2:
-        M2C_FIELD(wk, s16 *, 0x1C)--;
-        if (M2C_FIELD(wk, s16 *, 0x1C) < 0) {
+        wk->timer--;
+        if (wk->timer < 0) {
             wk->routine_0++;
-            M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+            wk->scale_y = 1.0f;
         } else {
-            a = M2C_FIELD(wk, f32 *, 0x4C); d = M2C_FIELD(wk, f32 *, 0x74); M2C_FIELD(wk, f32 *, 0x4C) = a + d;
+            a = wk->scale_y; d = wk->unk_074; wk->scale_y = a + d;
         }
         break;
     case 3:
         if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
             wk->routine_0 = step + 1;
-            M2C_FIELD(wk, s16 *, 0x1C) = 30;
+            wk->timer = 30;
         } else {
             lozenge_sub(wk);
         }
         break;
     case 4:
-        M2C_FIELD(wk, s16 *, 0x1C)--;
-        if (M2C_FIELD(wk, s16 *, 0x1C) < 0) {
+        wk->timer--;
+        if (wk->timer < 0) {
             wk->routine_0 = 1;
-            M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+            wk->scale_y = 1.0f;
             lozenge_reset(wk);
             *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
         } else {
-            a = M2C_FIELD(wk, f32 *, 0x4C); M2C_FIELD(wk, f32 *, 0x4C) = a - M2C_FIELD(wk, f32 *, 0x74);
+            a = wk->scale_y; wk->scale_y = a - wk->unk_074;
         }
         break;
     case 5:
@@ -832,39 +832,39 @@ void cs_menu_001(PLW *wk) {
 }
 
 static void lozenge_reset();
-static void lozenge_reset(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x1E) = 0x3C;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0;
-    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-    M2C_FIELD(arg0, f32 *, 0x54) = (f32) (0.15f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
-    M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
+static void lozenge_reset(PLW *arg0) {
+    arg0->timer2 = 0x3C;
+    arg0->color_r_bits = 0;
+    arg0->color_g_bits = 0;
+    arg0->color_b_bits = 0;
+    arg0->scale_x_bits = 0x3F800000;
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->scale_z_bits = 0x3F800000;
+    arg0->unk_054 = (f32) (0.15f / (f32) arg0->timer2);
+    arg0->unk_05C = (f32) (1.0f / (f32) arg0->timer2);
 }
 
 static void lozenge_sub();
-static void lozenge_sub(void *arg0) {
+static void lozenge_sub(PLW *arg0) {
     f32 temp_f0;
     f32 temp_f0_2;
 
-    M2C_FIELD(arg0, s16 *, 0x1E) = (s16) (M2C_FIELD(arg0, s16 *, 0x1E) - 1);
-    if (M2C_FIELD(arg0, s16 *, 0x1E) <= 0) {
+    arg0->timer2 = (s16) (arg0->timer2 - 1);
+    if (arg0->timer2 <= 0) {
         ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) -M2C_FIELD(arg0, f32 *, 0x54);
-        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) -M2C_FIELD(arg0, f32 *, 0x5C);
+        arg0->unk_054 = (f32) -arg0->unk_054;
+        arg0->unk_05C = (f32) -arg0->unk_05C;
         return;
     }
-    if (M2C_FIELD(arg0, s8 *, 4) < 2) {
-        temp_f0 = M2C_FIELD(arg0, f32 *, 0x48) + M2C_FIELD(arg0, f32 *, 0x54);
-        M2C_FIELD(arg0, f32 *, 0x48) = temp_f0;
-        M2C_FIELD(arg0, f32 *, 0x4C) = temp_f0;
+    if (arg0->routine_0 < 2) {
+        temp_f0 = arg0->scale_x + arg0->unk_054;
+        arg0->scale_x = temp_f0;
+        arg0->scale_y = temp_f0;
     }
-    temp_f0_2 = M2C_FIELD(arg0, f32 *, 0x64) + M2C_FIELD(arg0, f32 *, 0x5C);
-    M2C_FIELD(arg0, f32 *, 0x64) = temp_f0_2;
-    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0_2;
-    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
+    temp_f0_2 = arg0->color_r + arg0->unk_05C;
+    arg0->color_r = temp_f0_2;
+    arg0->color_b = temp_f0_2;
+    arg0->color_g = temp_f0_2;
 }
 
 void cs_menu_002(PLW *wk);
@@ -877,16 +877,16 @@ void cs_menu_002(PLW *wk) {
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->routine_0 = temp_v1 + 1;
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s32 *, 0x38) = 0xC295F0A4;
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x410);
+        wk->disp_on = 1;
+        wk->pos3d_z_bits = 0xC295F0A4;
+        wk->disp_flags = (s32) (wk->disp_flags | 0x410);
         /* fallthrough */
     case 1:
         *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
-        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(temp_a2, f32 *, 0x30);
-        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(temp_a2, f32 *, 0x34);
-        M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
-        M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
+        wk->pos3d_x = (f32) temp_a2->pos3d_x;
+        wk->pos3d_y = (f32) temp_a2->pos3d_y;
+        wk->scale_x = (f32) temp_a2->scale_x;
+        wk->scale_y = (f32) temp_a2->scale_y;
         break;
     }
 }
@@ -901,16 +901,16 @@ void cs_menu_003(PLW *wk) {
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->routine_0 = temp_v1 + 1;
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s32 *, 0x38) = 0xC295EB85;
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x10);
+        wk->disp_on = 1;
+        wk->pos3d_z_bits = 0xC295EB85;
+        wk->disp_flags = (s32) (wk->disp_flags | 0x10);
         /* fallthrough */
     case 1:
         *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
-        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(temp_a2, f32 *, 0x30);
-        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(temp_a2, f32 *, 0x34);
-        M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
-        M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
+        wk->pos3d_x = (f32) temp_a2->pos3d_x;
+        wk->pos3d_y = (f32) temp_a2->pos3d_y;
+        wk->scale_x = (f32) temp_a2->scale_x;
+        wk->scale_y = (f32) temp_a2->scale_y;
         break;
     }
 }
@@ -928,13 +928,13 @@ void cs_menu_004(PLW *wk) {
     switch (temp_a1) {                              /* irregular */
     case 0:
         wk->routine_0 = temp_a1 + 1;
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s32 *, 0x38) = 0xC295E666;
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4010);
+        wk->disp_on = 1;
+        wk->pos3d_z_bits = 0xC295E666;
+        wk->disp_flags = (s32) (wk->disp_flags | 0x4010);
         /* fallthrough */
     case 1:
-        M2C_FIELD(wk, f32 *, 0x30) = M2C_FIELD(temp_v1, f32 *, 0x30);
-        M2C_FIELD(wk, f32 *, 0x34) = M2C_FIELD(temp_v1, f32 *, 0x34);
+        wk->pos3d_x = temp_v1->pos3d_x;
+        wk->pos3d_y = temp_v1->pos3d_y;
         mode = Sys->unk_03B[0xB];
         q = Sys->unk_03B[0xB] / 3;
         M2C_FIELD(wk, f32 *, 0x100) = 85.0f * (s16)(mode % 3) / 256.0f;
@@ -942,8 +942,8 @@ void cs_menu_004(PLW *wk) {
         if (temp_v1->routine_0 < 2) {
             *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
         } else {
-            M2C_FIELD(wk, f32 *, 0x48) = M2C_FIELD(temp_v1, f32 *, 0x48);
-            M2C_FIELD(wk, f32 *, 0x4C) = M2C_FIELD(temp_v1, f32 *, 0x4C);
+            wk->scale_x = temp_v1->scale_x;
+            wk->scale_y = temp_v1->scale_y;
         }
         break;
     }
@@ -1079,10 +1079,10 @@ void cs_menu_007(PLW *wk) {
     switch (temp_v1) {
     case 0:
         wk->routine_0 = temp_v1 + 1;
-        M2C_FIELD(wk, s8 *, 2) = 0;
-        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x400;
+        wk->disp_on = 0;
+        wk->disp_flags = wk->disp_flags | 0x400;
         *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[(u8) wk->unk_021];
-        M2C_FIELD(wk, f32 *, 0x38) = -74.99f;
+        wk->pos3d_z = -74.99f;
         /* fallthrough */
     case 1:
         if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
@@ -1090,17 +1090,17 @@ void cs_menu_007(PLW *wk) {
         } else {
             *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
         }
-        if (M2C_FIELD(wk, s8 *, 0x20) != 0) {
+        if (wk->unk_020 != 0) {
             if (CS_PadInfo[0] == 0) {
-                M2C_FIELD(wk, s8 *, 2) = 1;
+                wk->disp_on = 1;
             } else {
-                M2C_FIELD(wk, s8 *, 2) = 0;
+                wk->disp_on = 0;
             }
         } else {
             if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
-                M2C_FIELD(wk, s8 *, 2) = 1;
+                wk->disp_on = 1;
             } else {
-                M2C_FIELD(wk, s8 *, 2) = 0;
+                wk->disp_on = 0;
             }
         }
         break;

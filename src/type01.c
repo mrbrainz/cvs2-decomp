@@ -42,16 +42,16 @@ s32 pshl16_set(PLW *arg0, s32 arg1, s32 arg2) {
 
 extern void (*pshl16_move_jmp_tbl__44[])();
 static void pshl16_move();
-static void pshl16_move(void *arg0) {
-    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+static void pshl16_move(PLW *arg0) {
+    if (arg0->owner->char_id != arg0->char_id) {
         Push_hitck();
         return;
     }
-    pshl16_move_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)]();
+    pshl16_move_jmp_tbl__44[arg0->unk_020]();
 }
 
-void type00_move_002A6A60(void *arg0) {
-    type00_move_jmp_tbl__52_003948E0[M2C_FIELD(arg0, s8 *, 4)]();
+void type00_move_002A6A60(PLW *arg0) {
+    type00_move_jmp_tbl__52_003948E0[arg0->routine_0]();
 }
 
 extern struct { s32 x, y; } ty00_rate_t[];
@@ -130,8 +130,8 @@ void type00_mov_002A6C60(PLW *arg0) {
 
 extern void (*type01_move_jmp_tbl__78[])();
 void type01_move_002A6D10();
-void type01_move_002A6D10(void *arg0) {
-    type01_move_jmp_tbl__78[M2C_FIELD(arg0, s8 *, 4)]();
+void type01_move_002A6D10(PLW *arg0) {
+    type01_move_jmp_tbl__78[arg0->routine_0]();
 }
 
 s32 fptosi(f32);
@@ -223,8 +223,8 @@ void type01_mov_002A6ED0(PLW *arg0) {
 
 extern void (*type01_die_tbl__113[2])();
 void type01_die_002A7000();
-void type01_die_002A7000(void *arg0) {
-    type01_die_tbl__113[M2C_FIELD(arg0, s8 *, 5)]();
+void type01_die_002A7000(PLW *arg0) {
+    type01_die_tbl__113[arg0->routine_1]();
 }
 
 void type01_die0(PLW *arg0) {
@@ -258,18 +258,18 @@ void type01_die0(PLW *arg0) {
 
 
 void type01_die1();
-void type01_die1(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 5) = 0;
+void type01_die1(PLW *arg0) {
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->routine_1 = 0;
     }
     shell_char_move();
 }
 
 extern void (*type02_move_jmp_tbl__139[])();
 void type02_move_002A7120();
-void type02_move_002A7120(void *arg0) {
-    type02_move_jmp_tbl__139[M2C_FIELD(arg0, s8 *, 4)]();
+void type02_move_002A7120(PLW *arg0) {
+    type02_move_jmp_tbl__139[arg0->routine_0]();
 }
 
 void type02_int_002A7140(PLW *arg0);
@@ -317,31 +317,31 @@ void type02_int_002A7140(PLW *arg0) {
 }
 
 void type02_mov_002A72A0();
-void type02_mov_002A72A0(void *arg0) {
+void type02_mov_002A72A0(PLW *arg0) {
     u8 temp_v1;
-    void *temp_s1;
+    PLW *temp_s1;
 
-    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_s1 = arg0->owner;
     if (pshl_hit_stop_ck() == 0) {
         shell_char_move(arg0);
         if (M2C_FIELD(temp_s1, u8 *, 0x3C2) != 0) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-            M2C_FIELD(arg0, s8 *, 2) = 0;
-            M2C_FIELD(arg0, s8 *, 0) = 2;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 0;
+            arg0->work_status = 2;
             return;
         }
-        temp_v1 = M2C_FIELD(arg0, u8 *, 0x21);
+        temp_v1 = (u8) arg0->unk_021;
         switch (temp_v1) {                          /* irregular */
         case 0:
-            if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 7)) {
-                M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-                M2C_FIELD(arg0, s8 *, 0) = 2;
+            if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 7)) {
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->work_status = 2;
                 return;
             }
             break;
         case 1:
-            if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 7)) {
-                M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 7)) {
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             }
             break;
         }
@@ -350,8 +350,8 @@ void type02_mov_002A72A0(void *arg0) {
 
 extern void (*type03_move_jmp_tbl__170[])();
 void type03_move_002A7390();
-void type03_move_002A7390(void *arg0) {
-    type03_move_jmp_tbl__170[M2C_FIELD(arg0, s8 *, 4)]();
+void type03_move_002A7390(PLW *arg0) {
+    type03_move_jmp_tbl__170[arg0->routine_0]();
 }
 
 void type03_int_002A73B0(PLW *arg0);
@@ -402,38 +402,38 @@ void type03_int_002A73B0(PLW *arg0) {
 }
 
 extern void (*type04_move_jmp_tbl__202[])();
-void type03_mov_002A7520(void *arg0);
-void type03_mov_002A7520(void *arg0) {
+void type03_mov_002A7520(PLW *arg0);
+void type03_mov_002A7520(PLW *arg0) {
     s32 var_v0;
-    void *temp_s0;
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    temp_s0 = arg0->owner;
     if (pshl_hit_stop_ck() == 0) {
         if (M2C_FIELD(temp_s0, u8 *, 0x3C0) != 0) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
-            M2C_FIELD(arg0, s8 *, 0) = 2;
-        } else if ((M2C_FIELD(temp_s0, s8 *, 4) != 1) || (M2C_FIELD(temp_s0, s8 *, 5) != 0) || (M2C_FIELD(temp_s0, s8 *, 6) != 8)) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-            M2C_FIELD(arg0, s8 *, 0) = 2;
-        } else if (M2C_FIELD(arg0, s8 *, 5) != 0) {
-            M2C_FIELD(arg0, s8 *, 0) = 1;
+            arg0->work_status = 2;
+        } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8)) {
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->work_status = 2;
+        } else if (arg0->routine_1 != 0) {
+            arg0->work_status = 1;
             ((struct { s8 p[0x144]; s16 v; } *)arg0)->v = 0xFF;
             ((struct { s8 p[0x5]; s8 v; } *)arg0)->v = 0;
         }
-        if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
-            var_v0 = (s32)((f32) M2C_FIELD(temp_s0, s16 *, 0x3E) - (12.0f * M2C_FIELD(temp_s0, f32 *, 0x48)));
+        if (temp_s0->dir == 0) {
+            var_v0 = (s32)((f32) temp_s0->pos_x - (12.0f * temp_s0->scale_x));
         } else {
-            var_v0 = (s32)((f32) M2C_FIELD(temp_s0, s16 *, 0x3E) + (12.0f * M2C_FIELD(temp_s0, f32 *, 0x48)));
+            var_v0 = (s32)((f32) temp_s0->pos_x + (12.0f * temp_s0->scale_x));
         }
-        M2C_FIELD(arg0, s16 *, 0x3E) = (s16) var_v0;
-        M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(temp_s0, s16 *, 0x42);
+        arg0->pos_x = (s16) var_v0;
+        arg0->pos_y = (s16) temp_s0->pos_y;
     }
 }
 
 void type04_move_002A7650();
-void type04_move_002A7650(void *arg0) {
-    type04_move_jmp_tbl__202[M2C_FIELD(arg0, s8 *, 4)]();
+void type04_move_002A7650(PLW *arg0) {
+    type04_move_jmp_tbl__202[arg0->routine_0]();
 }
 
 void type04_int_002A7670(PLW *arg0);
@@ -488,49 +488,49 @@ void type04_int_002A7670(PLW *arg0) {
 }
 
 void type04_mov_002A7800();
-void type04_mov_002A7800(void *arg0) {
+void type04_mov_002A7800(PLW *arg0) {
     s16 temp_a0;
-    void *temp_s1;
+    PLW *temp_s1;
 
-    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_s1 = arg0->owner;
     if (pshl_hit_stop_ck() == 0) {
         if (M2C_FIELD(temp_s1, u8 *, 0x3C0) != 0) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-            M2C_FIELD(arg0, s8 *, 2) = 0;
-            M2C_FIELD(arg0, s8 *, 0) = 2;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 0;
+            arg0->work_status = 2;
             goto block_9;
         }
-        temp_a0 = M2C_FIELD(arg0, s16 *, 0x1C);
-        M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+        temp_a0 = arg0->timer;
+        arg0->timer = (s16) (temp_a0 - 1);
         if (temp_a0 == 0) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-            M2C_FIELD(arg0, s8 *, 0) = 2;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->work_status = 2;
             goto block_9;
         }
-        if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 8)) {
-            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-            M2C_FIELD(arg0, s8 *, 0) = 2;
+        if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->work_status = 2;
 block_9:;
         }
     }
 }
 
-void pshl16_die(void *arg0);
-void pshl16_die(void *arg0) {
+void pshl16_die(PLW *arg0);
+void pshl16_die(PLW *arg0) {
     typedef struct { u8 pad[0x3AC]; void *shell; } ShellLink;
-    void *temp_a1;
-    void *temp_a2;
+    PLW *temp_a1;
+    PLW *temp_a2;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a2 = M2C_FIELD(temp_a1, void **, 0x3B0);
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    temp_a1 = arg0->owner;
+    temp_a2 = temp_a1->opp;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
     if (M2C_FIELD(arg0, s8 *, 0x151) != 0) {
-        M2C_FIELD(temp_a2, u8 *, 0x1D6) -= 1;
-        if (M2C_FIELD(temp_a2, void **, 0x3AC) == arg0) {
+        temp_a2->shell_cnt -= 1;
+        if (temp_a2->shell == arg0) {
             ((ShellLink *)temp_a2)->shell = 0;
         }
     } else {
-        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        temp_a1->shell_cnt -= 1;
         ((ShellLink *)temp_a1)->shell = 0;
     }
 }

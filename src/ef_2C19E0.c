@@ -4,7 +4,7 @@ extern void (*set02_jmp__172[])();
 static void set02_mv();
 #include "m2c.h"
 
-static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4);
+static void ef_hit_comn(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4);
 static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2);
 void ef_hit_set(PLW *wk);
 void ef_hit_set(PLW *wk) {
@@ -132,7 +132,7 @@ void ef_phit_sup_set(PLW *arg0, s16 arg1, s16 arg2) {
 
 extern u8 model_work[];
 extern u8 set02_set_tbl[];
-static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
+static void ef_hit_comn(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
     struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
@@ -155,10 +155,10 @@ static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
     struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
     s32 temp_s0;
     void *temp_t0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_s0 = arg4;
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
     fa_temp_v0_7 = (void *)temp_v0;
     fa_temp_v0_1 = (void *)temp_v0;
     fa_temp_v0_AC = (void *)temp_v0;
@@ -180,11 +180,11 @@ static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
     fa_temp_v0_23 = (void *)temp_v0;
     fa_temp_v0_20 = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = set02_mv;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        temp_v0->move = set02_mv;
+        temp_v0->owner = arg0;
         temp_t0 = &set02_set_tbl[temp_s0 * 0xC];
-        fa_temp_v0_1->v = (s8) M2C_FIELD(arg0, s8 *, 1);
-        fa_temp_v0_8C->v = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        fa_temp_v0_1->v = (s8) arg0->char_id;
+        fa_temp_v0_8C->v = (s8) arg0->slot;
         fa_temp_v0_28->v = 0;
         fa_temp_v0_23->v = arg3;
         fa_temp_v0_20->v = temp_s0;
@@ -193,7 +193,7 @@ static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
         }
         fa_temp_v0_7->v = (s8) M2C_FIELD(temp_t0, s8 *, 0);
         fa_temp_v0_88->v = M2C_FIELD(temp_t0, s16 *, 0);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        temp_v0->model = (u8 *) (model_work + 0x20);
         fa_temp_v0_24->v = (s8) M2C_FIELD(temp_t0, s8 *, 2);
         fa_temp_v0_8B->v = (s8) M2C_FIELD(temp_t0, s8 *, 3);
         fa_temp_v0_3E->v = arg1;
@@ -212,8 +212,8 @@ static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
     }
 }
 
-static void set02_mv(void *arg0) {
-    set02_jmp__172[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void set02_mv(PLW *arg0) {
+    set02_jmp__172[arg0->unk_023]();
 }
 
 extern u8 model_work[];
@@ -385,7 +385,7 @@ void ef_hit_move03(PLW *wk) {
     }
 }
 
-static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2);
+static s32 hit_combo_check(PLW *arg0, u8 arg1, u8 arg2);
 static void set02_ef_move(PLW *wk);
 static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
     extern u8 model_tbl__242[3];
@@ -404,7 +404,7 @@ static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
     }
     sc = scale_tbl__243;
     for (i = 0; i < 3; i++, sc++) {
-        n = hit_combo_check((u8 *)wk, mdl, i);
+        n = hit_combo_check(wk, mdl, i);
         j = 0;
         if (0 < n) do {
             p = (PLW *)Pull_work(0, 3, 0);
@@ -412,28 +412,28 @@ static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
                 return;
             }
             M2C_FIELD(p, void **, 0x10) = (void *)set02_ef_move;
-            M2C_FIELD(p, void **, 0x18) = wk;
-            M2C_FIELD(p, s8 *, 1) = wk->char_id;
-            M2C_FIELD(p, s8 *, 0x8C) = wk->slot;
-            M2C_FIELD(p, s32 *, 0x28) = 0;
-            M2C_FIELD(p, s8 *, 0x20) = i;
-            M2C_FIELD(p, s8 *, 0x21) = j;
-            M2C_FIELD(p, s16 *, 0x88) = model_tbl__242[mdl];
-            M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
-            M2C_FIELD(p, s8 *, 0x24) = 5;
+            p->owner = wk;
+            p->char_id = wk->char_id;
+            p->pl_slot = wk->slot;
+            p->disp_flags = 0;
+            p->unk_020 = i;
+            p->unk_021 = j;
+            p->model_id = model_tbl__242[mdl];
+            p->model = model_work + 0x20;
+            p->obj_prio = 5;
             p->vel_x = (p->pos_x = arg1);
             p->vel_y = (p->pos_y = arg2);
-            M2C_FIELD(p, f32 *, 0x48) = *sc;
-            M2C_FIELD(p, f32 *, 0x4C) = *sc;
-            M2C_FIELD(p, s32 *, 0x50) = 0x3F800000;
-            M2C_FIELD(p, s16 *, 0xAC) = 0;
-            M2C_FIELD(p, s32 *, 0x28) |= 0x400;
-            M2C_FIELD(p, s32 *, 0x6C) = 0x3F800000;
-            M2C_FIELD(p, s32 *, 0x68) = 0x3F800000;
-            M2C_FIELD(p, s32 *, 0x64) = 0x3F800000;
-            M2C_FIELD(p, s8 *, 0x26) = 4;
-            M2C_FIELD(p, s8 *, 0x27) = 1;
-            M2C_FIELD(p, s32 *, 0x28) |= 0x40;
+            p->scale_x = *sc;
+            p->scale_y = *sc;
+            p->scale_z_bits = 0x3F800000;
+            p->ang_z = 0;
+            p->disp_flags |= 0x400;
+            p->color_b_bits = 0x3F800000;
+            p->color_g_bits = 0x3F800000;
+            p->color_r_bits = 0x3F800000;
+            p->blend_src = 4;
+            p->blend_dst = 1;
+            p->disp_flags |= 0x40;
             M2C_FIELD(p, s8 *, 0xAB) = 0x10;
             M2C_FIELD(p, s8 *, 0xAA) = 0x10;
             M2C_FIELD(p, s8 *, 0xA9) = 0x10;
@@ -443,11 +443,11 @@ static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
 }
 
 extern u16 particle_num[][3];
-static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
+static s32 hit_combo_check(PLW *arg0, u8 arg1, u8 arg2) {
     s32 temp_a3;
     s32 var_v0;
 
-    temp_a3 = *(arg0 + 0x184);
+    temp_a3 = *((u8 *) arg0 + 0x184);
     if (temp_a3 > 2) {
         var_v0 = particle_num[arg1][arg2] - temp_a3;
         if (var_v0 <= 0) { var_v0 = 1; goto end; }

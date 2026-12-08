@@ -167,7 +167,7 @@ void st09_03_move(PLW *wk) {
         }
     }
     wk->disp_flags = 0x11;
-    v = stg_get_initpos(M2C_FIELD(wk, u8 *, 0x21));
+    v = stg_get_initpos((u8) wk->unk_021);
     *(V3f *)((u8 *)wk + 0x48) = st09_s018_scl[v];
     t = wk->timer + 1;
     wk->timer = t;
@@ -200,7 +200,7 @@ void st09_04_move(PLW *wk) {
     s16 t;
 
     wk->disp_flags = 0x11;
-    v = stg_get_initpos(M2C_FIELD(wk, u8 *, 0x21));
+    v = stg_get_initpos((u8) wk->unk_021);
     *(V3f *)((u8 *)wk + 0x48) = st09_s018_scl[v];
     t = wk->timer + 1;
     wk->timer = t;

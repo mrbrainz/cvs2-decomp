@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern f32 id0a_pos2__443[5][3];
 extern f32 id0a_pos__442[5][3];
@@ -106,26 +106,26 @@ extern void (*dm08_id01_jmp__272[2])();
 extern void (*dm08_id02_jmp__287[2])();
 extern void (*dm08_id03_jmp__319[2])();
 extern u8 model_work[];
-static void *rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
-static void *rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
-    void *temp_v0;
+static void *rank_pull_sub(PLW *arg0, PLW *arg1, s8 arg2, s32 arg3, s32 arg4);
+static void *rank_pull_sub(PLW *arg0, PLW *arg1, s8 arg2, s32 arg3, s32 arg4) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(arg1, 5, 2));
-    M2C_FIELD(temp_v0, void (**)(), 0x10) = dm08_mv;
-    M2C_FIELD(temp_v0, s8 *, 2) = 0;
-    M2C_FIELD(temp_v0, s8 *, 7) = arg3;
-    M2C_FIELD(temp_v0, s16 *, 0x88) = arg3;
-    M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-    M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) M2C_FIELD(arg1, s8 *, 0x20);
+    temp_v0 = Pull_work(arg1, 5, 2);
+    temp_v0->move = dm08_mv;
+    temp_v0->disp_on = 0;
+    temp_v0->step = arg3;
+    temp_v0->model_id = arg3;
+    temp_v0->model = (u8 *) (model_work + 0x40);
+    temp_v0->unk_020 = (s8) arg1->unk_020;
     if (arg2 < 0) {
         M2C_FIELD(temp_v0, u8 *, 0x21) = 0xFF;
     } else {
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        temp_v0->unk_021 = arg2;
     }
-    M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) arg4;
+    temp_v0->unk_023 = (s8) arg4;
     M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) ((u8 *)arg0 + 0xC0);
-    M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x1000);
+    temp_v0->owner = arg0;
+    temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x1000);
     M2C_FIELD(temp_v0, s32 *, 0x14) = (s32) M2C_FIELD(arg0, s32 *, 0x14);
     return temp_v0;
 }
@@ -173,7 +173,7 @@ void Set_rank_name(s32 n) {
     p->link = (PLW *)rec;
     first = p;
     for (i = 1; i < 3; i++) {
-        p = (PLW *)Pull_work((s32)p, 5, 2);
+        p = (PLW *)Pull_work(p, 5, 2);
         p->move = dm08_mv;
         p->disp_on = 0;
         p->step = i + 0x27;
@@ -189,48 +189,48 @@ void Set_rank_name(s32 n) {
     }
     if (flag == 0) {
         rank_set_sub(rec->unk_0C, 7);
-        w = rank_pull_sub(first, (s32)p, gp_buff[0], 0x2A, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x2B, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x2C, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[3], 0x2D, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[4], 0x2F, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[5], 0x30, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[6], 0x31, 6);
-        w = rank_pull_sub(first, (s32)w, 0, 0x2E, 7);
+        w = rank_pull_sub(first, p, gp_buff[0], 0x2A, 6);
+        w = rank_pull_sub(first, w, gp_buff[1], 0x2B, 6);
+        w = rank_pull_sub(first, w, gp_buff[2], 0x2C, 6);
+        w = rank_pull_sub(first, w, gp_buff[3], 0x2D, 6);
+        w = rank_pull_sub(first, w, gp_buff[4], 0x2F, 6);
+        w = rank_pull_sub(first, w, gp_buff[5], 0x30, 6);
+        w = rank_pull_sub(first, w, gp_buff[6], 0x31, 6);
+        w = rank_pull_sub(first, w, 0, 0x2E, 7);
         if (rec->unk_04 != 0) {
             for (i = 0; i < 3; i++) {
-                w = rank_pull_sub(first, (s32)w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
+                w = rank_pull_sub(first, w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
             }
-            w = rank_pull_sub(first, (s32)w, gp_buff[0], 0x35, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x36, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x37, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[3], 0x38, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[4], 0x3A, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[5], 0x3B, 0xC);
-            w = rank_pull_sub(first, (s32)w, gp_buff[6], 0x3C, 0xC);
-            rank_pull_sub(first, (s32)w, 0, 0x39, 0xD);
+            w = rank_pull_sub(first, w, gp_buff[0], 0x35, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[1], 0x36, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[2], 0x37, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[3], 0x38, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[4], 0x3A, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[5], 0x3B, 0xC);
+            w = rank_pull_sub(first, w, gp_buff[6], 0x3C, 0xC);
+            rank_pull_sub(first, w, 0, 0x39, 0xD);
         }
     } else {
         rank_set_sub(rec->unk_06, 3);
-        w = rank_pull_sub(first, (s32)p, gp_buff[0], 0x2A, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x2B, 6);
-        w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x2C, 6);
+        w = rank_pull_sub(first, p, gp_buff[0], 0x2A, 6);
+        w = rank_pull_sub(first, w, gp_buff[1], 0x2B, 6);
+        w = rank_pull_sub(first, w, gp_buff[2], 0x2C, 6);
         if (rec->unk_06 > 1) {
-            w = rank_pull_sub(first, (s32)w, 0, 0x50, 7);
+            w = rank_pull_sub(first, w, 0, 0x50, 7);
         } else {
-            w = rank_pull_sub(first, (s32)w, 0, 0x3D, 7);
+            w = rank_pull_sub(first, w, 0, 0x3D, 7);
         }
         if (rec->unk_04 != 0) {
             for (i = 0; i < 3; i++) {
-                w = rank_pull_sub(first, (s32)w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
+                w = rank_pull_sub(first, w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
             }
             for (i = 0; i < 3; i++) {
-                w = rank_pull_sub(first, (s32)w, gp_buff[i], (u16)(i + 0x35), 0xC);
+                w = rank_pull_sub(first, w, gp_buff[i], (u16)(i + 0x35), 0xC);
             }
             if (rec->unk_06 > 1) {
-                rank_pull_sub(first, (s32)w, 0, 0x51, 0xD);
+                rank_pull_sub(first, w, 0, 0x51, 0xD);
             } else {
-                rank_pull_sub(first, (s32)w, 0, 0x3E, 0xD);
+                rank_pull_sub(first, w, 0, 0x3E, 0xD);
             }
         }
     }
@@ -291,7 +291,7 @@ static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3) {
     PLW *temp_v0;
 
     temp_v0 = (PLW *) (Pull_work(0, 5, 1));
-    M2C_FIELD(temp_v0, void (**)(), 0x10) = dm08_mv;
+    temp_v0->move = dm08_mv;
     temp_v0->disp_on = 0;
     temp_v0->unk_023 = arg1;
     temp_v0->unk_021 = arg3;
@@ -308,17 +308,17 @@ static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3) {
     if (arg1 == 9) {
         if (arg2 == 4) {
             temp_v0->model_id = 0x52;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+            temp_v0->model = model_work + 0x40;
         } else {
             temp_v0->model_id = arg2 + 0x23;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+            temp_v0->model = model_work + 0x40;
         }
     } else if (arg2 == 4) {
         temp_v0->model_id = 0x53;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+        temp_v0->model = model_work + 0x40;
     } else {
         temp_v0->model_id = 0x26;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+        temp_v0->model = model_work + 0x40;
     }
 }
 
@@ -401,8 +401,8 @@ void dm08_id03(PLW *wk) {
     dm08_id03_jmp__319[wk->routine_0]();
 }
 
-static void pl_face_uv(void *arg0, s8 arg1);
-static void pl_face_uv(void *arg0, s8 arg1) {
+static void pl_face_uv(PLW *arg0, s8 arg1);
+static void pl_face_uv(PLW *arg0, s8 arg1) {
     s32 var_v1;
     s32 temp_a2;
 
@@ -413,14 +413,14 @@ static void pl_face_uv(void *arg0, s8 arg1) {
 }
 
 void dm08_id03_move();
-void dm08_id03_init(void *arg0);
-void dm08_id03_init(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 4)++;
-    M2C_FIELD(arg0, s8 *, 2) = 1;
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1E) = 3;
-    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0xE);
-    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4000);
+void dm08_id03_init(PLW *arg0);
+void dm08_id03_init(PLW *arg0) {
+    arg0->routine_0++;
+    arg0->disp_on = 1;
+    arg0->timer = 0;
+    arg0->timer2 = 3;
+    arg0->disp_flags = (s32) (arg0->disp_flags & ~0xE);
+    arg0->disp_flags = (s32) (arg0->disp_flags | 0x4000);
     pl_face_uv(arg0, 0);
     dm08_id03_move();
 }
@@ -445,7 +445,7 @@ PLW *wk;
     wk->model_id = wk->step;
     wk->model = model_work + 0x40;
     if (a2 < 0x1F && a2 > 0) {
-        pl_face_uv(wk, (*(s8 **)((u8 *)wk + 0x14) + (a2 - 1) * 32)[M2C_FIELD(wk, s8 *, 0x20)]);
+        pl_face_uv(wk, (*(s8 **)((u8 *)wk + 0x14) + (a2 - 1) * 32)[wk->unk_020]);
         return;
     }
     t = wk->timer2 - 1;
@@ -746,16 +746,16 @@ void dm08_id0b(PLW *wk) {
         wk->routine_0 = temp_a1 + 1;
         wk->disp_flags |= 0x4400;
         wk->timer = 0x10;
-        M2C_FIELD(wk, f32 *, 0x54) = -0.0625f;
-        M2C_FIELD(wk, f32 *, 0x6C) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x68) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x64) = 1.0f;
+        wk->unk_054 = -0.0625f;
+        wk->color_b = 1.0f;
+        wk->color_g = 1.0f;
+        wk->color_r = 1.0f;
     }
     M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x64) + M2C_FIELD(wk, f32 *, 0x54);
-    t = M2C_FIELD(wk, f32 *, 0x54);
-    M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(wk, f32 *, 0x68) + t;
-    t = M2C_FIELD(wk, f32 *, 0x54);
-    M2C_FIELD(wk, f32 *, 0x6C) += t;
+    t = wk->unk_054;
+    wk->color_g = wk->color_g + t;
+    t = wk->unk_054;
+    wk->color_b += t;
     temp_a1_2 = wk->timer - 1;
     wk->timer = temp_a1_2;
     if ((s16) temp_a1_2 < 0) {
@@ -791,16 +791,16 @@ void dm08_id0c(PLW *wk) {
         wk->routine_0 = st + 1;
         wk->disp_flags |= 0x4400;
         wk->timer = 0x10;
-        M2C_FIELD(wk, f32 *, 0x54) = -0.0625f;
-        M2C_FIELD(wk, f32 *, 0x6C) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x68) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x64) = 1.0f;
+        wk->unk_054 = -0.0625f;
+        wk->color_b = 1.0f;
+        wk->color_g = 1.0f;
+        wk->color_r = 1.0f;
     }
     M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x64) + M2C_FIELD(wk, f32 *, 0x54);
-    u = M2C_FIELD(wk, f32 *, 0x54);
-    M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(wk, f32 *, 0x68) + u;
-    u = M2C_FIELD(wk, f32 *, 0x54);
-    M2C_FIELD(wk, f32 *, 0x6C) += u;
+    u = wk->unk_054;
+    wk->color_g = wk->color_g + u;
+    u = wk->unk_054;
+    wk->color_b += u;
     t = wk->timer - 1;
     wk->timer = t;
     if (t < 0) {

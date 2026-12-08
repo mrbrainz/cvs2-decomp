@@ -65,60 +65,11 @@
   ],
   "activities": [
    {
-    "id": "R162",
-    "order": 133,
-    "phase": "P1",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R160"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/workbench-ux-design.md",
-     "docs/workbench-wireframes.html",
-     "docs/matching-dashboard.html",
-     "tools/dashboard-tauri/core/src/lib.rs",
-     "tools/cmpfn.py",
-     "tools/tucmp.py",
-     "tools/permute.py",
-     "tools/find_twins.py",
-     "tools/match_queue_integrate.py"
-    ],
-    "title": "Lift R28-R33 restriction and add the interactive Function Workbench IDE view (C editor + live ASM diff)",
-    "description": "Core IDE unblocker for the current Tauri app (View 3 in docs/workbench-wireframes.html). Lift the legacy R28-R33 restriction that blocked serving C source, target .s assembly and instruction diffs in the local desktop app. Add the interactive Function Workbench view with: (1) editable C draft pane loaded from matching.db attempts or src/<tu>.c, (2) side-by-side Target ASM vs Compiled ASM instruction diff powered by cmpfn.py / tucmp.py, (3) Cmd+Enter single-function compile-and-diff in under 1 second, (4) 1-click permute.py trigger for near-miss register swaps, (5) structural twin and callee signature reference tabs, and (6) 1-click Promote Match to src/ via match_queue_integrate.py.",
-    "done_when": "Clicking Open IDE on any function opens the split-pane Function Workbench in the Tauri app; editing C and pressing Cmd+Enter compiles via tucmp.py and renders the side-by-side ASM diff; promoting a 0-diff match integrates it into src/ and verifies the build; tests updated.",
-    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
-   },
-   {
-    "id": "R163",
-    "order": 134,
-    "phase": "P1",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R160",
-     "R161"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/workbench-ux-design.md",
-     "docs/workbench-wireframes.html",
-     "docs/matching-dashboard.html",
-     "tools/dashboard-tauri/core/src/control.rs",
-     "tools/match_ladder.py"
-    ],
-    "title": "Unified Function Catalog multi-select and single-flow Pipeline Runner drawer (t0 -> t_fix -> t1..t4)",
-    "description": "Workflow cleanup quick win for the current app (View 2 in docs/workbench-wireframes.html). Merge the separate Local Pipeline Control and m2c runner forms into one slide-over Unified Pipeline Runner drawer. Add checkbox multi-select to the Function Catalog table so the user can filter by TU, state, diff score or gate blocker, check specific functions (or entire TUs), choose stages (t0, t_fix, t1-t2, t3, t4), launch a run and tail live per-worker stdout.",
-    "done_when": "Separate pipeline/m2c forms are replaced by the unified runner drawer; multi-selecting functions in the catalog and launching selected stages executes them in order and streams live progress; cargo and adapter tests pass.",
-    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. Partly done: the Pipeline tab already has a single run form (runform); multi-select remains."
-   },
-   {
     "id": "R164",
     "order": 135,
     "phase": "P2",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "R162"
     ],
@@ -134,32 +85,7 @@
     "title": "PCSX2 Runtime & MCP Studio in the Tauri Workbench (port 21512 DebugServer + pause guard + live PLW watch)",
     "description": "Integrate runtime reverse engineering into the Tauri Workbench (View 3 live snapshot bar & View 5 PCSX2 Runtime & MCP Studio in docs/workbench-wireframes.html). Connect the Rust backend to the patched PCSX2 v2.8.2 JSON DebugServer (127.0.0.1:21512) and PINE (28011): (1) show live connection status in the top bar with Pause, Resume, Step Insn, Step Frame (heartbeat BP 0x001359D4) and Savestate controls, (2) enforce the Pause-Before-Read safety guard (PCSX2#14589) and warn if RAM-shifting patches are active, (3) add a 1-click Break on Entry in PCSX2 button in the Function Workbench to capture live R5900 $a0-$a3 argument values and dereferenced PLW struct fields, and (4) provide a live P1 vs P2 PLW struct watch table and MCP trace citation helper.",
     "done_when": "The Tauri app connects to 127.0.0.1:21512 when PCSX2 is running, enforces pause-before-read, sets breakpoints/watchpoints from the Function Workbench and View 5, displays live R5900 registers and PLW fields while paused, and passes unit tests with a mock DebugServer socket.",
-    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
-   },
-   {
-    "id": "R165",
-    "order": 136,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R162",
-     "D51"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/workbench-ux-design.md",
-     "docs/workbench-wireframes.html",
-     "include/fields/PLW.txt",
-     "tools/gen_struct.py",
-     "tools/plw_fields.py",
-     "tools/plw_type.py",
-     "tools/symbol_addrs.py"
-    ],
-    "title": "Structs, Symbols & Data Workspace (PLW.txt offset editor, ASM width validator, symbol_addrs.txt renamer)",
-    "description": "Add View 4 (Structs, Symbols & Data in docs/workbench-wireframes.html) to the Tauri Workbench so struct and symbol work no longer requires manual CLI scripts. Include: (1) interactive PLW.txt offset map table showing ASM access instructions (lb/lh/lw/lwc1) and highlighting width conflicts across all TUs, (2) 1-click header regeneration (gen_struct.py -> include/plw.h) and field rewrites (plw_fields.py / plw_type.py), and (3) global symbol browser and renamer synced to config/symbol_addrs.txt.",
-    "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification.",
-    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-06: frame-data labels embed game function names from config/symbol_addrs.txt via tools/fd_labels.py (e.g. 'special N ... [pl01_sp20]'; 304 names in the export that day), and the export is what external frame-data consumers read. Renaming a pl* (or other label-bearing) function changes that label text: before and after any rename run `python3 tools/framedata.py export --json OUT.json` (to two files) and compare them with `python3 tools/framedata_diff.py BEFORE.json AFTER.json`; only the expected label changes may appear, and record them in the commit. D51 (versioned frame-data schema) is a dependency (user 2026-12-06), so such changes become a schema version bump."
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. 2026-12-08 (night swarm 2, d3089e89): built; backend enforces pause-before-read; unit tests with a mock DebugServer pass. Left: a check against a running PCSX2 (stepping, watchpoints, save states)."
    },
    {
     "id": "R166",
@@ -266,6 +192,9 @@
    "R16",
    "R160",
    "R161",
+   "R162",
+   "R163",
+   "R165",
    "R167",
    "R169",
    "R17",

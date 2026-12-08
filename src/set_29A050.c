@@ -11,10 +11,10 @@ void score_wait_wait(PLW *wk) {
     pl_char_move(wk);
 }
 
-void score_wait_set(void *arg0) {
+void score_wait_set(PLW *arg0) {
 
     if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
-        if (M2C_FIELD(arg0, s8 *, 0x548) == 0) {
+        if (arg0->slot == 0) {
             Sys->unk_13F[1] = Sys->unk_13F[1] | 1;
         } else {
             Sys->unk_13F[1] = Sys->unk_13F[1] | 2;

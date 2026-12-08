@@ -3,10 +3,7 @@
 // transparent 1024 px canvas, with a soft drop shadow. package.sh makes the
 // .icns sizes from the result.
 //
-// With -gen N OUT.png, it programmatically generates a 1024x1024 (or NxN)
-// square CvS2 builder icon PNG so no binary image assets are needed in git.
-//
-//	go run ./macicon [-gen N] IN.png OUT.png
+//	go run ./macicon IN.png OUT.png
 package main
 
 import (
@@ -30,16 +27,7 @@ const (
 )
 
 func main() {
-	gen := flag.Int("gen", 0, "generate a square NxN CvS2 app icon PNG at OUT.png")
 	flag.Parse()
-	if *gen > 0 {
-		if flag.NArg() != 1 {
-			fmt.Fprintln(os.Stderr, "usage: macicon -gen N OUT.png")
-			os.Exit(2)
-		}
-		writePNG(flag.Arg(0), generateSquare(*gen))
-		return
-	}
 	if flag.NArg() != 2 {
 		fmt.Fprintln(os.Stderr, "usage: macicon IN.png OUT.png")
 		os.Exit(2)
@@ -113,68 +101,6 @@ func writePNG(path string, img image.Image) {
 	if err := w.Close(); err != nil {
 		fail(err)
 	}
-}
-
-// generateSquare draws a crisp NxN CvS2 PSP builder icon (crimson/indigo split
-// with a gold diagonal clash bar and a clean disc-to-PSP emblem).
-func generateSquare(n int) *image.NRGBA {
-	out := image.NewNRGBA(image.Rect(0, 0, n, n))
-	fn := float64(n)
-	for y := 0; y < n; y++ {
-		for x := 0; x < n; x++ {
-			u := (float64(x) + 0.5) / fn
-			v := (float64(y) + 0.5) / fn
-			// Capcom blue (top-left) vs SNK crimson (bottom-right) diagonal split
-			diag := u + v - 1.0
-			var r, g, b float64
-			if diag < 0 {
-				r, g, b = 18+24*(1-v), 42+46*(1-u), 115+60*(1-v)
-			} else {
-				r, g, b = 155+55*u, 22+18*v, 36+24*u
-			}
-			// Gold/white diagonal clash stripe
-			d := math.Abs(diag) / math.Sqrt2
-			if d < 0.045 {
-				t := clamp01((0.045 - d) / 0.008)
-				if d < 0.018 {
-					r, g, b = mix(r, 255, t), mix(g, 224, t), mix(b, 102, t)
-				} else {
-					r, g, b = mix(r, 240, t*0.85), mix(g, 168, t*0.85), mix(b, 32, t*0.85)
-				}
-			}
-			// Center disc ring
-			dx, dy := u-0.5, v-0.5
-			dist := math.Hypot(dx, dy)
-			if dist < 0.27 && dist > 0.19 {
-				edge := math.Min((0.27-dist)/0.006, (dist-0.19)/0.006)
-				t := clamp01(edge)
-				r, g, b = mix(r, 245, t), mix(g, 247, t), mix(b, 250, t)
-			} else if dist < 0.085 && dist > 0.045 {
-				edge := math.Min((0.085-dist)/0.006, (dist-0.045)/0.006)
-				t := clamp01(edge)
-				r, g, b = mix(r, 245, t), mix(g, 247, t), mix(b, 250, t)
-			}
-			out.SetNRGBA(x, y, color.NRGBA{
-				R: uint8(math.Round(r)),
-				G: uint8(math.Round(g)),
-				B: uint8(math.Round(b)),
-				A: 255,
-			})
-		}
-	}
-	return out
-}
-
-func mix(a, b, t float64) float64 { return a + (b-a)*t }
-
-func clamp01(v float64) float64 {
-	if v < 0 {
-		return 0
-	}
-	if v > 1 {
-		return 1
-	}
-	return v
 }
 
 func fail(err error) {

@@ -5,17 +5,18 @@ Prepares src/ snapshots (live_args.py + wasm_fix.py), compiles all game TUs,
 shared shims, game helpers, and newlib single-precision libm as MIPS o32 objects
 via Homebrew LLVM clang, generates o32 signature adapters from LLVM IR, emits a
 zero-initialised .bss.port_guest_image (0 disc bytes in the binary) + runtime
-relocation tables from SLUS_202.46, and emits hole stubs for unlinked/asm
-symbols.
+relocation tables, and emits hole stubs for unlinked/asm symbols.
+
+Needs no disc and no matching build (P220): the relocation tables come from
+config/guest_pointers.txt and config/psp_pointers.txt, checked first where the
+matching build exists.
 """
 import argparse
-import bisect
 import concurrent.futures
 import os
 import pathlib
 import re
 import shutil
-import struct
 import subprocess
 import sys
 
@@ -29,6 +30,7 @@ sys.path.insert(0, str(PORT_TOOLS))
 import data_init  # noqa: E402
 import guest_image  # noqa: E402
 import live_args  # noqa: E402
+import psp_pointers  # noqa: E402
 
 # Desktop-only / host-replaced shims excluded from the PSP headless build.
 EXCLUDE_SHIMS = {
@@ -42,7 +44,6 @@ EXCLUDE_SHIMS = {
     'host_rules',
     'host_plugin',
     'host_gameplay',
-    'host_save',
     'host_disc_check',
     'host_staff',
     'host_hal',
@@ -191,6 +192,12 @@ def sig_code(sig):
     return ''.join(sig[0]) + '_' + sig[1]
 
 
+def widest(sigs):
+    """The signature that one object's calls of a function share (the rename is per object): the one with the most
+    arguments, so none is dropped. Not set order, which changes with each run."""
+    return max(sigs, key=lambda s: (len(s[0]), s[1] != 'void', sig_code(s)))
+
+
 def narrow_variadic(txt: str) -> str:
     """Variadic prototypes with 64-bit fixed parameters (a matching artefact; the definitions take 32-bit ones)
     as 32-bit: o32 passes s64 in a register pair, which shifts every later argument, and step 4 skips variadics."""
@@ -252,60 +259,6 @@ def emit_bss_guest_image_s(path, symbols, aliases, size, lo=guest_image.LO):
             '\t.size\t%s, %d' % (name, length),
         ]
     pathlib.Path(path).write_text('\n'.join(lines) + '\n')
-
-
-BSS_START = 0x3F1F00
-NON_PTR_SYMS = {'load_adrs_tbl', 'Keycode_table_101', 'Keypad_table', 'srcfile', 'two_over_pi', 'dm08_set_tbl'}
-# Pointer words the matching build emits without a relocation (untyped data). wasm keeps the block at its PS2 address,
-# so only this port sees them: bat_20_data[].d (loop_data*), set02_alp_mot (set02_e149_alp, set02_e148_alp), crule.p4.
-EXTRA_PTRS = (0x38898C, 0x3889A0, 0x3889B4, 0x3889C8, 0x3F1420, 0x3F1424, 0x3F1B94)
-PL_WORDS_RE = re.compile(r'^pl[0-9a-f]{2}_words$')
-
-
-def compute_data_relocs(blob, relocated, calls, moved, symbols, lo=guest_image.LO, hi=guest_image.HI):
-    """Offsets (addr - lo) of genuine R_MIPS_32 data pointers in [lo, hi)."""
-    funcs = {a for _, (a, f, _) in symbols.items() if f}
-    data_exact = {a for _, (a, f, _) in symbols.items() if not f}
-    data_list = sorted((a, s, n) for n, (a, f, s) in symbols.items() if not f and s and a >= lo)
-    d_starts = [a for a, _, _ in data_list]
-
-    def enclosing_sym(addr):
-        i = bisect.bisect_right(d_starts, addr) - 1
-        if i >= 0 and addr < data_list[i][0] + data_list[i][1]:
-            return data_list[i]
-        return None
-
-    pt_cache = {}
-
-    def is_ptr_table(sa, ss):
-        key = (sa, ss)
-        if key in pt_cache:
-            return pt_cache[key]
-        if sa % 4 or ss % 4 or ss == 0 or sa - lo + ss > len(blob):
-            pt_cache[key] = False
-            return False
-        ws = struct.unpack_from('<%dI' % (ss // 4), blob, sa - lo)
-        ok = any(ws) and all(w == 0 or (lo <= w < hi) or w in funcs for w in ws)
-        pt_cache[key] = ok
-        return ok
-
-    out = []
-    for addr in sorted({*relocated, *EXTRA_PTRS}):
-        if not (lo <= addr and addr + 4 <= lo + len(blob)):
-            continue
-        if addr in guest_image.NOT_POINTERS or addr in calls or addr in moved:
-            continue
-        word, = struct.unpack_from('<I', blob, addr - lo)
-        if not (lo <= word < hi):
-            continue
-        si = enclosing_sym(addr)
-        if si and (si[2] in NON_PTR_SYMS or PL_WORDS_RE.match(si[2])):
-            continue
-        if word in data_exact:
-            out.append(addr - lo)
-        elif word < BSS_START and si is not None and is_ptr_table(si[0], si[1]):
-            out.append(addr - lo)
-    return out
 
 
 def emit_psp_guest_fixups(path, calls, moved, data_relocs, unresolved, lo=guest_image.LO, hi=guest_image.HI):
@@ -403,6 +356,9 @@ int port_guest_image_init(const char *elf_path) {
 
 
 def build_all(args):
+    for lists in (guest_image, psp_pointers):
+        if lists.main(['check']):
+            raise SystemExit(1)
     out = pathlib.Path(args.out).resolve()
     clang = pathlib.Path(args.clang)
     llvm_bin = clang.parent
@@ -502,10 +458,11 @@ def build_all(args):
 
     fp_cc = PSP_DIR / 'cmake' / 'psp-fp-cc.pl'
 
-    # Objects are reused by source mtime: drop them all when the flags or a header change
+    # Objects are reused by source mtime: drop them all when the flags or a header change (P220: and once, as older
+    # build folders hold renamed objects that look current)
     heads = [h for d in (PSP_DIR / 'host', PSP_DIR / 'include', PORT_DIR / 'include', PORT_DIR / 'shims', ROOT_DIR / 'include')
              for h in d.rglob('*.h')]
-    stamp, sig = out / 'flags.txt', repr((game_flags, shim_flags, max(h.stat().st_mtime for h in heads)))
+    stamp, sig = out / 'flags.txt', repr(('P220', game_flags, shim_flags, max(h.stat().st_mtime for h in heads)))
     if not stamp.exists() or stamp.read_text() != sig:
         for u in units.values():
             u[2].unlink(missing_ok=True)
@@ -514,9 +471,11 @@ def build_all(args):
     def compile_one(item):
         src, ll, obj, flags, renames, is_game = item
         if not renames and ll.exists() and obj.exists():
-            if obj.stat().st_mtime >= src.stat().st_mtime and ll.stat().st_mtime >= src.stat().st_mtime:
+            # not one compiled for adapters last time (step 4): its calls would stay on names this run never makes
+            if min(obj.stat().st_mtime, ll.stat().st_mtime) >= src.stat().st_mtime and b'__as_' not in ll.read_bytes():
                 return
         defs = [f'-D{k}={v}' for k, v in renames]
+        obj.unlink(missing_ok=True)
         use_fp = is_game or src.stem in ('host_math', 'guest_main')
         if use_fp:
             ll_fp = ll.with_suffix('.fp.ll')
@@ -526,6 +485,8 @@ def build_all(args):
         else:
             run([clang, *flags, *defs, '-S', '-emit-llvm', src, '-o', ll])
             run([clang, *MIPS_O32_FLAGS, *section_flags, '-O2', '-c', ll, '-o', obj])
+        if renames:     # P220: the next run starts from the plain names again, or the renamed calls become holes
+            os.utime(obj, (0, 0))
 
     pool = concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4)
     list(pool.map(compile_one, units.values()))
@@ -575,9 +536,7 @@ def build_all(args):
         unit_defs[k] = set(defs.keys())
         for name, sig in defs.items():
             all_defs.setdefault(name, sig)
-        for name, sigs in calls.items():
-            for sig in sigs:
-                all_calls.append((k, name, sig))
+        all_calls += [(k, name, widest(sigs)) for name, sigs in calls.items()]
 
     adapters = {}
     adapt_dirty = set()
@@ -588,10 +547,8 @@ def build_all(args):
         if have != want:
             new = f'{name}__as_{sig_code(want)}'
             adapters[new] = make_adapter(name, new, have, want)
-            u = units[k]
-            if not any(old == name for old, _ in u[4]):
-                u[4].append((name, new))
-                adapt_dirty.add(k)
+            units[k][4].append((name, new))
+            adapt_dirty.add(k)
 
     print(f'psp_build: {len(adapters)} signature adapters across {len(adapt_dirty)} objects')
     if adapt_dirty:
@@ -637,7 +594,7 @@ def build_all(args):
         'vfpu_mat_mul', 'vfpu_mat_mul33', 'vfpu_mat_transpose',
         'vfpu_vec_dot', 'vfpu_vec_cross', 'vfpu_vec_normalize',
         'vfpu_vec_apply_mat', 'vfpu_vec_apply_mat33', 'vfpu_points', 'vfpu_vec_apply_mat_trans',
-        'psp_disc_io_open', 'psp_disc_io_read', 'psp_disc_io_close', 'psp_disc_io_stats',
+        'psp_disc_io_open', 'psp_disc_io_read', 'psp_disc_io_close', 'psp_disc_io_stats', 'psp_disc_io_run', 'psp_disc_io_wait',
         'psp_plat_init', 'psp_plat_exit_requested', 'psp_plat_suspended',
         'psp_plat_sleep_asked', 'psp_plat_woke', 'psp_plat_mark_main_done',
         'psp_plat_test_exit', 'psp_plat_ctrl_read', 'psp_plat_ctrl_peek',
@@ -650,7 +607,7 @@ def build_all(args):
         'psp_gu_tex_wrap', 'psp_gu_tex_flush', 'psp_gu_clut_mode', 'psp_gu_clut_load',
         'psp_gu_alpha_func', 'psp_gu_depth_func', 'psp_gu_depth_mask',
         'psp_gu_enable', 'psp_gu_disable', 'psp_gu_get_memory',
-        'psp_gu_curp', 'psp_gu_draws', 'psp_gu_kick',
+        'psp_gu_curp', 'psp_gu_draws', 'psp_gu_kick', 'psp_gu_present_late',
         'psp_gu_present', 'psp_gu_present_vblank', 'psp_gu_present_wait', 'psp_gu_presenting',
         'psp_dcache_writeback_range', 'psp_dcache_writeback_invalidate_range',
         'psp_gu_offset', 'psp_gu_viewport', 'psp_gu_scissor', 'psp_gu_clear_color',
@@ -658,7 +615,7 @@ def build_all(args):
         'psp_gu_depth_range', 'psp_gu_front_face', 'psp_gu_ambient_color',
         'psp_gu_set_dither_default', 'psp_gu_check_list', 'psp_gu_wait_vblank',
         'psp_audio_hw_start', 'psp_audio_hw_stop', 'psp_audio_hw_pause',
-        'psp_audio_hw_is_paused', 'psp_audio_hw_lock', 'psp_audio_hw_unlock',
+        'psp_audio_hw_delay', 'psp_audio_hw_is_paused', 'psp_audio_hw_lock', 'psp_audio_hw_unlock',
         'psp_audio_hw_set_volume', 'psp_audio_hw_get_stats', 'psp_audio_hw_report',
         'gu_set_matrix', 'gu_light', 'gu_light_color', 'gu_light_att', 'gu_light_mode',
         'gu_ambient', 'gu_material', 'gu_specular', 'gu_fog',
@@ -670,24 +627,23 @@ def build_all(args):
         'psp_save_load', 'psp_save_store', 'psp_save_delete',
         'psp_save_dialog_start', 'psp_save_dialog_frame', 'psp_save_dialog_result',
         'psp_save_dialog_selected_name', 'psp_save_last_param_size',
-        'psp_save_get_icon', 'psp_save_get_fallback_icon',
+        'psp_save_get_icon', 'psp_save_get_fallback_icon', 'psp_save_set_detail', 'psp_save_exists',
+        'psp_save_read_file', 'psp_save_read_raw', 'psp_save_keep_unreadable', 'psp_save_job', 'psp_save_job_busy',
+        'psp_gu_present_drawn',
         '__real_NetworkModeMain', '__real_staff_roll01',
     }
 
     undef = nm_syms(llvm_nm, all_objs + libm_objs, ['-gj', '-u'])
     need = sorted(undef - defined_all - psp_sys)
 
-    elf_path = ROOT_DIR / 'disc' / 'SLUS_202.46'
     sym_path = ROOT_DIR / 'config' / 'symbol_addrs.txt'
-    elf_bytes, segs = data_init.load_elf(str(elf_path))
-    symbols = guest_image.add_auto_data(data_init.load_symbols(str(sym_path)), need)
+    listed = data_init.load_symbols(str(sym_path))
+    (calls, exact, inside), _, _ = guest_image.read_list((ROOT_DIR / guest_image.LIST).read_text(), listed)
+    symbols = guest_image.add_auto_data(listed, need)
 
     aliases = {n for n in need if n in symbols and not symbols[n][1] and guest_image.LO <= symbols[n][0] < guest_image.HI}
-    blob = guest_image.block(elf_bytes, segs)
-    relocated = guest_image.relocations(str(ROOT_DIR), str(out))
 
-    defined_data = nm_syms(llvm_nm, all_objs, ['-gj', '-U'])  # coarse; pointer_words checks against symbols
-    # Filter to data symbols only using llvm-nm -U without -j
+    # Data symbols only: llvm-nm -U without -j
     data_def, data_static = set(), set()
     for i in range(0, len(all_objs), 200):
         r = subprocess.run([str(llvm_nm), '-U', *map(str, all_objs[i:i + 200])],
@@ -700,12 +656,13 @@ def build_all(args):
                 elif p[1] in 'drsb':
                     data_static.add(p[2])
 
-    calls, moved, unresolved = guest_image.pointer_words(blob, symbols, relocated, data_def, data_static)
-    data_relocs = compute_data_relocs(blob, relocated, calls, moved, symbols)
+    moved, unresolved = guest_image.resolve(exact, inside, symbols, data_def, data_static)
+    also, skip = psp_pointers.read_list((ROOT_DIR / psp_pointers.LIST).read_text())
+    data_relocs = psp_pointers.data_relocs(exact, also, skip, moved)
     print(f'psp_build: guest_image: {len(aliases)} aliases, {len(data_relocs)} data relocs, '
           f'{len(calls)} calls, {len(moved)} moved, {len(unresolved)} unresolved')
 
-    emit_bss_guest_image_s(out / 'guest_image.s', symbols, aliases, len(blob))
+    emit_bss_guest_image_s(out / 'guest_image.s', symbols, aliases, guest_image.HI - guest_image.LO)
     run([clang, *MIPS_O32_FLAGS, '-c', out / 'guest_image.s', '-o', out / 'guest_image.o'])
 
     emit_psp_guest_fixups(out / 'guest_fixups.c', calls, moved, data_relocs, unresolved)

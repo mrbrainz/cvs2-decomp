@@ -931,16 +931,16 @@ s32 gr_save_func(s8 *arg0, SYS *arg1) {
     return var_s0;
 }
 
-static void replay_work_move(void *arg0) {
-    replay_work_move_jp__501[M2C_FIELD(arg0, s8 *, 0x20)]();
+static void replay_work_move(PLW *arg0) {
+    replay_work_move_jp__501[arg0->unk_020]();
 }
 
 extern s8 gr_kill_w;
-static s32 gr_dead_check(s32 a0);
-static s32 gr_dead_check(s32 a0) {
+static s32 gr_dead_check(PLW *a0);
+static s32 gr_dead_check(PLW *a0) {
     if (gr_kill_w != 0) {
-        ((PLW *)a0)->routine_0 = 0x63;
-        ((PLW *)a0)->disp_on = 0;
+        a0->routine_0 = 0x63;
+        a0->disp_on = 0;
         return 1;
     }
     return 0;
@@ -948,7 +948,7 @@ static s32 gr_dead_check(s32 a0) {
 
 
 void gr_move0000();
-void gr_move0000(s32 a0, s32 a1) {
+void gr_move0000(PLW *a0, s32 a1) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a2;
@@ -983,7 +983,7 @@ void gr_move0001(PLW *arg0) {
         *(s32 *)&arg0->pos3d_x = 0x3EC28F5C;
         /* fallthrough */
     case 1:
-        if (gr_dead_check((s32) arg0) == 0) {
+        if (gr_dead_check(arg0) == 0) {
             arg0->pos3d_y = (f32) (gr_data_ix * -0x15);
             if (gr_dec_timer != 0) {
                 arg0->color_r_bits = 0x3F800000;
@@ -1020,10 +1020,10 @@ void gr_move0002(PLW *wk) {
         wk->disp_on = 1;
         break;
     case 1:
-        if (gr_dead_check((s32)wk) == 0) {
+        if (gr_dead_check(wk) == 0) {
             p[2] = p[1];
             if (gr_panel_num > 3) {
-                p[1] = (gr_data_ptr + M2C_FIELD(wk, u8 *, 0x21)) % gr_panel_num;
+                p[1] = (gr_data_ptr + (u8) wk->unk_021) % gr_panel_num;
             } else {
                 p[1] = gr_data_ptr + wk->unk_021;
             }
@@ -1040,7 +1040,7 @@ extern u8 model_work[];
 extern s8 gr_data_ix;
 extern s8 gr_dec_timer;
 extern u8 ReplayInfo[];
-static s32 gr_dead_check(s32 a0);
+static s32 gr_dead_check(PLW *a0);
 static void gr_col_set3(PLW *wk);
 static void gr_col_set33(PLW *wk);
 static void num_char_col_chk();
@@ -1072,7 +1072,7 @@ void gr_move0003(PLW *wk) {
         wk->timer2 = 0;
         break;
     case 1:
-        if (gr_dead_check((s32)wk) != 0) {
+        if (gr_dead_check(wk) != 0) {
             break;
         }
         if (wk->unk_023 == 0x18 || wk->unk_023 == 0x19) {
@@ -1512,32 +1512,32 @@ static void gr_col_set33(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-static void gr_col_set33_init(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1E) = 0;
-    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+static void gr_col_set33_init(PLW *arg0) {
+    arg0->timer = 0;
+    arg0->timer2 = 0;
+    arg0->alpha_bits = 0x3F800000;
+    arg0->color_r_bits = 0x3F800000;
+    arg0->color_g_bits = 0x3F800000;
+    arg0->color_b_bits = 0x3F800000;
 }
 
-static void gr_col_set33_init2(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1E) = 1;
-    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F19999A;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F19999A;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F19999A;
+static void gr_col_set33_init2(PLW *arg0) {
+    arg0->timer = 0;
+    arg0->timer2 = 1;
+    arg0->alpha_bits = 0x3F800000;
+    arg0->color_r_bits = 0x3F19999A;
+    arg0->color_g_bits = 0x3F19999A;
+    arg0->color_b_bits = 0x3F19999A;
 }
 
 extern s8 gr_data_ix;
 extern s8 gr_dec_timer;
 static void num_char_col_chk();
-static void num_char_col_chk(void *arg0) {
-    if ((gr_dec_timer != 0) && (M2C_FIELD(arg0, u8 *, 0x21) == gr_data_ix)) {
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+static void num_char_col_chk(PLW *arg0) {
+    if ((gr_dec_timer != 0) && ((u8) arg0->unk_021 == gr_data_ix)) {
+        arg0->color_r_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
     }
 }
 
@@ -1558,7 +1558,7 @@ void gr_move0005(PLW *wk) {
         *(struct vec3 *)((u8 *)wk + 0x54) = *(struct vec3 *)((u8 *)wk + 0x30);
         /* fallthrough */
     case 1:
-        if (gr_dead_check((s32) wk) == 0) {
+        if (gr_dead_check(wk) == 0) {
             temp_a0 = *(u8 *)((u8 *)wk + 0x21);
             switch (temp_a0) {
             case 0:
@@ -1624,7 +1624,7 @@ void gr_move0006(PLW *wk) {
         *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
         break;
     case 1:
-        if (gr_dead_check((s32)wk) != 0) {
+        if (gr_dead_check(wk) != 0) {
             break;
         }
         gr_col_set3(wk);
@@ -1707,7 +1707,7 @@ void gr_move0008(PLW *arg0) {
         arg0->disp_on = 1;
         /* fallthrough */
     case 0x1:
-        temp_v0 = gr_dead_check((s32) arg0);
+        temp_v0 = gr_dead_check(arg0);
         if ((temp_v0 == 0) && (gr_dec_timer == 0)) {
             arg0->routine_0 = 0x63;
             arg0->disp_on = 0;
@@ -1737,13 +1737,13 @@ static void gr_face_rewrite(PLW *wk, u8 arg1) {
 
 extern u8 face_hide_x[];
 extern u8 model_work[];
-static void gr_face_hide(void *arg0, s32 arg1) {
-    M2C_FIELD(arg0, s8 *, 2) = 1;
-    M2C_FIELD(arg0, s16 *, 0x88) = 0x3A;
-    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
-    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0x4000);
-    M2C_FIELD(arg0, f32 *, 0x30) = *(f32 *)(face_hide_x + (((arg1 & 0xFF) + (M2C_FIELD(arg0, s8 *, 0x8C) * 2)) * 4));
-    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, u8 *, 0x21) * -0x15);
+static void gr_face_hide(PLW *arg0, s32 arg1) {
+    arg0->disp_on = 1;
+    arg0->model_id = 0x3A;
+    arg0->model = (void *) (model_work + 0x40);
+    arg0->disp_flags = (s32) (arg0->disp_flags & ~0x4000);
+    arg0->pos3d_x = *(f32 *)(face_hide_x + (((arg1 & 0xFF) + (arg0->pl_slot * 2)) * 4));
+    arg0->pos3d_y = (f32) ((u8) arg0->unk_021 * -0x15);
 }
 
 extern s8 dc11_model_tbl0[];
@@ -1863,32 +1863,32 @@ extern s8 gr_data_cnt;
 static void replay_set01(s8 arg0) {
     s32 var_s0;
     s32 var_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s0 = 0;
     var_s1 = 0;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = (PLW *) Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = replay_work_move;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
-        M2C_FIELD(temp_v0, s8 *, 0x22) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 8;
+        temp_v0->disp_on = 1;
+        temp_v0->move = replay_work_move;
+        temp_v0->unk_023 = var_s0;
+        temp_v0->unk_022 = arg0;
+        temp_v0->unk_020 = 8;
         if ((M2C_FIELD(((u8 *)ReplayInfo + (gr_data_cnt * 0x14)), u8 *, 8) & 0xF) == 1) {
-            M2C_FIELD(temp_v0, s32 *, 0x90) = 0xE;
-            M2C_FIELD(temp_v0, f32 *, 0x30) = 38.01f * (f32) var_s0;
+            temp_v0->vel_x = 0xE;
+            temp_v0->pos3d_x = 38.01f * (f32) var_s0;
         } else {
-            M2C_FIELD(temp_v0, s32 *, 0x90) = 0xD;
-            M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) var_s1;
+            temp_v0->vel_x = 0xD;
+            temp_v0->pos3d_x = (f32) var_s1;
         }
         var_s0 += 1;
         var_s1 += 0x26;
-        M2C_FIELD(temp_v0, f32 *, 0x34) = (f32) (gr_data_ix * -0x15);
-        M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC2B3FD71;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+        temp_v0->pos3d_y = (f32) (gr_data_ix * -0x15);
+        temp_v0->pos3d_z_bits = 0xC2B3FD71;
+        temp_v0->model_id = (s16) temp_v0->vel_x;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->disp_flags = 1;
         if (var_s0 < 2) {
             goto loop_1;
         }
@@ -1903,7 +1903,7 @@ static void replay_set02(void) {
     temp_v0 = (PLW *)Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
         temp_v0->disp_on = 1;
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = replay_work_move;
+        temp_v0->move = replay_work_move;
         temp_v0->unk_023 = 0;
         temp_v0->unk_022 = 0;
         temp_v0->unk_020 = 1;

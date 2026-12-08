@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-static void pshl22_init_comn(void *arg0, void *arg1);
+static void pshl22_init_comn(PLW *arg0, PLW *arg1);
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -15,25 +15,25 @@ void pshl22_00_ers();
 extern u8 pshl22_set_tbl__38[];
 s32 pshl22_set();
 s32 pshl22_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    temp_v0 = (PLW *) Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->work_status = 1;
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)pshl22_set_tbl__38)[(arg1 & 0xFF)]);
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->slot;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->strength;
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->side;
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) arg0->ratio;
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->oricom_timer;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->sort_prio - 1);
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->strength = (u8) arg0->strength;
+        temp_v0->side = (s8) arg0->side;
+        temp_v0->ratio = (u8) arg0->ratio;
+        temp_v0->oricom_timer = (s16) arg0->oricom_timer;
+        temp_v0->obj_prio = 2;
+        temp_v0->sort_prio = (s8) (arg0->sort_prio - 1);
     }
-    M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
+    arg0->shell = temp_v0;
     return (s32) temp_v0;
 }
 
@@ -64,7 +64,7 @@ void pshl22_00_int(PLW *wk) {
     wk->unk_154[0] = 1;
     wk->shl_kaesi_ok = 1;
     wk->shl_golf_ok = 1;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->vital = 0;
     pshl_tbl_set((s32) wk, 0);
     switch (wk->unk_020) {
@@ -443,7 +443,7 @@ static void pshl22_char_set(PLW *arg0, s32 arg1) {
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-static void pshl22_init_comn(void *arg0, void *arg1) {
+static void pshl22_init_comn(PLW *arg0, PLW *arg1) {
     struct { s8 p[0x26]; s8 v; } *fa_arg0_26;
     struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
@@ -482,9 +482,9 @@ static void pshl22_init_comn(void *arg0, void *arg1) {
     fa_arg0_28 = (void *)arg0;
     fa_arg0_27 = (void *)arg0;
     fa_arg0_26 = (void *)arg0;
-    fa_arg0_42->v = (s16) M2C_FIELD(arg1, s16 *, 0x42);
+    fa_arg0_42->v = (s16) arg1->pos_y;
     fa_arg0_94->v = 0;
-    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+    if (arg0->dir == 0) {
         fa_arg0_90->v = (s32) -fa_arg0_90->v;
     }
     fa_arg0_2->v = 1;
@@ -499,7 +499,7 @@ static void pshl22_init_comn(void *arg0, void *arg1) {
     fa_arg0_AB->v = 0x20;
     fa_arg0_AA->v = 0x20;
     fa_arg0_A5->v = 1;
-    fa_arg0_A6->v = (s16) M2C_FIELD(arg1, s16 *, 0xA6);
+    fa_arg0_A6->v = (s16) arg1->disp_prio;
     fa_arg0_26->v = 4;
     fa_arg0_27->v = 1;
 }

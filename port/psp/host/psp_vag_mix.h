@@ -33,6 +33,8 @@ typedef struct PspVagDec {
     int prev;
     int32_t h1, h2;
     int e_ok;
+    int l_ok;              /* l0 holds the first sample of the loop (block nblk) */
+    int16_t l0;
     int32_t e1, e2;
     int16_t e[28];
     int16_t buf[56];

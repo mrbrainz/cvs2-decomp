@@ -2,17 +2,17 @@
 #include "plw.h"
 #include "m2c.h"
 
-M2C_UNK ef_zanzo_set(s32, M2C_UNK);
+M2C_UNK ef_zanzo_set(PLW *, M2C_UNK);
 void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2);
 void pl_spcom_ef();
-void pl_spcom_ef(s32 arg0) {
+void pl_spcom_ef(PLW *arg0) {
     s32 a1;
     s32 a2;
-    pl_spcom_ef2((PLW *)arg0, a1, a2);
+    pl_spcom_ef2(arg0, a1, a2);
     ef_zanzo_set(arg0, 0);
 }
 
-static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+static void ef_comn_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
 {
   s32 i;
@@ -24,30 +24,30 @@ void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
   {
     if (arg0->groove < 3)
     {
-      for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
-      ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
-      ef_comn_set((s32) arg0, arg1, arg2, 2, 0);
+      for (i = 0; i < 4; i++) ef_comn_set(arg0, arg1, arg2, 0, i);
+      ef_comn_set(arg0, arg1, arg2, 1, 0);
+      ef_comn_set(arg0, arg1, arg2, 2, 0);
       n = 0;
       if (arg0->strength == 1) n = 3;
       else if (arg0->strength == 2) n = 6;
-      for (j = 0; j < n; j++) ef_comn_set((s32) arg0, arg1, arg2, 3, j);
+      for (j = 0; j < n; j++) ef_comn_set(arg0, arg1, arg2, 3, j);
     }
     else
     {
-      for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
-      ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
+      for (i = 0; i < 4; i++) ef_comn_set(arg0, arg1, arg2, 0, i);
+      ef_comn_set(arg0, arg1, arg2, 1, 0);
       if (arg0->strength != 0)
       {
         for (i = 0; i < 4; i++)
         {
-          ef_comn_set((s32) arg0, arg1, arg2, 9, i);
-          ef_comn_set((s32) arg0, arg1, arg2, 8, i);
+          ef_comn_set(arg0, arg1, arg2, 9, i);
+          ef_comn_set(arg0, arg1, arg2, 8, i);
         }
       }
       else
       {
-        ef_comn_set((s32) arg0, arg1, arg2, 4, 0);
-        ef_comn_set((s32) arg0, arg1, arg2, 8, 0);
+        ef_comn_set(arg0, arg1, arg2, 4, 0);
+        ef_comn_set(arg0, arg1, arg2, 8, 0);
       }
     }
     pl_spcom_sd(arg0);
@@ -58,31 +58,31 @@ void pl_oricom_vc(PLW *);
 void pl_oricom_sd(PLW *);
 void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2);
 void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2) {
-    ef_comn_set((s32)arg0, arg1, arg2, 5, 0);
-    ef_comn_set((s32)arg0, arg1, arg2, 6, 0);
-    ef_comn_set((s32)arg0, arg1, arg2, 7, 0);
+    ef_comn_set(arg0, arg1, arg2, 5, 0);
+    ef_comn_set(arg0, arg1, arg2, 6, 0);
+    ef_comn_set(arg0, arg1, arg2, 7, 0);
     pl_oricom_vc(arg0);
     pl_oricom_sd(arg0);
 }
 
 typedef struct { f32 x, y, z; } V3f;
 static void set04_mv(void *a);
-static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+static void ef_comn_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     PLW *wk;
 
     wk = (PLW *)Pull_work(0, 3, 0);
     if (wk != 0) {
         wk->move = (void *)set04_mv;
         wk->disp_on = 0;
-        wk->owner = (PLW *)arg0;
-        wk->char_id = ((PLW *)arg0)->char_id;
-        wk->pl_slot = ((PLW *)arg0)->slot;
+        wk->owner = arg0;
+        wk->char_id = arg0->char_id;
+        wk->pl_slot = arg0->slot;
         wk->disp_flags = 0;
         wk->unk_020 = arg3;
         wk->unk_021 = arg4;
         wk->obj_prio = 0;
-        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
-        if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&arg0->pos_fx_x;
+        if (arg0->dir == 0) {
             wk->pos_x = wk->pos_x + arg1;
         } else {
             wk->pos_x = wk->pos_x - arg1;
@@ -91,7 +91,7 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         wk->scale_x = 1.0f;
         wk->scale_y = 1.0f;
         wk->scale_z = 1.0f;
-        wk->dir = ((PLW *)arg0)->dir;
+        wk->dir = arg0->dir;
         wk->ang_z = 0;
         wk->disp_flags |= 0x400;
         wk->color_b_bits = 0x3F800000;
@@ -181,13 +181,13 @@ void set04_type00(PLW *wk) {
 }
 
 extern s8 set04_time_tbl[];
-void set04_type01(void *arg0);
-void set04_type01(void *arg0) {
+void set04_type01(PLW *arg0);
+void set04_type01(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0xac]; u16 v; } *fa_arg0_AC;
     fa_arg0_AC = (void *)arg0;
     fa_arg0_1C = (void *)arg0;
-    if (fa_arg0_1C->v >= *(set04_time_tbl + M2C_FIELD(arg0, s8 *, 0x20))) {
+    if (fa_arg0_1C->v >= *(set04_time_tbl + arg0->unk_020)) {
         fa_arg0_1C->v = 0;
     }
     fa_arg0_AC->v += 0x400;
@@ -257,8 +257,8 @@ void set04_type04(PLW *wk) {
         break;
     case 2:
         if (M2C_FIELD(tgt, s8 *, 0xA4) != 0) {
-            M2C_FIELD(wk, s32 *, 0x28) |= 4;
-            M2C_FIELD(wk, s32 *, 0x80) = 0x43340000;
+            wk->disp_flags |= 4;
+            wk->rot_y_bits = 0x43340000;
             wk->ang_z = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e138_ang__164 + 8), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f);
         } else {
             t = wk->timer;
@@ -271,8 +271,8 @@ void set04_type04(PLW *wk) {
     }
 }
 
-void set04_type07(void *arg0);
-void set04_type07(void *arg0) {
+void set04_type07(PLW *arg0);
+void set04_type07(PLW *arg0) {
     s16 temp_v1;
     s8 temp_a1;
     s8 *p = (s8 *)arg0;

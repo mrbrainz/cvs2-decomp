@@ -70,7 +70,7 @@ Review on the coordinator Mac: in the dashboard HD gallery (section Gallery belo
 | `POST /api/fail {job, gen, error, transient}` | worker | retry with backoff, or quarantine |
 | `POST /api/spec {key}`, `POST /api/manual {key, post, meta}` | worker | manual import |
 | `GET /api/status` | worker or loopback | counts and live leases |
-| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels, each with `in_pack`, `approved_by`, `audit`, `calib`), the reason list and the recipe names; approve/reject, answering `{state, pack: [keys written], next: recipe queued}`; on an automatic approval waiting for audit, approve/reject is the audit verdict and the answer adds `{audit, policy, suspended}` |
+| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels, each with `in_pack`, `approved_by`, `audit`, `calib`, and `outlier`: P138, `{policy, miss, why}` for a candidate in review that misses its policy), the reason list and the recipe names; approve/reject, answering `{state, pack: [keys written], next: recipe queued}`; on an automatic approval waiting for audit, approve/reject is the audit verdict and the answer adds `{audit, policy, suspended}` |
 | `POST /api/regenerate {keys, prefix, cls, made_by, version, stale, approved_by, reason, note, recipe, dry_run}` | loopback only | P139: as `hd_coord.py regenerate`; answers `{queued: [{key, recipe, job}], skipped: [{key, why}], selected, dry_run}` |
 | `POST /api/reopen {candidate}`, `POST /api/retry {key, recipe, note}` | loopback only | undo a rejection (`{cancelled, running}`); queue a key with nothing open again (`{key, recipe, job}`); 409 with the reason when refused |
 | `POST /api/unapprove {candidate, reason, note, requeue}` | loopback only | takes the candidate's file out of the pack (section Pack manifest and regeneration); answers `{removed, restored, next, item, suspended}`, 409 when the candidate is not the pack file |
@@ -138,7 +138,7 @@ Reviewing every candidate does not scale (178,440 keys). A **policy** per class 
 - **Calibration report**: `hd_coord.py calibrate --report` gives, per group, the sample's decisions and reasons. For each policy, plus `flags-only` (no hard failure, no flag), it shows how many approvals it would make, how many approvals it would hold back, and which **rejections it would have approved** (missed).
 - **Accept**: `hd_coord.py policy accept ID` turns a policy on, recorded with the hash of its settings. It is refused unless its sample has at least 20 reviewed candidates (or all of a smaller group) and it missed no rejection. `--force` is the user overriding that, and is recorded. `policy list` shows each policy's state. Editing a policy in recipes.toml shows as `changed`, which is off until it is accepted again. `policy off ID` turns it off.
 - **Apply**: a new result that an accepted policy passes is approved at once, so the worker's answer says `approved`. `hd_coord.py autoapprove [--dry-run]` applies policies to candidates already waiting, and lists how many each check held back. Calibration-sample candidates are never approved automatically. An automatic approval writes the pack file and manifest like a review, with `approved_by` `policy:ID@VERSION`. `regenerate --approved-by policy` or `policy:ID` selects those keys. Automatic approvals are not counted as reviews in `report`.
-- **Audit**: a deterministic share (`audit_rate`, by a hash of policy and candidate) of automatic approvals is marked `audit = pending`. The gallery's "audits to review" filter shows them, with "audit: pass" / "audit: fail" in place of approve/reject (`POST /api/review` handles it). The CLI equivalent is `hd_coord.py audit ID pass|fail REASON`.
+- **Audit**: a deterministic share (`audit_rate`, by a hash of policy and candidate) of automatic approvals is marked `audit = pending`. The gallery's "audit sample to review" filter shows them, with "audit: pass" / "audit: fail" in place of approve/reject (`POST /api/review` handles it). The CLI equivalent is `hd_coord.py audit ID pass|fail REASON`.
   - A failed audit queues the key again with that reason (the pack file stays until a replacement is approved, as with `regenerate`).
   - The policy is **suspended** when failed audits exceed `suspend_rate` × max(audited, `min_audits`): with the defaults, a second failure within the first 10 audits. Its new candidates then go to review, and accepting it again turns it back on.
 - **Gallery panel**: the gallery's "automatic approval" panel does all of the above with buttons. Every action goes through the app to the routes in the protocol table.
@@ -177,7 +177,42 @@ Reviewing every candidate does not scale (178,440 keys). A **policy** per class 
 - `seedvr2-smooth` (P136): `seedvr2-lab-bleed` with `seedvr2_4x_smooth.json`, where the 4x input is Lanczos-scaled instead of nearest-neighbour.
 - `hd_coord.py try RECIPE KEY..` queues one job with a named recipe for keys that already exist and have no open job, whatever the ladder says. The new candidate arrives in review beside the earlier ones, so the gallery strip compares them directly. Approved pack files stay until another candidate is approved.
 - Pre ops: `edge_bleed px` (transparent pixels take the colour of their opaque neighbours, so a model never sees a white or black matte), `wrap_pad px` (tiled textures are padded by wrapping so the model sees across the seam). Post ops: `wrap_crop`, `exact_scale` (crop/resize to exactly 4x, noted when needed), `alpha_from_source mode` (`nearest`: 4x4 blocks; `smooth`: Lanczos-upscaled alpha thresholded, still binary; partial alpha: bilinear inside the source silhouette), `dematte ring` (edge pixels much brighter than the colour just inside take that colour), `reindex` (sprite chars: nearest palette colour among the non-zero indices in the 3x3 source neighbourhood, index 0 exactly where the source is 0), `png_rgba`, `png_indexed`.
-- Methods today: `nearest-index` (sprite chars, exact), `seedvr2` (local ComfyUI, `seedvr2_4x.json`), `lanczos` (Pillow), `manual` (import). A new processor is a new method name in hd_recipes.METHODS plus an upscaler callable in hd_worker.
+- Methods today: `nearest-index` (sprite chars, exact), `seedvr2` (local ComfyUI, `seedvr2_4x.json`), `lanczos` (Pillow), `command` (any installed upscaler, recipe packs only), `manual` (import). A new processor is a new method name in hd_recipes.METHODS plus an upscaler callable in hd_worker.
+
+## Recipe packs (P125)
+
+A recipe pack is one text file that builds an HD texture pack on the player's own computer from the player's own disc, so no derived art is shared. Hand-made art cannot be a recipe: it stays a separate art pack (`content: art`). The upscaler is the user's own install. Nothing here needs the coordinator or a review: the recipe decides, and an image that fails a hard check is left out (the game then draws the original).
+
+```bash
+.venv/bin/python3 tools/hd_build_pack.py tools/hd_recipes/sample-pack.toml --iso "PATH/TO/your disc.iso"
+```
+
+Needs a Python with numpy and Pillow, and bsdtar for `--iso` (without it the extracted `disc/` is read). The pack goes to `<save dir>/plugins/<pack id>/` (`--plugins DIR` for elsewhere) and is turned on in the launcher. A folder of that name which the tool did not make is never overwritten.
+
+The file is recipes.toml (schema 1, above) with a `[pack]` table and stricter checks (`hd_recipes.load_pack`):
+
+| Part | Meaning |
+|---|---|
+| `scale` | 2 to 8; every image is exactly scale x its original |
+| `[pack]` | `id` (folder name), `name`, `version`, optional `author`, `description`; `classes` and/or `keys` (catalogue keys or key prefixes, `tex/` only) select the textures. `char_sprite` is refused; unused and direct-colour textures are passed over |
+| `[recipe.NAME]` | `method` `command`, `lanczos` or `seedvr2`. A pack uses the first recipe of each ladder |
+| `params` of `command` | `command`: program and arguments, run without a shell, one image at a time, RGB PNG in and out; `{in}`, `{out}`, `{scale}`, `{model}` and `{python}` are filled in. `version_command` must print a line that equals `version` or has it as a word. Optional `model`, `timeout` (seconds, 600) |
+| `[ladder]`, `[[rule]]`, `[override."KEY"]` | per-class and per-key settings as above; `tiles` (`true`, `"u"`, `"v"`, `"uv"`, `"none"`) overrides the catalogue's `tile` for a key |
+
+Rules the chain enforces for textures (the art direction, P115, is left to the recipe's parameters):
+
+- **Exact size**: `exact_scale` is required; an upscaler with another fixed factor is resized to scale x.
+- **Original palette**: `reindex` + `png_indexed` give each pixel one of the palette indices in the 3x3 source texels around it (nearest premultiplied RGBA; the texel's own index on a tie), so the game's palette changes still apply. The PNG's own palette holds the entries the picture uses; the game takes colours from the live palette.
+- **Index 0**: `index0 = "clamp"` (default) keeps index 0 exactly where the original has it; `"free"` treats it as any other index.
+- **Wrap seam**: `wrap_pad` with `axes = "source"` (or `u`, `v`, `uv`) lets the upscaler see round the edge along the axes that tile, and alpha and indices wrap too; `wrap_crop` cuts it off again. A texture that does not tile is not padded.
+
+**No disc bytes.** A pack file over 64 KB, not plain text, with a run of over 64 hex or base64 characters, a string over 400 characters, a long list of numbers or an unknown table or field is refused.
+
+**Recipes run programs.** `command` is whatever its author wrote. Recipes outside `tools/hd_recipes/` only run with `--trust`, after the tool has printed their commands.
+
+**Same build, same pack.** The tool prints one sha256 over all files; no time, host name or path goes in. It changes with the recipe file, the upscaler or model, this repo's catalogue or post-processing, and the Python, numpy, Pillow and zlib versions (all but the repo recorded in `manifest.json` under `build`). `--any-version` accepts another upscaler version. Generative models on a GPU need not repeat exactly between machines. The `seedvr2` method goes through hd_worker.py's ComfyUI client; building a pack with it is UNVERIFIED.
+
+Test: `tools/test_hd_build_pack.py` (parsing, the rules above, two equal builds; synthetic data).
 
 ## Validation
 
@@ -211,7 +246,7 @@ The dashboard HD gallery (`tools/dashboard-tauri/core/src/gallery.rs`, docs/hd-a
   - A reason or note never carries over to another card.
   - Checked 2026-11-26 in the app on the real gallery, with no decision made: next went to card 3 then card 6, previous back to 3, S switched view, 1 picked halo, and the reason was cleared on the next card.
 - **Rejected filter**: the state filter "rejected candidates" shows keys with a rejected candidate and none approved, including keys whose newer candidate waits for review (to reopen, queue again, or review the replacement).
-- **Calibration and audit** (P137): the state filter adds "calibration sample to review" (`calib` candidates in review) and "audits to review" (automatic approvals with `audit = pending`). Card strips tag `sample`, `auto ID@V` and `audit pending/passed/failed`. On an audit candidate the compare view's buttons read "audit: pass" / "audit: fail" (fail needs a reason). The filters are covered by the app test (`core/tests/gallery_review.rs`). In the app on 2026-11-26, the `sample` tag showed on a scratch-copy candidate; picking the new filters in the app was not checked (the background control could not drive the dropdown).
+- **Calibration and audit** (P137): the state filter adds "calibration sample to review" (`calib` candidates in review) and "audit sample to review" (automatic approvals with `audit = pending`). Card strips tag `sample`, `auto ID@V` and `audit pending/passed/failed`. On an audit candidate the compare view's buttons read "audit: pass" / "audit: fail" (fail needs a reason). The filters are covered by the app test (`core/tests/gallery_review.rs`). In the app on 2026-11-26, the `sample` tag showed on a scratch-copy candidate; picking the new filters in the app was not checked (the background control could not drive the dropdown).
 - Checked 2026-11-25 on a scratch copy of the pilot database (`--hd` copy, never the real coord.db): 66 in-review candidates shown on their cards; a reject (`changed_detail` with a note) queued `lanczos-alpha`; an approve wrote the scratch pack file and the card showed it without a rescan; `report` showed 2 reviews with their seconds.
 
 ## LAN access and storage

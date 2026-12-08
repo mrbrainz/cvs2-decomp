@@ -48,10 +48,15 @@ if(CVS2_PSP_PROFILE)
     -Wl,--wrap=flTransSS -Wl,--wrap=flReloadTexture)
 endif()
 
+# What psp_build.py reads besides port/psp: a kept build folder must not ship an old game
+file(GLOB PSP_GAME_DEPS CONFIGURE_DEPENDS
+  "${CVS2_ROOT}/src/*.c" "${CVS2_ROOT}/include/*.h" "${CVS2_ROOT}/port/game/*.c" "${CVS2_ROOT}/port/include/*.h"
+  "${CVS2_ROOT}/port/shims/*.[ch]" "${CVS2_ROOT}/port/tools/*.py" "${PSP_DIR}/tools/psp_pointers.py"
+  "${CVS2_ROOT}/config/*_pointers.txt" "${CVS2_ROOT}/config/symbol_addrs.txt" "${CVS2_ROOT}/config/library_tus.txt")
 add_custom_command(
   OUTPUT ${PSP_OUTPUTS}
   COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/psp_build.py" ${PSP_BUILD_ARGS}
-  DEPENDS "${PSP_DIR}/tools/psp_build.py"
+  DEPENDS "${PSP_DIR}/tools/psp_build.py" ${PSP_GAME_DEPS}
           "${PSP_DIR}/host/psp_main.c"
           "${PSP_DIR}/host/libc_o32.c"
           "${PSP_DIR}/host/psp_stubs.c"

@@ -34,7 +34,7 @@ loopback `POST /api/reopen|retry`, `/api/gallery/unapprove` (`{candidate, reason
 the cached index re-checks the removed and restored pack files), `/api/gallery/processes` (`{action: start|stop, what: all|coord|main|mini, local?}`: runs tools/hd_pipeline.sh in the background, the
 Mini through `hd_pipeline.sh terminal ...`; needs run control; `GET` gives the cached `status --json`, the coordinator's worker contacts
 and the running or last action; src/hdpipe.rs), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
-`/api/pipeline/plan|start|stop|integrate|seed`. The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
+`/api/pipeline/plan|start|stop|integrate|seed`. `/api/workbench` (R162, `tools/match_workbench.py`) and `/api/structs` (R165, `tools/match_structs.py`) return C, assembly or struct data, so they always need the token; so does `/api/runtime` (R164, src/runtime.rs: PCSX2 DebugServer and PINE, `CVS2_DEBUGSERVER_PORT` / `CVS2_PINE_SOCKET` for tests). The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
 `/api/pipeline/*`). Run control is off unless started with `--allow-local-run` (or `CVS2_ALLOW_LOCAL_RUN=1`; the Tauri app reads the
 environment variable); `--local-row-owner NAME` / `CVS2_LOCAL_ROW_OWNER` is the Matching row owner the launcher acts for.
 

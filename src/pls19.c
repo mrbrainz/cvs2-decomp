@@ -8,7 +8,7 @@ s32 Push_work();
 void pls19_ers();
 void pls19_die();
 
-void free_set_0027EB90(s32, s32);
+void free_set_0027EB90(PLW *, s32);
 void pls19_set();
 void pls19_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -16,25 +16,25 @@ void pls19_set(PLW *arg0, s32 arg1) {
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {
     case 0:
-        free_set_0027EB90((s32) arg0, 0);
+        free_set_0027EB90(arg0, 0);
         return;
     case 1:
-        free_set_0027EB90((s32) arg0, 1);
+        free_set_0027EB90(arg0, 1);
         return;
     case 2:
-        free_set_0027EB90((s32) arg0, 2);
+        free_set_0027EB90(arg0, 2);
         return;
     case 3:
-        free_set_0027EB90((s32) arg0, 3);
+        free_set_0027EB90(arg0, 3);
         return;
     case 4:
-        free_set_0027EB90((s32) arg0, 4);
+        free_set_0027EB90(arg0, 4);
         return;
     case 5:
-        free_set_0027EB90((s32) arg0, 5);
+        free_set_0027EB90(arg0, 5);
         return;
     case 6:
-        free_set_0027EB90((s32) arg0, 6);
+        free_set_0027EB90(arg0, 6);
         /* fallthrough */
     default:
         return;
@@ -42,15 +42,15 @@ void pls19_set(PLW *arg0, s32 arg1) {
 }
 
 static void pls19_move(PLW *wk);
-void free_set_0027EB90(s32 arg0, s32 arg1) {
+void free_set_0027EB90(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls19_move;
         temp_v0->owner = (void *) (arg0);
-        temp_v0->char_id = M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = arg0->char_id;
+        temp_v0->pl_slot = arg0->slot;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->is_square = 0;
@@ -63,24 +63,24 @@ extern void (*pls19_mvjmp_tbl__57[])();
 static void pls19_move(PLW *wk) {
     s8 temp_a1;
     s32 temp_a1_2;
-    void *temp_a2;
-    void *temp_a3;
+    PLW *temp_a2;
+    PLW *temp_a3;
 
-    temp_a2 = M2C_FIELD(wk, void **, 0x18);
+    temp_a2 = wk->owner;
     temp_a1 = wk->char_id;
-    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
-    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->char_id) {
         Push_work();
         return;
     }
-    wk->disp_flags = (s32) ((PLW *)temp_a2)->disp_flags;
+    wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
     temp_a1_2 = wk->unk_020;
     if ((temp_a1_2 != 5) || (temp_a1_2 != 6)) {
         wk->disp_flags = wk->disp_flags | 0x20;
-        wk->alpha = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+        wk->alpha = (f32) temp_a2->alpha;
     }
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         pls19_mvjmp_tbl__57[wk->unk_020](wk);
     }
 }

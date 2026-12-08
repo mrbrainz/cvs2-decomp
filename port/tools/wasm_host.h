@@ -59,8 +59,8 @@ uint32_t nh_current_frame(void);   /* P209 (wasm_host_player.c) */
 /* P199 Options VIDEO. v: scale 1-5 or 6 = FIT, 2D and 3D texture filter (PORT_TF_*). load fills v and says where the
    scale and the filters came from; store writes game.ini (the player only). */
 int32_t nh_hal_video(int32_t op, int32_t value);
-void nh_video_load(int v[3], const char *from[2]);
-void nh_video_store(const int v[3]);
+void nh_video_load(int v[4], const char *from[2]);   /* render scale, 2D and 3D filter, 16:9 (P145) */
+void nh_video_store(const int v[4]);
 void nh_hal_destroy(void);
 uint32_t nh_hal_texture_create(int32_t, int32_t, uint32_t);
 void nh_hal_texture_update(uint32_t, uint32_t);

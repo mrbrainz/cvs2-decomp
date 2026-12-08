@@ -481,23 +481,23 @@ void type00_mov_002DABD0(PLW *wk) {
     type00_mov_jp__62_0039B940[wk->routine_1]();
 }
 
-void move_free_002DABF0(void *arg0);
-void move_free_002DABF0(void *arg0) {
+void move_free_002DABF0(PLW *arg0);
+void move_free_002DABF0(PLW *arg0) {
     struct pos3 { f32 x, y, z; };
     s16 temp_v1;
-    void *temp_a2;
+    PLW *temp_a2;
 
-    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
-    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
-    M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1;
+    temp_a2 = arg0->owner;
+    temp_v1 = arg0->timer - 1;
+    arg0->timer = temp_v1;
     if ((s16) temp_v1 <= 0) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 0) = 2;
-    } else if ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 0) || (M2C_FIELD(temp_a2, s8 *, 6) != 7)) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 0) = 2;
+        arg0->disp_on = 0;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->work_status = 2;
+    } else if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a2->routine_2 != 7)) {
+        arg0->disp_on = 0;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->work_status = 2;
     }
     *(struct pos3 *)((u8 *)arg0 + 0x3C) = *(struct pos3 *)((u8 *)temp_a2 + 0x3C);
 }

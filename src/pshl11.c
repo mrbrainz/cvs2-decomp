@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pshl11_02_set(void *arg0, s32 arg1);
+void pshl11_02_set(PLW *arg0, s32 arg1);
 typedef struct { f32 x, y, z; } V3f;
 void yasakazuki_die();
 static void yasakazuki_move(PLW *wk);
@@ -10,27 +10,27 @@ void pshl11_ers();
 
 void yasakazuki_set(PLW *wk) {
     PLW *temp_s1;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_s1 = wk->owner;
-    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    temp_v0 = (PLW *) Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = yasakazuki_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s1;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s1->char_id;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s1->slot;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) wk->side;
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) wk->ratio;
+        temp_v0->move = yasakazuki_move;
+        temp_v0->owner = temp_s1;
+        temp_v0->char_id = (s8) temp_s1->char_id;
+        temp_v0->pl_slot = (s8) temp_s1->slot;
+        temp_v0->is_square = 0;
+        temp_v0->side = (s8) wk->side;
+        temp_v0->ratio = (u8) wk->ratio;
         *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)wk + 0x3C);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->pl_slot;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->strength;
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) wk->oricom_timer;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) wk->unk_023;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
-        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) wk->dir;
+        temp_v0->pl_slot = (s8) wk->pl_slot;
+        temp_v0->strength = (u8) wk->strength;
+        temp_v0->oricom_timer = (s16) wk->oricom_timer;
+        temp_v0->unk_023 = (s8) wk->unk_023;
+        temp_v0->unk_020 = 0;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = 2;
+        temp_v0->dir = (s8) wk->dir;
     }
 }
 
@@ -153,30 +153,30 @@ extern void (*pshl11_00_die_tbl__179[2])();
 extern void (*pshl11_01_die_tbl__200[2])();
 extern void (*pshl11_02_die_tbl__221[2])();
 struct sample_vec3 { f32 x,y,z; };
-void pshl11_02_set(void *arg0, s32 arg1) {
+void pshl11_02_set(PLW *arg0, s32 arg1) {
     extern void pshl11_02_move();
-    void *temp_s0;
-    void *temp_v0;
+    PLW *temp_s0;
+    PLW *temp_v0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    temp_s0 = arg0->owner;
+    temp_v0 = (PLW *) Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl11_02_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = temp_s0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
+        temp_v0->move = pshl11_02_move;
+        temp_v0->owner = temp_s0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->pl_slot;
         M2C_FIELD(temp_v0, u8 *, 0x8E) = (u8) M2C_FIELD(arg0, u8 *, 0x8E);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) M2C_FIELD(arg0, u8 *, 0x142);
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
+        temp_v0->unk_020 = arg1;
+        temp_v0->strength = (u8) arg0->strength;
+        temp_v0->side = (s8) arg0->side;
+        temp_v0->ratio = (u8) arg0->ratio;
+        temp_v0->oricom_timer = (s16) arg0->oricom_timer;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = (s8) arg0->obj_prio;
         *(struct sample_vec3 *)((u8 *)temp_v0 + 0x3C) = *(struct sample_vec3 *)((u8 *)arg0 + 0x3C);
-        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
+        temp_v0->dir = (s8) arg0->dir;
     }
-    M2C_FIELD(temp_s0, void **, 0x3AC) = temp_v0;
+    temp_s0->shell = temp_v0;
 }
 
 void pshl11_00_move();
@@ -550,25 +550,25 @@ void pshl11_02_die0(PLW *wk) {
 }
 
 void pshl11_02_die1();
-void pshl11_02_die1(s32 a0) {
+void pshl11_02_die1(PLW *a0) {
     s8 temp_a1;
-    u8 *temp_a2;
+    PLW *temp_a2;
     void *temp_a3;
-    void *temp_s1;
+    PLW *temp_s1;
 
-    temp_a2 = M2C_FIELD(a0, void **, 0x18);
-    temp_s1 = M2C_FIELD(temp_a2, void **, 0x3B0);
-    temp_a3 = temp_a2 + 0x3C0;
-    if ((M2C_FIELD(temp_s1, u8 *, 0x1D2) != 0) || (temp_a1 = M2C_FIELD(temp_s1, s8 *, 0x187), (temp_a1 != 0x25)) || (M2C_FIELD(temp_s1, s8 *, 0x14B) == 0)) {
-        M2C_FIELD(a0, s8 *, 4) += 1;
-        M2C_FIELD(a0, s8 *, 5) = 0;
+    temp_a2 = a0->owner;
+    temp_s1 = temp_a2->opp;
+    temp_a3 = (u8 *) temp_a2 + 0x3C0;
+    if ((temp_s1->down_flag != 0) || (temp_a1 = temp_s1->dm_kind, (temp_a1 != 0x25)) || (temp_s1->poison_flag == 0)) {
+        a0->routine_0 += 1;
+        a0->routine_1 = 0;
         M2C_FIELD(temp_a3, s8 *, 4) = 0;
-        M2C_FIELD(temp_a2, u8 *, 0x1D6) -= 1;
-        M2C_FIELD(temp_a2, s32 *, 0x3AC) = 0;
+        temp_a2->shell_cnt -= 1;
+        temp_a2->shell = 0;
         return;
     }
     shell_char_move(a0);
-    M2C_FIELD(a0, s16 *, 0x3E) = (s16) M2C_FIELD(temp_s1, s16 *, 0x3E);
+    a0->pos_x = (s16) temp_s1->pos_x;
 }
 
 void pshl11_ers(PLW *wk) {

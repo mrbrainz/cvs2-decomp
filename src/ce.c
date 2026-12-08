@@ -996,39 +996,39 @@ extern void (*omake_jmp_tbl__1194[])();
 extern void (*omake_sub_mess_jmp_tbl__1545[])();
 extern u8 model_work[];
 extern u8 dc09_tbl_00[];
-static void edit_player(void *arg0);
+static void edit_player(PLW *arg0);
 static s32 ce_work_set(void) {
     void ce_work_move();
     u8 *var_s0;
-    void *var_v0;
+    PLW *var_v0;
 
     var_s0 = dc09_tbl_00;
 loop_1:
     if (M2C_FIELD(var_s0, s16 *, 0) >= 0) {
-        var_v0 = (void *) (Pull_work(0, 5, 0));
+        var_v0 = (PLW *) Pull_work(0, 5, 0);
         if (var_v0 != 0) {
-            M2C_FIELD(var_v0, void (**)(), 0x10) = ce_work_move;
-            M2C_FIELD(var_v0, s8 *, 0x23) = (s8) M2C_FIELD(var_s0, s8 *, 2);
-            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) M2C_FIELD(var_s0, s8 *, 3);
-            M2C_FIELD(var_v0, s32 *, 0x90) = (s32) M2C_FIELD(var_s0, s16 *, 0);
-            M2C_FIELD(var_v0, s16 *, 0x88) = (s16) M2C_FIELD(var_s0, s16 *, 0);
-            M2C_FIELD(var_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            var_v0->move = ce_work_move;
+            var_v0->unk_023 = (s8) M2C_FIELD(var_s0, s8 *, 2);
+            var_v0->unk_020 = (s8) M2C_FIELD(var_s0, s8 *, 3);
+            var_v0->vel_x = (s32) M2C_FIELD(var_s0, s16 *, 0);
+            var_v0->model_id = (s16) M2C_FIELD(var_s0, s16 *, 0);
+            var_v0->model = (u8 *) (model_work + 0x40);
             var_s0 += 4;
-            M2C_FIELD(var_v0, s8 *, 2) = 1;
+            var_v0->disp_on = 1;
             goto loop_1;
         }
     } else {
-        var_v0 = (void *) (Pull_work(0, 5, 1));
+        var_v0 = (PLW *) Pull_work(0, 5, 1);
         if (var_v0 != 0) {
             M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)edit_player;
-            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
+            var_v0->unk_020 = (s8) *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
         }
     }
     return (s32) var_v0;
 }
 
-static void ce_work_move(void *arg0) {
-    cedit_work_jmp__611[M2C_FIELD(arg0, s8 *, 0x20)]();
+static void ce_work_move(PLW *arg0) {
+    cedit_work_jmp__611[arg0->unk_020]();
 }
 
 void ce_work_mov00(void) {
@@ -1036,24 +1036,24 @@ void ce_work_mov00(void) {
 }
 
 extern u8 shift_tbl[4];
-void ce_work_mov01(void *arg0);
-void ce_work_mov01(void *arg0) {
+void ce_work_mov01(PLW *arg0);
+void ce_work_mov01(PLW *arg0) {
     u32 r, g, b;
     u16 c;
 
-    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
-    c = ((u16 *)(ColorRam + 0x10))[M2C_FIELD(arg0, s8 *, 0x23)];
+    arg0->disp_flags = 0x400;
+    c = ((u16 *)(ColorRam + 0x10))[arg0->unk_023];
     r = (c >> shift_tbl[0]) & 0x1F;
     g = (c >> shift_tbl[1]) & 0x1F;
     b = (c >> shift_tbl[2]) & 0x1F;
-    M2C_FIELD(arg0, f32 *, 0x64) = 0.032258064f * (f32)r;
-    M2C_FIELD(arg0, f32 *, 0x68) = 0.032258064f * (f32)g;
-    M2C_FIELD(arg0, f32 *, 0x6C) = 0.032258064f * (f32)b;
+    arg0->color_r = 0.032258064f * (f32)r;
+    arg0->color_g = 0.032258064f * (f32)g;
+    arg0->color_b = 0.032258064f * (f32)b;
 }
 
 void ce_work_mov02();
-void ce_work_mov02(void *arg0) {
-    ce_work_mov02_jmp__633[M2C_FIELD(arg0, s8 *, 4)]();
+void ce_work_mov02(PLW *arg0) {
+    ce_work_mov02_jmp__633[arg0->routine_0]();
 }
 
 typedef struct { f32 x, y, z; } V3f_;
@@ -1061,58 +1061,58 @@ extern u8 shift_tbl[4];
 extern V3f_ dc09_pos_01[];
 void ce_work_mov02_00(PLW *w);
 void ce_work_mov02_00(PLW *w) {
-    void *arg0 = w;
+    PLW *arg0 = w;
     u32 v;
     s32 m;
     s32 r;
 
-    M2C_FIELD(arg0, s8 *, 4) += 1;
-    M2C_FIELD(arg0, s32 *, 0x28) = 0x401;
+    arg0->routine_0 += 1;
+    arg0->disp_flags = 0x401;
     *(V3f_ *)((u8 *)arg0 + 0x30) = dc09_pos_01[w->unk_023];
-    M2C_FIELD(arg0, u8 *, 0x21) = w->unk_023 / 2;
-    M2C_FIELD(arg0, f32 *, 0x6C) = 0.5f;
-    M2C_FIELD(arg0, f32 *, 0x68) = 0.5f;
-    M2C_FIELD(arg0, f32 *, 0x64) = 0.5f;
-    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[M2C_FIELD(arg0, u8 *, 0x21)]) & 0x1F;
+    arg0->unk_021 = w->unk_023 / 2;
+    arg0->color_b = 0.5f;
+    arg0->color_g = 0.5f;
+    arg0->color_r = 0.5f;
+    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[(u8) arg0->unk_021]) & 0x1F;
     m = w->unk_023 % 2;
     if (m != 0) {
         r = (u16)v % 10;
     } else {
         r = (u16)v / 10;
     }
-    M2C_FIELD(arg0, s16 *, 0x88) = M2C_FIELD(arg0, s32 *, 0x90) + r;
-    M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+    arg0->model_id = arg0->vel_x + r;
+    arg0->model = model_work + 0x40;
 }
 
-void ce_work_mov02_01(void *arg0);
-void ce_work_mov02_01(void *arg0) {
+void ce_work_mov02_01(PLW *arg0);
+void ce_work_mov02_01(PLW *arg0) {
     u32 v;
     s32 m;
     s32 r;
 
     if (Sys->unk_000[5] != 2) {
-        M2C_FIELD(arg0, f32 *, 0x6C) = 0.5f;
-        M2C_FIELD(arg0, f32 *, 0x68) = 0.5f;
-        M2C_FIELD(arg0, f32 *, 0x64) = 0.5f;
+        arg0->color_b = 0.5f;
+        arg0->color_g = 0.5f;
+        arg0->color_r = 0.5f;
         return;
     }
-    M2C_FIELD(arg0, f32 *, 0x6C) = 1.0f;
-    M2C_FIELD(arg0, f32 *, 0x68) = 1.0f;
-    M2C_FIELD(arg0, f32 *, 0x64) = 1.0f;
-    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[M2C_FIELD(arg0, u8 *, 0x21)]) & 0x1F;
-    m = M2C_FIELD(arg0, s8 *, 0x23) % 2;
+    arg0->color_b = 1.0f;
+    arg0->color_g = 1.0f;
+    arg0->color_r = 1.0f;
+    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[(u8) arg0->unk_021]) & 0x1F;
+    m = arg0->unk_023 % 2;
     if (m != 0) {
         r = (u16)v % 10;
     } else {
         r = (u16)v / 10;
     }
-    M2C_FIELD(arg0, s16 *, 0x88) = M2C_FIELD(arg0, s32 *, 0x90) + r;
-    M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+    arg0->model_id = arg0->vel_x + r;
+    arg0->model = model_work + 0x40;
 }
 
-void ce_work_mov03(void *arg0);
-void ce_work_mov03(void *arg0) {
-    ce_work_mov03_jmp__665[M2C_FIELD(arg0, s8 *, 0x23) / 16]();
+void ce_work_mov03(PLW *arg0);
+void ce_work_mov03(PLW *arg0) {
+    ce_work_mov03_jmp__665[arg0->unk_023 / 16]();
 }
 
 void ce_work_mov03_00(PLW *arg0);
@@ -1205,8 +1205,8 @@ void ce_work_mov03_01(PLW *arg0) {
 }
 
 void ce_work_mov04();
-void ce_work_mov04(void *arg0) {
-    ce_work_mov04_jmp__712[M2C_FIELD(arg0, s8 *, 4)]();
+void ce_work_mov04(PLW *arg0) {
+    ce_work_mov04_jmp__712[arg0->routine_0]();
 }
 
 void ce_work_mov04_01(PLW *arg0);
@@ -1240,41 +1240,41 @@ void ce_work_mov04_01(PLW *arg0) {
 }
 
 void ce_work_mov05();
-void ce_work_mov05(void *arg0) {
-    ce_work_mov05_jmp__733[M2C_FIELD(arg0, s8 *, 4)]();
+void ce_work_mov05(PLW *arg0) {
+    ce_work_mov05_jmp__733[arg0->routine_0]();
 }
 
 void ce_work_mov05_00();
-void ce_work_mov05_00(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+void ce_work_mov05_00(PLW *arg0) {
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    arg0->disp_flags = 0x400;
+    arg0->color_b_bits = 0x3F000000;
+    arg0->color_g_bits = 0x3F000000;
+    arg0->color_r_bits = 0x3F000000;
 }
 
-void ce_work_mov05_01(void *arg0);
-void ce_work_mov05_01(void *arg0) {
+void ce_work_mov05_01(PLW *arg0);
+void ce_work_mov05_01(PLW *arg0) {
     s32 v = color_edit_work.bytes[7];
 
     if (v == 0) {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
-    } else if (((s8) v == 1 && M2C_FIELD(arg0, s8 *, 0x23) == color_edit_work.bytes[6]) || (s8) v == 2) {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
+    } else if (((s8) v == 1 && arg0->unk_023 == color_edit_work.bytes[6]) || (s8) v == 2) {
+        arg0->color_b_bits = 0x3F800000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_r_bits = 0x3F800000;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
     }
 }
 
 void ce_work_mov06();
-void ce_work_mov06(void *arg0) {
-    ce_work_mov06_jmp__755[M2C_FIELD(arg0, s8 *, 4)]();
+void ce_work_mov06(PLW *arg0) {
+    ce_work_mov06_jmp__755[arg0->routine_0]();
 }
 
 typedef struct {
@@ -1284,8 +1284,8 @@ typedef struct {
 } Vec3f_ce;
 struct sample_vec3 { f32 x,y,z; };
 extern u8 dc09_pos_00[];
-void ce_work_mov06_00(void *arg0);
-void ce_work_mov06_00(void *arg0) {
+void ce_work_mov06_00(PLW *arg0);
+void ce_work_mov06_00(PLW *arg0) {
     s8 *p = (s8 *)arg0;
     Vec3f_ce *src;
 
@@ -1302,8 +1302,8 @@ void ce_work_mov06_00(void *arg0) {
     }
 }
 
-void ce_work_mov06_01(void *arg0);
-void ce_work_mov06_01(void *arg0) {
+void ce_work_mov06_01(PLW *arg0);
+void ce_work_mov06_01(PLW *arg0) {
     s8 *p = (s8 *)arg0;
 
     if (Sys->unk_000[5] != 2) {
@@ -1334,30 +1334,30 @@ void ce_work_mov06_01(void *arg0) {
     p[2] = 0;
 }
 
-void ce_work_mov07(void *arg0);
-void ce_work_mov07(void *arg0) {
+void ce_work_mov07(PLW *arg0);
+void ce_work_mov07(PLW *arg0) {
 
-    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
+    arg0->disp_flags = 0x400;
     if (Sys->unk_000[5] == 2) {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+        arg0->color_b_bits = 0x3F800000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_r_bits = 0x3F800000;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
     }
 }
 
 void ce_work_mov08();
-void ce_work_mov08(void *arg0) {
-    ce_work_mov08_jmp__796[M2C_FIELD(arg0, s8 *, 4)]();
+void ce_work_mov08(PLW *arg0) {
+    ce_work_mov08_jmp__796[arg0->routine_0]();
 }
 
 struct batch_v3 { f32 x,y,z; };
 extern u8 dc09_pos_03[];
-void ce_work_mov08_00(void *arg0);
-void ce_work_mov08_00(void *arg0) {
+void ce_work_mov08_00(PLW *arg0);
+void ce_work_mov08_00(PLW *arg0) {
     f32 *temp_a1;
     f32 *temp_a1_2;
     s8 *b = (s8 *)arg0;
@@ -1381,88 +1381,88 @@ void ce_work_mov08_00(void *arg0) {
     *(s32 *)(b + 0x64) = 0x3F000000;
 }
 
-void ce_work_mov08_01(void *arg0) {
-    ce_work_mov08_01_jmp__808[M2C_FIELD(arg0, s8 *, 0x23)]();
+void ce_work_mov08_01(PLW *arg0) {
+    ce_work_mov08_01_jmp__808[arg0->unk_023]();
 }
 
 struct copy_vec3 { f32 x,y,z; };
-void ce_work_mov08_01_00(void *arg0);
-void ce_work_mov08_01_00(void *arg0) {
+void ce_work_mov08_01_00(PLW *arg0);
+void ce_work_mov08_01_00(PLW *arg0) {
     f32 *src;
     f32 *dst;
 
     if (Sys->unk_000[5] != 1) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+        arg0->disp_on = 0;
+        arg0->timer = 0;
         return;
     }
-    if (M2C_FIELD(arg0, u8 *, 0x21) != color_edit_work.bytes[0x3]) {
-        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-        ((PLW *)arg0)->unk_021 = (u8) color_edit_work.bytes[0x3];
+    if ((u8) arg0->unk_021 != color_edit_work.bytes[0x3]) {
+        arg0->timer = 0;
+        arg0->unk_021 = (u8) color_edit_work.bytes[0x3];
     }
-    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(arg0, s16 *, 0x1C) + 1);
+    arg0->timer = (s16) (arg0->timer + 1);
     src = (f32 *)(dc09_pos_03 + (color_edit_work.bytes[0x3] * 0xC));
     dst = (f32 *)((u8 *)arg0 + 0x30);
     *(struct copy_vec3 *)dst = *(struct copy_vec3 *)src;
-    if (((s32) (M2C_FIELD(arg0, s16 *, 0x1C) / 30) % 2) == 0) {
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+    if (((s32) (arg0->timer / 30) % 2) == 0) {
+        arg0->disp_on = 1;
         return;
     }
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+    arg0->disp_on = 0;
 }
 
-void ce_work_mov08_01_01(void *arg0);
-void ce_work_mov08_01_01(void *arg0) {
+void ce_work_mov08_01_01(PLW *arg0);
+void ce_work_mov08_01_01(PLW *arg0) {
     if (Sys->unk_000[5] != 1) {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+        arg0->color_b_bits = 0x3F800000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_r_bits = 0x3F800000;
     }
 }
 
 void ce_work_mov08_01_02();
-void ce_work_mov08_01_02(void *arg0) {
+void ce_work_mov08_01_02(PLW *arg0) {
     s32 var_v1;
 
     var_v1 = 0x3F800000;
     if (color_edit_work.bytes[0x2] != 1) {
         var_v1 = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = var_v1;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = var_v1;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x64) = var_v1;
+        arg0->color_b_bits = 0x3F800000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_r_bits = var_v1;
     }
 }
 
-void ce_work_mov09(void *arg0);
-void ce_work_mov09(void *arg0) {
+void ce_work_mov09(PLW *arg0);
+void ce_work_mov09(PLW *arg0) {
     ce_work_mov09_jmp__839[*(volatile s8 *)((u8 *)arg0 + 0x23)](arg0);
-    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
+    arg0->disp_flags = 0x400;
 }
 
-void ce_work_mov09_00(void *arg0);
-void ce_work_mov09_00(void *arg0) {
+void ce_work_mov09_00(PLW *arg0);
+void ce_work_mov09_00(PLW *arg0) {
     if (Sys->unk_000[5] == 2) {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+        arg0->color_b_bits = 0x3F800000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_r_bits = 0x3F800000;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
-        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
     }
 }
 
-void ce_work_mov09_01(void *arg0);
-void ce_work_mov09_01(void *arg0) {
-    struct { s8 p[0x64]; f32 v[3]; } *q = arg0;
+void ce_work_mov09_01(PLW *arg0);
+void ce_work_mov09_01(PLW *arg0) {
+    struct { s8 p[0x64]; f32 v[3]; } *q = (void *) arg0;
     u32 a, b, c;
     u16 v;
 
@@ -1594,7 +1594,7 @@ void ce_work_mov0d(PLW *arg0) {
     }
 }
 
-static void edit_player(void *arg0) {
+static void edit_player(PLW *arg0) {
     s8 *p = (s8 *)arg0;
     s8 t;
 

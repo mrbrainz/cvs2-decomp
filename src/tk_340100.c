@@ -53,56 +53,56 @@ static void tk_eff_mv_00340DD0(void *arg0);
 void *tk_eff_set(s32, s16, void *);
 void nwSetChar_RulesAndRegulation(void *arg0);
 void nwSetChar_RulesAndRegulation(void *arg0) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
-    void *temp_v0_6;
-    void *temp_v0_7;
-    void *temp_v0_8;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
+    PLW *temp_v0_6;
+    PLW *temp_v0_7;
+    PLW *temp_v0_8;
 
     tk_bg_set();
     if (M2C_FIELD(arg0, u8 *, 6) == 0) {
         M2C_FIELD(arg0, s8 *, 0xD) = 0;
         M2C_FIELD(arg0, s8 *, 0xE) = 0;
-        temp_v0 = (void *) (tk_eff_set(6, 2, tk_eff0_mv_003410A0));
-        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, s8 *, 2) = 1;
-        temp_v0_2 = (void *) (tk_eff_set(6, 2, tk_eff1_mv));
-        M2C_FIELD(temp_v0_2, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0_2, s8 *, 2) = 0;
+        temp_v0 = tk_eff_set(6, 2, tk_eff0_mv_003410A0);
+        temp_v0->link = arg0;
+        temp_v0->unk_020 = 0;
+        temp_v0->disp_on = 1;
+        temp_v0_2 = tk_eff_set(6, 2, tk_eff1_mv);
+        temp_v0_2->link = arg0;
+        temp_v0_2->unk_020 = 0;
+        temp_v0_2->disp_on = 0;
     } else {
         M2C_FIELD(arg0, s8 *, 3) = 2;
         M2C_FIELD(arg0, s8 *, 4) = 0;
         M2C_FIELD(arg0, s8 *, 0xD) = 0;
         M2C_FIELD(arg0, s8 *, 0xE) = 2;
-        temp_v0_3 = (void *) (tk_eff_set(6, 5, (s32 *) tk_eff2_mv));
-        M2C_FIELD(temp_v0_3, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_3, s8 *, 2) = 1;
-        temp_v0_4 = (void *) (tk_eff_set(6, 0x22, (s32 *) tk_eff2_mv));
-        M2C_FIELD(temp_v0_4, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_4, s8 *, 2) = 1;
+        temp_v0_3 = tk_eff_set(6, 5, (s32 *) tk_eff2_mv);
+        temp_v0_3->link = arg0;
+        temp_v0_3->disp_on = 1;
+        temp_v0_4 = tk_eff_set(6, 0x22, (s32 *) tk_eff2_mv);
+        temp_v0_4->link = arg0;
+        temp_v0_4->disp_on = 1;
     }
-    temp_v0_5 = (void *) (tk_eff_set(6, 4, tk_eff_waku));
-    M2C_FIELD(temp_v0_5, void **, 0x14) = arg0;
-    M2C_FIELD(temp_v0_5, s8 *, 0x20) = 0;
-    M2C_FIELD(temp_v0_5, s8 *, 2) = 1;
-    temp_v0_6 = (void *) (tk_eff_set(6, 2, tk_eff_mv_00340DD0));
-    M2C_FIELD(temp_v0_6, void **, 0x14) = arg0;
-    M2C_FIELD(temp_v0_6, s8 *, 0x20) = 0;
-    M2C_FIELD(temp_v0_6, s8 *, 2) = 0;
-    temp_v0_7 = (void *) (tk_eff_set(6, 0x27, tk_eff3_mv));
-    M2C_FIELD(temp_v0_7, void **, 0x14) = arg0;
-    M2C_FIELD(temp_v0_7, s8 *, 0x20) = 0;
-    M2C_FIELD(temp_v0_7, s8 *, 2) = 0;
+    temp_v0_5 = tk_eff_set(6, 4, tk_eff_waku);
+    temp_v0_5->link = arg0;
+    temp_v0_5->unk_020 = 0;
+    temp_v0_5->disp_on = 1;
+    temp_v0_6 = tk_eff_set(6, 2, tk_eff_mv_00340DD0);
+    temp_v0_6->link = arg0;
+    temp_v0_6->unk_020 = 0;
+    temp_v0_6->disp_on = 0;
+    temp_v0_7 = tk_eff_set(6, 0x27, tk_eff3_mv);
+    temp_v0_7->link = arg0;
+    temp_v0_7->unk_020 = 0;
+    temp_v0_7->disp_on = 0;
     if ((u8) reguration_read_num != 0) {
-        temp_v0_8 = (void *) (tk_eff_set(6, 0x21, tk_eff0_mv_003410A0));
-        M2C_FIELD(temp_v0_8, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0_8, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0_8, s8 *, 0x20) = 1;
+        temp_v0_8 = tk_eff_set(6, 0x21, tk_eff0_mv_003410A0);
+        temp_v0_8->link = arg0;
+        temp_v0_8->disp_on = 0;
+        temp_v0_8->unk_020 = 1;
     }
     M2C_FIELD(tk_eff_set(6, 1, tk_eff_cursor1_mv_003412B0), void **, 0x14) = arg0;
     net_time_disp();
@@ -674,18 +674,18 @@ static void tk_eff_cursor1_mv_003412B0(PLW *arg0) {
     case 0:
         arg0->routine_0 = (s8) (temp_a2 + 1);
         arg0->disp_on = 1;
-        M2C_FIELD(arg0, s32 *, 0x30) = 0;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
-        M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+        arg0->pos3d_x_bits = 0;
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x10);
+        arg0->scale_x_bits = 0x3F800000;
+        arg0->scale_y_bits = 0x3F800000;
+        arg0->scale_y_bits = 0x3F800000;
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
         if (temp_s0[0xE] == 3) {
             arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->disp_on = 0;
-            M2C_FIELD(arg0, s32 *, 0x38) = 0x3D4CCCCD;
+            arg0->pos3d_z_bits = 0x3D4CCCCD;
             netInit_Cursor(arg0);
             tk_eff_change(arg0, 0x1A);
             break;
@@ -697,25 +697,25 @@ static void tk_eff_cursor1_mv_003412B0(PLW *arg0) {
         }
         tk_bright_sub(arg0);
         if (temp_s0[0xE] == 0) {
-            M2C_FIELD(arg0, f32 *, 0x34) = *(f32 *)(kiyaku_cursor_pos + (temp_s0[7] * 4));
+            arg0->pos3d_y = *(f32 *)(kiyaku_cursor_pos + (temp_s0[7] * 4));
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x34) = *(f32 *)(kiyaku_cursor_pos2 + (temp_s0[8] * 4));
+        arg0->pos3d_y = *(f32 *)(kiyaku_cursor_pos2 + (temp_s0[8] * 4));
         break;
     case 2:
         if (temp_s0[0xE] != 3) {
             arg0->routine_0 = 0;
             arg0->disp_on = 0;
-            M2C_FIELD(arg0, s32 *, 0x38) = 0xBDCCCCCD;
+            arg0->pos3d_z_bits = 0xBDCCCCCD;
             tk_eff_change(arg0, 1);
             break;
         }
         if (temp_s0[0xC] == 0) {
             arg0->disp_on = 1;
             tk_bright_sub(arg0);
-            M2C_FIELD(arg0, f32 *, 0x30) = agree_cursor_pos[temp_s0[9]];
-            M2C_FIELD(arg0, f32 *, 0x34) = agree_cursor_pos[2];
-            M2C_FIELD(arg0, f32 *, 0x48) = agree_cursor_pos[3];
+            arg0->pos3d_x = agree_cursor_pos[temp_s0[9]];
+            arg0->pos3d_y = agree_cursor_pos[2];
+            arg0->scale_x = agree_cursor_pos[3];
             break;
         }
         arg0->routine_0 = (s8) (temp_a2 + 1);

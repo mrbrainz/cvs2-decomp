@@ -5,12 +5,12 @@ typedef struct { f32 x, y, z; } V3f;
 void pls17_ers();
 void pls17_die();
 
-void efct_set_0027DE20(void *arg0, s8 arg1);
-static void efct_set2(void *arg0, s8 arg1);
-void free_set2_0027E340(void *arg0, s8 arg1);
-static void free_set3(void *arg0, u8 arg1);
-static void efct_set3(void *arg0, s8 arg1);
-static void free_set4(void *arg0, s8 arg1);
+void efct_set_0027DE20(PLW *arg0, s8 arg1);
+static void efct_set2(PLW *arg0, s8 arg1);
+void free_set2_0027E340(PLW *arg0, s8 arg1);
+static void free_set3(PLW *arg0, u8 arg1);
+static void efct_set3(PLW *arg0, s8 arg1);
+static void free_set4(PLW *arg0, s8 arg1);
 void pls17_set(PLW *arg0, s32 arg1);
 void pls17_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -41,25 +41,25 @@ void pls17_set(PLW *arg0, s32 arg1) {
     }
 }
 
-static void pls17_move(void *a0);
-void efct_set_0027DE20(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void pls17_move(PLW *a0);
+void efct_set_0027DE20(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->unk_021 = 1;
     }
 }
 
 extern void (*pls17_jmp_tbl__56[])(void);
-static void pls17_move(void *a0)
+static void pls17_move(PLW *a0)
 {
     struct pos3 { f32 x, y, z; };
     void *a2 = *(void **)((u8 *)a0 + 0x18);
@@ -136,25 +136,25 @@ void pls17_mov(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-static void pls17_move2(void *self);
-static void efct_set2(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void pls17_move2(PLW *self);
+static void efct_set2(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move2;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
         M2C_FIELD(temp_v0, s8 *, 0x8D) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 1;
+        temp_v0->unk_021 = 1;
     }
 }
 
 extern void (*pls17_jmp2_tbl__91[])(void *);
-static void pls17_move2(void *self)
+static void pls17_move2(PLW *self)
 {
     struct pos3 { f32 x, y, z; };
     signed char *s = (signed char *)self;
@@ -215,20 +215,20 @@ void pls17_mov2(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-static void pls17_move5(void *a0);
-void free_set2_0027E340(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void pls17_move5(PLW *a0);
+void free_set2_0027E340(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move5;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->unk_021 = 0;
     }
 }
 
@@ -275,62 +275,62 @@ void pls17_int3(PLW *wk) {
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }
 
-static void free_set3(void *arg0, u8 arg1) {
-    void *temp_v0;
+static void free_set3(PLW *arg0, u8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(arg0, s8 *, 0x21) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        arg0->unk_021 = 0;
     }
 }
 
 static void pls17_move3(unsigned char *self);
-static void efct_set3(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void efct_set3(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move3;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->unk_021 = 1;
     }
 }
 
-static void pls17_move4(void* a0);
-static void free_set4(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void pls17_move4(PLW *a0);
+static void free_set4(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls17_move4;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->unk_021 = 0;
     }
 }
 
 extern void (*pls17_jmp4_tbl__159[])(void);
-static void pls17_move4(void* a0) {
+static void pls17_move4(PLW *a0) {
     struct pos3 { f32 x, y, z; };
-    u8* self = (u8*)a0;
-    u8* other = *(u8**)(self + 0x18);
-    s32 a1 = *(s8*)(self + 1);
+    PLW *self = a0;
+    u8* other = *(u8**)((u8 *) self + 0x18);
+    s32 a1 = *(s8*)((u8 *) self + 1);
     void* a3 = *(void**)(other + 0x3B0);
 
     if (a1 != *(s8*)(other + 1)) {
@@ -338,19 +338,19 @@ static void pls17_move4(void* a0) {
         return;
     }
 
-    *(f32*)(self + 0x60) = *(f32*)(other + 0x60);
-    *(s32*)(self + 0x28) = *(s32*)(other + 0x28);
+    *(f32*)((u8 *) self + 0x60) = *(f32*)(other + 0x60);
+    *(s32*)((u8 *) self + 0x28) = *(s32*)(other + 0x28);
     *(struct pos3 *)((u8 *)self + 0x48) = *(struct pos3 *)((u8 *)other + 0x48);
-    *(s8*)(self + 0x24) = *(s8*)(other + 0x24);
+    *(s8*)((u8 *) self + 0x24) = *(s8*)(other + 0x24);
 
-    if (*(u8*)(self + 0x21) == 0) {
-        *(s8*)(self + 0x8B) = *(s8*)(other + 0x8B) - 0xA;
+    if (*(u8*)((u8 *) self + 0x21) == 0) {
+        *(s8*)((u8 *) self + 0x8B) = *(s8*)(other + 0x8B) - 0xA;
     } else {
-        *(s8*)(self + 0x8B) = *(s8*)(other + 0x8B) + 0xA;
+        *(s8*)((u8 *) self + 0x8B) = *(s8*)(other + 0x8B) + 0xA;
     }
 
     if (*(u8*)((u8*)a3 + 0x1A4) == 0) {
-        s32 idx = *(s8*)(self + 4);
+        s32 idx = *(s8*)((u8 *) self + 4);
         pls17_jmp4_tbl__159[idx]();
     }
 }
@@ -444,7 +444,7 @@ void pls17_mv42(PLW *wk) {
 }
 
 extern void (*pls17_jmp5_tbl__211[])(void *);
-static void pls17_move5(void *a0)
+static void pls17_move5(PLW *a0)
 {
     struct pos3 { f32 x, y, z; };
     u8 *p = (u8 *)a0;

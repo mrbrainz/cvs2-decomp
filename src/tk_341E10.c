@@ -9,12 +9,12 @@ static void tk_eff_mv3_00342560(PLW *wk);
 static void tk_eff_mv_003423B0(PLW *);
 void nwSetChar_Invitation();
 void nwSetChar_Invitation(s32 arg0) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     tk_bg_set();
     M2C_FIELD(tk_eff_set(1, 0x9C, (void *)tk_eff_mv_003423B0), s32 *, 0x14) = arg0;
     temp_v0 = tk_eff_set(1, 0x38, (void *)tk_eff_mv3_00342560);
-    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    temp_v0->unk_020 = 0;
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg0;
     net_time_disp();
 }
@@ -235,9 +235,9 @@ static void tk_eff_mv3_00342560(PLW *wk) {
     s8 st;
 
     if (invitation_button_suu != 0 && p[2] != 2) {
-        M2C_FIELD(wk, u8 *, 2) = 1;
+        wk->disp_on = 1;
     } else {
-        M2C_FIELD(wk, u8 *, 2) = 0;
+        wk->disp_on = 0;
     }
     st = wk->routine_1;
     switch (st) {

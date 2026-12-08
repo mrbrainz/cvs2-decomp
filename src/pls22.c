@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 void type04_mov_00286830(PLW *wk);
-static void pls22_init_comn(void *arg0, void *arg1);
+static void pls22_init_comn(PLW *arg0, PLW *arg1);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 s32 Push_work();
@@ -29,24 +29,24 @@ s32 pls22_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-void pls22_set2(void *arg0, s8 arg1);
-void pls22_set2(void *arg0, s8 arg1) {
-    void *temp_a0;
-    void *temp_v0;
+void pls22_set2(PLW *arg0, s8 arg1);
+void pls22_set2(PLW *arg0, s8 arg1) {
+    PLW *temp_a0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pls22_move;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        temp_a0 = M2C_FIELD(arg0, void **, 0x18);
-        M2C_FIELD(temp_v0, void **, 0x18) = temp_a0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(temp_a0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(temp_a0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(temp_a0, s8 *, 0x24);
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a0, s8 *, 0x8B) - 1);
+        temp_v0->work_status = 1;
+        temp_v0->move = pls22_move;
+        temp_v0->unk_020 = arg1;
+        temp_a0 = arg0->owner;
+        temp_v0->owner = temp_a0;
+        temp_v0->char_id = (s8) temp_a0->char_id;
+        temp_v0->pl_slot = (s8) temp_a0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->link = arg0;
+        temp_v0->obj_prio = (s8) temp_a0->obj_prio;
+        temp_v0->sort_prio = (s8) (temp_a0->sort_prio - 1);
     }
 }
 
@@ -98,20 +98,20 @@ void type00_move_00285EB0(PLW *wk) {
 }
 
 static void pls22_char_set();
-void type00_int_00285F30(void *arg0);
-void type00_int_00285F30(void *arg0) {
-    s32 temp_s0;
-    void *temp_s1;
+void type00_int_00285F30(PLW *arg0);
+void type00_int_00285F30(PLW *arg0) {
+    PLW *temp_s0;
+    PLW *temp_s1;
 
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
-    temp_s1 = M2C_FIELD(arg0, void **, 0x14);
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn(arg0, (void *)temp_s0);
+    temp_s0 = arg0->owner;
+    temp_s1 = arg0->link;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    pls22_init_comn(arg0, temp_s0);
     pls22_char_set(arg0, 6);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    arg0->dir = (s8) temp_s0->dir;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0xA;
-    M2C_FIELD(arg0, s16 *, 0x1E) = 0xA;
+    arg0->timer = 0xA;
+    arg0->timer2 = 0xA;
 }
 
 void type00_mov_00285FC0(PLW *wk);
@@ -146,28 +146,28 @@ void type01_move_00286030(PLW *wk) {
     type01_jmp_tbl__81[wk->routine_0](wk);
 }
 
-void type01_mov_00286140(s32 a0, s32 a1);
-void type01_int_002860B0(void *arg0);
-void type01_int_002860B0(void *arg0) {
-    s32 temp_s0;
+void type01_mov_00286140(PLW *a0, s32 a1);
+void type01_int_002860B0(PLW *arg0);
+void type01_int_002860B0(PLW *arg0) {
+    PLW *temp_s0;
     s8 temp_a1;
-    void *temp_s1;
+    PLW *temp_s1;
 
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
-    temp_s1 = M2C_FIELD(arg0, void **, 0x14);
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn(arg0, (void *)temp_s0);
+    temp_s0 = arg0->owner;
+    temp_s1 = arg0->link;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    pls22_init_comn(arg0, temp_s0);
     pls22_char_set(arg0, 7);
-    temp_a1 = M2C_FIELD(temp_s0, s8 *, 0xA4);
-    M2C_FIELD(arg0, s8 *, 0xA4) = temp_a1;
+    temp_a1 = temp_s0->dir;
+    arg0->dir = temp_a1;
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0x3C;
-    M2C_FIELD(arg0, s16 *, 0x1E) = -1;
-    type01_mov_00286140((s32) arg0, (s32) temp_a1);
+    arg0->timer = 0x3C;
+    arg0->timer2 = -1;
+    type01_mov_00286140(arg0, (s32) temp_a1);
 }
 
-void type01_mov_00286140(s32 a0, s32 a1) {
-    PLW *wk = (PLW *)a0;
+void type01_mov_00286140(PLW *a0, s32 a1) {
+    PLW *wk = a0;
     s16 temp_v1;
     PLW *temp_s1;
 
@@ -337,7 +337,7 @@ void type03_mov_002866C0(PLW *wk) {
     fa_wk_1C->v = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->routine_0 += 1;
-        fa_wk_1C->v = (s16) M2C_FIELD(wk, s16 *, 0x1E);
+        fa_wk_1C->v = (s16) wk->timer2;
     }
 }
 
@@ -543,23 +543,23 @@ static void pls22_move2(PLW *wk) {
     }
 }
 
-void pls22_int2(void *arg0);
-void pls22_int2(void *arg0) {
+void pls22_int2(PLW *arg0);
+void pls22_int2(PLW *arg0) {
     s16 var_v1;
-    s32 temp_s1;
+    PLW *temp_s1;
 
-    temp_s1 = M2C_FIELD(arg0, s32 *, 0x18);
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn(arg0, (void *)temp_s1);
+    temp_s1 = arg0->owner;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    pls22_init_comn(arg0, temp_s1);
     pls22_char_set(arg0, 2);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) (M2C_FIELD(temp_s1, s8 *, 0xA4) ^ 1);
+    arg0->dir = (s8) (temp_s1->dir ^ 1);
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
-    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-        var_v1 = M2C_FIELD(arg0, s16 *, 0x3E) - fptosi(6.0f * M2C_FIELD(arg0, f32 *, 0x48));
-        M2C_FIELD(arg0, s16 *, 0x3E) = var_v1;
+    if (arg0->dir == 0) {
+        var_v1 = arg0->pos_x - fptosi(6.0f * arg0->scale_x);
+        arg0->pos_x = var_v1;
     } else {
-        var_v1 = M2C_FIELD(arg0, s16 *, 0x3E) + fptosi(6.0f * M2C_FIELD(arg0, f32 *, 0x48));
-        M2C_FIELD(arg0, s16 *, 0x3E) = var_v1;
+        var_v1 = arg0->pos_x + fptosi(6.0f * arg0->scale_x);
+        arg0->pos_x = var_v1;
     }
 }
 
@@ -573,23 +573,23 @@ void pls22_mov2(PLW *wk) {
 
 struct effect_vec3 { f32 x,y,z; };
 struct effect_vec4 { f32 x,y,z,w; };
-static void pls22_init_comn(void *arg0, void *arg1) {
+static void pls22_init_comn(PLW *arg0, PLW *arg1) {
     u8 *dst = (u8 *)arg0;
-    u8 *src = (u8 *)arg1;
+    PLW *src = arg1;
 
     dst[0x05] = 0;
     dst[0x02] = 1;
     dst[0x22] = 0;
 
-    *(s32 *)(dst + 0xA0) = *(s32 *)(src + 0xA0);
-    *(s32 *)(dst + 0x28) = *(s32 *)(src + 0x28);
+    *(s32 *)(dst + 0xA0) = *(s32 *)((u8 *) src + 0xA0);
+    *(s32 *)(dst + 0x28) = *(s32 *)((u8 *) src + 0x28);
 
-    *(struct effect_vec4 *)(dst + 0x60) = *(struct effect_vec4 *)(src + 0x60);
+    *(struct effect_vec4 *)(dst + 0x60) = *(struct effect_vec4 *)((u8 *) src + 0x60);
 
-    *(struct effect_vec3 *)(dst + 0x48) = *(struct effect_vec3 *)(src + 0x48);
+    *(struct effect_vec3 *)(dst + 0x48) = *(struct effect_vec3 *)((u8 *) src + 0x48);
 
     dst[0xA5] = 1;
-    *(s16 *)(dst + 0xA6) = *(s16 *)(src + 0xA6);
+    *(s16 *)(dst + 0xA6) = *(s16 *)((u8 *) src + 0xA6);
     dst[0x26] = 4;
     dst[0x27] = 1;
 }

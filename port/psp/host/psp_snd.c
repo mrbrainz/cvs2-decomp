@@ -13,6 +13,8 @@ static struct {
     int bgm_db10;
     float bgm_gain;
     FILE *bgm_file;
+    volatile int bgm_reading;   /* bgm_ahead is in read_fn, without the lock */
+    unsigned bgm_gen;
 
     PspVagMixer mixer;
     float master_vol;
@@ -41,6 +43,8 @@ static int file_read_fn(void *ctx, uint32_t offset, void *dst, uint32_t size) {
 }
 
 static void close_bgm_locked(void) {
+    while (S.bgm_reading) psp_audio_hw_delay(200);
+    S.bgm_gen++;
     if (S.bgm_active) {
         psp_adx_close(&S.bgm);
         S.bgm_active = 0;
@@ -49,6 +53,31 @@ static void close_bgm_locked(void) {
         fclose(S.bgm_file);
         S.bgm_file = NULL;
     }
+}
+
+/* Music thread: a slow memory stick read then holds up neither the mixer nor
+ * the game. 1 = read something. */
+static int bgm_ahead(void) {
+    static uint8_t buf[PSP_ADX_AHEAD] __attribute__((aligned(64)));
+    PspAdxReadFn fn;
+    void *ctx;
+    uint32_t off = 0, n;
+    unsigned gen;
+    int got;
+    lock_audio();
+    n = S.bgm_active ? psp_adx_ahead_want(&S.bgm, &off) : 0;
+    fn = S.bgm.read_fn;
+    ctx = S.bgm.read_ctx;
+    gen = S.bgm_gen;
+    if (n) S.bgm_reading = 1;
+    unlock_audio();
+    if (!n) return 0;
+    got = fn(ctx, off, buf, n);
+    S.bgm_reading = 0;
+    lock_audio();
+    if (got > 0 && gen == S.bgm_gen && S.bgm_active) psp_adx_ahead_put(&S.bgm, off, buf, (uint32_t)got);
+    unlock_audio();
+    return got > 0;
 }
 
 static void update_sfx_gain_locked(void) {
@@ -95,7 +124,7 @@ int psp_snd_init(int open_device) {
     S.init = 1;
 
     if (open_device) {
-        if (psp_audio_hw_start(psp_snd_mix_block) != 0) {
+        if (psp_audio_hw_start(psp_snd_mix_block, bgm_ahead) != 0) {
             S.init = 0;
             return -1;
         }

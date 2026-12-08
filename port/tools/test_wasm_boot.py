@@ -65,9 +65,9 @@ class Fix(unittest.TestCase):
                for tu in wasm_fix.LAST_RESULTS}
         self.assertIn('    return em2f_sp_move_jmp__1591[(wk->lever_act & 0xF)](wk);\n}', out['pl2f'])
         self.assertIn('extern s32 (*em2f_sp_move_jmp__1591[])();', out['pl2f'])
-        body = out['pls1b'].split('efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3) {')[1]
+        body = out['pls1b'].split('efct_set_00280BF0(PLW *arg0, s8 arg1, s32 arg2, s8 arg3) {')[1]
         self.assertTrue(body[:body.index('\n}\n')].endswith('    return temp_v0;'))
-        body = out['cmd'].split('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
+        body = out['cmd'].split('s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
         self.assertNotIn('return;', body[:body.index('\n}\n')])
 
     def test_static_guest_functions_are_exported(self):
@@ -180,6 +180,13 @@ class Fix(unittest.TestCase):
         self.assertEqual(live_args.forwarder_names(['void f(void) {\n    g(1);\n    Push_work();\n}\n'], {'Push_work', 'g'}),
                          {'Push_work', 'g'})
         self.assertEqual(live_args.forwarder_names(['void f(void) {\n    h();\n}\n'], {'g'}), {'g'})
+
+    def test_forwarded_callee_prototype_takes_the_argument(self):
+        # TD-103: flmatmul33 declares `extern void mflRelease(void);` and forwards the caller's $a0 to it
+        src = 'extern void mflRelease(void);\nvoid f(void) {\n    mflRelease();\n}\n'
+        out = live_args.pass_forwarded(src, {'mflRelease'})
+        self.assertIn('extern void mflRelease();', out)
+        self.assertIn('mflRelease(port_a0);', out)
 
     def test_forwarder_passes_as_many_registers_as_the_callee_reads(self):
         # P185: cmd_6321463214p_check(void) forwards wk and the command buffer ($a0, $a1); with $a0 only the

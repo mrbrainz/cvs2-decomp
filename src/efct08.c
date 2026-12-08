@@ -10,7 +10,7 @@ typedef struct { f32 x, y, z; } V3f;
 void efct08_ers();
 void efct08_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
 static void efct08_move(PLW *wk);
 void efct08_set();
 void efct08_set(PLW *arg0) {
@@ -117,18 +117,18 @@ static void efct08_char_set(PLW *wk) {
     }
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void efct08_mask_move(void *arg0);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void efct08_mask_move(PLW *arg0);
 s32 efct08_mask_set();
-s32 efct08_mask_set(void *arg0) {
+s32 efct08_mask_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct08_mask_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
@@ -152,7 +152,7 @@ void mask_set(PLW *arg0) {
 }
 
 extern void (*efct08_mask_jmp_tbl__95[])(void *);
-static void efct08_mask_move(void *arg0) {
+static void efct08_mask_move(PLW *arg0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     char *dst = (char *)arg0;
@@ -380,7 +380,7 @@ static void mask_char_set2(PLW *arg0, s32 arg1) {
     ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1 & 0xFFFF);
 }
 
-static void efct08_nail_move(void *arg0);
+static void efct08_nail_move(PLW *arg0);
 s32 efct08_nail_set();
 s32 efct08_nail_set(PLW *arg0) {
     PLW *temp_v0;
@@ -399,15 +399,15 @@ s32 efct08_nail_set(PLW *arg0) {
 
 static void nail_move(PLW *wk);
 void nail_set();
-void nail_set(void *arg0) {
+void nail_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))nail_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
@@ -419,21 +419,21 @@ typedef struct {
 typedef struct {
     f32 x, y, z;
 } NailVec3;
-static void efct08_nail_move(void *arg0)
+static void efct08_nail_move(PLW *arg0)
 {
-    u8 *self = (u8 *)arg0;
-    u8 *src = *(u8 **)(self + 0x18);
+    PLW *self = arg0;
+    u8 *src = *(u8 **)((u8 *) self + 0x18);
 
-    *(s8 *)(self + 0x24) = *(s8 *)(src + 0x24);
-    *(s8 *)(self + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 2);
-    *(u32 *)(self + 0x28) = *(u32 *)(src + 0x28);
+    *(s8 *)((u8 *) self + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)((u8 *) self + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 2);
+    *(u32 *)((u8 *) self + 0x28) = *(u32 *)(src + 0x28);
 
-    *(NailVec4 *)(self + 0x60) = *(NailVec4 *)(src + 0x60);
-    *(NailVec3 *)(self + 0x48) = *(NailVec3 *)(src + 0x48);
+    *(NailVec4 *)((u8 *) self + 0x60) = *(NailVec4 *)(src + 0x60);
+    *(NailVec3 *)((u8 *) self + 0x48) = *(NailVec3 *)(src + 0x48);
 
-    *(u16 *)(self + 0xAC) = *(u16 *)(src + 0xAC);
+    *(u16 *)((u8 *) self + 0xAC) = *(u16 *)(src + 0xAC);
 
-    efct08_nail_jmp_tbl__207[*(s8 *)(self + 0x4)](arg0);
+    efct08_nail_jmp_tbl__207[*(s8 *)((u8 *) self + 0x4)](arg0);
 }
 
 void efct08_nail_int(PLW *wk);

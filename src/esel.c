@@ -350,7 +350,7 @@ void esel_wait(void) {
     }
 }
 
-static void esel_pl_main(void *arg0);
+static void esel_pl_main(PLW *arg0);
 void esel_crsini_set(s32 pl);
 static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1);
 M2C_UNK match_IO_get();
@@ -694,7 +694,7 @@ static s32 esel_crsini_sub(s32 pl, s8 dr, s8 dc) {
 
 extern void (*esel_type_jmp[])();
 typedef void (*EselFn)(void *, u8, s8);
-static void esel_pl_main(void *arg0) {
+static void esel_pl_main(PLW *arg0) {
     s8 temp_a2;
     u8 temp_a1;
     EselFn *tbl;
@@ -705,7 +705,7 @@ static void esel_pl_main(void *arg0) {
     tbl[temp_a1](arg0, temp_a1, temp_a2);
 }
 
-static s32 esel_sel_gv_inick(void *arg0);
+static s32 esel_sel_gv_inick(PLW *arg0);
 static void esel_sel_gv(PLW *arg0);
 void esel_gr(PLW *arg0);
 void esel_gr(PLW *arg0) {
@@ -760,7 +760,7 @@ void esel_gr(PLW *arg0) {
     }
 }
 
-static s32 esel_char_exit_ck(void *arg0);
+static s32 esel_char_exit_ck(PLW *arg0);
 static void esel_char_rnd(PLW *arg0);
 void esel_sel_crs(PLW *);
 void esel_sel_col(PLW *, u16);
@@ -1238,7 +1238,7 @@ void esel_end(void *arg0) {
     }
 }
 
-static s32 esel_char_exit_ck(void *arg0) {
+static s32 esel_char_exit_ck(PLW *arg0) {
     s32 var_v0;
     s8 temp_a3;
     u8 *base = (u8 *)&SelectWork;
@@ -1250,11 +1250,11 @@ static s32 esel_char_exit_ck(void *arg0) {
             var_v0 = 1;
             goto block_11;
         }
-        if ((temp_a3 > 1) && ((base + M2C_FIELD(arg0, s8 *, 0x548))[6] == 0x30)) {
+        if ((temp_a3 > 1) && ((base + arg0->slot)[6] == 0x30)) {
             var_v0 = 1;
             goto block_11;
         }
-        if ((temp_a3 != 0) && (M2C_FIELD(arg0, s8 *, 1) == 0x30)) {
+        if ((temp_a3 != 0) && (arg0->char_id == 0x30)) {
             var_v0 = 1;
             goto block_11;
         }
@@ -1573,7 +1573,7 @@ static void setbit_sel_ok_player(PLW *wk, s32 *b) {
 }
 
 static void cs_snd_chrcur();
-s8 esel_rnd_same_char_ck(void *, s8, s64, s32);
+s8 esel_rnd_same_char_ck(PLW *, s8, s64, s32);
 static void esel_char_rnd(PLW *arg0) {
     s8 idx;
     s8 prev;
@@ -1607,8 +1607,8 @@ static void esel_char_rnd(PLW *arg0) {
 }
 
 
-s8 esel_rnd_same_char_ck(void *arg0, s8 arg1, s64 arg2, s32 arg3) {
-    struct { u8 pad[0x51C]; s8 ch[0x11]; s8 n; } *w = arg0;
+s8 esel_rnd_same_char_ck(PLW *arg0, s8 arg1, s64 arg2, s32 arg3) {
+    struct { u8 pad[0x51C]; s8 ch[0x11]; s8 n; } *w = (void *) arg0;
     s32 mask[2];
     s8 i;
     s8 ch;
@@ -2008,7 +2008,7 @@ static void esel_sel_gv_sub0(s8 *buf, s8 *n, s8 slot) {
     *n = k;
 }
 
-static s32 esel_sel_gv_inick(void *arg0) {
+static s32 esel_sel_gv_inick(PLW *arg0) {
     s32 var_a2;
     s32 var_a3;
     s8 t0;
@@ -2148,7 +2148,7 @@ static void esel_work_set(void) {
     s32 temp_a2;
     s8 temp_a3;
     void *temp_a1;
-    void *temp_v0;
+    PLW *temp_v0;
     f32 x;
     f32 y;
     f32 z;
@@ -2156,19 +2156,19 @@ static void esel_work_set(void) {
     var_s0 = (s8 *)easy_sel_tbl;
 loop_1:
     if (M2C_FIELD(var_s0, s8 *, 0) >= 0) {
-        if ((temp_v0 = (void *)Pull_work(0, 5, 0)) != 0) {
+        if ((temp_v0 = (PLW *) Pull_work(0, 5, 0)) != 0) {
             M2C_FIELD(temp_v0, EselWorkMoveFunc *, 0x10) = (EselWorkMoveFunc)esel_work_move;
-            M2C_FIELD(temp_v0, s8 *, 0x23) = (s8)M2C_FIELD(var_s0, s8 *, 2);
-            M2C_FIELD(temp_v0, s8 *, 0x20) = (s8)M2C_FIELD(var_s0, s8 *, 1);
-            M2C_FIELD(temp_v0, s32 *, 0x90) = (s32)M2C_FIELD(var_s0, s8 *, 0);
+            temp_v0->unk_023 = (s8)M2C_FIELD(var_s0, s8 *, 2);
+            temp_v0->unk_020 = (s8)M2C_FIELD(var_s0, s8 *, 1);
+            temp_v0->vel_x = (s32)M2C_FIELD(var_s0, s8 *, 0);
             temp_a3 = M2C_FIELD(var_s0, s8 *, 3);
             temp_a2 = temp_a3 * 0xC;
             temp_a1 = (u8 *)esel_pos_tbl.v_u8 + temp_a2;
             *(struct pos3 *)((u8 *)temp_v0 + 0x30) = *(struct pos3 *)((u8 *)temp_a1 + 0);
-            M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
-            M2C_FIELD(temp_v0, s16 *, 0x88) = (s16)M2C_FIELD(temp_v0, s32 *, 0x90);
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *)(model_work + 0x40);
-            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+            temp_v0->disp_flags = 1;
+            temp_v0->model_id = (s16)temp_v0->vel_x;
+            temp_v0->model = (u8 *)(model_work + 0x40);
+            temp_v0->disp_on = 0;
             esel_work_move(temp_v0, temp_a1, temp_a2, temp_a3);
             var_s0 += 4;
             goto loop_1;
@@ -2180,12 +2180,12 @@ static void esel_work_die(void) {
     Push_work();
 }
 
-static void esel_work_move(void *arg0) {
-    esel_work_jmp__1531[M2C_FIELD(arg0, s8 *, 0x20)]();
+static void esel_work_move(PLW *arg0) {
+    esel_work_jmp__1531[arg0->unk_020]();
 }
 
-void esel_work_mov00(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = 1;
+void esel_work_mov00(PLW *arg0) {
+    arg0->disp_on = 1;
 }
 
 void esel_work_mov01(PLW *arg0);
@@ -2206,8 +2206,8 @@ void esel_work_mov01(PLW *arg0) {
 
 extern void (*esel_work_mov02_jmp__1558[2])();
 void esel_work_mov02();
-void esel_work_mov02(void *arg0) {
-    esel_work_mov02_jmp__1558[M2C_FIELD(arg0, s8 *, 0x23)]();
+void esel_work_mov02(PLW *arg0) {
+    esel_work_mov02_jmp__1558[arg0->unk_023]();
 }
 
 struct sp8_t { s8 bytes[8]; };
@@ -2336,9 +2336,9 @@ void esel_work_mov03(PLW *arg0) {
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
 static void esel_com_blink00_mov();
-static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+static void esel_com_blink00_ini(PLW *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void esel_com_blink00_mov();
-static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+static void esel_com_blink00_ini(PLW *arg0, s32 arg1, s32 arg2, s32 arg3);
 void esel_work_mov04(PLW *arg0);
 void esel_work_mov04(PLW *arg0) {
     s8 i;
@@ -2473,11 +2473,11 @@ static void esel_work_mov05_sub0(PLW *arg0) {
 }
 
 extern void (*esel_work_mov06_jmp__1717[2])();
-void esel_work_mov06(void *arg0);
-void esel_work_mov06(void *arg0) {
+void esel_work_mov06(PLW *arg0);
+void esel_work_mov06(PLW *arg0) {
     s32 var_v0;
 
-    var_v0 = M2C_FIELD(arg0, s8 *, 0x23) / 16;
+    var_v0 = arg0->unk_023 / 16;
     esel_work_mov06_jmp__1717[var_v0]();
 }
 
@@ -2664,19 +2664,19 @@ set1:
 }
 
 extern void (*esel_work_mov09_jmp__1834[])();
-void esel_work_mov09(void *arg0);
-void esel_work_mov09(void *arg0) {
+void esel_work_mov09(PLW *arg0);
+void esel_work_mov09(PLW *arg0) {
     s8 v;
     s8 hi;
     s8 lo;
 
-    v = M2C_FIELD(arg0, s8 *, 0x23);
+    v = arg0->unk_023;
     hi = v / 16;
     lo = v % 16;
     if (*(&player_work->vel_y + (lo * 0x174)) != 2) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
     } else {
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->disp_on = 1;
     }
     esel_work_mov09_jmp__1834[hi](arg0);
 }
@@ -2922,8 +2922,8 @@ void esel_work_mov0c(PLW *arg0) {
 typedef struct {
     f32 x, y, z;
 } EselVec3;
-void esel_work_mov0d(void *arg0);
-void esel_work_mov0d(void *arg0) {
+void esel_work_mov0d(PLW *arg0);
+void esel_work_mov0d(PLW *arg0) {
     s8 *p = (s8 *)arg0;
     s8 temp_v1;
 
@@ -2996,11 +2996,11 @@ void esel_work_mov0e(PLW *arg0) {
 }
 
 extern void (*esel_work_mov0f_jmp__2008[])();
-void esel_work_mov0f(void *arg0);
-void esel_work_mov0f(void *arg0) {
+void esel_work_mov0f(PLW *arg0);
+void esel_work_mov0f(PLW *arg0) {
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    temp_v1 = arg0->unk_023;
     esel_work_mov0f_jmp__2008[(s8) (temp_v1 / 16)]();
 }
 
@@ -3276,14 +3276,14 @@ void esel_work_mov12(PLW *arg0) {
 }
 
 extern void (*esel_work_mov13_jmp__2178[])();
-void esel_work_mov13(void *arg0);
-void esel_work_mov13(void *arg0) {
+void esel_work_mov13(PLW *arg0);
+void esel_work_mov13(PLW *arg0) {
     s32 var_v0;
     s8 temp_a1;
     s8 temp_a2;
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    temp_v1 = arg0->unk_023;
     var_v0 = temp_v1 >> 4;
     if (temp_v1 < 0) {
         var_v0 = (temp_v1 + 0xF) >> 4;
@@ -3291,14 +3291,14 @@ void esel_work_mov13(void *arg0) {
     temp_a2 = (s8)var_v0;
     temp_a1 = (s8)(temp_v1 % 16);
     if (SelectWork.unk_1F != 3) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
         esel_work_die();
         return;
     }
     if (player_work[temp_a1].vel_y != 4) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
     } else {
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+        arg0->disp_on = 1;
     }
     esel_work_mov13_jmp__2178[temp_a2](arg0);
 }
@@ -3363,18 +3363,18 @@ void esel_work_mov13_01(PLW *arg0) {
 }
 
 extern u8 model_work[];
-void esel_work_mov13_02(void *arg0);
-void esel_work_mov13_02(void *arg0) {
+void esel_work_mov13_02(PLW *arg0);
+void esel_work_mov13_02(PLW *arg0) {
     s8 temp_a1;
     s16 idx;
     s8 val;
 
-    temp_a1 = M2C_FIELD(arg0, s8 *, 0x23);
+    temp_a1 = arg0->unk_023;
     idx = temp_a1 % 16;
     val = *((s8 *)((u8 *)&SelectWork.unk_16) + idx);
-    M2C_FIELD(arg0, s32 *, 0x38) = 0xC28BE666;
-    M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, s16 *, 0x90) + val);
-    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    arg0->pos3d_z_bits = 0xC28BE666;
+    arg0->model_id = (s16) (M2C_FIELD(arg0, s16 *, 0x90) + val);
+    arg0->model = (u8 *) (model_work + 0x40);
 }
 
 extern void (*esel_work_mov14_jmp__2222[2])();
@@ -3630,13 +3630,13 @@ static void esel_work_mov17_posset(PLW *arg0) {
     *(EselV3 *)&arg0->unk_054 = *(EselV3 *)&arg0->pos3d_x;
 }
 
-void esel_work_mov18(void *arg0);
-void esel_work_mov18(void *arg0) {
-    if (*(&player_work->vel_y + (M2C_FIELD(arg0, s8 *, 0x23) * 0x174)) == 5) {
-        M2C_FIELD(arg0, s8 *, 2) = 1;
+void esel_work_mov18(PLW *arg0);
+void esel_work_mov18(PLW *arg0) {
+    if (*(&player_work->vel_y + (arg0->unk_023 * 0x174)) == 5) {
+        arg0->disp_on = 1;
         return;
     }
-    M2C_FIELD(arg0, s8 *, 2) = 0;
+    arg0->disp_on = 0;
 }
 
 static void esel_work_mov19_00(PLW *arg0);
@@ -3792,7 +3792,7 @@ static void esel_cur_blink_mov(PLW *arg0, s32 arg1) {
     }
 }
 
-static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void esel_com_blink00_ini(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[arg1];
     if (esel_fad_tbl[arg1].x < 1.0f || esel_fad_tbl[arg2].x < 1.0f) {
         *(u32 *)((u8 *)arg0 + 0x28) |= 0x20;
@@ -3806,7 +3806,7 @@ static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(s16 *)((u8 *)arg0 + 0x1C) = arg3 & 0xFF;
 }
 
-static void esel_com_blink00_mov(void *arg0) {
+static void esel_com_blink00_mov(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x5c]; f32 v; } *fa_arg0_5C;
     struct { s8 p[0x60]; f32 v; } *fa_arg0_60;
@@ -3830,7 +3830,7 @@ static void esel_com_blink00_mov(void *arg0) {
     temp_v1 = fa_arg0_1C->v - 1;
     fa_arg0_1C->v = temp_v1;
     if ((s16) temp_v1 <= 0) {
-        fa_arg0_1C->v = (s16) M2C_FIELD(arg0, u8 *, 0x8F);
+        fa_arg0_1C->v = (s16) (u8) arg0->unk_08F;
         fa_arg0_5C->v = (f32) (-1.0f * fa_arg0_5C->v);
         fa_arg0_70->v = (f32) (-1.0f * fa_arg0_70->v);
         fa_arg0_74->v = (f32) (-1.0f * fa_arg0_74->v);
