@@ -115,6 +115,7 @@ add_custom_command(
           "${PSP_DIR}/host/psp_power.c"
           "${PSP_DIR}/host/psp_power.h"
           "${PSP_DIR}/host/psp_entry.h"
+          "${PSP_DIR}/host/psp_crash.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"
           "${PSP_DIR}/include/port_os.h"
   WORKING_DIRECTORY "${CVS2_ROOT}"
@@ -156,7 +157,32 @@ set(PSP_ENTRY_OBJ "${CMAKE_BINARY_DIR}/psp_entry.o")
 add_custom_command(
   OUTPUT "${PSP_ENTRY_OBJ}"
   COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_entry.c" -o "${PSP_ENTRY_OBJ}"
-  DEPENDS "${PSP_DIR}/host/psp_entry.c" "${PSP_DIR}/host/psp_entry.h" "${PSP_DIR}/host/psp_platform.h")
+  DEPENDS "${PSP_DIR}/host/psp_entry.c" "${PSP_DIR}/host/psp_entry.h" "${PSP_DIR}/host/psp_platform.h" "${PSP_DIR}/host/psp_crash.h")
+
+# The kernel half of the crash report, carried in the EBOOT as a C array
+set(PSP_EXC_DIR "${CMAKE_BINARY_DIR}/exc")
+add_custom_command(
+  OUTPUT "${CMAKE_BINARY_DIR}/cvs2exc_prx.h"
+  COMMAND ${CMAKE_COMMAND} -E make_directory "${PSP_EXC_DIR}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" -O2 -G0 -Wall -fno-builtin -D_PSP_FW_VERSION=600 -I "${PSPDEV}/psp/sdk/include"
+          -c "${PSP_DIR}/exc/exc.c" -o exc/exc.o
+  COMMAND "${PSPDEV}/bin/psp-gcc" -L"${PSPDEV}/psp/sdk/lib" -Wl,-q,-T"${PSPDEV}/psp/sdk/lib/linkfile.prx"
+          -nostartfiles -Wl,-zmax-page-size=128 exc/exc.o
+          -nostdlib -lpspdebug -lpspdisplay_driver -lpspge_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel
+          -o exc/cvs2exc.elf
+  COMMAND "${PSPDEV}/bin/psp-fixup-imports" exc/cvs2exc.elf
+  COMMAND "${PSPDEV}/bin/psp-prxgen" exc/cvs2exc.elf exc/cvs2exc.prx
+  COMMAND ${Python3_EXECUTABLE} "${PSP_DIR}/tools/bin2h.py" exc/cvs2exc.prx cvs2exc_prx cvs2exc_prx.h
+  DEPENDS "${PSP_DIR}/exc/exc.c" "${PSP_DIR}/exc/exc_shared.h" "${PSP_DIR}/tools/bin2h.py"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  COMMENT "Building cvs2exc.prx")
+
+set(PSP_CRASH_OBJ "${CMAKE_BINARY_DIR}/psp_crash.o")
+add_custom_command(
+  OUTPUT "${PSP_CRASH_OBJ}"
+  COMMAND "${PSPDEV}/bin/psp-gcc" ${PSP_GCC_FLAGS} -c "${PSP_DIR}/host/psp_crash.c" -o "${PSP_CRASH_OBJ}"
+  DEPENDS "${PSP_DIR}/host/psp_crash.c" "${PSP_DIR}/host/psp_crash.h" "${PSP_DIR}/host/psp_entry.h"
+          "${PSP_DIR}/host/psp_platform.h" "${PSP_DIR}/exc/exc_shared.h" "${CMAKE_BINARY_DIR}/cvs2exc_prx.h")
 
 set(PSP_DISC_IO_OBJ "${CMAKE_BINARY_DIR}/psp_disc_io.o")
 add_custom_command(
@@ -219,6 +245,7 @@ add_custom_command(
           -specs="${PSPDEV}/psp/sdk/lib/prxspecs"
           -Wl,-q,-T"${PSPDEV}/psp/sdk/lib/linkfile.prx"
           "${PSP_ENTRY_OBJ}"
+          "${PSP_CRASH_OBJ}"
           "${PSP_DISC_IO_OBJ}"
           "${PSP_PLATFORM_OBJ}"
           "${PSP_GU_SHIM_OBJ}"
@@ -262,9 +289,9 @@ add_custom_command(
           ${PSP_HEAPMAP_WRAPS}
           ${PSP_PROF_WRAPS}
           ${PSP_HOT_ORDER_FLAG}
-          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lm
+          -lpspdebug -lpspdisplay -lpspgu -lpspge -lpsputility -lpspaudio -lpspctrl -lpsprtc -lpsppower -lpspkubridge -lm
           -o "${CMAKE_BINARY_DIR}/cvs2_psp"
-  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_GU_3D_EABI_OBJ}" "${PSP_SAVE_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"
+  DEPENDS ${PSP_OUTPUTS} "${PSP_ENTRY_OBJ}" "${PSP_CRASH_OBJ}" "${PSP_DISC_IO_OBJ}" "${PSP_PLATFORM_OBJ}" "${PSP_GU_SHIM_OBJ}" "${PSP_GU_2D_EABI_OBJ}" "${PSP_GU_3D_EABI_OBJ}" "${PSP_SAVE_OBJ}" "${PSP_AUDIO_HW_OBJ}" "${PSP_VFPU_OBJ}"
   COMMENT "Linking cvs2_psp relocatable PRX")
 
 add_custom_command(

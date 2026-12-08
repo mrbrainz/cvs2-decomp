@@ -126,7 +126,7 @@ try/parity_baseline/p68 (13,000 of 13,000 fields, 74 sound requests and 5 BGM st
   cmake --build port/build
   ctest --test-dir port/build --output-on-failure
   ```
-- **CI & Disc Data Scope**: GitHub Actions workflow `.github/workflows/port-ci.yml` runs test builds and executes the 12 unit tests across `macos-latest`, `ubuntu-22.04`, and `windows-latest`.
+- **CI & Disc Data Scope**: GitHub Actions workflow `.github/workflows/port-ci.yml` runs test builds and executes the 12 unit tests across `macos-latest`, `ubuntu-22.04`, and `windows-latest`. It runs only when started by hand: `gh workflow run port-ci.yml --ref <branch>`.
   - **No Disc Data Required**: All 12 unit tests in `ctest` (`test_host_iso`, `test_host_io`, `test_host_math`, `test_host_pad`, `test_host_gfx`, `test_host_hal`, `test_host_ss`, `test_host_motion`, `test_host_clay`, `test_host_snd`, `test_host_parse`, `test_host_asset` with generated fixtures) execute in headless mode without disc files.
   - **Local-Only Disc Tests**: `motiontest` (AHI posing across AFS02), `PORT_REAL_DISC=../disc/PS2` in `test_host_io`, and `slicetest` (relying on local disc ELF) require a local disc rip and are documented as local-only developer tests.
 

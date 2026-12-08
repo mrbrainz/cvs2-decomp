@@ -3,7 +3,7 @@
 #   port/psp/tools/psplink.sh host    start usbhostfs_pc on build/psplink/host (keep running)
 #   port/psp/tools/psplink.sh run     (re)start build/port-psp/cvs2_psp.prx on the PSP
 #   port/psp/tools/psplink.sh sh CMD  any pspsh command (reset, modlist, ...)
-# host0: holds cvs2_psp.prx (the build), cvs2exc.prx (if built), DATA.PSAR /
+# host0: holds cvs2_psp.prx (the build), DATA.PSAR /
 # SLUS_202.46, and env.txt; logs and settings are written there too.
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -20,7 +20,6 @@ fi
 H="$ROOT/build/psplink/host"
 mkdir -p "$H"
 ln -sf "$ROOT/build/port-psp/cvs2_psp.prx" "$H/cvs2_psp.prx"
-[ ! -e "$ROOT/build/port-psp-exc/cvs2exc.prx" ] || ln -sf "$ROOT/build/port-psp-exc/cvs2exc.prx" "$H/cvs2exc.prx"
 [ -e "$H/DATA.PSAR" ] || [ ! -e "$ROOT/build/port-psp/DATA.PSAR" ] || ln -sf "$ROOT/build/port-psp/DATA.PSAR" "$H/DATA.PSAR"
 [ -e "$H/cvs2.iso" ] || [ ! -e "$ROOT/Capcom vs SNK 2 PS2.iso" ] || ln -sf "$ROOT/Capcom vs SNK 2 PS2.iso" "$H/cvs2.iso"
 [ -e "$H/SLUS_202.46" ] || [ ! -e "$ROOT/disc/SLUS_202.46" ] || ln -sf "$ROOT/disc/SLUS_202.46" "$H/SLUS_202.46"

@@ -29,19 +29,24 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `color=32|16` (default `32`, `GU_PSM_8888` vs `GU_PSM_5650`)
 - `unlock=stock|all` (default `stock`; `all` enables Shin Akuma, Ultimate Rugal, EX characters, and stages 8–9 via `psp_1p_init()`)
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
-- `log=off|on` (default `off`; toggles `cvs2_psp.log` and on-screen log output)
+- `log=off|on` (default `off`: no `cvs2_psp.log`, and old ones are removed, unless the game exits with an error; crash reports are written all the same; `on` writes it and prints on screen). `LOG=1` in `env.txt` writes it in play whatever the setting; scripted and headless runs always log.
+- `crash_prx=off|on` (default `off`: the game never writes `cvs2exc.prx`, and removes one left in the game folder; `on` writes and loads it, so CPU crashes are reported and freeze reports say where each thread is). A `settings.txt` from before this setting needs the line added.
+- `L+R+Select` switches stretch/fit in play. The analog nub is not read (`psp_pad_analog` has no caller), so `pad_deadzone` does nothing. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
+- `VS MODE` and `REPLAY` are greyed out (`psp_1p.c`): one pad, and only VS MODE records replays.
+  The d-pad moves are our own there, so every open mode can be reached, and the menu's layers are 6 times as far apart
+  (the 16-bit depth buffer).
 
 ## Saves (`P226`)
 
-In play, saves are the system's own: `ms0:/PSP/SAVEDATA/CVS2PSP00SYS` (options, records, unlocks, edits) and `CVS2PSP00RD0`-`RD9` (replays). The screens are the desktop ones (`port/shims/host_save.c`, `host_options.c`); `psp_saveui.c` is the storage and `psp_save.c` drives `sceUtilitySavedata`.
-- **Boot** loads the system data with no window. With none there, an old `<game folder>/save/mc0` and `mc1` are imported once (replays too; those files are only read), else a fresh save is written.
+In play, saves are the system's own: `ms0:/PSP/SAVEDATA/CVS2PSP00SYS` (options, records, unlocks, edits). The screens are the desktop ones (`port/shims/host_save.c`, `host_options.c`); `psp_saveui.c` is the storage and `psp_save.c` drives `sceUtilitySavedata`.
+- **Boot** loads the system data with no window. With none there the game asks "Create save data?" (`host_save.c` `create_ask`): YES writes it, NO keeps saves in memory until the game closes and asks again next time. Old `save/` card files are not imported.
 - **Autosave** runs in the background, a step a frame: the new image to `DATA.BAK` (thread), the utility's AUTOSAVE, `DATA.BAK` removed. An equal image is not written again. A `DATA.BAK` found at boot means a save was cut short, and is used. A failed save is tried again every 5 s, 5 times, and at the next autosave. The power switch waits for a save (`sceKernelPowerLock`), and so does HOME -> Exit.
 - **Unreadable system data** is copied to `DATA.BAD` / `PARAM.BAD` in the slot before a fresh save replaces it.
-- **Replays** use the system's list dialogs, which stand for the game's slot screen. One replay is deleted from Options, RESET SAVE DATA, DELETE ONE REPLAY. RESET itself rewrites the system data and removes all replays.
+- **No replays.** The list dialogs (`psp_saveui_dialog_start`) have no caller now; RESET SAVE DATA still removes `RD0`-`RD9` slots of earlier builds.
 - `DATA.BIN` is 16 bytes longer than the data (encrypted, seen in PPSSPP): only the utility can read it.
 - All utility calls are made with no GE list open (the flip, `psp_gu_2d_overlay`); after a dialog textures and models upload again.
 - Pad-script and state-hash runs keep the PS2 card files in `<game folder>/save` (`PORT_SAVE_FLOW=desktop` or `card` in `env.txt` overrides). `PORT_SAVE_LOG=1` logs each load and save with the options block.
-- Checked in PPSSPP only: fresh start, import, reload, reset, replay save/load/delete, a cut-short save, damaged data, a failing write.
+- Checked in PPSSPP only: the prompt (YES and NO), reload, reset, a cut-short save, damaged data, a failing write.
 
 ## Parity Suite (`P22`)
 
@@ -62,9 +67,11 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
 ## Profiling, Hardware Debug & Hot-Code Ordering (`P180`)
 
 - **Frame profiler**: set `PROFILE=1` in `env.txt` (`psp_prof.c`) to log per-stage frame timings every 300 frames.
-- **Kernel exception reporter**: `port/psp/exc/` builds `cvs2exc.prx` (exception handler + 1 s main-thread watchdog).
+- **Crash reports (`P226`)**: `cvs2_crash.txt` in the game folder, whatever `log=` says. `host/psp_crash.c` (user mode, a report thread of its own) writes one for a CPU exception (registers, return addresses on the stack, last 4 KB of log, every thread, GE registers; then a screen, X exits), for a freeze (no game frame for 15 s; the game is left running; or at once when HOME, Exit finds it stuck for 3 s, which then ends it) and, at the next start, for a session that just stopped (`cvs2_run.txt`, written at each change of scene, is still there). Exceptions and thread positions need `crash_prx=on` in `settings.txt` (scripted runs: `SETTINGS=1` too), for `cvs2exc.prx` (`port/psp/exc/`, kernel mode): the EBOOT carries it, writes it to the game folder and loads it through kubridge; under `host0:` PSPLink's handler is used instead.
+  - `python3 port/psp/tools/crash_report.py cvs2_crash.txt [ELF]` names the addresses; the ELF must be that build's `cvs2_psp.elf`, so keep it with each packed EBOOT.
+  - Tests, in `env.txt`: `CRASHTEST=700` (with `THREAD=1`: off the main thread), `FREEZETEST=700` (game frame; with `HOME_EXIT=1` HOME, Exit follows by itself). PPSSPP has no exceptions: there `CRASHTEST` only checks the writing. On a PSP-2003 under ARK-4 `CRASHTEST` gives a full report (2026-12-08); the handler must go on as PSPLink's does (the thread's kernel stack and a system call context in its control block: a stack of its own hung the PSP). `FREEZETEST` is UNVERIFIED there. If it hangs, bars at the top of the screen say how far it got: red = caught, yellow = interrupts on.
 - **Hot-routine link ordering**: `port/psp/tools/hot_order.py <ELF> <HOT.TXT...> -o port/psp/hot_order.ld` ranks called functions from `-DCVS2_PSP_HOTPROF=ON` runs so hot `.text.<name>` sections are packed first.
-- **Real PSP over USB (PSPLink)**: `port/psp/tools/psplink.sh host` starts `usbhostfs_pc` on `build/psplink/host`; `port/psp/tools/psplink.sh run` launches `build/port-psp/cvs2_psp.prx` (and `cvs2exc.prx` if built).
+- **Real PSP over USB (PSPLink)**: `port/psp/tools/psplink.sh host` starts `usbhostfs_pc` on `build/psplink/host`; `port/psp/tools/psplink.sh run` launches `build/port-psp/cvs2_psp.prx`.
 
 ## P14 PRX Image Trim & RAM Budget (PSP-2000+, `MEMSIZE=1`)
 

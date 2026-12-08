@@ -258,8 +258,7 @@ static void shot_frame(void)
     f = fopen(name, "wb");
     if (!f) { printf("[shot] cannot write %s\n", name); return; }
     {   /* through RAM: the USB driver (host0:) cannot read EDRAM */
-        const uint8_t *src = (const uint8_t *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED +
-                                                          ((g_flips & 1u) ? l.disp_off : l.draw_off));
+        const uint8_t *src = (const uint8_t *)(uintptr_t)(PSP_GE_EDRAM_UNCACHED + psp_gu_shown());
         size_t row = 512u * (l.color16 ? 2u : 4u);
         uint8_t *tmp = (uint8_t *)malloc(row * 8u);
         int y;

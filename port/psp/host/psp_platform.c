@@ -16,7 +16,11 @@ __attribute__((weak)) void psp_log(const char *s) { (void)s; }
 /* A save is being written (psp_save.c); weak for standalone tests. */
 __attribute__((weak)) volatile int psp_save_busy;
 
+/* HOME, Exit and the game did not end itself (psp_crash.c); weak for standalone tests. */
+__attribute__((weak)) void psp_crash_home(void) {}
+
 static volatile int plat_init_done;
+static SceUID main_thid;
 static volatile int exit_req, suspended, main_done, sleep_asked, woke;
 static SceUID exit_cbid = -1;
 static SceUID power_cbid = -1;
@@ -30,6 +34,12 @@ static int exit_cb(int arg1, int arg2, void *common) {
     exit_req = 1;
     for (i = 0; i < (psp_save_busy ? 1000 : 300) && !main_done; i++)
         sceKernelDelayThread(10000);
+    if (!main_done) {
+        /* A game stuck in a loop would keep the system's exit threads, no more
+         * urgent than it, from ever running. Not suspended: it may hold a lock. */
+        sceKernelChangeThreadPriority(main_thid, 0x6F);
+        psp_crash_home();
+    }
     sceKernelExitGame();
     return 0;
 }
@@ -72,6 +82,7 @@ int psp_plat_init(void) {
     if (plat_init_done)
         return 0;
     plat_init_done = 1;
+    main_thid = sceKernelGetThreadId();
 
     scePowerSetClockFrequency(333, 333, 166);
     sceCtrlSetSamplingCycle(0);

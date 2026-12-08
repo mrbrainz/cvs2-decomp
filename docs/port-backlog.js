@@ -231,176 +231,26 @@
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
-    "id": "P115",
-    "order": 34,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P113"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/catalogue.json",
-     "docs/assets.md Sprite sets",
-     "port/FLIB.md Sprite sets (flTransSS)"
-    ],
-    "title": "HD art spec (image work)",
-    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Character sprites are out of scope (2026-12-04, user), so the spec covers textures only. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "SPEC.md exists and the user approved it, including the distribution rule and the per-image machine/hand flag, for texture classes (menu, portrait, stage, hud_font, effect, other).",
-    "note": "2026-11-25 (P132 pilot): with index 0 fixed per 4x4 block, sprite silhouettes keep the original 4-pixel steps even when the interior is upscaled (SeedVR2 + reindex, set 433 frame 0); smoother sprite edges need this rule relaxed in SPEC.md, e.g. index 0 free within one source pixel of the original edge. Decide it here. 2026-12-04: pilot character and the sprite index-0 rule dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P120",
-    "order": 38,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (effect/shell class)"
-    ],
-    "title": "HD shared 3D effect textures (image work)",
-    "description": "Upscale the shared 3D fight effect textures (catalogue class effect: load id 2, AFS02 297/298 -> load_set 0x141230 case 2 -> load_tex_effect 0x1414E0). Sprite effects (hit sparks, fireballs and other shells drawn from the fighters' sprite sets) are out of scope with the character sprites (2026-12-04, user). Many draw with additive or semi-transparent blending, so keep soft edges inside the original alpha rules rather than adding hard outlines. Texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size (assets/hd/SPEC.md). Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every effect-class key passes the validator; additive effects checked in game over a dark and a bright stage show no halo or box edges.",
-    "note": "2026-12-04: rescoped to the 3D effect textures: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P121",
-    "order": 39,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (HUD/font class)"
-    ],
-    "title": "HD HUD, fonts and in-fight text (image work)",
-    "description": "Redraw at N x: life bars, groove and super gauges, timer digits, combo and damage counters, KO/round/fight banners, menu and system fonts, button icons. Glyphs must keep their cell size and baseline times N so the game's layout code places them unchanged; clean vector-style redraws are preferred to upscaling for text. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every HUD/font key passes the validator; a 4K fight and the options menu show sharp text with no clipped glyphs or shifted gauges.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P122",
-    "order": 40,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (portrait/menu class)",
-     "docs/assets.md (entry 17: face TIM2s)"
-    ],
-    "title": "HD portraits, character select and menu art (image work)",
-    "description": "Upscale or redraw character select faces, versus and win portraits, title logo, menu backgrounds and mode artwork, ending and attract stills found by the catalogue. These are mostly 8-bit indexed or direct-colour TIM2s and the biggest visible win at 4K. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every portrait/menu key passes the validator; title, mode select, character select, versus and win screens checked at 4K.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P123",
-    "order": 41,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (stage texture class)",
-     "docs/assets.md AMO models"
-    ],
-    "title": "HD stage textures (image work)",
-    "description": "Upscale the stage model textures and backdrops (AMO stage entries, docs/assets.md). UVs are unchanged, so each texture is exactly N x and tiling textures must stay seamless across their wrap edges; animated or palette-cycled textures keep every frame/palette. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every stage texture key passes the validator and a wrap-seam check; every stage is checked at 4K in the P87 sweep with no seams, wrong tiles or missing layers.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P135",
-    "order": 37,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P132",
-     "P115",
-     "P136",
-     "P137",
-     "P139"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/hd-pipeline.md",
-     "assets/hd/SPEC.md (P115)",
-     "tools/hd_coord.py",
-     "tools/hd_worker.py"
-    ],
-    "title": "HD pipeline: unattended full-catalogue run on both Macs",
-    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: about 1,050 unique textures; character sprites are out of scope). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); a progress view (hd_coord.py report / status or the P134 gallery).",
-    "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
-    "note": "2026-12-07 (backlog triage): sprite chars removed (out of HD scope, user 2026-12-04).",
-    "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
-   },
-   {
-    "id": "P124",
-    "order": 43,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P120",
-     "P121",
-     "P122",
-     "P123",
-     "P198",
-     "P199"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "assets/hd/catalogue.json",
-     "port/tests/pads/sweep/ and port/tests/pads/modes/",
-     "docs/plugins.md (texture packs)"
-    ],
-    "title": "4K acceptance: full HD pack in every mode",
-    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 pads, port/tests/pads) on the native game at 4K with the full HD pack (P198) and the 4K CRISP video setting (P199, which replaced the retired 4K upscale render plugin; character sprites are not in the pack and draw with its nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
-    "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off and 1X/NATIVE still match the P68 baseline.",
-    "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-06 (P203): rescoped to the native game with P198/P199 (render plugin retired); P144 dropped from depends (Done, recomp pack path).",
-    "category": "Testing",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
     "id": "P150",
     "order": 26,
     "phase": "Q11",
-    "size": "L",
+    "size": "M",
     "status": "Backlog",
     "depends": [
      "P130"
     ],
     "row": "Match / Matching / automatch",
     "read": [
-     "docs/native-port.md section 2",
-     "docs/research-backlog.js D46"
+     "docs/native-port.md section 2 (Signature adapters) and \"Parity baselines\" (Adapters on the path)",
+     "port/tools/wasm_link.py",
+     "port/tools/adapter_scan.py",
+     "port/tools/parity.py (adapters)",
+     "docs/matching/readability.md"
     ],
-    "title": "ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes",
-    "description": "Replace the spike fixups (port/tools/wasm_fix.py, wasm_link.py adapters) with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, static functions named by asm jump tables, dispatchers calling table[i]() with no argument, wrappers matched void whose callers read the result (bup* in vms; other TUs not audited), and the call signature mismatches (about 194 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting. 2026-12-02: research T5 (D10, D46-D48, D53) also edits src/ for readability under the same byte-identical rule; D46's pilot findings on pointer retyping apply here. Every wasm_fix.py edit this ticket replaces with a source fix also removes a 'stale fix' clash for those sweeps.",
-    "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
-    "note": "2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md.",
+    "title": "Audit the signature adapters that fill in 0 for an argument or result",
+    "description": "Where a caller and a definition disagree, port/tools/wasm_link.py generates an adapter (port/build/game/wasm/adapters.txt) that passes 0 for a missing argument or returns 0 for a missing result, where the PS2 used whatever the register held. Of the 759 adapters in the 2026-12-08 build, 584 return 0 and 52 pass 0 (23 do both, so 613 to check; text count). Most are harmless: the caller drops the result or the callee ignores the argument. P158 reviewed the 92 adapters called on the title path; P211 (Kim's jump ran on address 0) shows what a missed one does. Check the rest: for each, does a caller use the result, or does the callee read the argument? Where one does, read the original instructions and fix the prototype, call or return in src/, keeping the build byte-identical. If no byte-identical source form exists, fix it in live_args.py or wasm_fix.py and say why. Fixes outside src/ also need the Port / Game slice row.",
+    "done_when": "Every adapter in adapters.txt that passes or returns 0 is listed as harmless (result unused or argument unread) or fixed, with the PS2 address for each fix; a check fails the build or a test when a new unreviewed one appears; ninja stays byte-identical and make -C port paritytest passes.",
+    "note": "2026-12-08 (user): rescoped from \"ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes\" (size L). Dropped: removing every wasm_fix.py edit and all adapters, and building without EMULATE_FUNCTION_POINTER_CASTS. The workarounds run all modes equal to the baselines, and the plugin rule hooks (port/shims/host_rules.c) now rely on the cast emulation. Prototype and pointer cleanup can come with readability edits to src/. Where docs/native-port.md names P150 as the source fix for those workarounds, they now stay. 2026-12-02 (D46 pilot on efct_286EF0.c): void* -> PLW*, pls24_set s32 -> PLW* return, full ANSI prototypes, and passing explicit wk to Push_work(wk)/ef_char_move(wk) where $a0 already holds wk are all 0-diff byte-identical in MWCC and directly eliminate live_args.py/wasm_fix.py workarounds. Keep s8/u8 signedness unchanged (s8->u8 changed lb to lbu, 20 diff lines) and keep V3f/V4f struct copies intact (field-by-field broke 221 diff lines). See docs/matching/readability.md.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {

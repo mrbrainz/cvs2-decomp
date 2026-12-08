@@ -25,13 +25,13 @@ enum {
  * and records whether unlock=all should be enforced. */
 void psp_1p_init(int unlock_all);
 
-/* Returns 1 if mode is unreachable on single-player offline PSP (VS_2P or NETWORK). */
+/* Returns 1 if mode is unreachable on single-player offline PSP (VS_2P, NETWORK or REPLAY). */
 int psp_1p_is_mode_blocked(int mode);
 
 /* Enforce P2 disconnect on pad state and CS_PadInfo[4..7] (4 bytes/port). */
 void psp_1p_enforce_p2_disconnect(int8_t *cs_pad_info);
 
-/* Guard Sys main-menu state (redirects VS_2P -> VS_CPU and NETWORK -> ARCADE,
+/* Guard Sys main-menu state (redirects VS_2P -> VS_CPU NETWORK and REPLAY -> ARCADE,
  * and cancels confirmation substate 4/6 if on a blocked mode).
  * sys_work must point to at least 0x204 bytes (SYS layout). Returns 1 if redirected. */
 int psp_1p_guard_menu_state(uint8_t *sys_work);
