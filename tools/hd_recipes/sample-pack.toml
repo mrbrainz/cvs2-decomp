@@ -1,0 +1,46 @@
+# Sample recipe pack (P125): fight HUD, effects and stages plus four menu textures that tile, at 4x with a plain
+# Pillow resampler. It shows the format and tests the builder; it is not an art direction. No pixels in here.
+# Build it: python3 tools/hd_build_pack.py tools/hd_recipes/sample-pack.toml --iso "PATH/TO/your disc.iso"
+# Format: docs/hd-pipeline.md "Recipe packs".
+schema = 1
+scale = 4
+
+[pack]
+id = "sample-recipe-pack"
+name = "Sample recipe pack (Pillow)"
+version = "1.0"
+description = "HUD, effects and stages resampled 4x on this computer from your own disc"
+classes = ["hud_font", "effect", "stage"]
+keys = ["tex/afs02_256_m3df20_0", "tex/afs02_256_m74820_0", "tex/afs02_260_m25000_0", "tex/afs02_262_m20aa0_0"]
+
+# Textures: resample, then back to the original's own palette indices, so palette changes in the game still work.
+[recipe.resample-indexed]
+version = 1
+method = "command"
+pre = [{ op = "wrap_pad", px = 8, axes = "source" }, { op = "edge_bleed", px = 8 }]
+post = [{ op = "wrap_crop" }, { op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "reindex", index0 = "clamp" }, { op = "png_indexed" }]
+
+[recipe.resample-indexed.params]
+command = ["{python}", "-c", "import sys; from PIL import Image; i = Image.open(sys.argv[1]); n = int(sys.argv[3]); i.resize((i.width * n, i.height * n), Image.Resampling[sys.argv[4]]).save(sys.argv[2])", "{in}", "{out}", "{scale}", "{model}"]
+version_command = ["{python}", "-c", "import PIL; print('Pillow', PIL.__version__)"]
+version = "13.0.0"
+model = "BICUBIC"
+
+# Stages: full colour instead of the palette.
+[recipe.resample-rgba]
+version = 1
+method = "command"
+pre = [{ op = "wrap_pad", px = 8, axes = "source" }, { op = "edge_bleed", px = 8 }]
+post = [{ op = "wrap_crop" }, { op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "png_rgba" }]
+
+[recipe.resample-rgba.params]
+command = ["{python}", "-c", "import sys; from PIL import Image; i = Image.open(sys.argv[1]); n = int(sys.argv[3]); i.resize((i.width * n, i.height * n), Image.Resampling[sys.argv[4]]).save(sys.argv[2])", "{in}", "{out}", "{scale}", "{model}"]
+version_command = ["{python}", "-c", "import PIL; print('Pillow', PIL.__version__)"]
+version = "13.0.0"
+model = "LANCZOS"
+
+[ladder]
+hud_font = ["resample-indexed"]
+effect = ["resample-indexed"]
+stage = ["resample-rgba"]
+menu = ["resample-rgba"]

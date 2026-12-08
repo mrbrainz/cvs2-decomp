@@ -3,13 +3,15 @@
 
 Standard library only (the coordinator runs on plain python3). Schema: docs/hd-pipeline.md "Recipes".
 
+A recipe pack (P125, tools/hd_build_pack.py) is the same format plus a [pack] table: load_pack().
+
 Usage: hd_recipes.py check [recipes.toml]      validate and list ladders"""
-import hashlib, json, os, sys, tomllib
+import hashlib, json, os, re, sys, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECIPES = os.path.join(HERE, "hd_recipes", "recipes.toml")
 
-METHODS = ("nearest-index", "seedvr2", "lanczos", "manual")
+METHODS = ("nearest-index", "seedvr2", "lanczos", "command", "manual")
 PRE_OPS = ("edge_bleed", "wrap_pad")
 POST_OPS = ("exact_scale", "alpha_from_source", "dematte", "reindex", "wrap_crop", "png_rgba", "png_indexed")
 CLASSES = ("char_sprite", "effect", "hud_font", "portrait", "menu", "stage", "other")
@@ -63,6 +65,8 @@ def validate(r):
             for k in ("workflow", "unet", "vae", "seed", "color"):
                 if k not in rc.get("params", {}):
                     raise RecipeError(f"{name}: seedvr2 needs params.{k}")
+        if rc["method"] == "command":
+            validate_command(name, rc.get("params", {}))
     for where, ladder in [("ladder." + c, l) for c, l in r.get("ladder", {}).items()] + \
             [(f"override {k}", o["ladder"]) for k, o in r.get("override", {}).items() if "ladder" in o]:
         for name in ladder:
@@ -90,6 +94,144 @@ def validate(r):
 
     for pid, pol in r.get("policy", {}).items():
         validate_policy(r, pid, pol)
+
+
+# ------------------------------------------------------------------ recipe packs (P125)
+PACK_METHODS = ("command", "lanczos", "seedvr2")      # hand-made art ("manual") is an art pack, not a recipe
+PACK_FIELDS = {"id": str, "name": str, "version": str, "author": str, "description": str, "classes": list, "keys": list}
+PACK_TOP = {"schema", "scale", "pack", "recipe", "ladder", "rule", "override"}
+PACK_RECIPE_FIELDS = {"version", "method", "classes", "params", "pre", "post", "weak_to"}
+PACK_MAX_BYTES, PACK_MAX_STRING, PACK_MAX_LIST = 65536, 400, 64
+AXES = ("none", "u", "v", "uv")
+
+
+def _strings(v):
+    return isinstance(v, list) and bool(v) and all(isinstance(x, str) and x for x in v)
+
+
+def check_no_data(raw):
+    """The TOML text of a recipe pack as a str; refuses anything that could carry pixels or other disc bytes: a big
+    file, binary, or a long run of hex or base64 (64 characters, a sha256, is the longest allowed)."""
+    if len(raw) > PACK_MAX_BYTES:
+        raise RecipeError(f"recipe pack of {len(raw)} bytes: the limit is {PACK_MAX_BYTES} (text only, no image data)")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise RecipeError("recipe pack is not UTF-8 text") from None
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", text):
+        raise RecipeError("recipe pack holds control characters")
+    if re.search(r"[A-Za-z0-9+/=]{65}", text):
+        raise RecipeError("recipe pack holds encoded data (a run of over 64 hex or base64 characters)")
+    return text
+
+
+def _check_values(v, where):
+    if isinstance(v, dict):
+        for k, x in v.items():
+            _check_values(x, f"{where}.{k}" if where else k)
+    elif isinstance(v, list):
+        if len(v) > PACK_MAX_LIST or sum(isinstance(x, (int, float, list)) for x in v) > 8:
+            raise RecipeError(f"{where}: list too long for a setting")
+        for x in v:
+            _check_values(x, where)
+    elif isinstance(v, str) and len(v) > PACK_MAX_STRING:
+        raise RecipeError(f"{where}: string of {len(v)} characters (limit {PACK_MAX_STRING})")
+
+
+def load_pack(path):
+    """A validated recipe pack file."""
+    with open(path, "rb") as f:
+        text = check_no_data(f.read())
+    try:
+        r = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        raise RecipeError(f"not TOML: {e}") from None
+    validate(r)
+    validate_pack(r)
+    return r
+
+
+def validate_pack(r):
+    _check_values(r, "")
+    if set(r) - PACK_TOP:
+        raise RecipeError(f"unknown tables {sorted(set(r) - PACK_TOP)}")
+    p = r.get("pack")
+    if not isinstance(p, dict):
+        raise RecipeError("no [pack] table")
+    for k, v in p.items():
+        if k not in PACK_FIELDS or not isinstance(v, PACK_FIELDS[k]):
+            raise RecipeError(f"pack.{k}: unknown field or wrong type")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,62}", p.get("id", "")):
+        raise RecipeError("pack.id: lower-case letters, digits, - _ . (at most 63)")
+    for k in ("name", "version"):
+        if not p.get(k):
+            raise RecipeError(f"pack.{k} required")
+    scale = r.get("scale", 4)
+    if type(scale) is not int or not 2 <= scale <= 8:
+        raise RecipeError("scale: whole number 2 to 8")
+    if not p.get("classes") and not p.get("keys"):
+        raise RecipeError("pack.classes or pack.keys must select something")
+    for c in p.get("classes", ()):
+        if c not in CLASSES or c == "char_sprite":
+            raise RecipeError(f"pack.classes: {c!r} (character sprites are not part of HD packs)")
+        if not r.get("ladder", {}).get(c):
+            raise RecipeError(f"no ladder for class {c}")
+    for k in p.get("keys", ()):
+        if not isinstance(k, str) or not k.startswith("tex/"):
+            raise RecipeError(f"pack.keys: {k!r} is not a tex/ key or key prefix")
+    for name, rc in r.get("recipe", {}).items():
+        if set(rc) - PACK_RECIPE_FIELDS:
+            raise RecipeError(f"{name}: unknown fields {sorted(set(rc) - PACK_RECIPE_FIELDS)}")
+        if rc["method"] not in PACK_METHODS:
+            raise RecipeError(f"{name}: method {rc['method']!r} cannot be in a recipe pack (one of {PACK_METHODS})")
+        validate_chain(name, rc)
+    for k, o in r.get("override", {}).items():
+        if o.get("tiles") not in (None, True, False, *AXES):
+            raise RecipeError(f"override {k}: tiles is true, false or one of {AXES}")
+
+
+def validate_chain(name, rc):
+    """The pre/post chain of a pack recipe ends in one PNG of exactly scale x the original."""
+    pre, post = [o["op"] for o in rc.get("pre", ())], [o["op"] for o in rc.get("post", ())]
+    if not post or post[-1] not in ("png_rgba", "png_indexed") or sum(o.startswith("png_") for o in post) != 1:
+        raise RecipeError(f"{name}: post must end with one png_rgba or png_indexed")
+    if "exact_scale" not in post:
+        raise RecipeError(f"{name}: post needs exact_scale")
+    if ("wrap_pad" in pre) != ("wrap_crop" in post):
+        raise RecipeError(f"{name}: wrap_pad and wrap_crop go together")
+    if "wrap_crop" in post and post[0] != "wrap_crop":
+        raise RecipeError(f"{name}: wrap_crop comes first in post")
+    if ("reindex" in post) != (post[-1] == "png_indexed"):
+        raise RecipeError(f"{name}: reindex and png_indexed go together")
+    for a, b in (("exact_scale", "alpha_from_source"), ("alpha_from_source", "dematte"), ("alpha_from_source", "reindex"),
+                 ("dematte", "reindex")):
+        if b in post and a in post and post.index(a) > post.index(b):
+            raise RecipeError(f"{name}: {a} comes before {b}")
+    if "alpha_from_source" not in post:
+        raise RecipeError(f"{name}: post needs alpha_from_source")
+    for o in (*rc.get("pre", ()), *rc.get("post", ())):
+        if o["op"] in ("edge_bleed", "wrap_pad") and (type(o.get("px")) is not int or not 1 <= o["px"] <= 64):
+            raise RecipeError(f"{name}: {o['op']} needs px 1 to 64")
+        if o["op"] == "wrap_pad" and o.get("axes") not in ("source", "u", "v", "uv"):
+            raise RecipeError(f"{name}: wrap_pad axes is source, u, v or uv")
+        if o["op"] == "alpha_from_source" and o.get("mode", "nearest") not in ("nearest", "smooth"):
+            raise RecipeError(f"{name}: alpha_from_source mode is nearest or smooth")
+        if o["op"] == "dematte" and (type(o.get("ring")) is not int or not 1 <= o["ring"] <= 64):
+            raise RecipeError(f"{name}: dematte needs ring 1 to 64")
+        if o["op"] == "reindex" and o.get("index0", "clamp") not in ("clamp", "free"):
+            raise RecipeError(f"{name}: reindex index0 is clamp or free")
+
+
+def validate_command(name, p):
+    for k in ("command", "version_command"):
+        if not _strings(p.get(k)):
+            raise RecipeError(f"{name}: params.{k} is a list of strings (program, arguments)")
+    if not all(any(x in a for a in p["command"]) for x in ("{in}", "{out}")):
+        raise RecipeError(f"{name}: params.command must use {{in}} and {{out}}")
+    if not isinstance(p.get("version"), str) or not p["version"].strip():
+        raise RecipeError(f"{name}: params.version (text version_command prints) required")
+    if not isinstance(p.get("model", ""), str) or type(p.get("timeout", 600)) is not int:
+        raise RecipeError(f"{name}: params.model is a string, params.timeout whole seconds")
 
 
 def validate_policy(r, pid, pol):
