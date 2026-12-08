@@ -23,18 +23,19 @@ Classes come from the loaders (addresses in CLASS_EVIDENCE / texture_class). `ot
 the game reaches it; such textures carry `unused: true` (P133, UNUSED_TWIN).
 `wrap` (textures and sprite sets) is the GS CLAMP mode of the draw (WRAP_EVIDENCE); unused textures have none.
 `tile` ("none", "u", "v", "uv") says which way the models drawn with a texture run its ST across a texture
-edge, from the model files alone. "none" does not prove a texture never tiles: an object with disp_flags 0x4000
-moves the ST of its models by its +0x100/+0x104 at run time (draw_work_model_atrb 0x13DC20), not tracked here.
+edge, from the model files alone. `scroll` (P221) lists the objects ("function 0xSTORE") that move the ST of a
+texture at run time: disp_flags 0x4000 adds +0x100/+0x104 (draw_work_model_atrb 0x13DC20; sites in hd_scroll.py).
+Some scroll, some pick an atlas cell. A texture surely never shows past its edge only if `tile` is "none" and it has no `scroll`.
 No `tile` = no model names the texture (2D sprites, portraits). Output is disc-derived: assets/hd/ stays gitignored."""
 import argparse, hashlib, json, math, os, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import afs, clay, ss, tex
+import afs, clay, hd_scroll, ss, tex
 
 ELF = "disc/SLUS_202.46"
 FONT = "disc/FONT8_8.TM2"
 OUT = "assets/hd/catalogue.json"
-VERSION = 2   # 2: unused, wrap, tile (P133)
+VERSION = 3   # 2: unused, wrap, tile (P133); 3: scroll (P221)
 
 PL_PAK_TBL = 0x3CC150      # u16[48]: sprite set file per chr_id (load_player 0x199140)
 STG_BIN_ENG = 0x38A540     # u16[11][2]: stage files per stage_type (load_sub 0x140A10 case 0)
@@ -134,6 +135,15 @@ def model_pairs(u16):
         if arc and i not in LOAD_IDS_DEAD:
             pairs.add((LOAD_MODEL_FIXED.get(i, model), arc))
     return sorted(pairs)
+
+
+def load_pair(u16, where):
+    """(model entry, texture archive entry) of a load id, or of "stN" = stage_type N."""
+    if isinstance(where, str):
+        a = STG_BIN_ENG + 4 * int(where[2:])
+        return u16(a), u16(a + 2)
+    a = LOAD_FILE_ENG + 4 * where
+    return LOAD_MODEL_FIXED.get(where, u16(a)), u16(a + 2)
 
 
 def texture_class(entry, stage, load_ids):
@@ -241,21 +251,48 @@ def model_tiles(d, records):
     return out
 
 
+def archive_keys(arc, raw, by_key):
+    """(records, catalogue key per record) of texture archive entry arc, plain or Meltw-packed."""
+    tag, blob = "", raw
+    if not any(f"tex/afs02_{arc:03d}_{off:x}_0" in by_key for _, _, off in archive_records(raw)):
+        tag, blob = "m", tex.try_melt(raw) or b""
+    records = archive_records(blob)
+    return records, [f"tex/afs02_{arc:03d}_{tag}{off:x}_0" for _, _, off in records]
+
+
 def add_tiles(textures, pairs, read):
     """Set `tile` on the pictures of each (model, archive) pair; read(entry) -> bytes."""
     by_key, found = {t["key"]: t for t in textures}, {}
     for model, arc in pairs:
-        raw = read(arc)
-        tag, blob = "", raw
-        if not any(f"tex/afs02_{arc:03d}_{off:x}_0" in by_key for _, _, off in archive_records(raw)):
-            tag, blob = "m", tex.try_melt(raw) or b""
-        records = archive_records(blob)
+        records, keys = archive_keys(arc, read(arc), by_key)
         for t, axes in model_tiles(read(model), records).items():
-            key = f"tex/afs02_{arc:03d}_{tag}{records[t][2]:x}_0"
-            if key in by_key:   # no key: an empty slot the loader fills with a portrait
-                found.setdefault(key, set()).update(axes)
+            if keys[t] in by_key:   # no key: an empty slot the loader fills with a portrait
+                found.setdefault(keys[t], set()).update(axes)
     for key, axes in found.items():
         by_key[key]["tile"] = "".join(sorted(axes)) or "none"
+
+
+def add_scroll(textures, sites, u16, read):
+    """Set `scroll` on every picture a disp_flags 0x4000 object draws (hd_scroll.SITES); read(entry) -> bytes.
+    Raises if a site's model or texture cannot be named: no scroller may be dropped silently."""
+    by_key, found = {t["key"]: t for t in textures}, {}
+    elf = lambda addr, n: bytes(u16(a & ~1) >> 8 * (a & 1) & 0xFF for a in range(addr, addr + n))
+    for site in sites:
+        name, store, places, _ = site
+        for where in places:
+            model, arc = load_pair(u16, where)
+            d, (_, keys) = read(model), archive_keys(arc, read(arc), by_key)
+            texs, meshes = material_textures(d), clay.parse(d)["models"]
+            for model_id in hd_scroll.site_models(site, elf):
+                for m in hd_scroll.scrolled_meshes(d, model_id):
+                    _, _, _, prims, matlist, primmat = clay.mesh(d, meshes[m])
+                    for mat in {t[3] for t in clay.triangles(prims, matlist, primmat)}:
+                        t = texs[mat]
+                        if t >= len(keys) or keys[t] not in by_key:
+                            raise ValueError(f"{name} {store:#x}: AFS02 {arc} record {t} is not in the catalogue")
+                        found.setdefault(keys[t], set()).add(f"{name} 0x{store:X}")
+    for key, who in found.items():
+        by_key[key]["scroll"] = sorted(who)
 
 
 # ------------------------------------------------------------------ sprite sets
@@ -301,6 +338,7 @@ def build(jobs=None, elf=ELF, font=FONT):
     for e in range(afs.count(2)):
         textures += texture_items(e, afs.archive_entry(2, e), stage, load_ids)
     add_tiles(textures, model_pairs(u16), lambda e: afs.archive_entry(2, e))
+    add_scroll(textures, hd_scroll.SITES, u16, lambda e: afs.archive_entry(2, e))
     if os.path.exists(font):
         textures += texture_items(None, open(font, "rb").read(), stage, load_ids, "FONT8_8")
     with ProcessPoolExecutor(jobs) as pool:
