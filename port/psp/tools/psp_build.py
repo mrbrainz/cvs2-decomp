@@ -584,7 +584,7 @@ def build_all(args):
     psp_sys |= {
         'psp_log', 'psp_log_start', 'psp_game_dir', 'psp_mem_report', 'psp_fseeko_shim',
         'psp_lseek_shim', 'psp_read_file_range', 'psp_mkdir_shim', 'psp_eboot_path',
-        'psp_gu_shown', 'psp_crash_frame', 'psp_crash_scene', 'psp_crash_test',
+        'psp_gu_shown', 'psp_crash_frame', 'psp_crash_scene', 'psp_crash_test', 'psp_crash_prx',
         'port_asm_hole', 'port_guest_image', 'port_guest_image_init',
         'port_data_unresolved', '__dso_handle', '_gp',
         '__real_fseeko', '__real_lseek', '__real_fputs', '__real_fputc',
