@@ -13,6 +13,8 @@
 #include "psp_prof.h"
 #include "psp_gu_shim.h"
 #include "psp_gu_2d.h"
+#include "psp_power.h"
+#include "psp_saveui.h"
 #include "psp_ss.h"
 #include "psp_tex_ge.h"
 #include "psp_gu_mesh.h"
@@ -273,9 +275,12 @@ static void shot_frame(void)
 
 void port_gpu_flip(void)
 {
+    int dialog = psp_gu_2d_overlay != NULL;
     if (!port_gpu_active()) return;
 
     psp_gu_2d_end_frame();
+    psp_saveui_tick();
+    if (dialog && !psp_gu_2d_overlay) psp_power_edram_lost();
     g_last_bound_tex = 0;
     if (g_shot) shot_frame();
 

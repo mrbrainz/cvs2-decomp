@@ -16,6 +16,11 @@ extern "C" {
 #define PSP_SAVE_DLG_LOAD    0
 #define PSP_SAVE_DLG_SAVE    1
 #define PSP_SAVE_DLG_DELETE  2
+#define PSP_SAVE_AUTOSAVE    3   /* psp_save_dialog_start: save with no dialog, driven like one */
+
+#define PSP_SAVE_JOB_BACKUP  1
+#define PSP_SAVE_JOB_CLEAN   2
+#define PSP_SAVE_JOB_REPLAYS 4
 
 /* Blocking (no dialog):
  *   psp_save_load:   0 = done (*size bytes read), 1 = no saved data, < 0 = error.
@@ -34,6 +39,18 @@ int psp_save_dialog_start(int mode, const char *save_name, void *buf, unsigned n
 int psp_save_dialog_frame(void);
 int psp_save_dialog_result(unsigned *size);
 const char *psp_save_dialog_selected_name(void);
+
+/* Detail text of the replay slots written from now on. */
+void psp_save_set_detail(const char *s);
+
+/* Plain files in the savedata folders. DATA.BIN is encrypted (16 bytes longer): only the utility reads it. */
+int psp_save_exists(const char *save_name, const char *file);
+int psp_save_read_file(const char *path, void *buf, unsigned n);   /* bytes read, < 0 = error */
+int psp_save_read_raw(const char *save_name, const char *file, void *buf, unsigned n);
+int psp_save_keep_unreadable(void);   /* copies the system slot's DATA.BIN and PARAM.SFO to .BAD, once; 0 = kept */
+/* On a thread of its own, one at a time: PSP_SAVE_JOB_* (buf: the system image, untouched until done). */
+void psp_save_job(int what, const void *buf, unsigned n);
+int psp_save_job_busy(void);
 
 /* Diagnostics / test inspection */
 int psp_save_last_param_size(void);

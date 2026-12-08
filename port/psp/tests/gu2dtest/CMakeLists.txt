@@ -56,6 +56,7 @@ add_executable(cvs2_gu2dtest
   eabi_main.c
   "${PSP_HOST_DIR}/psp_gu_shim.c"
   "${PSP_HOST_DIR}/psp_gu_2d_eabi.c"
+  "${PSP_HOST_DIR}/psp_gu_3d_eabi.c"
   ${PSP_TEX_GE_OBJ}
   ${PSP_GU_2D_OBJ}
   ${GU2D_TEST_O32_OBJ})
