@@ -713,7 +713,7 @@ static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-static s32 icon_disp_type1(void *arg0);
+static s32 icon_disp_type1(PLW *arg0);
 typedef struct { f32 x, y, z, u, v; s32 col; } IconSpr;
 void cpSprPut(s32, void *);
 static void cm_1line_icon(PLW *w) {
@@ -762,11 +762,11 @@ static void cm_1line_icon(PLW *w) {
     }
 }
 
-static s32 icon_disp_type1(void *arg0) {
+static s32 icon_disp_type1(PLW *arg0) {
     s16 temp_v0;
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 5);
+    temp_v1 = arg0->routine_1;
     switch (temp_v1) {
     case 0:
         ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
@@ -775,15 +775,15 @@ static s32 icon_disp_type1(void *arg0) {
         ((struct { s8 p[0x20]; s8 v; } *)arg0)->v = 0;
         /* fallthrough */
     case 1:
-        temp_v0 = M2C_FIELD(arg0, s16 *, 0x1E) - 1;
-        M2C_FIELD(arg0, s16 *, 0x1E) = temp_v0;
+        temp_v0 = arg0->timer2 - 1;
+        arg0->timer2 = temp_v0;
         if ((s16) temp_v0 <= 0) {
-            M2C_FIELD(arg0, s8 *, 0x20) = (s8) (M2C_FIELD(arg0, s8 *, 0x20) ^ 1);
+            arg0->unk_020 = (s8) (arg0->unk_020 ^ 1);
             ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
         }
         break;
     }
-    return M2C_FIELD(arg0, s8 *, 0x20) * 2;
+    return arg0->unk_020 * 2;
 }
 
 static void cm_1line_kabe(PLW *w) {
@@ -1016,29 +1016,29 @@ static void tk_mmenu_mv00(PLW *arg0);
 static void tk_mmenu_mv01(PLW *arg0);
 void tk_taskbar_disp(void);
 void tk_taskbar_disp(void) {
-    void *temp_v0;
+    PLW *temp_v0;
     u8 temp_s1;
     s32 var_s1;
-    void *temp_v0_2;
-    void *temp_v0_3;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
 
     TASK_ACT_FLAG = -1;
     ROOM_EXIT_FLAG = 0;
     Sound_Heart_SYSTEM(0, 0x92);
     temp_s1 = mask_type_tbl[COM_R_No_1];
-    temp_v0 = (void *) (tk_eff_set(1, 0xB, tk_mmenu_mv00));
-    M2C_FIELD(temp_v0, u8 *, 0x20) = temp_s1;
+    temp_v0 = tk_eff_set(1, 0xB, tk_mmenu_mv00);
+    temp_v0->unk_020 = temp_s1;
     M2C_FIELD(tk_eff_set(1, 0x9D, (s32 *) tk_mmenu_mv02), void **, 0x14) = temp_v0;
-    temp_v0_2 = (void *) (tk_eff_set(1, 0x1B, tk_mmenu_mv01));
-    M2C_FIELD(temp_v0_2, void **, 0x14) = temp_v0;
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    temp_v0_2 = tk_eff_set(1, 0x1B, tk_mmenu_mv01);
+    temp_v0_2->link = temp_v0;
+    temp_v0_2->unk_020 = 0;
     var_s1 = 0;
     do {
         if (temp_s1 & 0xFF & (4 >> var_s1)) {
-            temp_v0_3 = (void *) (tk_eff_set(1, 0x1C, tk_mmenu_mv01));
-            M2C_FIELD(temp_v0_3, void **, 0x14) = temp_v0;
-            M2C_FIELD(temp_v0_3, s8 *, 0x20) = 1;
-            M2C_FIELD(temp_v0_3, s8 *, 0x8C) = var_s1;
+            temp_v0_3 = tk_eff_set(1, 0x1C, tk_mmenu_mv01);
+            temp_v0_3->link = temp_v0;
+            temp_v0_3->unk_020 = 1;
+            temp_v0_3->pl_slot = var_s1;
         }
         var_s1 += 1;
     } while (var_s1 < 3);
@@ -1058,62 +1058,62 @@ static void tk_dialog_mv01(PLW *arg0);
 
 void tk_disp_dialog2(u8 arg0, s32 arg1);
 void tk_disp_dialog2(u8 arg0, s32 arg1) {
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
     s8 x;
 
     dialog_flag = -1;
     dialog_act = 1;
     dialog_signal = 0;
-    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv00));
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    temp_v0 = tk_eff_set(1, 8, (void *)tk_dialog_mv00);
+    temp_v0->pl_slot = arg0;
     x = (s8)arg0;
-    temp_v0_2 = (void *) (tk_eff_set(1, 0x24, (void *)tk_dialog_mv01));
-    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = x;
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    temp_v0_2 = tk_eff_set(1, 0x24, (void *)tk_dialog_mv01);
+    temp_v0_2->pl_slot = x;
+    temp_v0_2->unk_020 = 0;
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
 }
 
 static void tk_dialog_mv03(PLW *arg0);
 void tk_disp_dialog_matching(void);
 void tk_disp_dialog_matching(void) {
-    void *wk;
+    PLW *wk;
     void *fn;
     dialog_flag = -1;
     dialog_act = 1;
     fn = tk_dialog_mv03;
     wk = tk_eff_set(1, 8, fn);
-    M2C_FIELD(wk, s8 *, 0x8C) = 0x10;
+    wk->pl_slot = 0x10;
 }
 
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2);
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2) {
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
     s8 x;
 
     dialog_flag = -1;
     dialog_act = 1;
     dialog_signal = 0;
-    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv00));
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    temp_v0 = tk_eff_set(1, 8, (void *)tk_dialog_mv00);
+    temp_v0->pl_slot = arg0;
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg2;
     x = (s8)arg0;
-    temp_v0_2 = (void *) (tk_eff_set(1, 0x24, (void *)tk_dialog_mv01));
-    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = x;
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    temp_v0_2 = tk_eff_set(1, 0x24, (void *)tk_dialog_mv01);
+    temp_v0_2->pl_slot = x;
+    temp_v0_2->unk_020 = 0;
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
 }
 
 static void tk_dialog_mv02(PLW *arg0);
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1);
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     dialog_flag = -1;
     dialog_act = 1;
-    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv02));
-    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    temp_v0 = tk_eff_set(1, 8, (void *)tk_dialog_mv02);
+    temp_v0->pl_slot = arg0;
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
 }
 
@@ -1140,17 +1140,17 @@ void *tk_eff_set2(M2C_UNK, M2C_UNK *);
 static void tk_dialog_mv04(void *arg0);
 static void nwSetEff_ConnectChar(u8 arg0);
 static void nwSetEff_ConnectChar(u8 arg0) {
-    void *var_v0;
+    PLW *var_v0;
 
     if (arg0 == 0x18) {
         var_v0 = tk_eff_set2(2, (void *)tk_dialog_mv04);
-        M2C_FIELD(var_v0, s8 *, 0x20) = 0;
+        var_v0->unk_020 = 0;
     } else {
         var_v0 = tk_eff_set2(4, (void *)tk_dialog_mv04);
-        M2C_FIELD(var_v0, s8 *, 0x20) = 1;
+        var_v0->unk_020 = 1;
     }
-    M2C_FIELD(var_v0, s8 *, 0x8C) = arg0;
-    M2C_FIELD(var_v0, s8 *, 2) = 0;
+    var_v0->pl_slot = arg0;
+    var_v0->disp_on = 0;
 }
 
 extern s8 dialog_flag;
