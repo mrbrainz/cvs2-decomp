@@ -13,6 +13,9 @@
 /* Optional logger from psp_entry.c; weak fallback for standalone tests. */
 __attribute__((weak)) void psp_log(const char *s) { (void)s; }
 
+/* A save is being written (psp_save.c); weak for standalone tests. */
+__attribute__((weak)) volatile int psp_save_busy;
+
 static volatile int plat_init_done;
 static volatile int exit_req, suspended, main_done, sleep_asked, woke;
 static SceUID exit_cbid = -1;
@@ -25,7 +28,7 @@ static int exit_cb(int arg1, int arg2, void *common) {
     (void)arg2;
     (void)common;
     exit_req = 1;
-    for (i = 0; i < 300 && !main_done; i++)
+    for (i = 0; i < (psp_save_busy ? 1000 : 300) && !main_done; i++)
         sceKernelDelayThread(10000);
     sceKernelExitGame();
     return 0;

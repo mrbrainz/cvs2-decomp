@@ -87,6 +87,7 @@ add_executable(cvs2_savetest
   "${PSP_HOST_DIR}/psp_platform.c"
   "${PSP_HOST_DIR}/psp_gu_shim.c"
   "${PSP_HOST_DIR}/psp_gu_2d_eabi.c"
+  "${PSP_HOST_DIR}/psp_gu_3d_eabi.c"
   "${PSP_HOST_DIR}/psp_save.c"
   "${GENERATED_ICON0_H}"
   ${PSP_TEX_GE_OBJ}

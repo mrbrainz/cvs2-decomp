@@ -31,6 +31,18 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
 - `log=off|on` (default `off`; toggles `cvs2_psp.log` and on-screen log output)
 
+## Saves (`P226`)
+
+In play, saves are the system's own: `ms0:/PSP/SAVEDATA/CVS2PSP00SYS` (options, records, unlocks, edits) and `CVS2PSP00RD0`-`RD9` (replays). The screens are the desktop ones (`port/shims/host_save.c`, `host_options.c`); `psp_saveui.c` is the storage and `psp_save.c` drives `sceUtilitySavedata`.
+- **Boot** loads the system data with no window. With none there, an old `<game folder>/save/mc0` and `mc1` are imported once (replays too; those files are only read), else a fresh save is written.
+- **Autosave** runs in the background, a step a frame: the new image to `DATA.BAK` (thread), the utility's AUTOSAVE, `DATA.BAK` removed. An equal image is not written again. A `DATA.BAK` found at boot means a save was cut short, and is used. A failed save is tried again every 5 s, 5 times, and at the next autosave. The power switch waits for a save (`sceKernelPowerLock`), and so does HOME -> Exit.
+- **Unreadable system data** is copied to `DATA.BAD` / `PARAM.BAD` in the slot before a fresh save replaces it.
+- **Replays** use the system's list dialogs, which stand for the game's slot screen. One replay is deleted from Options, RESET SAVE DATA, DELETE ONE REPLAY. RESET itself rewrites the system data and removes all replays.
+- `DATA.BIN` is 16 bytes longer than the data (encrypted, seen in PPSSPP): only the utility can read it.
+- All utility calls are made with no GE list open (the flip, `psp_gu_2d_overlay`); after a dialog textures and models upload again.
+- Pad-script and state-hash runs keep the PS2 card files in `<game folder>/save` (`PORT_SAVE_FLOW=desktop` or `card` in `env.txt` overrides). `PORT_SAVE_LOG=1` logs each load and save with the options block.
+- Checked in PPSSPP only: fresh start, import, reload, reset, replay save/load/delete, a cut-short save, damaged data, a failing write.
+
 ## Parity Suite (`P22`)
 
 ```bash
