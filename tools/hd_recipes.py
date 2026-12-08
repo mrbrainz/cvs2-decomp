@@ -152,6 +152,53 @@ def policy_check(pol, cand):
     return why
 
 
+# Where hd_post.check raises each soft flag (keep equal to it): flag name -> (metric, limit, worse direction). Only used
+# to rank candidates whose flag has no threshold in their policy.
+FLAG_LIMITS = {"shift_crop": ("shift_src_px", 0.5, "max"), "colour_drift": ("colour_drift", 12, "max"),
+               "halo": ("halo_delta", 12, "max"), "tile_seam": ("tile_seam_ratio", 1.5, "max"),
+               "sprite_seam": ("border_index_match", 0.9, "min")}
+
+
+def policy_miss(pol, cand):
+    """How far `cand` misses policy `pol` (P138), or None when it passes policy_check:
+    {"policy", "miss", "why": [text, worst first]}. A miss is the overshoot as a share of the limit (colour_drift 12
+    over 8 = 0.5; for minimums as a share of the room above them: corr 0.90 under 0.95 = 1.0; each changed word over
+    the allowed number = 1). `miss` is the worst of them, None when nothing that failed has a number."""
+    if not policy_check(pol, cand):
+        return None
+    soft, rows, seen = cand.get("soft") or {}, [], set()
+
+    def add(metric, limit, op):
+        v = soft.get(metric)
+        if v is None or not (v > limit if op == "max" else v < limit):
+            return False
+        m = (v - limit) / (limit or 1) if op == "max" else (limit - v) / max(1 - limit, 0.001)
+        rows.append((m, f"{metric} {v} {'>' if op == 'max' else '<'} {limit}"))
+        seen.add(metric)
+        return True
+
+    for metric, key in (("colour_drift", "max_colour_drift"), ("corr", "min_corr"), ("shift_src_px", "max_shift_src_px"),
+                        ("halo_delta", "max_halo_delta")):
+        if key in pol and not add(metric, pol[key], key[:3]) and soft.get(metric) is None and metric != "halo_delta":
+            rows.append((None, f"{metric} not measured"))
+    t = soft.get("text") if isinstance(soft.get("text"), dict) else {}
+    if "skipped" in t:
+        rows.append((None, "text check skipped"))
+    elif t.get("changed", 0) > pol["max_text_changed"]:
+        rows.append((float(t["changed"] - pol["max_text_changed"]), f"text: {t['changed']} words changed"))
+        seen.add("text")
+    for f in cand.get("flags") or []:
+        name = f.split(":")[0]
+        metric, limit, op = FLAG_LIMITS.get(name, ("text" if name == "text_damage" else None, None, None))
+        if metric in seen or (limit is not None and add(metric, limit, op)):
+            continue
+        rows.append((0.0 if limit is not None and soft.get(metric) == limit else None, f"flagged: {f}"))
+    if cand.get("hard"):
+        rows.append((None, "hard check failed"))
+    rows.sort(key=lambda r: (r[0] is None, -(r[0] or 0)))
+    return {"policy": pol["id"], "miss": None if rows[0][0] is None else round(rows[0][0], 4), "why": [w for _, w in rows]}
+
+
 def override(r, key):
     return r.get("override", {}).get(key, {})
 
