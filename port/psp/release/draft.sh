@@ -6,7 +6,7 @@
 #   packages/   the five packages and SHA256SUMS (package.sh)
 #   unpacked/   this computer's package, extracted, ready to run on an .iso
 #   snd0/       the XMB music encoder for this computer (other packages: none)
-# Needs what package.sh needs, plus PSPDEV/EMSDK.
+# Needs what package.sh needs, plus PSPDEV.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 VER=${1:-dev-$(git -C "$ROOT" rev-parse --short HEAD)}

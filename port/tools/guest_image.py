@@ -25,7 +25,7 @@ define. Where the matching build exists, wasm_boot.sh checks the list against it
 
 Usage: guest_image.py update     write config/guest_pointers.txt (needs disc/SLUS_202.46 and the matching build)
        guest_image.py check      exit 1 when the list differs from the matching build; nothing to check without one
-Imported by wasm_link.py: generate(); by psp_build.py: block(), relocations(), pointer_words()."""
+Imported by wasm_link.py: generate(); by psp_build.py and psp_pointers.py (P220)."""
 import bisect
 import hashlib
 import os
@@ -91,9 +91,9 @@ def relocation_addresses(elf):
     return out
 
 
-def relocations(root, out=None, ld='mipsel-linux-gnu-ld'):
+def relocations(root, ld='mipsel-linux-gnu-ld'):
     """Relink the matching build's objects with relocations kept; build/ is only read. The linked file holds disc data,
-    so it goes to a temporary folder, not to a build's output (out is unused: psp_build.py passes it)."""
+    so it goes to a temporary folder, not to a build's output."""
     script = os.path.join(root, LINK_SCRIPT)
     if not os.path.exists(script):
         raise SystemExit('guest_image: %s missing: run the matching build (ninja) first' % script)
@@ -325,29 +325,29 @@ def generate(root, wanted, defined, static, out):
     return aliases, calls, redirect, unresolved
 
 
-def main(argv, root=ROOT, current=current_text):
+def main(argv, root=ROOT, current=current_text, name=LIST, tool='port/tools/guest_image.py'):
     if argv not in (['update'], ['check']):
         print(__doc__, file=sys.stderr)
         return 2
-    path = os.path.join(root, LIST)
+    path = os.path.join(root, name)
     if argv == ['check'] and not all(os.path.exists(os.path.join(root, f)) for f in (ELF, LINK_SCRIPT)):
-        print('guest_image: no matching build here: %s used as it is' % LIST)
+        print('guest_image: no matching build here: %s used as it is' % name)
         return 0
     text = current(root)
     if argv == ['update']:
         with open(path, 'w') as f:
             f.write(text)
-        print('guest_image: wrote %s' % LIST)
+        print('guest_image: wrote %s' % name)
         return 0
     with open(path) as f:
         have = f.read()
     if have != text:
         changed = sorted(set(have.splitlines()) ^ set(text.splitlines()))
         print('guest_image: %s differs from the matching build (%d lines, first: %s): run python3 '
-              'port/tools/guest_image.py update and commit it' % (LIST, len(changed), changed[0][:100] if changed else 'order'),
+              '%s update and commit it' % (name, len(changed), changed[0][:100] if changed else 'order', tool),
               file=sys.stderr)
         return 1
-    print('guest_image: %s is current' % LIST)
+    print('guest_image: %s is current' % name)
     return 0
 
 
