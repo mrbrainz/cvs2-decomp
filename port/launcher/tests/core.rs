@@ -302,6 +302,18 @@ fn ids_are_safe_folder_names() {
     assert!(save.join("plugins").is_dir());
 }
 
+#[test]
+fn game_in_its_folder_or_beside_the_launcher() {
+    let d = tmp("find-game");
+    let name = format!("cvs2-game{}", std::env::consts::EXE_SUFFIX);
+    assert_eq!(find_game(&d), None);
+    fs::write(d.join(&name), "").unwrap();
+    assert_eq!(find_game(&d), Some(d.join(&name)));
+    fs::create_dir(d.join("game")).unwrap();
+    fs::write(d.join("game").join(&name), "").unwrap();
+    assert_eq!(find_game(&d), Some(d.join("game").join(&name)));
+}
+
 /// The real game started the way Play does it (CVS2_GAME_BIN: a built game, set by tools/make_package.sh): with no
 /// disc at the game.ini path it exits with 2 and says so in the log the launcher shows.
 #[test]

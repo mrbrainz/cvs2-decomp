@@ -1249,8 +1249,8 @@ generated fixtures. The player test (port/tools/player_test.sh) passes on the bu
 Texture packs: docs/plugins.md "Texture packs" (P198).
 
 **Windows and Linux (P146, 2026-12-08).** `port/tools/make_package.sh` (`make -C port app` off macOS) puts
-`cvs2-launcher`, `cvs2-game` and SDL3 in `build/app/CvS2-<os>-<arch>/`, with a .tar.gz or .zip, and runs
-`release_check.py --no-disc` on it.
+`CvS2` (the launcher, the one program in sight) and `game/` (`cvs2-game` and SDL3) in `build/app/CvS2-<os>-<arch>/`,
+with a .tar.gz or .zip, and runs `release_check.py --no-disc` on it.
 - Linux ships the SDL3 that `port/tools/sdl3_linux.sh` builds from source: Debian's links about 40 system libraries.
   The launcher needs the system's WebKitGTK 4.1, and the glibc of the build system (Debian 13) or newer.
 - Windows needs the WebView2 runtime (part of Windows 11). The launcher starts the game without a console window and
