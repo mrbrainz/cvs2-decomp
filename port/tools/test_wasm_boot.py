@@ -65,9 +65,9 @@ class Fix(unittest.TestCase):
                for tu in wasm_fix.LAST_RESULTS}
         self.assertIn('    return em2f_sp_move_jmp__1591[(wk->lever_act & 0xF)](wk);\n}', out['pl2f'])
         self.assertIn('extern s32 (*em2f_sp_move_jmp__1591[])();', out['pl2f'])
-        body = out['pls1b'].split('efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3) {')[1]
+        body = out['pls1b'].split('efct_set_00280BF0(PLW *arg0, s8 arg1, s32 arg2, s8 arg3) {')[1]
         self.assertTrue(body[:body.index('\n}\n')].endswith('    return temp_v0;'))
-        body = out['cmd'].split('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
+        body = out['cmd'].split('s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
         self.assertNotIn('return;', body[:body.index('\n}\n')])
 
     def test_static_guest_functions_are_exported(self):
