@@ -2,7 +2,7 @@
  *
  * A report thread of its own watches for three things:
  *  - a CPU exception: cvs2exc.prx (../exc, kernel mode) parked the thread and
- *    left the registers;
+ *    left the registers (settings.txt crash_prx=on only);
  *  - a freeze: no game frame for FREEZE_POLLS. The game is left running, a
  *    recovery is noted;
  *  - a session that just stopped (battery, hard hang): cvs2_run.txt, written at
@@ -169,6 +169,7 @@ static void threads(void) {
     if (n > EXC_THREADS) n = EXC_THREADS;
     out_flush();
     ask_kernel(ids, n);
+    if (!S.ready) p("cvs2exc.prx not loaded (crash_prx=on in settings.txt loads it): no thread positions or GE registers\n");
     p("ge: draw sync %d, regs", sceGeDrawSync(1));
     for (i = 0; i < 8; i++) p(" %x", S.ge[i]);
     p("\n");
@@ -355,12 +356,15 @@ void psp_crash_init(void) {
     game_path(run_path, "/cvs2_run.txt");
     game_path(prx_path, "/cvs2exc.prx");
     /* PSPLink has its own exception handler, and is reset rather than left */
-    if (strncmp(crash_path, "host", 4)) {
-        run_on = 1;
-        load_prx();
-    }
+    if (strncmp(crash_path, "host", 4)) run_on = 1;
     report_thid = sceKernelCreateThread("cvs2_report", report_thread, 0x11, 0x2000, PSP_THREAD_ATTR_USER, NULL);
     if (report_thid >= 0) sceKernelStartThread(report_thid, 0, NULL);
+}
+
+void psp_crash_prx(int on) {
+    if (!run_on) return;
+    if (on) load_prx();
+    else sceIoRemove(prx_path);   /* left by a session that had it on */
 }
 
 void psp_crash_end(void) {
