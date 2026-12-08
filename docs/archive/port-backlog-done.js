@@ -4046,5 +4046,46 @@
   "note": "2026-12-08 (night swarm 2, 147cd861): the shim stores acr_timer in both words and returns 0, as retail 0x34CAC0; make test and the attract sweep pass.",
   "category": "Bug",
   "origin": "P194 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P224",
+  "order": 92,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P129"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md \"Stages 8 and 9\"",
+   "port/tests/pads/sweep/"
+  ],
+  "title": "Arcade pad that earns stages 8 and 9",
+  "description": "P129 sets the unlock bits with a test aid. Play the real route (BossBattleCheck 0x14DF10, the boss, ending_set 0x195BC0, auto_save00 0x33E400) by pad script, which also tests the boss, the secret message and the save. What the counters Sys+0x14A/0x14C/0x17C count is UNVERIFIED.",
+  "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
+  "note": "2026-12-08 (8e75bebf): pads st08.pad and st09.pad unlock both stages through real arcade runs; make -C port stageunlocktest 6/6. The pads depend on RNG and load timing: rerun arcade_bot.py play if either changes.",
+  "category": "Testing",
+  "origin": "P129 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P225",
+  "order": 93,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P88"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/char_sweep.py"
+  ],
+  "title": "Character sweep: taunts, custom combo normals and Vega without his claw",
+  "description": "P88 plays training mode in C groove, where Start pauses. Left out: 53 Start moves (taunts, Dan's two rolling taunts and Chohatsu Densetsu), Haohmaru's 2 A groove custom combo normals and Vega's 3 normals without his claw. Play them in a versus fight. Also check whether Kim's 22K missing after a walk is input timing (UNVERIFIED).",
+  "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
+  "note": "2026-12-08 (2ee38521): all 58 moves come out as P1 and P2, 105 strict boots, equal second runs. Kim 22K was input timing (cmd_ck_init 0x2942F0, cmd_ck_move 0x2943E0), not a port fault. Shin Akuma and God Rugal still use PORT_FD_UNLOCK.",
+  "category": "Testing",
+  "origin": "P88 (2026-12-07, night swarm)"
  }
 ];

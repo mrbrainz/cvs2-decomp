@@ -537,50 +537,11 @@
     "origin": "P194 (2026-12-07, night swarm)"
    },
    {
-    "id": "P224",
-    "order": 92,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P129"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md \"Stages 8 and 9\"",
-     "port/tests/pads/sweep/"
-    ],
-    "title": "Arcade pad that earns stages 8 and 9",
-    "description": "P129 sets the unlock bits with a test aid. Play the real route (BossBattleCheck 0x14DF10, the boss, ending_set 0x195BC0, auto_save00 0x33E400) by pad script, which also tests the boss, the secret message and the save. What the counters Sys+0x14A/0x14C/0x17C count is UNVERIFIED.",
-    "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
-    "category": "Testing",
-    "origin": "P129 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P225",
-    "order": 93,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P88"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/char_sweep.py"
-    ],
-    "title": "Character sweep: taunts, custom combo normals and Vega without his claw",
-    "description": "P88 plays training mode in C groove, where Start pauses. Left out: 53 Start moves (taunts, Dan's two rolling taunts and Chohatsu Densetsu), Haohmaru's 2 A groove custom combo normals and Vega's 3 normals without his claw. Play them in a versus fight. Also check whether Kim's 22K missing after a walk is input timing (UNVERIFIED).",
-    "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
-    "category": "Testing",
-    "origin": "P88 (2026-12-07, night swarm)"
-   },
-   {
     "id": "P226",
     "order": 94,
     "phase": "Q7",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P178"
     ],
@@ -593,6 +554,7 @@
     "title": "PSP: Native sceUtilitySavedata saving and Options 'Reset save data'",
     "description": "Wire psp_save.c / psp_saveui.c (P178) into the live PSP runtime so saves use ms0:/PSP/SAVEDATA/CVS2PSP00{SYS,RD0..RD9}/ via sceUtilitySavedata (matching mvc2-psp) instead of the desktop save/ directory in ms0:/PSP/GAME/CVS2/. Include silent boot autoload, autosave, replay slot load/save/delete dialogs, and a 'Reset save data' option in the Options menu (as in the native PC port).",
     "done_when": "Live PSP EBOOT loads and saves system data and replays to ms0:/PSP/SAVEDATA/CVS2PSP00* with no GAME/CVS2/save/ folder created, 'Reset save data' in Options clears saved data cleanly, and psp_parity.sh + savetest pass.",
+    "note": "2026-12-08 (6dd097fb): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
    }
@@ -716,6 +678,8 @@
    "P220",
    "P221",
    "P223",
+   "P224",
+   "P225",
    "P23",
    "P24",
    "P25",
