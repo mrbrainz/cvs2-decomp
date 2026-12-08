@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for port/tools/parity_baseline.py and parity.py's allow list, sound and frame checks (P200).
 No build or disc needed: synthetic runs."""
-import contextlib, io, json, struct, subprocess, sys, tempfile, unittest, zlib
+import contextlib, io, json, os, struct, subprocess, sys, tempfile, unittest, zlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -202,15 +202,71 @@ class Baseline(unittest.TestCase):
             self.assertEqual(m["source"], "native")
             self.assertEqual(m["reason"], "native draws the HUD later on purpose")
             self.assertEqual(m["history"][0]["source"], "recomp")
-            self.assertEqual(sorted(m["files"]), ["last.ppm", "sound.log", "sound.pcm", "trace.csv"])
+            self.assertEqual(sorted(m["files"]), ["frame_598.ppm", "sound.log", "sound.pcm", "trace.csv"])
             self.assertEqual((base / "modes/vs/sound.log").read_text().strip(),
                              "[snd] req code 0x1 id 0x2 pan 0 prio 3 flip 1")
             self.assertTrue((base / "modes/vs.previous/trace.csv").exists())
             rc, text = run(parity_baseline.check, SimpleNamespace(base=str(base), entries=[]))
             self.assertEqual(rc, 0, text)
-            (base / "modes/vs/last.ppm").unlink()
+            (base / "modes/vs/frame_598.ppm").unlink()
             rc, text = run(parity_baseline.check, SimpleNamespace(base=str(base), entries=[]))
             self.assertEqual(rc, 1)
+
+    def test_record_pictures_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            base, run_dir = d / "base", d / "nat_vs"
+            run_dir.mkdir()
+            (run_dir / "trace.csv").write_text(rows([0, 1]))
+            (run_dir / "shot_0598.ppm").write_bytes(ppm(1, 1, [1, 2, 3]))
+            (base / "modes/vs").mkdir(parents=True)
+            (base / "modes/vs/trace.csv").write_text(rows([0, 0]))
+            (base / "modes/vs/last.png").write_bytes(b"x")
+            parity_baseline.save({"schema": "cvs2-p200-v1", "entries": {"modes/vs": {
+                "source": "recomp", "files": ["last.png", "trace.csv"]}}}, base)
+            args = SimpleNamespace(base=str(base), entry="modes/vs", reason="r", bin=None, pictures=True,
+                                   **{"from": str(run_dir)})
+            rc, text = run(parity_baseline.record_native, args)
+            self.assertEqual(rc, 0, text)
+            m = json.loads((base / "manifest.json").read_text())["entries"]["modes/vs"]
+            self.assertEqual((m["source"], m["pictures"]["source"]), ("recomp", "native"))
+            self.assertEqual(m["files"], ["frame_598.ppm", "trace.csv"])
+            self.assertEqual((base / "modes/vs/trace.csv").read_text(), rows([0, 0]))
+
+    def test_sweep_fails_on_a_short_run_and_on_pictures(self):
+        # TD-115: survival's allow rule (trace *@1103-) accepts the rows a trapped run lacks. A stand-in for the native slice.
+        stop, flips = 54600, (13650, 27300, 40950, 54598)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            ref = d / "base/modes/survival"
+            ref.mkdir(parents=True)
+            (ref / "trace.csv").write_text(rows([0] * 1200))
+            (ref / "sound.log").write_text("[snd] req code 0x1 id 0x2 pan 0 prio 3 flip 10\n")
+            for f in flips:
+                (ref / ("frame_%d.ppm" % f)).write_bytes(ppm(1, 1, [1, 2, 3]))
+            fake = d / "slice"
+
+            def sweep(end, n=1200, pixel="\\001\\002\\003"):
+                (d / "t.csv").write_text(rows([0] * n))
+                fake.write_text("#!/bin/bash\ncp '%s' trace.csv\necho '[snd] req code 0x1 id 0x2 pan 0 prio 3 flip 10'\n"
+                                "for f in ${PORT_BOOT_SHOTS//,/ }; do printf 'P6\\n1 1\\n255\\n%s' > shot_$f.ppm; done\n"
+                                "echo '[boot] %s'\nexit 1\n" % (d / "t.csv", pixel, end))
+                fake.chmod(0o755)
+                env = {**os.environ, "OUT": str(d / "out"), "BIN": str(fake), "PARITY_BASE": str(d / "base"), "PARITY_STRICT": "1"}
+                r = subprocess.run(["bash", str(parity_baseline.SWEEP), "survival"], capture_output=True, text=True, env=env)
+                return r.returncode, r.stdout + r.stderr
+            good = "stopped at frame %d (frame limit); 0 holes" % stop
+            rc, text = sweep(good)
+            self.assertEqual(rc, 0, text)
+            rc, text = sweep("trap", n=1150)
+            self.assertEqual(rc, 1, text)
+            self.assertIn("did not reach flip 54600", text)
+            self.assertEqual(sweep("stopped at frame %d (frame limit); 2 holes" % stop)[0], 1)
+            self.assertEqual(sweep(good, pixel="\\001\\002\\144")[0], 1)
+            (ref / "frame_27300.ppm").unlink()
+            rc, text = sweep(good)
+            self.assertEqual(rc, 1)
+            self.assertIn("no reference picture", text)
 
     def test_mode_rows_follow_the_sweep(self):
         self.assertEqual(parity_baseline.mode_row("replay"), (3000, "", "", "vs_replay_save"))
