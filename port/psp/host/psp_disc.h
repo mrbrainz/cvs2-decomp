@@ -32,6 +32,7 @@ uint64_t psp_disc_base_offset(void);
 
 /* Read `n` bytes at ISO-relative byte offset `off` using sceIo. Returns 0 on success, -1 on error. */
 int psp_disc_read_at(uint64_t off, void *dst, size_t n);
+int psp_disc_afs_entry(const char *path, int fid, uint64_t *off, uint32_t *size);
 
 #ifdef __cplusplus
 }
