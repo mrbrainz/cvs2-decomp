@@ -40,7 +40,7 @@ static unsigned ring_n;     /* bytes ever written */
 static char scene[128];
 static volatile unsigned scene_n, frames;
 static volatile int ended;
-static SceUID main_thid = -1, crash_thid = -1;
+static SceUID main_thid = -1, crash_thid = -1, report_thid = -1;
 static int reports, run_on;
 
 void psp_crash_note(const char *s) {
@@ -345,7 +345,6 @@ static void game_path(char *b, const char *name) {
 }
 
 void psp_crash_init(void) {
-    SceUID t;
     main_thid = sceKernelGetThreadId();
     game_path(crash_path, "/cvs2_crash.txt");
     game_path(run_path, "/cvs2_run.txt");
@@ -355,13 +354,14 @@ void psp_crash_init(void) {
         run_on = 1;
         load_prx();
     }
-    t = sceKernelCreateThread("cvs2_report", report_thread, 0x11, 0x2000, PSP_THREAD_ATTR_USER, NULL);
-    if (t >= 0) sceKernelStartThread(t, 0, NULL);
+    report_thid = sceKernelCreateThread("cvs2_report", report_thread, 0x11, 0x2000, PSP_THREAD_ATTR_USER, NULL);
+    if (report_thid >= 0) sceKernelStartThread(report_thid, 0, NULL);
 }
 
 void psp_crash_end(void) {
+    SceUInt us = 1000000;
     ended = 1;
-    if (run_on) sceIoRemove(run_path);
+    if (report_thid >= 0) sceKernelWaitThreadEnd(report_thid, &us);   /* it removes cvs2_run.txt */
 }
 
 static int test_thread(SceSize args, void *argp) {

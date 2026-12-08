@@ -5,6 +5,7 @@
  * carries this module and writes it next to itself. */
 #include <pspkernel.h>
 #include <pspdebug.h>
+#include <pspintrman_kernel.h>
 #include <pspthreadman_kernel.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -62,23 +63,19 @@ int vsnprintf(char *buf, size_t n, const char *fmt, va_list ap)
 PSP_MODULE_INFO("cvs2exc", 0x1000, 2, 0);
 PSP_NO_CREATE_MAIN_THREAD();
 
-#define STACKS 4
-#define STACK 2048
-#define STR2(x) #x
-#define STR(x) STR2(x)
-
 unsigned trap_regs[EXC_NREG + 1];   /* the last word counts exceptions: the first one is kept */
-unsigned char trap_stacks[STACKS * STACK] __attribute__((aligned(64)));
 static ExcShared *S;
 
 int sceKernelRegisterDefaultExceptionHandler(void *func);
 void cvs2exc_trap(void);
 
 /* Not pspDebugInstallErrorHandler: it returns to its handler with the status
- * register as it was, and a user thread cannot run kernel code. This one goes
- * on in kernel mode, on a stack of ours (the thread's may be what broke).
- * The first two words are the exception manager's; it keeps v0 and v1 in
- * cop0 control 4 and 5. */
+ * register as it was, and a user thread cannot run kernel code. This does what
+ * PSPLink's handler does: go on in kernel mode as if the thread had made a
+ * system call, on its kernel stack and with a system call context linked into
+ * its control block. A stack of our own hangs the PSP at the first wait.
+ * The first two words are the exception manager's. cop0 control: 0 EPC,
+ * 2 status, 3 cause, 4 v0, 5 v1, 15 kernel stack, 16 thread control block. */
 __asm__(
     ".set push\n.set noreorder\n.set noat\n"
     ".globl cvs2exc_trap\n.ent cvs2exc_trap\n"
@@ -96,29 +93,32 @@ __asm__(
     "sw $20, 80($2)\nsw $21, 84($2)\nsw $22, 88($2)\nsw $23, 92($2)\n"
     "sw $24, 96($2)\nsw $25, 100($2)\nsw $26, 104($2)\nsw $27, 108($2)\n"
     "sw $28, 112($2)\nsw $29, 116($2)\nsw $30, 120($2)\nsw $31, 124($2)\n"
-    "mfc0 $4, $12\nnop\nsw $4, 32*4($2)\n"
     "mflo $5\nsw $5, 33*4($2)\nmfhi $5\nsw $5, 34*4($2)\n"
     "mfc0 $5, $8\nnop\nsw $5, 35*4($2)\n"
-    "mfc0 $5, $13\nnop\nsw $5, 36*4($2)\n"
-    "mfc0 $5, $14\nnop\nsw $5, 37*4($2)\n"
+    "cfc0 $5, $3\nsw $5, 36*4($2)\n"
+    "cfc0 $5, $0\nsw $5, 37*4($2)\n"
+    "cfc0 $4, $2\nsw $4, 32*4($2)\n"
     "lui $5, 0x2000\nand $5, $5, $4\n"
     "beqz $5, 1f\nsw $0, 38*4($2)\n"
     "cfc1 $5, $31\nnop\nsw $5, 38*4($2)\nctc1 $0, $31\n"
     "1:\n"
     "addiu $4, $3, 1\nsw $4, 39*4($2)\n"
-    "sltiu $5, $3, " STR(STACKS) "\nbnez $5, 2f\nnop\nli $3, " STR(STACKS) "-1\n"
+    "move $4, $3\n"                                     /* trap_park(which) */
+    "cfc0 $8, $2\ncfc0 $11, $15\nandi $10, $8, 0x18\n"
+    "movz $11, $29, $10\n"                              /* kernel code: the stack it is on */
+    "addiu $11, $11, -32\n"
+    "sw $8, 0($11)\ncfc0 $9, $0\nsw $9, 4($11)\nsw $29, 8($11)\nsw $31, 12($11)\n"
+    "sw $27, 16($11)\nsw $0, 20($11)\nsw $0, 24($11)\nsw $0, 28($11)\n"
+    "cfc0 $9, $16\nbeqz $9, 2f\nmove $29, $11\n"
+    "lw $10, 0($9)\nsw $10, 28($29)\nsw $29, 0($9)\n"
     "2:\n"
-    "move $4, $3\n"                        /* trap_park(which) */
-    "addiu $3, $3, 1\nsll $3, $3, 11\n"    /* log2(STACK) */
-    "lui $29, %hi(trap_stacks)\naddiu $29, $29, %lo(trap_stacks)\n"
-    "addu $29, $29, $3\naddiu $29, $29, -32\n"
-    "mfc0 $3, $12\nli $5, -25\nand $3, $3, $5\nmtc0 $3, $12\n"   /* kernel mode after eret */
-    "move $27, $0\nmove $30, $0\nmove $31, $0\n"
+    "li $9, -28\nand $8, $8, $9\nnop\nnop\nmtc0 $8, $12\nnop\nnop\n"   /* kernel mode, interrupts still off */
+    "move $27, $0\n"
     "lui $2, %hi(trap_park)\naddiu $2, $2, %lo(trap_park)\n"
-    "mtc0 $2, $14\nnop\nnop\nnop\neret\nnop\nnop\n"
+    "jr $2\naddiu $29, $29, -32\n"
     ".end cvs2exc_trap\n.set pop\n");
 
-/* The crash hit where no thread may wait (interrupt code, interrupts off): no file then. */
+/* The crash hit where no thread may wait (interrupt code): no file then. */
 static void on_screen(void)
 {
     const unsigned *r = trap_regs;
@@ -132,14 +132,32 @@ static void on_screen(void)
         pspDebugScreenPrintf("r%02d %08X%s", i, r[i], i % 4 ? "  " : "\n");
 }
 
+/* A bar at the top of both frame buffers, no calls: how far a crash got if the
+ * PSP then hangs. Red: caught. Yellow: interrupts on. */
+static void bar(int row, unsigned color)
+{
+    for (int b = 0; b < 2; b++)
+        for (int y = row * 10; y < row * 10 + 10; y++)
+            for (int x = 0; x < 480; x++)
+                ((volatile unsigned *)0xA4000000)[(b * 272 + y) * 512 + x] = color;
+}
+
 __attribute__((used, noreturn)) void trap_park(int which)
 {
+    int intr = sceKernelIsIntrContext();
+    if (which == 0) bar(0, 0xFF0000FF);
     if (which == 0 && S) {
         for (int i = 0; i < EXC_NREG; i++) S->regs[i] = trap_regs[i];
-        S->crash_thread = sceKernelGetThreadId();
-        __asm__ volatile("sync");
-        S->crashed = 1;
+        S->crash_thread = intr ? -1 : sceKernelGetThreadId();
     }
+    if (intr) {
+        if (which == 0) on_screen();
+        for (;;) ;
+    }
+    __asm__ volatile("mfc0 $8, $12\n ori $8, $8, 1\n mtc0 $8, $12\n nop\n nop\n"
+                     "li $8, 1\n mtic $8, $0\n nop\n nop\n" ::: "$8");
+    if (which == 0) bar(1, 0xFF00FFFF);
+    if (which == 0 && S) S->crashed = 1;
     if (sceKernelDelayThread(100000) < 0) {
         if (which == 0) on_screen();
         for (;;) ;
