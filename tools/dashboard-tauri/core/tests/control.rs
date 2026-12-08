@@ -380,8 +380,10 @@ else:
     for action in ["load", "compile", "permute", "promote", "permute-result"] {
         assert_eq!(post(&root, "/api/workbench", &json!({"token": "x", "action": action, "target": "alpha/one", "text": "c"})).0, 403, "{action}");
     }
-    for bad in ["", "alpha", "../a/b", "alpha/one;x", "--help/x", "a/b/c"] {
-        assert_eq!(go("load", bad, "").0, 400, "{bad}");
+    for bad in ["", "alpha", "../a/b", "alpha/one;x", "--help/x", "a/b/c", "alpha/..", "alpha/$(id)", "alpha/one\n", "alpha/`id`", "alpha/one x", "/etc/passwd", "alpha/\u{e9}"] {
+        for action in ["load", "refs", "compile", "permute", "promote"] {
+            assert_eq!(go(action, bad, "int x;").0, 400, "{action} {bad}");
+        }
     }
     assert_eq!(go("compile", "alpha/one", "int x;").1, json!({"op": "compile", "got": {"target": "alpha/one", "text": "int x;"}}));
     assert_eq!(go("load", "alpha/gone", ""), (400, json!({"error": "no such function"})));
@@ -405,6 +407,68 @@ else:
 
     control::configure(&root, false, None);
     assert_eq!(go("load", "alpha/one", "").0, 403, "no run control, no source");
+}
+
+/// R162/R165 routes over a real socket: loopback only, and the same Host, Origin and JSON checks as the run controls.
+#[test]
+fn source_routes_refuse_foreign_requests_like_the_control_routes() {
+    use std::io::{Read, Write};
+    let root = tools_checkout("wire");
+    for (tool, out) in [("match_workbench.py", "wb"), ("match_structs.py", "st")] {
+        std::fs::write(root.join("tools").join(tool), format!("import sys\nsys.stdin.read()\nprint('{{\"ok\": \"{out}\"}}')\n")).unwrap();
+    }
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let (addr, _h) = cvs2_dashboard_core::http::serve(std::sync::Arc::new(Mode::Cvs2(root.clone())), 0).unwrap();
+    assert!(addr.ip().is_loopback());
+    let me = format!("127.0.0.1:{}", addr.port());
+    let own = format!("http://{me}");
+    let send = |method: &str, path: &str, host: &str, origin: Option<&str>, ctype: &str, body: &str| -> (u16, String) {
+        let mut s = std::net::TcpStream::connect(addr).unwrap();
+        let origin = origin.map_or(String::new(), |o| format!("Origin: {o}\r\n"));
+        write!(s, "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{origin}Content-Type: {ctype}\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        let mut r = String::new();
+        s.read_to_string(&mut r).unwrap();
+        (r[9..12].parse().unwrap(), r)
+    };
+    const JSON: &str = "application/json";
+    for (path, body, ok) in [
+        ("/api/workbench", json!({"token": t, "action": "load", "target": "alpha/one"}).to_string(), Some("wb")),
+        ("/api/structs", json!({"token": t, "action": "map"}).to_string(), Some("st")),
+        ("/api/pipeline/stop", json!({"token": t}).to_string(), None),
+    ] {
+        assert_eq!(send("POST", path, &me, None, JSON, &body).0, 403, "{path} without Origin");
+        assert_eq!(send("POST", path, &me, Some("null"), JSON, &body).0, 403, "{path} opaque Origin");
+        assert_eq!(send("POST", path, &me, Some("http://evil.example"), JSON, &body).0, 403, "{path} foreign Origin");
+        assert_eq!(send("POST", path, "evil.example", Some(&own), JSON, &body).0, 403, "{path} foreign Host");
+        assert_eq!(send("POST", path, &me, Some(&own), "text/plain", &body).0, 400, "{path} form post");
+        assert_eq!(send("POST", path, &me, Some(&own), JSON, &body.replace(&t, "guess")).0, 403, "{path} wrong token");
+        assert_eq!(send("GET", path, &me, Some(&own), JSON, "").0, 404, "{path} is never readable by GET");
+        let (s, r) = send("POST", path, &me, Some(&own), JSON, &body);
+        assert_eq!(s, 200, "{path}");
+        assert!(ok.map_or(true, |o| r.contains(o)) && !r.contains("Access-Control-Allow-Origin"), "{path}");
+    }
+}
+
+#[test]
+fn struct_edits_run_behind_the_integration_guards_and_travel_in_a_file() {
+    let root = tools_checkout("structs");
+    std::fs::write(root.join("tools/match_structs.py"), "import json, sys, time\na = sys.argv[1:]\nf = dict(zip(a[1::2], a[2::2]))\ntime.sleep(0.5)\njson.dump(dict(argv=a, got=json.load(open(f['--request']))), open(f['--result'], 'w'))\n").unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let evil = "x; touch pwned $(touch pwned)";
+    let go = |action: &str| post(&root, "/api/structs", &json!({"token": t, "action": action, "old": evil, "new": evil}));
+    assert_eq!(go("other").0, 400);
+    context(&root, "someone | claimed");
+    assert_eq!((go("edit").0, go("rename").0), (409, 409));
+    context(&root, "– | free");
+    assert_eq!(go("rename").0, 202);
+    assert_eq!(go("edit").0, 409, "one change at a time");
+    let status = || serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]).body).unwrap();
+    until("rename", || status()["integrating"] == false);
+    let r = status()["integration_result"].clone();
+    assert_eq!(r["got"], json!({"action": "rename", "old": evil, "new": evil}), "the token stays out of the file");
+    assert!(!r["argv"].to_string().contains("touch") && !root.join("pwned").exists());
 }
 
 // ----------------------------------------------------------------- backlog writer vs backlog.mjs
