@@ -141,13 +141,18 @@ class Normalization(unittest.TestCase):
 
 
 class StripData(unittest.TestCase):
-    def run_tool(self, root, text, section='data', names='gone\n'):
+    # the tool reads original addresses from config/symbol_addrs.txt of the folder it runs in
+    SYMBOLS = 'gone = 0x00300100; // size:0x4\nsecond = 0x00300114; // size:0x4\n'
+
+    def run_tool(self, root, text, section='data', names='gone\n', symbols=SYMBOLS):
         asm = root / ('sample.' + section + '.s')
         asm.write_text(text)
         config = root / 'c_data.txt'
         config.write_text(names)
+        (root / 'config').mkdir(exist_ok=True)
+        (root / 'config/symbol_addrs.txt').write_text(symbols)
         result = subprocess.run([sys.executable, str(ROOT / 'tools/strip_c_data.py'),
-                                 str(config), str(root)], capture_output=True, text=True)
+                                 str(config), str(root)], cwd=root, capture_output=True, text=True)
         return result, asm
 
     def test_sections_padding_multiple_blocks_and_idempotence(self):
@@ -162,13 +167,30 @@ class StripData(unittest.TestCase):
                 result, asm = self.run_tool(root, text, section, '# comment\ngone\nsecond # C-owned\n')
                 self.assertEqual(result.returncode, 0, result.stderr)
                 expected = ('.align 4\nnonmatching keep\ndlabel keep\n.word 9\nenddlabel keep\n'
-                            f'.section .{section}.after_gone, {flags}\n'
+                            f'.section .{section}.after_gone, {flags}\n.Lafter_gone:\n'
                             '.word 0 # explicit padding\n'
-                            f'.section .{section}.after_second, {flags}\n.word 7\n')
+                            # gone ended at 0x300104: not 16-aligned, so the padding is computed from that address
+                            f'.space (-((. - .Lafter_gone) + {0x300104})) & 15\n'
+                            f'.section .{section}.after_second, {flags}\n.Lafter_second:\n'
+                            '.align 3\n.word 7\n')  # second ended at 0x300118: 8-aligned, the directive pads the same
                 self.assertEqual(asm.read_text(), expected)
                 result, asm = self.run_tool(root, expected, section, 'gone\nsecond\n')
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(asm.read_text(), expected)
+
+    def test_unaligned_cut_uses_unaligned_directives(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = 'nonmatching gone\nenddlabel gone\n.word 1\n.half 2\n.byte 3\n'
+            result, asm = self.run_tool(Path(tmp), text, symbols='gone = 0x00300100; // size:0x3\n')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(asm.read_text(), '.section .data.after_gone, "wa"\n.Lafter_gone:\n.4byte 1\n.2byte 2\n.byte 3\n')
+
+    def test_symbol_without_address_leaves_file_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = 'nonmatching gone\n.word 1\nenddlabel gone\n'
+            result, asm = self.run_tool(Path(tmp), text, symbols='')
+            self.assertIn('no original address and size', result.stderr)
+            self.assertEqual(asm.read_text(), text)
 
     def test_unselected_file_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:

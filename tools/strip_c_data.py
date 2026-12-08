@@ -64,5 +64,5 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
         out.append(l)
     if skip is not None:
         sys.exit(f"{p}: {skip}: no 'enddlabel {skip}'; file left unchanged")
-    if len(out) != len(lines):
+    if out != lines:
         open(p, "w").write("\n".join(out))

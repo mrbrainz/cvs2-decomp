@@ -45,6 +45,35 @@ class LadderTest(unittest.TestCase):
         c.update(kw)
         return c
 
+    def test_chosen_steps_run_in_order_and_report_progress(self):
+        """R163: t0 -> t_fix -> t1..t3 whatever order they were named in; t_fix only for a draft that does not compile."""
+        self.assertEqual(L.parse_tiers('t3,t_fix,t0'), ['t0', 't_fix', 't3'])
+        self.assertEqual((L.parse_tiers('0-3'), L.parse_tiers('t2')), (['t0', 't1', 't2', 't3'], ['t2']))
+        with self.assertRaises(SystemExit):
+            L.parse_tiers('t0,t9')
+        f, said = Fakes(self.dir, {'t0': [None, 6], 't_fix': [5], 't2': [3, 2]}), []
+        fns = dict(f.fns(), t_fix=f.fn('t_fix'))
+        cfg = self.cfg(tiers=L.parse_tiers('t2,t_fix,t0'), say=said.append)
+        with mock.patch.object(L, 'keep', str):
+            state = L.run(['a/f', 'a/g'], cfg, fns=fns)
+            self.assertEqual([c[:2] for c in f.calls], [('t0', 'a/f'), ('t_fix', 'a/f'), ('t2', 'a/f'), ('t0', 'a/g'), ('t2', 'a/g')])
+            self.assertEqual((state['a/f']['best_score'], state['a/g']['tiers']['t_fix']['skipped']), (3, 'draft compiles'))
+            self.assertEqual([s for s in said if s.startswith('[')], ['[1/2] a/f', '[2/2] a/g'])
+            self.assertTrue(any(s.startswith('a/f t_fix: diff 5 (') for s in said), said)
+            # again: finished steps are skipped, unless --rerun asks for them
+            n = len(f.calls)
+            L.run(['a/f'], dict(cfg, tiers=['t0']), fns=fns)
+            self.assertEqual(len(f.calls), n)
+            L.run(['a/f'], dict(cfg, tiers=['t0'], rerun=True), fns=fns)
+            self.assertEqual([c[0] for c in f.calls[n:]], ['t0'])
+
+    def test_rerun_never_resends_an_unchanged_draft(self):
+        d = self.dir / 'd.c'
+        d.write_text('x')
+        rec = dict(L.new_record('a/f'), best=str(d), best_score=4, sent=[L.fingerprint(d)], tiers={'t2': {}, 't4': {'score': 4}})
+        L.reopen({'a/f': rec}, ['a/f'], ['t2', 't4'])
+        self.assertEqual(list(rec['tiers']), ['t4'])
+
     def test_fingerprint_invalidation_reruns_downstream_tiers(self):
         # Initial run with draft 1
         d1 = self.dir / 'draft1.c'

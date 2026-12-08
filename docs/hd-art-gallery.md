@@ -1,4 +1,4 @@
-# HD art gallery (P126, P127, P134)
+# HD art gallery (P126, P127, P134, P138)
 
 The HD art gallery is a page inside the native dashboard app (`tools/dashboard-tauri`, docs/matching-dashboard.md). It shows every image in scope for upscaling next to its upscaled version, and it is where HD pipeline candidates are reviewed. It has no web server of its own: the app serves the page, its index and the images itself (`core/src/gallery.rs`). Everything it shows is disc-derived and gitignored.
 
@@ -14,7 +14,7 @@ Two kinds of upscale appear in it:
 3. Pick a group in the sidebar: one AFS02 texture entry, or one character sprite set. The bar under each group shows how much of it has a pack file.
 4. Narrow the cards with the toolbar:
    - The **class** list (portrait, char_sprite, menu, hud_font, effect, stage, ...) comes from the catalogue.
-   - The **state** list: *all*, *upscaled* (has a pack file), *missing*, *issues* (the pack file breaks a file rule, section 3), *candidates in review*, *any candidate*.
+   - The **state** list: *all*, *upscaled* (has a pack file), *missing*, *issues* (the pack file breaks a file rule, section 3), *candidates in review*, *outliers, worst first*, *any candidate*, *calibration sample to review*, *audit sample to review*, *rejected candidates*.
    - The **size** slider sets the card size.
 5. Each card shows the original on the left (pixels kept sharp) and the pack file on the right ("not yet" when there is none). Below that: name, size, source format and transparency, then any problems in orange. An orange border means the pack file breaks a rule.
 6. Click a card to open the **compare view** (below). Press Esc or **close** to go back.
@@ -52,6 +52,22 @@ Two kinds of upscale appear in it:
 8. **Check the totals** with `tools/hd_pipeline.sh report`. It shows reviews, approved and rejected, reasons, time per review, and an estimate for the work still waiting. **Stop** with `tools/hd_pipeline.sh stop`.
 
 Time per review is the time the candidate was on screen in the compare view, added up over every time you opened it and paused while the window is hidden. It is sent with your decision.
+
+### Review queues from the keyboard (P138)
+
+Automatic approval (docs/hd-pipeline.md) leaves two queues for a person. With no card open:
+
+| Key | Does |
+|---|---|
+| **O** | filter *outliers, worst first*: candidates in review that miss the thresholds of the policy for their class and recipe |
+| **U** | filter *audit sample to review*: the automatic approvals picked at random for audit |
+| **N** or **→** | open the first card to decide |
+
+Then **A** approves (audit: passes), **1**..**=** picks a reason and **R** rejects (audit: fails). Each decision opens the next one (another queued candidate of the same card first, then the next card), loading more cards when needed. **Esc** closes.
+
+- The order is the size of the worst miss as a share of its limit: colour drift 12 over a limit of 8 is 50%; a correlation of 0.90 under 0.95 is 100% (the room above the limit is 0.05); every changed word counts 100%. The card and the details line show the failing metrics after a **▲**, worst first. A candidate whose check did not run (no text check on that worker) has no number and comes last.
+- A policy counts whether it is on or off. Candidates no policy covers (generative portraits, `lanczos-alpha`) have no thresholds, so they are only under *candidates in review*. Character sprites are outside the HD scope and never in the outlier queue.
+- A coordinator started before P138 reports no outliers; the gallery then says to restart it.
 
 | Reason | Use it when |
 |---|---|

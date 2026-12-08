@@ -66,6 +66,12 @@ fn serve_one(mut stream: TcpStream, mode: &Mode, port: u16) -> std::io::Result<(
     let refuse = |need_origin: bool| host.as_deref().map_or(true, |h| !allowed.iter().any(|a| a == h)) || !origin_ok || (need_origin && origin.is_none());
     let empty = |code| Response { status: code, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: None };
     let head_only = method == "HEAD";
+    // Read before any refusal: closing a socket with unread data resets it, and the client may lose the answer.
+    let mut body = vec![];
+    if method == "POST" && (1..=1_000_000).contains(&length) {
+        body = vec![0u8; length];
+        reader.read_exact(&mut body).ok();
+    }
     let resp = match method.as_str() {
         "GET" | "HEAD" if refuse(false) => empty(403),
         "GET" | "HEAD" => {
@@ -75,11 +81,6 @@ fn serve_one(mut stream: TcpStream, mode: &Mode, port: u16) -> std::io::Result<(
         }
         "POST" if refuse(true) => empty(403),
         "POST" => {
-            let mut body = vec![];
-            if (1..=1_000_000).contains(&length) {
-                body = vec![0u8; length];
-                reader.read_exact(&mut body).ok();
-            }
             crate::server::handle_with_body(mode, "POST", &target, ctype.as_deref(), &body)
         }
         _ => empty(501),

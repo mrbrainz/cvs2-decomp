@@ -102,10 +102,20 @@ Ids are `function@address`; status matched / close / functional / unknown; scope
 
 ## Pipeline tab
 
-**Run pipeline.** Pick **Targets** (Near misses, Value ranked, One TU, Compile-blocked, Retry tried misses for CPU + Model; compile-blocked functions have no draft, so only local Qwen can work on them), **How many**, and **Stages**:
+**Run pipeline…** opens the runner, a drawer on the right (Esc closes it). Pick **Targets** (Selected in the grid, Near misses, Value ranked, One TU, Compile-blocked, Retry tried misses for CPU + Model; compile-blocked functions have no draft, so only local Qwen can work on them), **How many**, and **Stages**:
 *Free CPU pass* (Draft, Twin copy, Auto-fix, Shuffle = ladder tiers t0–t3) or *CPU + Model* (adds Model and Re-fix = t4–t5) with a
 backend: Local Qwen 14B, Codex, Claude or Gemini CLI plus a model. A plan line previews the targets with no side effects
-(`/api/pipeline/plan`). Advanced: shuffle seconds, diff gate (1–40), call limit, loop minutes and total calls, Qwen options.
+(`/api/pipeline/plan`). **Steps** picks which ones run, always in the order Draft → Repair compile errors → Twin copy → Auto-fix → Shuffle → Model + Re-fix
+(`match_ladder.py run --tiers t0,t_fix,t1,...`). Repair is the Gate Auto-Fixer (below) as a step, only for drafts that do not compile. The Model step follows
+CPU + Model. Local Qwen has its own fixed workflow, so it shows no steps. Advanced: shuffle seconds, diff gate (1–40), call limit, loop minutes and total calls, Qwen options.
+
+**Selecting functions (R163).** Tick functions in the target grid (or press X on a row), or narrow the grid (state, TU, step, diff score, blocker) and use
+*Select all shown*, for example for one whole TU. The selection stays while filters change, up to 300 functions. *Run selected (N)…* opens the runner on it.
+Functions already matched and library code are left out, and the plan line says so. Steps that already ran on the same draft run again for selected functions
+(`--rerun`), but an unchanged draft is never sent to a model twice. Local Qwen takes at most 100 of them.
+
+**Live output (native app).** The runner shows the end of each worker's log while it works (`GET /api/pipeline/log`): the pipeline run (one line per
+function and step), local Qwen and integration. The ladder works on one function at a time, so a run has one pipeline worker.
 
 **Guards** (enforced server-side in both implementations):
 - *Token*: every POST must carry the per-process token from `/api/pipeline/status` (absent unless run control is enabled; a restart
@@ -140,7 +150,7 @@ There is no seed step (R160): every game-code function still in asm is queued as
 
 **Target grid.** Every queued function with Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix cells and an Integration
 column (*Ready to integrate*, *Integrated <commit>*, *Needs fix*, or git evidence such as `committed abc1234`). Filters: search,
-state (default *Open*), TU, step reached; sorts: active, nearest miss, name. At most 300 rows plus the total. A row shows its queue owner
+state (default *Open*), TU, step reached, diff score (`max_diff=`), blocker (`blocker=compile|diff|unchanged|parked|rejected`); sorts: active, nearest miss, name. At most 300 rows plus the total. A row shows its queue owner
 only while it is claimed, running or integrating (R233; a submitted or integrated row keeps no old owner).
 
 Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, manifest); the durable record is the `runs` row.
@@ -149,7 +159,9 @@ Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, man
 
 Reads only: `try/matching/matching.db` (SQLite WAL, read-only connections), `build/SLUS_202.46.elf`, `config/cvs2.yaml`,
 `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `CONTEXT.md` (row owners), `git log`. The server serves the page
-and sanitized JSON only, never source, assembly, manifests, tokens or raw recovery history.
+and sanitized JSON only, never manifests, tokens or raw recovery history. C source and assembly leave only through
+`POST /api/workbench`, `/api/structs` and `/api/runtime` (below), which need the page's run-control token; nothing is exported. A draft may include
+only project headers: other includes, `INCLUDE_ASM` and `.incbin` are refused before anything is compiled.
 
 | Route | Purpose |
 |---|---|
@@ -157,7 +169,8 @@ and sanitized JSON only, never source, assembly, manifests, tokens or raw recove
 | `GET /api/v1/snapshot`, `GET /api/v1/targets?id=` | Contract 1.0 (below) |
 | `GET /api/pipeline/status` | live controller state, grid rows, report, pending / needs_fix, loop, Qwen block, runs |
 | `GET /api/pipeline/errors` | last 50 logged refusals and run failures (native app) |
-| `GET /api/pipeline/targets?status=&sort=&stage=&tu=&q=` | filterable target grid |
+| `GET /api/pipeline/targets?status=&sort=&stage=&tu=&q=&max_diff=&blocker=` | filterable target grid |
+| `GET /api/pipeline/log?lines=` | the end of each worker's output (native app) |
 | `POST /api/pipeline/plan|start|stop|integrate|seed` | run control (guards above) |
 | `GET /api/backlog`, `/api/backlog/status`, `/backlog/…` | board data hashes, git state, board page |
 | `POST /api/backlog`, `/api/backlog/sync`, `/api/backlog/publish` | board writes (below) |
@@ -201,3 +214,68 @@ cargo test --manifest-path tools/dashboard-tauri/Cargo.toml
 
 Known failure: `test_match_dashboard.py::test_backlog_board_routes_and_save`. Dashboard tests copy a fixed list of tool modules
 into a temp checkout (`test_checkout_lifecycle`): add new shared modules (like `xplat.py`) there.
+
+## Function workbench (R162)
+
+**Open IDE** in the target inspection, or **Workbench…** in the Pipeline tab with any `TU/function` typed in. App only: the
+Python server has no `/api/workbench`. Backend `tools/match_workbench.py`; source always means git HEAD.
+
+- **Draft**: the committed definition for a function already in C, and the drafts `matching.db` holds. Edits stay in the open
+  page (also when you switch functions); nothing is saved until Promote.
+- **Cmd/Ctrl+Enter** compiles the whole TU with the draft in place through `tucmp.py` and shows original and compiled
+  instructions side by side. Amber rows differ. Violet rows score as equal but name another symbol or `lui` constant, which only
+  the build check catches.
+- **Original column**: the splat `.s` for a function that is still `INCLUDE_ASM`. A function already in C has none, so its
+  committed code is used, and only if every word equals `disc/SLUS_202.46` (linker-filled fields skipped).
+- **Look-alikes / Callees**: C of functions with the same instruction shape in the original executable; signatures of direct calls.
+- **Try permuter**: two minutes of `permute.py` for a function that is still assembly. It compiles the draft on its own, so the
+  draft needs its includes and declarations. Stop keeps the best result so far.
+- **Promote to src/**: only for game code still in assembly, with a draft that just compiled to 0 differences. It runs
+  `match_queue_integrate.py` for that one target (draft gate, tucmp, queue lock, free Match row, full build, byte comparison,
+  commit) behind the same guards as Integrate matches.
+
+Measured 2026-12-08 on the host with a load average of 12 to 20: 445 matched functions picked at random all compiled back to 0 differences;
+compile and diff took 0.45 s median, 0.62 s at the 90th percentile, 2.7 s worst. Promotion in a separate clone with one function
+put back to assembly took 56 s and stayed byte-identical. Tests: `tools/test_match_workbench.py`, `core/tests/control.rs`.
+
+## Structs and symbols (R165)
+
+**Structs and symbols…** in the Pipeline tab; app only, backend `tools/match_structs.py`.
+
+- **PLW fields**: `include/fields/PLW.txt` beside the loads and stores the original executable makes through each field. Accesses
+  come from functions whose C definition takes `PLW *` (8,072 on 2026-12-08); a register counts only while it holds that argument on every
+  path, so pointers reached another way (`wk->owner`, globals) are not covered. Conflicts: `width`, `sign`, `float`, and accesses
+  outside every field (`unnamed`). A conflict is a lead, not proof: `swc1` at 0x03C in `bat_100_init` is a 12-byte position copy,
+  and some functions reuse the struct for something else.
+- **Save, add or remove a field** edits `PLW.txt`, runs `gen_struct.py`, and for one named file also `plw_type.py` and `plw_fields.py`.
+  Changing a name rewrites its `->name` uses in `src/`; it is refused when another struct or the port and tools use that name.
+- **Symbols**: search `config/symbol_addrs.txt` by name or address and rename. The name changes in `symbol_addrs.txt`, `c_data.txt`,
+  `guest_pointers.txt` (then `guest_image.py check`), `src/` and `include/` (not in strings or prose), and the assembly is split again. Names the port, tools or other data files use are
+  refused, and so is a rename that changes the frame-data export, whose labels are published.
+
+Every change is one transaction: integration lock, free ownership rows (Matching / automatch, Shared headers; Frame data and Game slice / build
+for a rename), committed inputs, then `ninja`, `check.py` and `coverage.py --check`, then a commit of just those files. A failure or
+interrupt puts every file back and rebuilds. After a hard kill the journal `try/matching/struct-edit.json` makes the next change undo
+it first, unless someone has edited those files since. Tests: `tools/test_match_structs.py`, `core/tests/control.rs`.
+
+## PCSX2 runtime (R164)
+
+App only, with run control on. The page asks `127.0.0.1:21512` (the patched PCSX2's DebugServer, `tools/pcsx2-debugserver/`) for its
+state every 5 s, every second while the view is open or an entry breakpoint waits. The top bar then shows the state with **Pause/Resume**,
+**Step**, **Next frame** (to 0x001359D4 in `flFlip`) and save states; the state button opens the view. Backend `core/src/runtime.rs`,
+one route `POST /api/runtime`; it starts no emulator, writes no emulator memory or registers, and never clears breakpoints in bulk.
+
+- **Pause before read** (PCSX2/pcsx2#14589) is enforced in the backend. PCSX2 reports "paused" before its CPU thread stops, so a read
+  needs pc and cycle count unchanged for 80 ms, checks again before every single read and at the end, and otherwise returns nothing.
+- **Break on entry in PCSX2** in the workbench sets a breakpoint and resumes a paused game. When the game calls the function, `a0`-`a3` are
+  shown with the types of its C definition, and `PLW *` arguments with their main fields. The breakpoint stays until removed.
+- **View**: both players' PLW fields (`PLW.txt`), changes since the last stop, "stop when written" watchpoints, breakpoints with a PCSX2
+  condition, registers and call stack. Picking a field gives a `traced (PCSX2, date)` citation to copy into docs/mechanics.md.
+- **Patched game**: code 0x100000-0x37C77F is compared with `disc/SLUS_202.46` at the first stop, the places PCSX2's Full Frame Mode changes
+  at every stop. A difference, or a missing ELF, shows a warning and gives no citation. Patches that change only data are not seen.
+- **Step** treats a branch and its delay slot as one step and removes its temporary breakpoints. One that is not reached (2 s, frame 3 s)
+  ends paused with a note.
+- **Save/Load state** asks first, uses PINE (slot 28011, one client at a time) and only for SLUS-20246.
+
+Checked 2026-12-08 against a mock DebugServer only, also one holding real memory from two save states (clean: no difference; PRO
+disc: 83 changed instructions). UNVERIFIED with a running PCSX2. Tests: `core/tests/runtime.rs`, `tools/test_match_runtime.py`.
