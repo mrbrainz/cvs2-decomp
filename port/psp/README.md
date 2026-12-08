@@ -32,6 +32,8 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `log=off|on` (default `off`: no `cvs2_psp.log`, and old ones are removed, unless the game exits with an error; `on` writes it and prints on screen). `LOG=1` in `env.txt` writes it in play whatever the setting; scripted and headless runs always log.
 - `L+R+Select` switches stretch/fit in play. The analog nub is not read (`psp_pad_analog` has no caller), so `pad_deadzone` does nothing. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
 - `VS MODE` and `REPLAY` are greyed out (`psp_1p.c`): one pad, and only VS MODE records replays.
+  The d-pad moves are our own there, so every open mode can be reached, and the menu's layers are 6 times as far apart
+  (the 16-bit depth buffer).
 
 ## Saves (`P226`)
 
