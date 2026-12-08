@@ -238,8 +238,8 @@ static void restore_button_config(void) {
     }
 }
 
-static void bt_mode_move(void *arg0) {
-    bt_mode_move_jp__156[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void bt_mode_move(PLW *arg0) {
+    bt_mode_move_jp__156[arg0->unk_023]();
 }
 
 typedef struct { f32 a, b, c, d; } V4f;

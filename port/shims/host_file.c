@@ -22,6 +22,10 @@
 #include "port_plugin.h"
 #include "port_gameplay.h"
 #include "port_iso.h"
+#ifdef __PSP__
+#include "psp_disc.h"
+#include "psp_disc_io.h"
+#endif
 
 /* P97: with PORT_DISC_IMAGE set the default disc dir is the image's PS2 folder (port_iso.h). */
 const char *port_disc_dir(void) {
@@ -67,20 +71,19 @@ enum { ADXF_STAT_STOP = 1, ADXF_STAT_READING = 2, ADXF_STAT_READEND = 3, ADXF_ST
 #define ADXF_MAX 16
 #define ADXF_PT_MAX 16
 
-typedef struct { FILE *fp; int64_t base, size, pos; int stat, used; } HostAdxf;
+typedef struct { FILE *fp; int64_t base, size, pos; volatile int stat; int used; } HostAdxf;
 static HostAdxf adxf[ADXF_MAX];
 static char pt_name[ADXF_PT_MAX][256];
 
 static HostAdxf *adxf_new(FILE *fp, int64_t base, int64_t size) {
     int i;
-    if (!fp) return 0;
     for (i = 0; i < ADXF_MAX; i++)
         if (!adxf[i].used) {
             adxf[i].fp = fp; adxf[i].base = base; adxf[i].size = size; adxf[i].pos = 0;
             adxf[i].stat = ADXF_STAT_STOP; adxf[i].used = 1;
             return &adxf[i];
         }
-    fclose(fp);
+    if (fp) fclose(fp);
     return 0;
 }
 
@@ -121,6 +124,10 @@ void *ADXF_OpenAfs(int ptid, int fid) {
     }
     pt_path(ptid, path, sizeof path);
     resolved = port_plugin_dispatch_file_open(path);
+#ifdef __PSP__
+    { uint64_t b; uint32_t n;   /* from the open disc image: opening it again took 35 ms (P180) */
+      if (!psp_disc_afs_entry(resolved, fid, &b, &n)) return adxf_new(0, (int64_t)b, n); }
+#endif
     if (!(fp = port_disc_fopen(resolved, &base, &size))) return 0;  /* base: the AFS file's offset in an image */
     (void)size;
     if (port_fseek64(fp, base, SEEK_SET) || fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 ||
@@ -132,6 +139,29 @@ bad:
     return 0;
 }
 
+#ifdef __PSP__
+/* P180: an image read runs on the loader thread and the game polls GetStat, as
+ * on the PS2. Pad scripts and state hashes need loads of a fixed length: they
+ * read at once (ASYNC_LOAD=0/1 in env.txt overrides). */
+static struct { HostAdxf *f; char *buf; int64_t off; size_t want, total; } job;
+static void image_read(void *arg) {
+    HostAdxf *f = job.f;
+    const int ok = !job.want || !psp_disc_read_at((uint64_t)job.off, job.buf, job.want);
+    (void)arg;
+    if (!ok) memset(job.buf, 0, job.total);
+    else memset(job.buf + job.want, 0, job.total - job.want);
+    job.f = 0;
+    f->stat = ok ? ADXF_STAT_READEND : ADXF_STAT_ERROR;
+}
+static int image_async(void) {
+    static int on = -1;
+    const char *e;
+    if (on < 0) on = (e = getenv("ASYNC_LOAD")) && *e ? *e != '0' : !getenv("PORT_BOOT_PAD") && !getenv("PORT_BOOT_PAD_FILE") && !getenv("PORT_BOOT_STATE_HASH");
+    return on;
+}
+static void image_wait(HostAdxf *f) { while (f->stat == ADXF_STAT_READING) psp_disc_io_wait(); }
+#endif
+
 /* Synchronous: the whole request completes before returning, GetStat then reports READEND. */
 int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
     int64_t want, got;
@@ -139,6 +169,17 @@ int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
     want = (int64_t)nsct * ADXF_SCT;
     if (f->pos + want > f->size) want = f->size - f->pos;
     if (want < 0) want = 0;
+#ifdef __PSP__
+    if (!f->fp) {
+        while (job.f) psp_disc_io_wait();
+        job.buf = buf; job.off = f->base + f->pos; job.want = (size_t)want; job.total = (size_t)nsct * ADXF_SCT;
+        f->pos = f->pos + (int64_t)job.total > f->size ? f->size : f->pos + (int64_t)job.total;
+        f->stat = ADXF_STAT_READING;
+        job.f = f;
+        if (!image_async() || psp_disc_io_run(image_read, 0) < 0) image_read(0);
+        return nsct;
+    }
+#endif
     got = port_fseek64(f->fp, f->base + f->pos, SEEK_SET) ? 0 : (int64_t)fread(buf, 1, (size_t)want, f->fp);
     if (got < (int64_t)nsct * ADXF_SCT) memset((char *)buf + got, 0, (size_t)((int64_t)nsct * ADXF_SCT - got));
     /* stop at EOF; a short read at EOF still reports READEND (CRI behaviour UNVERIFIED) */
@@ -149,7 +190,10 @@ int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
 int ADXF_GetStat(HostAdxf *f) { return f && f->used ? f->stat : ADXF_STAT_ERROR; }
 int ADXF_GetFsizeSct(HostAdxf *f) { return f && f->used ? (int)((f->size + ADXF_SCT - 1) / ADXF_SCT) : 0; }
 int ADXF_Close(HostAdxf *f) {
-    if (f && f->used) { fclose(f->fp); f->used = 0; }
+#ifdef __PSP__
+    if (f && f->used) image_wait(f);
+#endif
+    if (f && f->used) { if (f->fp) fclose(f->fp); f->used = 0; }
     return 0;
 }
 

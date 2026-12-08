@@ -107,6 +107,46 @@ fn regen(m: &Mode, body: Value) -> (u16, Value) {
     (r.status, serde_json::from_slice(&r.body).unwrap_or(Value::Null))
 }
 
+/// P138: the outlier queue: worst miss first, unmeasured last; only undecided candidates in HD scope; pages in order.
+fn outlier_queue(d: &Path) {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = l.local_addr().unwrap();
+    let old = Arc::new(Mutex::new(false));
+    let stale = old.clone();
+    let c = |id: u64, n: u64, state: &str, out: Value| json!({"id": id, "key": format!("tex/afs02_020_m20_{n}"), "class": "menu", "state": state,
+        "audit": null, "outlier": out, "dir": format!("tex/afs02_020_m20_{n}/{id}")});
+    let miss = |m: Value| json!({"policy": "menu-seedvr2", "miss": m, "why": ["colour_drift 12 > 8"]});
+    let mut sprite = c(16, 5, "in_review", miss(json!(9.0)));
+    sprite["class"] = json!("char_sprite");
+    let cands = vec![c(10, 0, "in_review", miss(Value::Null)), c(11, 1, "in_review", miss(json!(0.25))), c(12, 2, "in_review", miss(json!(0.1))),
+        c(13, 2, "in_review", miss(json!(3.5))), c(14, 3, "in_review", Value::Null), c(15, 4, "rejected", miss(json!(8.0))), sprite];
+    std::thread::spawn(move || {
+        for s in l.incoming() {
+            let mut s = s.unwrap();
+            let mut r = BufReader::new(s.try_clone().unwrap());
+            let mut h = String::new();
+            while r.read_line(&mut h).unwrap() > 2 {
+                h.clear();
+            }
+            let mut cs = cands.clone();
+            if *stale.lock().unwrap() {
+                cs.iter_mut().for_each(|c| drop(c.as_object_mut().unwrap().remove("outlier")));
+            }
+            let b = json!({"reasons": [], "recipes": [], "candidates": cs}).to_string();
+            let _ = write!(s, "HTTP/1.0 200 X\r\nContent-Length: {}\r\n\r\n{b}", b.len());
+        }
+    });
+    let q = |offset, limit| gallery::items_review(d, Ok(addr), "", "", "outliers", "", offset, limit);
+    let keys = |v: &Value| v["items"].as_array().unwrap().iter().map(|i| i["key"].as_str().unwrap()[18..19].to_string()).collect::<String>();
+    let all = q(0, 300);
+    assert_eq!((all["count"].as_u64(), keys(&all).as_str(), all["coord"]["outliers_supported"].clone()), (Some(3), "210", json!(true)));
+    assert_eq!(all["items"][0]["candidates"][1]["outlier"]["why"][0], "colour_drift 12 > 8", "the failing metric reaches the page");
+    assert_eq!((keys(&q(0, 2)), keys(&q(2, 2))), ("21".into(), "0".into()));
+    *old.lock().unwrap() = true;
+    let v = q(0, 300);
+    assert_eq!((v["count"].as_u64(), v["coord"]["outliers_supported"].clone()), (Some(0), json!(false)), "older coordinator is reported");
+}
+
 #[test]
 fn candidate_index_files_and_review_call() {
     assert!(gallery::parse_coord("192.0.2.10:8765").unwrap_err().contains("not loopback"));
@@ -227,6 +267,17 @@ fn candidate_index_files_and_review_call() {
     assert_eq!((st, r["restart"].clone()), (502, json!(true)));
     assert!(r["error"].as_str().unwrap().contains("restart it"));
     assert_eq!(gallery::coord_reply(409, json!({"error": "x"})), (409, json!({"error": "x"})));
+
+    for n in 0..6 {
+        png(&d.join(format!("assets/tex/afs02_020_m20_{n}.png")), 8, 8, 6, 8);
+    }
+    get(&m, "/api/gallery/groups?refresh=1");
+    outlier_queue(&d);
+    assert!(!d.join("assets/hd/pipeline").exists(), "the gallery never creates coordinator state");
+    for n in 0..6 {
+        std::fs::remove_file(d.join(format!("assets/tex/afs02_020_m20_{n}.png"))).unwrap();
+    }
+    get(&m, "/api/gallery/groups?refresh=1");
 
     // coordinator down: the index still answers, review reports it
     std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");

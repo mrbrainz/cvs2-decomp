@@ -32,7 +32,7 @@ class Cases(unittest.TestCase):
         self.assertEqual(len(by[9]), 1)                                      # KK: no strength to choose
         self.assertTrue(by[7][0]['p2'] and '|' in by[7][0]['tries'][0])
         self.assertTrue(by[3][0]['tries'][0].startswith('9'))                # air: the jump first
-        self.assertEqual([s['sid'] for s in skip], [6])
+        self.assertEqual([s['sid'] for s in skip], [6])                       # Start: the versus sweep
         for c in out:
             for t in c['tries']:
                 cs.fd.encode(t)
@@ -64,6 +64,42 @@ class Cases(unittest.TestCase):
         tries[0] = 4
         self.assertEqual(cs.next_plan(todo, tries, {1: {}}, set(), False, False), [(0, 'a', 160), (0, 'b', 160)])
         self.assertEqual(cs.next_plan(todo, tries, {}, set(), True, True), [(2, 'd|e', 40)])
+
+
+class Versus(unittest.TestCase):
+    def test_vs_cases(self):
+        _, skip = cs.special_cases(0, dict(Cases.SP, inputs={6: [('Start', 'Start')], 4: [('236236+Start',) * 2]}))
+        skip.append({'cat': 'special', 'sid': 3, 'why': 'no player input decoded'})
+        out, left = cs.vs_cases(33, skip)
+        self.assertEqual(([c['sid'] for c in out], left), ([4, 6], []))
+        feed, taunt = out[0]['tries'][0], out[1]['tries']
+        self.assertEqual(cs.fd.encode(taunt[0]), '4008x2')                   # LK held with Start
+        self.assertTrue(taunt[1].startswith('8*3'))                          # in the air
+        self.assertIn('2*2,3*2,6*2,2*2,3*2,6*2,6+LK', feed.split('|')[0])
+        self.assertIn('4008x2', cs.fd.encode(feed.split('|')[1]))            # the opponent fills the gauge
+        for c in out:
+            self.assertFalse(c.get('p2'))                                    # no training dummy to switch to HUMAN
+            for t in c['tries']:
+                cs.fd.encode(t)
+
+    def test_state_normals(self):
+        n = lambda no: {'cat': 'normal', 'anim': [3, no], 'input': '5LP', 'gap': 40, 'gaps': [40, 80], 'why': 'x'}  # noqa: E731
+        hao, _ = cs.vs_cases(43, [n(30), n(31)])
+        self.assertEqual([c['gap'] for c in hao], [140, 40])                 # far and close HP in a custom combo
+        self.assertTrue(all('5+HP+HK' in t for c in hao for t in c['tries']))
+        self.assertEqual(len(cs.vs_cases(8, [n(32), n(33), n(34)])[0]), 3)
+        self.assertEqual(cs.vs_cases(37, [n(10)])[0], [])                    # Kyosuke 3/10: no fight reaches it
+        self.assertTrue(cs.came_out(hao[0], rows(p(), p((1, 0, 5, 0), 3, 30))))
+
+    def test_vs_prefix(self):
+        for side in (0, 1):
+            pad, start = cs.vs_prefix(43, side)
+            t = [[int(x, 16) if i == 1 else int(x) for i, x in enumerate(y.split(':'))] for y in pad.split(',')]
+            own = [x for x in t if len(x) == 4 and x[3] == side and x[0] > 1320]
+            self.assertEqual(own[0][:2], [1372, 0x40])                       # Down once: A groove
+            confirm = [x[0] for x in t if len(x) == 3 and x[0] > 1412][0]
+            self.assertGreaterEqual(confirm, max(x[0] + x[2] for x in own))  # both confirm after the cursor stopped
+            self.assertGreaterEqual(start, cs.VS_FIGHT)
 
 
 class CameOut(unittest.TestCase):

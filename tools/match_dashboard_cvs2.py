@@ -332,7 +332,7 @@ def target_detail(target, root=ROOT):
         draft_hash='recorded' if (task or {}).get('draft_sha256') else 'none recorded',
         worker_logs=sum(1 for h in history if h.get('log')),
         attempt_evidence=sum(1 for t in timeline if t['evidence_recorded']),
-        note='Availability only; manifests, drafts, logs, source and assembly are not served.')
+        note='Availability only; manifests and logs are not served. Open IDE in the app shows drafts, source and assembly.')
     known_cost = [t['cost_usd'] for t in counted if known(t.get('cost_usd'))]
     return dict(target=target, gates=match_runs.gates(history), claim_cycles=match_runs.cycles(history), status=(task or {}).get('status'), result=(task or {}).get('result'),
                 commit=(task or {}).get('commit'), in_queue=task is not None,
@@ -422,6 +422,49 @@ def asm_targets(root, targets):
             sources[tu] = set(re.findall(r'^INCLUDE_ASM\([^\n]*,\s*(\w+)\s*\);', text, re.M))
         if fn in sources[tu]:
             yield target
+
+
+PICK_LIMIT = 300  # the grid shows at most this many rows
+GATE_BLOCKERS = ('compile', 'diff', 'parked', 'unchanged', 'rejected')
+
+
+def picked_targets(root, data):
+    """R163: functions ticked in the grid, in that order: only game code that is still INCLUDE_ASM."""
+    picked = data.get('targets')
+    if not isinstance(picked, list) or not 1 <= len(picked) <= PICK_LIMIT or not all(
+            isinstance(t, str) and re.fullmatch(r'[A-Za-z0-9_]+/[A-Za-z0-9_]+', t) for t in picked):
+        raise ValueError(f'Select 1–{PICK_LIMIT} functions in the grid.')
+    out = [t for t in asm_targets(root, dict.fromkeys(picked)) if not library_target(t)]
+    if not out:
+        raise ValueError('None of the selected functions is waiting: they are already matched or library code.')
+    return out
+
+
+def ladder_steps(data, llm):
+    """R163: match_ladder --tiers value for the steps ticked in the runner (none given = the full pass)."""
+    import match_ladder
+    steps = data.get('stages')
+    if steps is None:
+        return '0-5' if llm else '0-3'
+    if not isinstance(steps, list) or not steps or not all(s in match_ladder.STEPS for s in steps):
+        raise ValueError('Choose at least one step.')
+    if llm != ('t4' in steps) or ('t5' in steps and not llm):
+        raise ValueError('The Model step and CPU + Model go together.')
+    return ','.join(s for s in match_ladder.STEPS if s in steps or (s == 't5' and llm))
+
+
+def gate_blocker(row, rec, cells, gate):
+    """Why an open target is stuck, as one GATE_BLOCKERS class, else None."""
+    if gate == 'rejected':
+        return 'rejected'
+    if gate != 'waiting':
+        return None
+    if row['parked_reason']:
+        return 'parked'
+    if row['best_diff'] is None and (rec['best_score'] is None if rec and rec.get('tiers') else cells['t0'] == 'skip'):
+        return 'compile'
+    why = str((rec or {}).get('gate') or '')
+    return 'diff' if why.startswith('diff ') else 'unchanged' if why.startswith('unchanged-since') else None
 
 
 def ladder_retry_pool(root, max_diff):
@@ -651,6 +694,9 @@ class Cvs2Adapter:
             candidates = [t for t in match_db.compile_blocked(self.store) if re.fullmatch(r'\w+/\w+', t)]
         elif mode == 'near':
             candidates = [t for t, task in tasks.items() if 0 < (score(task.get('result')) or 999) <= 8]
+        elif mode == 'picked':
+            candidates = picked_targets(self.root, data)
+            data = dict(data, count=min(len(candidates), 100))
         elif mode == 'tu' and re.fullmatch(r'[A-Za-z0-9_]+', data.get('tu', '')):
             tu = data['tu']
             candidates = [tu + '/' + fn for fn in re.findall(r'INCLUDE_ASM\([^;]*?\b(\w+)\s*\);', (self.root / 'src' / (tu + '.c')).read_text())]
@@ -671,6 +717,9 @@ class Cvs2Adapter:
         mode, limit = data.get('set'), data.get('count', 1)
         if mode == 'retry':
             raise ValueError('Retry is for Auto-match only.')
+        if mode == 'picked':
+            data = dict(data, count=min(len(data['targets']), 100) if isinstance(data.get('targets'), list) else 1)
+            limit = data['count']
         tasks = match_db.read_tasks(self.root / 'try/matching')
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('Target count must be 1–100.')
@@ -682,6 +731,8 @@ class Cvs2Adapter:
         elif mode == 'near':
             targets = [t for t, v in tasks.items() if 0 < (score(v.get('result')) or 999) <= 8
                        ]
+        elif mode == 'picked':
+            targets = picked_targets(self.root, data)
         elif mode == 'tu':
             tu = data.get('tu', '')
             if not re.fullmatch(r'[A-Za-z0-9_]+', tu):
@@ -934,6 +985,8 @@ class Cvs2Adapter:
         """Auto-match picks: no library code, nothing parked or already tried by the ladder;
         near misses smallest diff first and only within the Codex cut-off."""
         import match_daemon
+        if data.get('set') == 'picked':
+            return picked_targets(self.root, data)
         limit = data.get('count', 1)
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('How many must be 1–100.')
@@ -1002,6 +1055,7 @@ class Cvs2Adapter:
                 perm, max_diff = data.get('perm_time', 0), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
+                tiers = ladder_steps(data, llm)
                 targets = self.ladder_targets(data, max_diff)
                 folder = self.pipeline_folder(secrets.token_hex(8))
                 settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None,
@@ -1014,7 +1068,9 @@ class Cvs2Adapter:
                 match_db.runs_upsert(self.store, folder.name, purpose='pipeline-ladder', owner='dashboard', status='running',
                                      started_at=settings['started'], settings=dict(settings, targets=targets, folder=str(folder), mode='llm' if llm else 'cpu'))
                 args = ['python3', 'tools/match_ladder.py', 'run', '--run', folder.name,
-                        '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if llm else '0-3']
+                        '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', tiers]
+                if data.get('set') == 'picked':
+                    args.append('--rerun')
                 if llm:
                     args += ['--llm', '--llm-calls', str(calls), '--llm-provider', provider]
                     if model:
@@ -1229,10 +1285,13 @@ class Cvs2Adapter:
         get = lambda k, d='': (query.get(k) or [d])[0]
         status, sort = get('status', 'open'), get('sort', 'active')
         stage, tu, q = get('stage'), get('tu'), get('q')[:80]
+        max_diff, blocker = get('max_diff'), get('blocker')
         if status not in match_db.PIPELINE_STATES or sort not in ('active', 'near', 'name') or stage not in ('', *match_ladder.TIERS) \
-                or (tu and not re.fullmatch(r'[A-Za-z0-9_]+', tu)):
+                or (tu and not re.fullmatch(r'[A-Za-z0-9_]+', tu)) or not re.fullmatch(r'[0-9]{0,4}', max_diff) \
+                or blocker not in ('', *GATE_BLOCKERS):
             return None
-        total, counts, found = match_db.pipeline_rows(self.store, q, status, tu, sort, None if stage else self.GRID_LIMIT)
+        narrow = bool(stage or max_diff or blocker)  # filtered here, not in SQL
+        total, counts, found = match_db.pipeline_rows(self.store, q, status, tu, sort, None if narrow else self.GRID_LIMIT)
         ladder = match_db.ladder_load(self.store, {r['target'] for r in found})
         derived = match_db.attempt_stages(self.store, [r['target'] for r in found if r['target'] not in ladder])
         rows = []
@@ -1259,6 +1318,8 @@ class Cvs2Adapter:
             ladder_rejected = bool(rec and isinstance(rec.get('integration_failed'), dict))  # same source as the Needs hand-fix list
             gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json'] or ladder_rejected
                     else 'ready' if best == 0 else 'waiting')
+            if (max_diff and (best is None or best > int(max_diff))) or (blocker and gate_blocker(r, rec, cells, gate) != blocker):
+                continue
             live = rec.get('current') if rec and isinstance(rec.get('current'), str) else None
             rows.append(dict(target=r['target'], status=r['status'],
                              owner=r['owner'] if r['status'] in OWNER_STATES else None, best=best, cells=cells, notes=notes, current=live,
@@ -1266,7 +1327,7 @@ class Cvs2Adapter:
                              heartbeat_age=age(datetime.fromtimestamp(r['heartbeat_at'], timezone.utc).isoformat()) if r['heartbeat_at'] else None,
                              active=r['status'] in ('claimed', 'running') or live is not None))
         shown = rows[:self.GRID_LIMIT]
-        return dict(total=len(rows) if stage else total, shown=len(shown), counts=counts, tiers=list(match_ladder.TIERS), rows=shown)
+        return dict(total=len(rows) if narrow else total, shown=len(shown), counts=counts, tiers=list(match_ladder.TIERS), rows=shown)
 
     def pipeline_mode(self, data):
         mode = data.get('mode') or ('llm' if (data.get('llm') is True or data.get('codex') is True) else 'cpu')
@@ -1286,8 +1347,7 @@ class Cvs2Adapter:
             max_diff = data.get('max_diff', 8)
             if type(max_diff) is not int or not 1 <= max_diff <= 40:
                 raise ValueError('Gate diff 1-40.')
-            return 200, dict(plan=dict(mode=mode, targets=self.ladder_targets(data, max_diff),
-                                       tiers='0-5' if mode == 'llm' else '0-3'))
+            return 200, dict(plan=dict(mode=mode, tiers=ladder_steps(data, mode == 'llm'), targets=self.ladder_targets(data, max_diff)))
         except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
             return 400, dict(error=redact(str(error))[:500])
 

@@ -12,41 +12,41 @@ void efct11_set(PLW *arg0) {
     efct_set_00180B50(arg0);
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void free_move_00180BC0(void *a0);
-void free_set_00180AE0(void *arg0) {
-    void *temp_v0;
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void free_move_00180BC0(PLW *a0);
+void free_set_00180AE0(PLW *arg0) {
+    PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_00180BC0;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void efct_move_00180C90(void *a0);
-void efct_set_00180B50(void *arg0) {
-    void *temp_v0;
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void efct_move_00180C90(PLW *a0);
+void efct_set_00180B50(PLW *arg0) {
+    PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct_move_00180C90;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
 }
 
 extern int special_req_ck(void *);
 extern void (*free_jmp_tbl__54[])(void *);
-static void free_move_00180BC0(void *a0)
+static void free_move_00180BC0(PLW *a0)
 {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
@@ -71,7 +71,7 @@ static void free_move_00180BC0(void *a0)
 }
 
 extern void (*efct_jmp_tbl__63[])(void *);
-static void efct_move_00180C90(void *a0)
+static void efct_move_00180C90(PLW *a0)
 {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };

@@ -37,20 +37,18 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: newlib submodule (the game's libm)
+        run: git submodule update --init --depth 1 port/third_party/newlib
       - name: Toolchain
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          brew install llvm emscripten ninja go libmpc gmp mpfr libusb readline gpgme libarchive openssl
+          brew install llvm ninja go libmpc gmp mpfr libusb readline gpgme libarchive openssl
           gh release download "$PSPDEV_TAG" --repo pspdev/pspdev -p pspdev-macos-latest-arm64.tar.gz -D "$RUNNER_TEMP"
           tar -xzf "$RUNNER_TEMP/pspdev-macos-latest-arm64.tar.gz" -C "$RUNNER_TEMP"
           echo "PSPDEV=$RUNNER_TEMP/pspdev" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/pspdev/bin" >> "$GITHUB_PATH"
-          E="$RUNNER_TEMP/emsdk-brew/upstream"; mkdir -p "$E"
-          ln -s "$(brew --prefix emscripten)/libexec/llvm/bin" "$E/bin"
-          ln -s "$(brew --prefix emscripten)/libexec" "$E/emscripten"
-          echo "EMSDK=$RUNNER_TEMP/emsdk-brew" >> "$GITHUB_ENV"
-      - name: Base EBOOT (CVS2_RELEASE)
+      - name: Base EBOOT (CVS2_RELEASE; no disc or matching build, P220)
         run: |
           cmake -S port/psp -B build/port-psp-rel -G Ninja -DCVS2_RELEASE=ON \
                 -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/psp-clang.cmake"

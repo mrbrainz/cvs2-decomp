@@ -17,6 +17,25 @@
   "origin": "Review 2026-10-27 tools/matching.py (raised as Warning; value Med: skips doomed ~48 s builds)"
  },
  {
+  "id": "TD-115",
+  "order": 1,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/mode_sweep.sh",
+   "port/tools/parity_allow.txt",
+   "docs/native-port.md \"Native picture acceptance\""
+  ],
+  "title": "mode_sweep passes a crashed run and the mode baselines hold no mode picture",
+  "description": "With PARITY_STRICT=1 the sweep exits 0 when the native run traps: the load-latency allow rules (trace *@N-) also accept the rows the run lacks, and the native exit status is only printed (survival, P213). Also last.png of all ten modes/* baselines is one and the same boot frame (flip 150): the probe saved the first non-black frame, so no mode screen has a reference and the sweep compares none.",
+  "done_when": "A sweep run that does not reach its stop flip with 0 holes fails. The modes have reference pictures recorded from the native build (parity_baseline.py record-native) and the sweep compares them, or last.png is dropped from the entries and the docs.",
+  "note": "2026-12-08 (night swarm 2, 4e8259bc): the sweep fails a run short of its stop flip or with holes and compares four native pictures a mode (recorded with PORT_GPU=1); full strict sweep exit 0, 40/40 pictures equal.",
+  "origin": "P154 (2026-12-06)."
+ },
+ {
   "id": "TD-040",
   "order": 2,
   "phase": "B1",
@@ -31,6 +50,25 @@
   "note": "32e20e9",
   "category": "Reliability",
   "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Warning; value High: protects the shared plan limit)"
+ },
+ {
+  "id": "TD-113",
+  "order": 2,
+  "phase": "B4",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "tools/library.py",
+   "port/tools/game_tus.py",
+   "tools/candidates.py"
+  ],
+  "title": "port/tools/game_tus.py still calls the candidates.LIB alias instead of tools/library.py",
+  "description": "config/library_tus.txt became the one game/library list on 2026-12-01 (tools/library.py, dashboard core/src/library.rs). tools/candidates.py keeps LIB only as an alias for port/tools/game_tus.py, whose row (Port / Game slice / build) was claimed by P175 at the time. Switch game_tus.py to library.is_library_tu and drop the alias from candidates.py.",
+  "done_when": "git grep candidates.LIB finds only HISTORY/archive lines; tools/candidates.py has no LIB; make -C port slicetest and python3 tools/test_library.py pass.",
+  "note": "2026-12-06 (P203): tools/recomp_boot_coverage.py part dropped (file removed in P202). 2026-12-08 (night swarm 2, 6d4b7fb7): game_tus.py uses library.is_library_tu, LIB alias gone; slicetest and test_library pass.",
+  "origin": "Library single source 2026-12-01."
  },
  {
   "id": "TD-077",
@@ -1699,6 +1737,25 @@
   "origin": "Found while verifying R182 (2026-11-20)"
  },
  {
+  "id": "TD-103",
+  "order": 103,
+  "phase": "B3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/LIVE_ARGS_REVIEW.md (P65 section)",
+   "port/tools/live_args.py",
+   "port/tests/slice_dm.c"
+  ],
+  "title": "Native build: last 3 TUs (ge, mc, pl15) and slicetest expectations after recent dm matches",
+  "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches. 2026-12-07 (P213): slicetest no longer compiles: build/native/serifu_real.c:28, member reference base type 's8[]' is not a structure.",
+  "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
+  "note": "2026-12-08 (night swarm 2, 191d9023): nativeall 570/570, slicetest 10,312/10,312; ge, mc and pl15 already compiled, flmatmul33 fixed in live_args.py; type evidence in port/LIVE_ARGS_REVIEW.md.",
+  "origin": "2026-11-23 P65 native boot prerequisites"
+ },
+ {
   "id": "TD-104",
   "order": 104,
   "phase": "B2",
@@ -1891,5 +1948,24 @@
   "done_when": "paritytest removes old shots, RAM dumps and traces before its run, and passes in an empty WASM_BOOT folder and in the default one.",
   "note": "2026-12-06 Done with P154 (619bbe07): boot_run removes old shots, RAM dumps and the trace; recomp frames compare with the shot of flip N-3, so 701 needs 698. paritytest passes strict in an empty WASM_BOOT folder; the default folder was not run (same rule, old files removed first).",
   "origin": "P205 fix 2026-12-06: paritytest run with its own WASM_BOOT."
+ },
+ {
+  "id": "TD-116",
+  "order": 115,
+  "phase": "B5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Asset tools",
+  "read": [
+   "tools/clay.py",
+   "docs/assets.md"
+  ],
+  "title": "clay.py binds wrong textures in obj and pmd exports",
+  "description": "tools/clay.py reads the material's has-texture flag (+0x34) as its texture index; the index is at +0x100 (found by P133).",
+  "done_when": "obj and pmd exports bind the texture at +0x100, checked on one stage model, with a test.",
+  "note": "2026-12-08 (night swarm 2, 8bf0bee5): obj and pmd bind the texture at +0x100, checked on AFS02 497 (stage 3), with a test.",
+  "category": "Bug",
+  "origin": "P133 (2026-12-07, night swarm)"
  }
 ];

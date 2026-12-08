@@ -13,6 +13,7 @@ extern "C" {
 #define PSP_AUDIO_SAMPLE_RATE 44100  /* native sceAudioChReserve hardware rate */
 
 typedef void (*PspAudioFill)(int16_t *dst, int frames);
+typedef int (*PspAudioAhead)(void);   /* music thread; 0 = nothing to do for now */
 
 typedef struct PspAudioHwStats {
     uint32_t fills;
@@ -25,7 +26,8 @@ typedef struct PspAudioHwStats {
     int paused;
 } PspAudioHwStats;
 
-int  psp_audio_hw_start(PspAudioFill fill);
+int  psp_audio_hw_start(PspAudioFill fill, PspAudioAhead ahead);
+void psp_audio_hw_delay(int us);
 void psp_audio_hw_stop(void);
 void psp_audio_hw_pause(int paused);
 int  psp_audio_hw_is_paused(void);

@@ -114,6 +114,8 @@ void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy);
 /* Frame boundaries */
 void psp_gu_2d_begin_frame(void);
 void psp_gu_2d_end_frame(void);
+void psp_gu_2d_close_list(void);          /* runs and closes the open list; the next draw opens a new one */
+extern int (*psp_gu_2d_overlay)(void);    /* set while a system dialog is up: end_frame leaves a black frame and calls it */
 
 /* flClear P165 semantics: mode 0 = Z only, mode 1 = color + Z */
 void psp_gu_2d_clear(int mode, uint32_t argb);

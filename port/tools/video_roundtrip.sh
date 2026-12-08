@@ -6,6 +6,7 @@
 #  4 plain:  the same presses less the change, from a game.ini without the settings; an enabled render plugin is refused.
 #  5 pack1:  with a texture pack on (P198, texpack_fixture.py, from disc/) the 1x picture is still run 4's; a second pack is not used.
 #  6 pack2, nopack2: at 2X the pack changes the picture.
+#  7 wide, narrow: WIDESCREEN (P145) draws 854 columns at once, is saved and holds at the next start; off returns to run 4's picture.
 # Usage: port/tools/video_roundtrip.sh  env: BIN (default try/scratch/p151/wasm2c/boot_slice), OUT (default
 # try/scratch/p199/roundtrip), DISC_IMAGE (default <repo>/Capcom vs SNK 2 PS2.iso)
 R="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -56,4 +57,13 @@ rm "$OUT/save/plugins.json"
 run nopack2 ""
 size pack2 "1280 896"; size nopack2 "1280 896"
 cmp -s "$OUT/pack2.ppm" "$OUT/nopack2.ppm" && fail "the texture pack is not drawn at 2x"
-echo "video_roundtrip: OK (4X, 4K CRISP, NORMAL; live, saved and at the next start; render plugin refused; texture pack at 2X, not at 1X)"
+unset PORT_RENDER_SCALE; rm -f "$OUT/save/game.ini"
+DOWN4="1340:40:4:0,1360:40:4:0,1380:40:4:0,1400:40:4:0"
+run wide "$DOWN4,1440:20:6:0"
+size wide "854 448"; has save/game.ini '^widescreen=on$'
+run narrow "$DOWN4,1440:20:6:0"
+has narrow.log '\[video\] widescreen on'; has save/game.ini '^widescreen=off$'
+run narrow2 ""
+size narrow2 "640 448"
+cmp "$OUT/narrow2.ppm" "$OUT/plain.ppm" || fail "WIDESCREEN off does not return to the vanilla picture"
+echo "video_roundtrip: OK (4X, 4K CRISP, NORMAL, WIDESCREEN; live, saved and at the next start; render plugin refused; texture pack at 2X, not at 1X)"

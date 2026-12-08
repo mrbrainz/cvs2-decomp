@@ -12,6 +12,7 @@ extern "C" {
 
 #define PSP_ADX_SECTOR_SIZE 2048u
 #define PSP_ADX_RING_BYTES  (64u * 1024u)  /* 64 KB (32 sectors) < 256 KB */
+#define PSP_ADX_AHEAD       8192u          /* one read ahead of the decoder */
 #define PSP_ADX_MAX_CH      2
 #define PSP_ADX_RS_BUF      1024           /* decoded stereo frames for resampler */
 
@@ -72,6 +73,11 @@ int psp_adx_open_stream(PspAdxStream *s, PspAdxReadFn read_fn, void *ctx,
 int psp_adx_open_mem(PspAdxStream *s, const uint8_t *buf, uint32_t size,
                      int loop_enable);
 void psp_adx_close(PspAdxStream *s);
+
+/* Reading ahead with the read itself outside the caller's lock: bytes wanted
+ * at *off (0 = enough buffered), then the bytes read there. */
+uint32_t psp_adx_ahead_want(const PspAdxStream *s, uint32_t *off);
+void psp_adx_ahead_put(PspAdxStream *s, uint32_t off, const uint8_t *src, uint32_t n);
 
 /* Decode up to max_frames stereo s16 frames at the ADX's native sample rate.
  * Returns frames written (0 if ended). */

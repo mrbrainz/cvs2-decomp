@@ -10,6 +10,7 @@ extern "C" {
  * Quiesces audio and GE 2D state on suspend, and invalidates EDRAM
  * texture/CLUT caches and restores audio on resume. */
 void psp_power_tick(void);
+void psp_power_edram_lost(void);   /* textures and models upload again */
 
 #ifdef __cplusplus
 }

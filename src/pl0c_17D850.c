@@ -5,7 +5,7 @@ void pl0c_eff_die();
 s32 Push_work();
 void pl0c_eff_erase();
 
-s32 pl_jump_sub(s32, s32);
+s32 pl_jump_sub(PLW *, s32);
 void type_0000(PLW *arg0);
 void type_0000(PLW *arg0) {
     PLW *temp_s0;
@@ -45,7 +45,7 @@ void type_0000(PLW *arg0) {
             arg0->timer = 0x20;
             arg0->alpha = 1.0f;
         }
-        pl_jump_sub((s32) arg0, (s32) temp_a1);
+        pl_jump_sub(arg0, (s32) temp_a1);
         ef_char_move(arg0);
         break;
     case 3:
@@ -56,7 +56,7 @@ void type_0000(PLW *arg0) {
             arg0->routine_0 += 1;
             break;
         }
-        pl_jump_sub((s32) arg0, (s32) temp_a1);
+        pl_jump_sub(arg0, (s32) temp_a1);
         ef_char_move(arg0);
         break;
     }

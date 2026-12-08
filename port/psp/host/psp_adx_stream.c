@@ -81,6 +81,23 @@ static void ring_refill(PspAdxStream *s) {
     }
 }
 
+uint32_t psp_adx_ahead_want(const PspAdxStream *s, uint32_t *off) {
+    uint32_t n = PSP_ADX_AHEAD, rem;
+    *off = s->ring_file_off + s->ring_len;
+    if (s->ended || !s->read_fn || *off >= s->stream_size || PSP_ADX_RING_BYTES - s->ring_len < n) return 0;
+    rem = s->stream_size - *off;
+    return n < rem ? n : rem;
+}
+
+void psp_adx_ahead_put(PspAdxStream *s, uint32_t off, const uint8_t *src, uint32_t n) {
+    uint32_t tail = (s->ring_head + s->ring_len) & RING_MASK, first = PSP_ADX_RING_BYTES - tail;
+    if (off != s->ring_file_off + s->ring_len || n > PSP_ADX_RING_BYTES - s->ring_len) return;   /* the decoder moved */
+    if (first > n) first = n;
+    memcpy(s->ring + tail, src, first);
+    memcpy(s->ring, src + first, n - first);
+    s->ring_len += n;
+}
+
 static int ring_read_bytes(PspAdxStream *s, uint8_t *dst, uint32_t n) {
     if (s->ring_len < n) {
         ring_refill(s);

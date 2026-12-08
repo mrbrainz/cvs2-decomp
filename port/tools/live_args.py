@@ -466,7 +466,8 @@ def forwarder_names(texts, names, header=frozenset()):
 
 def pass_forwarded(text, names, header=frozenset()):
     """Give each forwarder K&R parameters `port_a0`.. (old-style, so argless callers still compile) and pass them to
-    the forwarded call (rewrite() does not see K&R definitions). Same-TU prototypes `f(void);` become `f();`.
+    the forwarded call (rewrite() does not see K&R definitions). Same-TU prototypes `f(void);` become `f();`, the
+    forwarded callee's too (TD-103: flmatmul33 `extern void mflRelease(void);` rejected the argument).
     P185: as many as the callee reads ($a0..$a3, ARITY): cmd.c `cmd_6321463214p_check(void)` forwards the caller's
     `wk` and command buffer to `cmd_632163214p_check(a0, a1)`; with $a0 only the buffer was 0 and command_check wrote
     address 5 (Dhalsim, Nakoruru, Kyosuke, Athena, Chang stopped before the fight)."""
@@ -478,10 +479,10 @@ def pass_forwarded(text, names, header=frozenset()):
         out.append(text[m.end(2) + 1:call.end() - 1])
         out.append(", ".join(regs))
         last = call.end() - 1
-        done.append(m.group(1))
+        done += [m.group(1), call.group(1)]
     out.append(text[last:])
     text = "".join(out)
-    for name in done:
+    for name in sorted(set(done)):
         text = re.sub(r'\b(%s)\s*\(\s*void\s*\)(\s*;)' % re.escape(name), r'\1()\2', text)
     return text
 

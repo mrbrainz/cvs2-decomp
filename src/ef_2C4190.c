@@ -18,51 +18,51 @@ extern void (*ef_zanzo_jmp_tbl__130[])();
 extern void (*ef_zanzo_jmp_tbl__138[])();
 extern void (*ef_zanzo_jmp_tbl__146[])();
 extern s32 add_tbl__38[];
-void ef_zanzo_set(s32 arg0, s32 arg1);
-void ef_zanzo_set(s32 arg0, s32 arg1) {
-    PLW *wk = (PLW *) arg0;
+void ef_zanzo_set(PLW *arg0, s32 arg1);
+void ef_zanzo_set(PLW *arg0, s32 arg1) {
+    PLW *wk = arg0;
     struct { s8 p[0x24]; s8 v; } *f24 = (void *) arg0;
     struct { s8 p[0x8e]; u8 v; } *f8e = (void *) arg0;
     s8 temp_v1;
     s32 var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     if ((wk->oricom_timer == 0) && (M2C_FIELD(wk, s8 *, 0x1F4) != 1)) {
         var_s0 = 0;
         do {
-            temp_v0 = (void *) (Pull_work(0, 0, 0));
+            temp_v0 = (PLW *) Pull_work(0, 0, 0);
             if (temp_v0 == 0) {
                 return;
             }
             M2C_FIELD(temp_v0, s32 *, 0x10) = add_tbl__38[arg1];
-            M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-            M2C_FIELD(temp_v0, s8 *, 1) = (s8) wk->char_id;
-            M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->slot;
-            M2C_FIELD(temp_v0, u8 *, 0x8E) = (u8) f8e->v;
-            M2C_FIELD(temp_v0, s8 *, 2) = 0;
-            M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
-            M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
-            M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-            M2C_FIELD(temp_v0, u8 *, 0x8F) = (u8) wk->strength;
+            temp_v0->owner = arg0;
+            temp_v0->char_id = (s8) wk->char_id;
+            temp_v0->pl_slot = (s8) wk->slot;
+            temp_v0->is_square = (u8) f8e->v;
+            temp_v0->disp_on = 0;
+            temp_v0->disp_flags = 0;
+            temp_v0->unk_023 = var_s0;
+            temp_v0->unk_020 = (s8) arg1;
+            temp_v0->unk_08F = (u8) wk->strength;
             temp_v1 = wk->groove;
             switch (temp_v1) {
             case -1:
             case 0:
             case 1:
             case 2:
-                M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+                temp_v0->unk_021 = 0;
                 break;
             case 3:
             case 4:
             case 5:
-                M2C_FIELD(temp_v0, s8 *, 0x21) = 1;
+                temp_v0->unk_021 = 1;
                 break;
             }
-            M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
-            M2C_FIELD(temp_v0, s8 *, 0x27) = 5;
+            temp_v0->blend_src = 4;
+            temp_v0->blend_dst = 5;
             var_s0++;
-            M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) f24->v;
-            M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;
+            temp_v0->obj_prio = (s8) f24->v;
+            temp_v0->sort_prio = 1;
         } while (var_s0 < 2);
     }
 }

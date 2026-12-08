@@ -3,9 +3,9 @@
 void pls1a_ers();
 void pls1a_die();
 
-void free_set_0027FF30(s32, s32);
+void free_set_0027FF30(PLW *, s32);
 void pls1a_set();
-void pls1a_set(s32 arg0, s32 arg1) {
+void pls1a_set(PLW *arg0, s32 arg1) {
     u32 temp_s2;
 
     temp_s2 = arg1 & 0xFF;
@@ -42,21 +42,21 @@ void pls1a_set(s32 arg0, s32 arg1) {
 
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-static s32 pls1a_move(void *arg0, s32 arg1);
+static s32 pls1a_move(PLW *arg0, s32 arg1);
 
-void free_set_0027FF30(s32 arg0, s32 arg1) {
+void free_set_0027FF30(PLW *arg0, s32 arg1) {
     s32 temp_a1;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    if ((temp_v0 = (void *) (Pull_work(0, 0, 0))) != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK (**)(void *, s32), 0x10) = pls1a_move;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+    if ((temp_v0 = (PLW *) Pull_work(0, 0, 0)) != 0) {
+        temp_v0->move = (void (*)(PLW *)) pls1a_move;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->work_status = 1;
+        temp_v0->is_square = 0;
+        temp_v0->obj_prio = 2;
     }
     temp_a1 = arg1 & 0xFF;
     if (temp_a1 == 5) {
@@ -67,29 +67,29 @@ void free_set_0027FF30(s32 arg0, s32 arg1) {
 
 extern void (*pls1a_jmp_tbl1__64[])();
 extern void (*pls1a_jmp_tbl__63[])();
-static s32 pls1a_move(void *arg0, s32 arg1) {
+static s32 pls1a_move(PLW *arg0, s32 arg1) {
     struct pos3 { f32 x, y, z; };
     s8 temp_a1;
-    void *temp_a2;
-    void *temp_a3;
+    PLW *temp_a2;
+    PLW *temp_a3;
 
-    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
-    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
-    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+    temp_a2 = arg0->owner;
+    temp_a1 = arg0->char_id;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(arg0, temp_a1, temp_a2, temp_a3);
-    } else if (M2C_FIELD(arg0, s8 *, 0x20) >= 0x2B) {
-        M2C_FIELD(arg0, f32 *, 0x60) = M2C_FIELD(temp_a2, f32 *, 0x60);
-        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(temp_a2, s32 *, 0x28);
-        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x20;
+    } else if (arg0->unk_020 >= 0x2B) {
+        arg0->alpha = temp_a2->alpha;
+        arg0->disp_flags = temp_a2->disp_flags;
+        arg0->disp_flags = arg0->disp_flags | 0x20;
         *(struct pos3 *)((u8 *)arg0 + 0x48) = *(struct pos3 *)((u8 *)temp_a2 + 0x48);
-        if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
-            pls1a_jmp_tbl1__64[M2C_FIELD(arg0, s8 *, 4)](arg0, temp_a1, temp_a2, temp_a3);
+        if ((u8) temp_a3->super_freeze == 0) {
+            pls1a_jmp_tbl1__64[arg0->routine_0](arg0, temp_a1, temp_a2, temp_a3);
         }
     } else {
-        M2C_FIELD(arg0, f32 *, 0x60) = M2C_FIELD(temp_a2, f32 *, 0x60);
-        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x20;
-        pls1a_jmp_tbl__63[M2C_FIELD(arg0, s8 *, 4)](arg0, temp_a1, temp_a2, temp_a3);
+        arg0->alpha = temp_a2->alpha;
+        arg0->disp_flags = arg0->disp_flags | 0x20;
+        pls1a_jmp_tbl__63[arg0->routine_0](arg0, temp_a1, temp_a2, temp_a3);
     }
 }
 

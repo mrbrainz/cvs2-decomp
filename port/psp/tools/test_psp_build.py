@@ -9,6 +9,8 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import psp_build  # noqa: E402
+import psp_pointers  # noqa: E402
+from psp_pointers import guest_image  # noqa: E402
 
 
 class TestPspBuild(unittest.TestCase):
@@ -39,19 +41,16 @@ class TestPspBuild(unittest.TestCase):
         struct.pack_into('<I', blob, 0x00, 0x37C7A0)
         # +0x04: in calls -> excluded
         struct.pack_into('<I', blob, 0x04, 0x37C7A0)
-        # +0x08: in moved -> excluded
-        struct.pack_into('<I', blob, 0x08, 0x37C7A0)
         # +0x0C: below lo -> excluded
         struct.pack_into('<I', blob, 0x0C, 0x100000)
         # +0x10: above hi -> excluded
         struct.pack_into('<I', blob, 0x10, 0x37C800)
-        np_addr = next(iter(psp_build.guest_image.NOT_POINTERS))
+        np_addr = next(iter(guest_image.NOT_POINTERS))
         syms = {'target_sym': (0x37C7A0, False, 4)}
-        relocated = {lo + 0x00, lo + 0x04, lo + 0x08, lo + 0x0C, lo + 0x10, np_addr}
+        relocated = {lo + 0x00, lo + 0x04, lo + 0x0C, lo + 0x10, np_addr}
         calls = {lo + 0x04: 'some_fn'}
-        moved = {lo + 0x08: 'some_sym'}
-        got = psp_build.compute_data_relocs(bytes(blob), relocated, calls, moved, syms, lo=lo, hi=hi)
-        self.assertEqual(got, [0x00])
+        got = psp_pointers.compute_data_relocs(bytes(blob), relocated, calls, syms, lo=lo, hi=hi)
+        self.assertEqual(got, [lo])
 
     def test_compute_data_relocs_rejects_false_positives(self):
         lo, hi = 0x37C780, 0x56B300
@@ -73,8 +72,37 @@ class TestPspBuild(unittest.TestCase):
             'anon_625': (0x3D5000, False, 4),
         }
         relocated = {0x384988, 0x38A570, 0x380000}
-        got = psp_build.compute_data_relocs(bytes(blob), relocated, {}, {}, syms, lo=lo, hi=hi)
-        self.assertEqual(got, [0x380000 - lo])
+        got = psp_pointers.compute_data_relocs(bytes(blob), relocated, {}, syms, lo=lo, hi=hi)
+        self.assertEqual(got, [0x380000])
+
+    def test_pointer_list_round_trip_holds_addresses_only(self):
+        lo = guest_image.LO
+        blob = bytearray(0x40)
+        struct.pack_into('<4I', blob, 0x00, lo + 0x30, lo + 0x34, lo + 0x3C, 0)  # start of a symbol, inside, unnamed
+        struct.pack_into('<I', blob, 0x10, lo + 0x30)                             # a number: NON_PTR_SYMS
+        struct.pack_into('<I', blob, 0x20, lo + 0x30)                             # a pointer outside any table
+        syms = {'tbl': (lo, False, 0x10), 'srcfile': (lo + 0x10, False, 4), 'target': (lo + 0x30, False, 8)}
+        relocated = {lo, lo + 4, lo + 8, lo + 0x10, lo + 0x20}
+        also, skip = psp_pointers.differences(bytes(blob), relocated, syms)
+        self.assertEqual((also, skip), ([lo + 4, lo + 8], [lo + 0x10]))
+        text = psp_pointers.list_text(also, skip)
+        self.assertEqual(text[len(psp_pointers.HEADER):], 'also %X %X\nnot %X\n' % (lo + 4, lo + 8, lo + 0x10))
+        also, skip = psp_pointers.read_list(text)
+        _, exact, _ = guest_image.find_pointers(bytes(blob), syms, relocated)
+        self.assertEqual(psp_pointers.data_relocs(exact, also, skip, {}), [0, 4, 8, 0x20])
+        self.assertEqual(psp_pointers.data_relocs(exact, also, skip, {lo + 0x20: 'target'}), [0, 4, 8])
+
+    def test_tracked_lists_match_the_matching_build(self):
+        root = psp_pointers.ROOT
+        if not all((root / f).exists() for f in (guest_image.ELF, guest_image.LINK_SCRIPT)):
+            self.skipTest('no disc or matching build')
+        for lists in (guest_image, psp_pointers):
+            self.assertEqual((root / lists.LIST).read_text(), lists.current_text(root))
+
+    def test_widest_signature_keeps_every_argument(self):
+        one, three, none = (('i32',), 'i32'), (('i32',) * 3, 'i32'), ((), 'i32')
+        self.assertEqual(psp_build.widest({one, three, none}), three)
+        self.assertEqual(psp_build.widest({(('i32',), 'void'), one}), one)
 
     def test_parse_ll_sigs_handles_clang23_attrs(self):
         ll = '''

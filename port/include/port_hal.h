@@ -212,6 +212,7 @@ void *port_hal_sdl3_last_frame(int *w, int *h);   /* P208: the render target hol
 /* P199 Options VIDEO: whole render scale 1-5 and the texture filters of 2D and 3D draws; between frames. 1 = applied */
 enum { PORT_TF_NATIVE, PORT_TF_NEAREST, PORT_TF_BILINEAR, PORT_TF_SCALE2X, PORT_TF_SCALE4X };
 int port_hal_sdl3_set_video(int scale, int filter_2d, int filter_3d);
+int port_hal_sdl3_set_width(int w, int scale);   /* P145: virtual width (16:9 is wider than 640) at a whole scale; between frames; 1 = applied */
 /* P198: a replacement of a texture's texels, `scale` times its size, for native draws above 1x. make (frame thread):
  * *rgba = malloc'd texels, returns 1; 0 = not yet (asked again at the next draw), -1 = never. passes: the Scale2x
  * passes the draw's filter asks for. ctx is the texture's until drop. */

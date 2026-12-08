@@ -17,6 +17,8 @@ __attribute__((weak)) unsigned psp_fpu_init(void);
 static PspAudioFill fill_fn;
 static SceUID thid = -1;
 static SceUID sema = -1;
+static PspAudioAhead ahead_fn;
+static SceUID ahead_thid = -1;
 static int audio_ch = -1;
 static volatile int running;
 static volatile int paused;
@@ -89,7 +91,18 @@ static int audio_thread(SceSize args, void *argp) {
     return 0;
 }
 
-int psp_audio_hw_start(PspAudioFill fill) {
+static int ahead_thread(SceSize args, void *argp) {
+    (void)args;
+    (void)argp;
+    while (running) {
+        if (paused || !ahead_fn()) sceKernelDelayThread(20000);
+    }
+    return 0;
+}
+
+void psp_audio_hw_delay(int us) { sceKernelDelayThread((SceUInt)us); }
+
+int psp_audio_hw_start(PspAudioFill fill, PspAudioAhead ahead) {
     int ch;
     if (thid >= 0) return 0;
 
@@ -133,6 +146,13 @@ int psp_audio_hw_start(PspAudioFill fill) {
         return -1;
     }
 
+    /* Below the mixer, above the game; without it the mixer reads for itself. */
+    ahead_fn = ahead;
+    if (ahead) {
+        ahead_thid = sceKernelCreateThread("cvs2_music", ahead_thread, 0x13, 0x4000, PSP_THREAD_ATTR_USER, NULL);
+        if (ahead_thid >= 0) sceKernelStartThread(ahead_thid, 0, NULL);
+    }
+
     {
         char msg[96];
         sniprintf(msg, sizeof(msg), "[audio] sceAudio ch=%d %d Hz, %d frames/buffer\n",
@@ -146,6 +166,11 @@ void psp_audio_hw_stop(void) {
     if (thid < 0) return;
     running = 0;
     paused = 0;
+    if (ahead_thid >= 0) {
+        sceKernelWaitThreadEnd(ahead_thid, NULL);
+        sceKernelDeleteThread(ahead_thid);
+        ahead_thid = -1;
+    }
     sceKernelWaitThreadEnd(thid, NULL);
     sceKernelDeleteThread(thid);
     thid = -1;

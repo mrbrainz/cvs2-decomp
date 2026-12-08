@@ -223,15 +223,15 @@ void gameover_exit(void) {
 
 extern void (*gover_move_jp__136[2])();
 static void gover_set_move();
-static void gover_set_move(void *arg0) {
-    gover_move_jp__136[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void gover_set_move(PLW *arg0) {
+    gover_move_jp__136[arg0->unk_023]();
 }
 
 extern u8 gover_pos[];
 extern u8 gover_ang[];
 extern u8 gover_scl[];
-void gover_set_0000(void *arg0);
-void gover_set_0000(void *arg0) {
+void gover_set_0000(PLW *arg0);
+void gover_set_0000(PLW *arg0) {
     struct gov_tbl { f32 v[9]; };
     u8 *w = (u8 *)arg0;
     s8 st;
@@ -292,7 +292,7 @@ void gover_set_0000(void *arg0) {
 }
 
 void gover_set_0001();
-void gover_set_0001(void *arg0) {
+void gover_set_0001(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
@@ -351,7 +351,7 @@ void gover_set_0001(void *arg0) {
     }
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
 extern u8 model_work[];
 extern u8 gover_ang[];
 extern u8 gover_pos[];
@@ -380,7 +380,7 @@ static M2C_UNK gemeover_set00(void) {
         *(struct gov_v3 *)&p->scale_x = *scl;
         p->vel_x = ((i << 0x18) >> 0x18) + 0xF8;
         p->model_id = p->vel_x;
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->model = model_work + 0xA0;
         p->timer = 0;
         p->timer2 = 0;
         p->disp_flags = 0x15;
@@ -426,7 +426,7 @@ static M2C_UNK gemeover_set01(void) {
         p->scale_z = 0.63f;
         p->vel_x = *mdl;
         p->model_id = p->vel_x;
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->model = model_work + 0xA0;
         p->color_r = 1.0f;
         p->color_g = 1.0f;
         p->color_b = 0.0f;
@@ -454,7 +454,7 @@ static M2C_UNK gemeover_set01(void) {
         p->color_b = 1.0f;
         p->vel_x = 0x9D;
         p->model_id = p->vel_x;
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->model = model_work + 0xA0;
     }
     div = 1000000;
     pos2 = gpnum_pos;
@@ -481,7 +481,7 @@ static M2C_UNK gemeover_set01(void) {
         div /= 10;
         p->vel_x = d + 0x6E;
         p->model_id = p->vel_x;
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->model = model_work + 0xA0;
         pos2++;
         scl++;
     }
@@ -502,7 +502,7 @@ static M2C_UNK gemeover_set01(void) {
     p->color_b = 1.0f;
     p->vel_x = 0x9E;
     p->model_id = p->vel_x;
-    M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+    p->model = model_work + 0xA0;
     }
 }
 #pragma divbyzerocheck off
@@ -545,72 +545,72 @@ static void sand_storm(PLW *wk) {
 }
 
 static void name_entry_set2(void);
-static void name_entry_move(s32 a0);
+static void name_entry_move(PLW *a0);
 static void name_entry_set(void) {
     PLW *var_s0;
     int var_s1;
     int var_s1_2;
     int var_s1_3;
     int var_s2;
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
 
     if (M2C_FIELD(Sys, s8 *, 0x178) & 1) {
         var_s0 = player_work;
     } else {
         var_s0 = &player_work[1];
     }
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, u8 **, 0x10) = (void *)name_entry_move;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
-        M2C_FIELD(temp_v0, PLW **, 0x14) = var_s0;
-        temp_v0_2 = (void *) (Pull_work(0, 5, 0));
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_020 = 0;
+        temp_v0->unk_021 = 0;
+        temp_v0->link = var_s0;
+        temp_v0_2 = Pull_work(0, 5, 0);
         if (temp_v0_2 != 0) {
             M2C_FIELD(temp_v0_2, u8 **, 0x10) = (void *)name_entry_move;
-            M2C_FIELD(temp_v0_2, s8 *, 0x23) = 0;
-            M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+            temp_v0_2->unk_023 = 0;
+            temp_v0_2->unk_020 = 1;
             var_s1 = 0;
-            M2C_FIELD(temp_v0_2, s8 *, 0x21) = (s8) var_s0->unk_558[0x15];
-            M2C_FIELD(temp_v0_2, PLW **, 0x14) = var_s0;
+            temp_v0_2->unk_021 = (s8) var_s0->unk_558[0x15];
+            temp_v0_2->link = var_s0;
 loop_6:
-            temp_v0_3 = (void *) (Pull_work(0, 5, 0));
+            temp_v0_3 = Pull_work(0, 5, 0);
             if (temp_v0_3 != 0) {
                 M2C_FIELD(temp_v0_3, u8 **, 0x10) = (void *)name_entry_move;
-                M2C_FIELD(temp_v0_3, s8 *, 0x23) = 1;
-                M2C_FIELD(temp_v0_3, s8 *, 0x20) = var_s1;
-                M2C_FIELD(temp_v0_3, s8 *, 0x21) = 0;
+                temp_v0_3->unk_023 = 1;
+                temp_v0_3->unk_020 = var_s1;
+                temp_v0_3->unk_021 = 0;
                 var_s1 += 1;
-                M2C_FIELD(temp_v0_3, PLW **, 0x14) = var_s0;
+                temp_v0_3->link = var_s0;
                 if (var_s1 >= 3) {
                     var_s1_2 = 0;
 loop_9:
-                    temp_v0_4 = (void *) (Pull_work(0, 5, 0));
+                    temp_v0_4 = Pull_work(0, 5, 0);
                     if (temp_v0_4 != 0) {
                         M2C_FIELD(temp_v0_4, u8 **, 0x10) = (void *)name_entry_move;
-                        M2C_FIELD(temp_v0_4, s8 *, 0x23) = 2;
-                        M2C_FIELD(temp_v0_4, s8 *, 0x20) = var_s1_2;
-                        M2C_FIELD(temp_v0_4, s8 *, 0x21) = 0;
+                        temp_v0_4->unk_023 = 2;
+                        temp_v0_4->unk_020 = var_s1_2;
+                        temp_v0_4->unk_021 = 0;
                         var_s1_2 += 1;
-                        M2C_FIELD(temp_v0_4, PLW **, 0x14) = var_s0;
+                        temp_v0_4->link = var_s0;
                         if (var_s1_2 >= 4) {
                             var_s1_3 = 1;
                             do {
                                 var_s2 = 0;
                                 do {
-                                    temp_v0_5 = (void *) (Pull_work(0, 5, 0));
+                                    temp_v0_5 = Pull_work(0, 5, 0);
                                     if (temp_v0_5 == 0) return;
                                     M2C_FIELD(temp_v0_5, u8 **, 0x10) = (void *)name_entry_move;
-                                    M2C_FIELD(temp_v0_5, s8 *, 0x23) = 2;
-                                    M2C_FIELD(temp_v0_5, s8 *, 0x20) = var_s2;
-                                    M2C_FIELD(temp_v0_5, s8 *, 0x21) = var_s1_3;
+                                    temp_v0_5->unk_023 = 2;
+                                    temp_v0_5->unk_020 = var_s2;
+                                    temp_v0_5->unk_021 = var_s1_3;
                                     var_s2 += 1;
-                                    M2C_FIELD(temp_v0_5, PLW **, 0x14) = var_s0;
+                                    temp_v0_5->link = var_s0;
                                 } while (var_s2 < 3);
                                 var_s1_3 += 1;
                             } while (var_s1_3 < 8);
@@ -627,12 +627,12 @@ loop_9:
     }
 }
 
-static void name_entry_move(s32 a0);
+static void name_entry_move(PLW *a0);
 static void name_entry_set2(void) {
     PLW *var_s0;
     s32 var_s1;
     s8 var_s2;
-    void *temp_v0;
+    PLW *temp_v0;
 
     if (M2C_FIELD(Sys, s8 *, 0x178) & 1) {
         var_s0 = player_work;
@@ -643,15 +643,15 @@ static void name_entry_set2(void) {
     }
     var_s1 = 0;
 loop_4:
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)name_entry_move;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 3;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s1;
+        temp_v0->unk_023 = 3;
+        temp_v0->unk_020 = var_s1;
         var_s1 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
-        M2C_FIELD(temp_v0, PLW **, 0x14) = var_s0;
-        M2C_FIELD(temp_v0, s8 *, 1) = var_s2;
+        temp_v0->unk_021 = 0;
+        temp_v0->link = var_s0;
+        temp_v0->char_id = var_s2;
         if (var_s1 < 3) {
             goto loop_4;
         }
@@ -686,18 +686,18 @@ static void rate_add(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x78));
 }
 
-static void entry_mv00(s32 arg0, s32 unused);
-static void entry_mv02(s32 arg0, s32 unused);
-static void entry_mv03(s32 arg0, s32 unused);
-static void name_entry_move(s32 a0) {
- s8 x = M2C_FIELD(a0, s8 *, 0x23);
+static void entry_mv00(PLW *arg0, s32 unused);
+static void entry_mv02(PLW *arg0, s32 unused);
+static void entry_mv03(PLW *arg0, s32 unused);
+static void name_entry_move(PLW *a0) {
+ s8 x = a0->unk_023;
 switch(x) { case 0: case 1: entry_mv00(a0,x); break; case 2: entry_mv02(a0,x); break; case 3: entry_mv03(a0,x); break; }
 }
 
 extern u8 name_pos_tbl0[];
 extern u8 name_rot_tbl0[];
 extern u16 name_mdl_tbl0[];
-static void entry_mv00(s32 arg0, s32 unused) {
+static void entry_mv00(PLW *arg0, s32 unused) {
     u8 *w = (u8 *)arg0;
     u8 *t0;
     u16 id;
@@ -789,7 +789,7 @@ extern f32 add_y_tbl__400[];
 extern f32 add_x_tbl__401[];
 extern s8 name_add_tbl__402[];
 extern u8 name_cnv_tbl[];
-static void entry_mv02(s32 arg0, s32 unused) {
+static void entry_mv02(PLW *arg0, s32 unused) {
     u8 *w = (u8 *)arg0;
     s8 *t0;
     u16 id;
@@ -905,7 +905,7 @@ static void entry_mv02(s32 arg0, s32 unused) {
 
 typedef struct { f32 x, y, z; } GoV3;
 extern GoV3 flash_pos_tbl__449[3];
-static void entry_mv03(s32 arg0, s32 unused) {
+static void entry_mv03(PLW *arg0, s32 unused) {
     u8 *w = (u8 *)arg0;
     s32 t0;
     s8 st;

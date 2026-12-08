@@ -5,18 +5,18 @@ typedef struct { f32 x, y, z; } V3f;
 void efct2d_ers();
 void efct2d_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
 static void efct2d_move(PLW *wk);
 void efct2d_set();
-void efct2d_set(void *arg0) {
+void efct2d_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct2d_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
@@ -61,22 +61,22 @@ void efct2d_int(PLW *wk) {
 
 struct batch_vec3 { f32 x, y, z; };
 s32 fptosi(f32);
-void efct2d_mov(void *arg0);
-void efct2d_mov(void *arg0);
-void efct2d_mov(void *arg0) {
-    void *temp_s0;
+void efct2d_mov(PLW *arg0);
+void efct2d_mov(PLW *arg0);
+void efct2d_mov(PLW *arg0) {
+    PLW *temp_s0;
     s32 r;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+    temp_s0 = arg0->owner;
+    if (arg0->char_id != temp_s0->char_id) {
         Push_work(arg0);
         return;
     }
     efct2d_char_set(arg0);
     *(struct batch_vec3 *)((u8 *)arg0 + 0x3C) = *(struct batch_vec3 *)((u8 *)temp_s0 + 0x3C);
-    if (M2C_FIELD(temp_s0, s8 *, 0xA4) != 0) {
-        r = fptosi(5.0f * M2C_FIELD(arg0, f32 *, 0x48));
-        M2C_FIELD(arg0, s16 *, 0x3E) = (s16) (M2C_FIELD(arg0, s16 *, 0x3E) - r);
+    if (temp_s0->dir != 0) {
+        r = fptosi(5.0f * arg0->scale_x);
+        arg0->pos_x = (s16) (arg0->pos_x - r);
     }
 }
 

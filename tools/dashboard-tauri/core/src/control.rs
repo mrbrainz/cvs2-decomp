@@ -293,10 +293,13 @@ pub fn meta_set(dir: &Path, key: &str, value: &str) {
 
 fn helper(root: &Path, op: &str, req: &Value) -> Result<Value, String> {
     let script = root.join("tools/dashboard-tauri/helpers/control_helper.py");
+    json_tool(root, &[script.as_os_str(), root.as_os_str(), op.as_ref()], req)
+}
+
+/// Run a Python tool that reads one JSON object on stdin and prints one; `{"error"}` is an `Err`.
+fn json_tool(root: &Path, args: &[&std::ffi::OsStr], req: &Value) -> Result<Value, String> {
     let mut child = std::process::Command::new("python3")
-        .arg(&script)
-        .arg(root)
-        .arg(op)
+        .args(args)
         .current_dir(root)
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .stdin(std::process::Stdio::piped())
@@ -358,6 +361,8 @@ struct State {
     qwen_manifest: Option<PathBuf>,
     qwen_run_id: Option<String>,
     gatefix: Option<Value>,
+    permute: Option<Proc>,
+    permute_folder: Option<PathBuf>,
     loop_info: Option<Value>,
     loop_stop: Option<Arc<AtomicBool>>,
 }
@@ -627,6 +632,24 @@ impl Controller {
         base
     }
 
+    /// R163: the end of each worker's live output (`GET /api/pipeline/log`), newest run per worker in this app session.
+    pub fn logs(&self, lines: usize) -> Value {
+        let st = self.st.lock().unwrap();
+        let alive = |p: &Option<Proc>| p.as_ref().map_or(false, Proc::running);
+        let all = [
+            ("pipeline", st.ladder_folder.as_ref().map(|f| f.join("ladder.log")), alive(&st.ladder)),
+            ("local Qwen", st.qwen_manifest.as_ref().and_then(|m| m.parent()).map(|f| f.join("daemon.log")), alive(&st.qwen)),
+            ("integration", st.integ_log.clone(), alive(&st.integ)),
+            ("permuter", st.permute_folder.as_ref().map(|f| f.join("permute.log")), alive(&st.permute)),
+        ];
+        drop(st);
+        let logs: Vec<Value> = all.into_iter().filter_map(|(worker, path, running)| {
+            let path = path.filter(|p| p.is_file())?;
+            Some(json!({ "worker": worker, "running": running, "path": path.display().to_string(), "text": log_tail(&path, lines) }))
+        }).collect();
+        json!({ "logs": logs })
+    }
+
     // ------------------------------------------------------------ routes
 
     fn object(body: &[u8]) -> Result<Value, String> {
@@ -653,8 +676,8 @@ impl Controller {
             };
         }
         let Some(max_diff) = int_in(data.get("max_diff"), 8, 1, 40) else { return err(400, "Gate diff 1-40.") };
-        match helper(&self.root, "ladder-targets", &json!({ "data": data, "max_diff": max_diff })) {
-            Ok(v) => (200, json!({ "plan": { "mode": mode, "targets": v["targets"], "tiers": if mode == "llm" { "0-5" } else { "0-3" } } })),
+        match helper(&self.root, "ladder-targets", &json!({ "data": data, "max_diff": max_diff, "llm": mode == "llm" })) {
+            Ok(v) => (200, json!({ "plan": { "mode": mode, "targets": v["targets"], "tiers": v["tiers"] } })),
             Err(e) => err(400, redact(&e).chars().take(500).collect::<String>()),
         }
     }
@@ -775,6 +798,157 @@ impl Controller {
         (200, json!({ "stopping": st.qwen_stopping }))
     }
 
+    /// R162 Function Workbench (`tools/match_workbench.py`). The replies hold C and assembly, so even reading needs the
+    /// page token. `load`, `compile` and `refs` answer directly; `permute` runs in the background (`permute-result`,
+    /// `permute-stop`); `promote` is an integration like the Integrate button: same guards, same slot, same status.
+    pub fn workbench(&self, body: &[u8]) -> Reply {
+        let data = match Self::object(body) {
+            Ok(d) if self.token_ok(&d) => d,
+            _ => return err(403, NEEDS_TOKEN),
+        };
+        let action = data.get("action").and_then(Value::as_str).unwrap_or("");
+        if action == "permute-result" || action == "permute-stop" {
+            let st = self.st.lock().unwrap();
+            let running = st.permute.as_ref().map_or(false, Proc::running);
+            if action == "permute-stop" {
+                if let Some(p) = st.permute.as_ref().filter(|p| p.running()) {
+                    p.interrupt_group();
+                }
+            }
+            let result = st.permute_folder.as_ref().filter(|_| !running).and_then(|f| std::fs::read_to_string(f.join("result.json")).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok());
+            return (200, json!({ "running": running, "result": result }));
+        }
+        let target = data.get("target").and_then(Value::as_str).unwrap_or("");
+        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !target.split_once('/').map_or(false, |(tu, f)| plain(tu) && plain(f)) {
+            return err(400, "Give a function as TU/name.");
+        }
+        let text = data.get("text").and_then(Value::as_str).unwrap_or("");
+        if action != "load" && action != "refs" && text.trim().is_empty() {
+            return err(400, "The draft is empty.");
+        }
+        if matches!(action, "load" | "compile" | "refs") {
+            return match json_tool(&self.root, &["tools/match_workbench.py".as_ref(), action.as_ref()], &json!({ "target": target, "text": text })) {
+                Ok(v) => (200, v),
+                Err(e) => err(400, redact(&e).chars().take(500).collect::<String>()),
+            };
+        }
+        if action != "permute" && action != "promote" {
+            return err(400, "Unknown workbench action.");
+        }
+        let mut st = self.st.lock().unwrap();
+        if action == "promote" {
+            let active = self.ladder_running(&st);
+            if let Some(r) = self.ladder_reason(&st).or_else(|| active.then(|| "A ladder run is active.".to_string())) {
+                return err(409, r);
+            }
+        } else if st.permute.as_ref().map_or(false, Proc::running) {
+            return err(409, "The permuter is already running.");
+        }
+        let folder = match pipeline_folder(&self.root, &self.store) {
+            Ok(f) => f,
+            Err(e) => return err(400, redact(&e.to_string())),
+        };
+        let (draft, result) = (folder.join("draft.c"), folder.join("result.json"));
+        if let Err(e) = std::fs::write(&draft, format!("{}\n", text.trim_end())) {
+            return err(400, redact(&e.to_string()));
+        }
+        let show = |p: &Path| p.display().to_string();
+        let mut args: Vec<String> = ["python3", "tools/match_workbench.py", action, target, "--draft"].iter().map(|s| s.to_string()).collect();
+        args.extend([show(&draft), "--result".into(), show(&result)]);
+        if action == "permute" {
+            let Some(seconds) = int_in(data.get("seconds"), 120, 10, 900) else { return err(400, "Permuter seconds 10-900.") };
+            args.extend(["--work".into(), show(&folder.join("work")), "--time".into(), seconds.to_string()]);
+            return match spawn_proc(&args, &self.root, &folder.join("permute.log"), &[], None, Box::new(|_| {})) {
+                Ok(p) => {
+                    st.permute = Some(p);
+                    st.permute_folder = Some(folder);
+                    (202, json!({ "started": true, "seconds": seconds }))
+                }
+                Err(e) => err(400, redact(&e.to_string())),
+            };
+        }
+        self.integration_start(&mut st, args, &folder, result)
+    }
+
+    /// Run `args` in the one integration slot, with this session's row authority.
+    fn integration_start(&self, st: &mut State, mut args: Vec<String>, folder: &Path, result: PathBuf) -> Reply {
+        if let Some(owner) = &self.row_authority {
+            args.extend(["--row-owner".into(), owner.clone()]);
+        }
+        let log = folder.join("integration.log");
+        match spawn_proc(&args, &self.root, &log, &[], None, self.integration_done(&result, &log)) {
+            Ok(p) => {
+                st.integ = Some(p);
+                st.integ_log = Some(log);
+                st.integ_result = Some(result);
+                (202, json!({ "started": true }))
+            }
+            Err(e) => err(400, redact(&e.to_string())),
+        }
+    }
+
+    /// R165 Structs & symbols (`tools/match_structs.py`): `map` and `symbols` read; `edit` (PLW.txt) and `rename` are
+    /// transactions with the byte-identical build as gate, behind the integration guards and in its slot. The request
+    /// travels as a JSON file, never on a command line.
+    pub fn structs(&self, body: &[u8]) -> Reply {
+        let data = match Self::object(body) {
+            Ok(d) if self.token_ok(&d) => d,
+            _ => return err(403, NEEDS_TOKEN),
+        };
+        let action = data.get("action").and_then(Value::as_str).unwrap_or("");
+        let mut req = data.clone();
+        req.as_object_mut().map(|o| o.remove("token"));
+        match action {
+            "map" | "symbols" => match json_tool(&self.root, &["tools/match_structs.py".as_ref(), action.as_ref()], &req) {
+                Ok(v) => (200, v),
+                Err(e) => err(400, redact(&e).chars().take(500).collect::<String>()),
+            },
+            "edit" | "rename" => {
+                let mut st = self.st.lock().unwrap();
+                let active = self.ladder_running(&st);
+                if let Some(r) = self.ladder_reason(&st).or_else(|| active.then(|| "A ladder run is active.".to_string())) {
+                    return err(409, r);
+                }
+                let folder = match pipeline_folder(&self.root, &self.store) {
+                    Ok(f) => f,
+                    Err(e) => return err(400, redact(&e.to_string())),
+                };
+                let (request, result) = (folder.join("request.json"), folder.join("result.json"));
+                if let Err(e) = std::fs::write(&request, req.to_string()) {
+                    return err(400, redact(&e.to_string()));
+                }
+                let args = ["python3", "tools/match_structs.py", action, "--request", &request.display().to_string(), "--result", &result.display().to_string()].iter().map(|s| s.to_string()).collect();
+                self.integration_start(&mut st, args, &folder, result)
+            }
+            _ => err(400, "Unknown structs action."),
+        }
+    }
+
+    /// R164 PCSX2 runtime view (`runtime.rs`). It drives the emulator and returns game memory, so every action needs the token.
+    pub fn runtime(&self, body: &[u8]) -> Reply {
+        match Self::object(body) {
+            Ok(d) if self.token_ok(&d) => crate::runtime::handle(&self.root, &d),
+            _ => err(403, NEEDS_TOKEN),
+        }
+    }
+
+    /// Record what an integration refused in the message log once its process ends.
+    fn integration_done(&self, result: &Path, log: &Path) -> Box<dyn FnOnce(Option<i32>) + Send> {
+        let (root, result, log) = (self.root.clone(), result.to_path_buf(), log.to_path_buf());
+        Box::new(move |code: Option<i32>| {
+            let res: Value = std::fs::read_to_string(&result).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+            if let Some(e) = res["error"].as_str() {
+                crate::errlog::record(&root, "integrate", None, e);
+            } else if res.is_null() {
+                crate::errlog::record(&root, "integrate", None, &format!("stopped without a result (exit {}); see {}", code.map_or("?".into(), |c| c.to_string()), log.display()));
+            }
+            for (t, why) in res["failed"].as_object().into_iter().flatten() {
+                crate::errlog::record(&root, &format!("integrate {t}"), None, why.as_str().unwrap_or("refused"));
+            }
+        })
+    }
+
     pub fn pipeline_integrate(&self, body: &[u8]) -> Reply {
         let data = match Self::object(body) {
             Ok(d) if self.token_ok(&d) => d,
@@ -821,19 +995,7 @@ impl Controller {
         if let Some(owner) = &self.row_authority {
             args.extend(["--row-owner".into(), owner.clone()]);
         }
-        let (root_for_log, result_for_log, log_for_log) = (self.root.clone(), result.clone(), log.clone());
-        let done = Box::new(move |code: Option<i32>| {
-            let res: Value = std::fs::read_to_string(&result_for_log).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
-            if let Some(e) = res["error"].as_str() {
-                crate::errlog::record(&root_for_log, "integrate", None, e);
-            } else if res.is_null() {
-                crate::errlog::record(&root_for_log, "integrate", None, &format!("stopped without a result (exit {}); see {}", code.map_or("?".into(), |c| c.to_string()), log_for_log.display()));
-            }
-            for (t, why) in res["failed"].as_object().into_iter().flatten() {
-                crate::errlog::record(&root_for_log, &format!("integrate {t}"), None, why.as_str().unwrap_or("refused"));
-            }
-        });
-        match spawn_proc(&args, &self.root, &log, &[], None, done) {
+        match spawn_proc(&args, &self.root, &log, &[], None, self.integration_done(&result, &log)) {
             Ok(p) => {
                 st.integ = Some(p);
                 st.integ_log = Some(log);
@@ -889,7 +1051,7 @@ impl Controller {
         let (Some(perm), Some(max_diff)) = (perm_v.as_i64().filter(|n| is_int(&perm_v) && (0..=900).contains(n)), diff_v.as_i64().filter(|n| is_int(&diff_v) && (1..=40).contains(n))) else {
             return err(400, "Permuter 0-900 s, gate diff 1-40.");
         };
-        let prep = match helper(&self.root, "ladder-prepare", &json!({ "data": data, "max_diff": max_diff })) {
+        let prep = match helper(&self.root, "ladder-prepare", &json!({ "data": data, "max_diff": max_diff, "llm": llm })) {
             Ok(v) => v,
             Err(e) => return err(400, redact(&e).chars().take(500).collect::<String>()),
         };
@@ -912,7 +1074,10 @@ impl Controller {
         stored["folder"] = json!(folder.display().to_string());
         stored["mode"] = json!(if llm { "llm" } else { "cpu" });
         let _ = runs_upsert(&self.store, &run_id, &[("purpose", json!("pipeline-ladder")), ("owner", json!("dashboard")), ("status", json!("running")), ("started_at", json!(started)), ("settings", stored)]);
-        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), "--run".into(), run_id.clone(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), if llm { "0-5" } else { "0-3" }.into()];
+        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), "--run".into(), run_id.clone(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), prep["tiers"].as_str().unwrap_or("0-3").into()];
+        if data.get("set") == Some(&json!("picked")) {
+            args.push("--rerun".into()); // picked by hand: run the chosen steps even where they already ran
+        }
         if llm {
             args.extend(["--llm".into(), "--llm-calls".into(), calls.unwrap().to_string(), "--llm-provider".into(), provider.clone()]);
             if let Some(m) = &model {
@@ -1162,6 +1327,20 @@ impl Controller {
             crate::errlog::record(&self.root, &format!("qwen run {run_id}"), None, &format!("run failed; manifest {}", manifest.display()));
         }
     }
+}
+
+/// The last `lines` lines of a log (at most its last 64 KB), with secrets and home paths redacted.
+pub fn log_tail(path: &Path, lines: usize) -> String {
+    use std::io::{Seek, SeekFrom};
+    let mut buf = vec![];
+    if let Ok(mut f) = File::open(path) {
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let _ = f.seek(SeekFrom::Start(len.saturating_sub(64 << 10)));
+        let _ = f.read_to_end(&mut buf);
+    }
+    let text = String::from_utf8_lossy(&buf);
+    let all: Vec<&str> = text.lines().collect();
+    redact(&all[all.len().saturating_sub(lines)..].join("\n"))
 }
 
 fn pipeline_mode(data: &Value) -> Result<&'static str, String> {

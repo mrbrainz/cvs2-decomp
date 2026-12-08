@@ -5,18 +5,18 @@ static void efct0a_char_set(PLW *wk);
 void efct0a_ers();
 void efct0a_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-static void efct0a_move(void *a0);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
+static void efct0a_move(PLW *a0);
 s32 efct0a_set();
-s32 efct0a_set(void *arg0) {
+s32 efct0a_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct0a_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
@@ -25,19 +25,19 @@ s32 efct0a_set(void *arg0) {
 
 extern s32 special_req_ck(void *obj);
 extern void (*efct0a_jmp_tbl__44[])(void *obj);
-static void efct0a_move(void *a0) {
+static void efct0a_move(PLW *a0) {
     struct pos3 { f32 x, y, z; };
-    u8 *obj = (u8 *)a0;
-    u8 *src = *(u8 **)(obj + 0x18);
+    PLW *obj = a0;
+    u8 *src = *(u8 **)((u8 *) obj + 0x18);
     s32 type;
 
-    *(s8 *)(obj + 0x24) = *(s8 *)(src + 0x24);
-    *(s8 *)(obj + 0x8B) = *(s8 *)(src + 0x8B) - 1;
+    *(s8 *)((u8 *) obj + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)((u8 *) obj + 0x8B) = *(s8 *)(src + 0x8B) - 1;
 
     *(struct pos3 *)((u8 *)obj + 0x48) = *(struct pos3 *)((u8 *)src + 0x48);
 
     if (special_req_ck(obj) == 0) {
-        type = *(s8 *)(obj + 0x4);
+        type = *(s8 *)((u8 *) obj + 0x4);
         efct0a_jmp_tbl__44[type](obj);
     }
 }

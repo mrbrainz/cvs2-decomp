@@ -431,17 +431,43 @@ void psp_gu_2d_begin_frame(void)
     G.stats.frames++;
 }
 
+void psp_gu_2d_close_list(void)
+{
+    if (!G.inited) return;
+    list_close();
+    psp_gu_sync(0, 0);
+    psp_tex_ge_synced();
+}
+
+int (*psp_gu_2d_overlay)(void);
+
+/* A system dialog draws over what the GE left: our own list ends in a full
+ * scissor and an opaque black frame (mvc2-psp P105: the fit scissor cut the
+ * dialog, and a list of its own for this left a save at "Saving"). */
+static void overlay_frame(void)
+{
+    psp_gu_scissor(0, 0, PSP_GU_2D_SCR_W, PSP_GU_2D_SCR_H);
+    psp_gu_clear_color(0xFF000000u);
+    psp_gu_clear(GU_COLOR_BUFFER_BIT);
+    psp_gu_present_wait();
+    psp_gu_2d_close_list();
+    psp_gu_2d_overlay();
+    psp_gu_present_drawn();
+}
+
 void psp_gu_2d_end_frame(void)
 {
+    int overlay = psp_gu_2d_overlay != NULL;
     if (!G.inited) return;
     list_open();
     psp_gu_2d_flush();
-    psp_gu_present();
+    if (overlay) overlay_frame();
+    else psp_gu_present();
     G.list_open = 0;
     G.list_half ^= 1;
     G.textured = 0;   /* frame_end may drop the EDRAM copies: bind again */
     G.tex_ptr = NULL;
-    psp_tex_ge_frame_end(0);
+    psp_tex_ge_frame_end(overlay);   /* the dialog may use EDRAM */
 }
 
 void psp_gu_2d_clear(int mode, uint32_t argb)

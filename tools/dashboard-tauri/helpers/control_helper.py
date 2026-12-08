@@ -39,11 +39,12 @@ def folder(a):
 def main():
     a = adapter()
     if op == 'ladder-targets':
-        return dict(targets=a.ladder_targets(req['data'], req['max_diff']))
+        return dict(tiers=cvs2.ladder_steps(req['data'], req['llm']), targets=a.ladder_targets(req['data'], req['max_diff']))
     if op == 'ladder-prepare':
+        tiers = cvs2.ladder_steps(req['data'], req['llm'])
         targets = a.ladder_targets(req['data'], req['max_diff'])
         f = folder(a)
-        return dict(targets=targets, folder=str(f), run_id=f.name)
+        return dict(targets=targets, tiers=tiers, folder=str(f), run_id=f.name)
     if op == 'qwen-plan':
         return dict(plan=a.local_plan(req['data']))
     if op == 'qwen-prepare':

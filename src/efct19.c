@@ -5,18 +5,18 @@ typedef struct { f32 x, y, z; } V3f;
 void efct19_ers();
 void efct19_die();
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void *Pull_work(PLW *, M2C_UNK, M2C_UNK);
 static void efct19_move(PLW *wk);
 s32 efct19_set();
-s32 efct19_set(void *arg0) {
+s32 efct19_set(PLW *arg0) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct19_move;
         temp_v0->owner = arg0;
-        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
         temp_v0->work_status = WORK_STATUS_ACTIVE;
     }

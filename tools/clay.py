@@ -18,20 +18,22 @@ All offsets are from the start of the entry. AMO (accessors plAMO* / Get*AMOMode
            0x800 vertices  f32[3]      0x1000 normals f32[3]
            0x4000 st       f32[2]      0x8000 vertex colour f32[4]
            (weights / matrix indices: GetWeight*/GetMatrixIndex*, other bits)
-  material item data: f32 diffuse[4], f32 ambient[4], f32 specular[4], f32 power,
-         s32 texture index, ...
-  texture item data: u32 index, u32 width, u32 height, ...
+  material item data: f32 ambient[4], f32 diffuse[4], f32 specular[4], f32 power,
+         +0x34 s32 has texture, +0x100 u32 AMO texture item (plAMOSetMaterialData 0x138250;
+         where each vector goes: docs/assets.md "AMO models")
+  texture item data: u32 index (record of the texture archive), u32 width, u32 height, ...
 
 flCreateClayHandle / flPS2ConvClayData then turn this into VU1 DMA packets (runtime only).
 
 Usage: clay.py info <entry>          AFS02 entry (or a file path)
        clay.py obj <entry> <outdir>  write <outdir>/amo<entry>.obj + .mtl
-                                     (textures: tex<idx>.png, export with tools/tex.py)
+                                     (tex<idx>.png = picture of texture archive record idx, tools/tex.py)
        clay.py pmd <entry> <out.pmd>  port model (port/shims/host_asset.c, port_load_pmd)
        clay.py pvc <entry> <out.pvc>  vertex RGBA bytes parallel to PMD mesh vertices
 
 PMD (little-endian; pmd_pack / port_load_pmd): u32 'PMD1', n_tex, n_mat, n_mesh;
-  tex  {u32 index, w, h}; mat {f32 diffuse[4], ambient[4], specular[4], power, s32 texture};
+  tex  {u32 index, w, h}; mat {f32 diffuse[4], ambient[4], specular[4], power, s32 texture
+  (a tex index, -1 = none)};
   mesh {u32 n_vtx, n_tri, flags (1 normals, 2 st)} + n_vtx x f32 {x,y,z, nx,ny,nz, s,t}
        + n_tri x u32 {i0, i1, i2, material} (strips unrolled as in `obj`, degenerates dropped;
        coordinates as stored, PS2 y-down).
@@ -52,10 +54,20 @@ def chunks(d, p, n):
             raise ValueError(f"bad chunk size at {p:#x}")
         p += s
 
+MAT_HAS_TEX, MAT_TEX = 0x34, 0x100
+
+def material_texture(d, p, textures):
+    """Texture index of the material item data at p: first word of AMO texture [+0x100] if +0x34 is set, else -1."""
+    if not struct.unpack_from("<I", d, p + MAT_HAS_TEX)[0]:
+        return -1
+    k, = struct.unpack_from("<I", d, p + MAT_TEX)
+    return textures[k][0] if k < len(textures) else -1
+
 def parse(d):
     amo, = struct.unpack_from("<I", d)
     flags, nb, size = struct.unpack_from("<3I", d, amo)
     out = {"models": [], "materials": [], "textures": [], "flags": flags}
+    mats = []
     for t, c, p, s in chunks(d, amo + 12, nb):
         if t == 1:
             for mt, mc, mp, ms in chunks(d, p, c):
@@ -68,12 +80,14 @@ def parse(d):
         elif t == 2:
             for _, _, ip, _ in chunks(d, p, c):
                 f = struct.unpack_from("<13f", d, ip)
-                tex, = struct.unpack_from("<i", d, ip + 52)
-                out["materials"].append({"diffuse": f[0:4], "ambient": f[4:8],
-                                         "specular": f[8:12], "power": f[12], "texture": tex})
+                mats.append(ip)
+                out["materials"].append({"ambient": f[0:4], "diffuse": f[4:8],
+                                         "specular": f[8:12], "power": f[12]})
         elif t == 4:
             for _, _, ip, _ in chunks(d, p, c):
                 out["textures"].append(struct.unpack_from("<3I", d, ip))
+    for m, ip in zip(out["materials"], mats):   # the texture block follows the materials
+        m["texture"] = material_texture(d, ip, out["textures"])
     return out
 
 def mesh(d, m):

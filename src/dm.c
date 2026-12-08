@@ -319,7 +319,7 @@ void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
     }
 }
 
-static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
+static s32 gp_at_calc(PLW *arg0, void *arg1, s32 arg2);
 static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep) {
     if (wk->oricom_timer != 0) {
         return gp_at_calc(wk, keep, 6);
@@ -422,24 +422,24 @@ s32 gp_fko_sub(wk, ab, def)
     return r;
 }
 
-M2C_UNK gp_judge(void *, s32);
+M2C_UNK gp_judge(PLW *, s32);
 extern s32 gp_at_tbl[][3];
-static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
+static s32 gp_at_calc(PLW *arg0, void *arg1, s32 arg2) {
     s32 var_s1;
     u8 temp_v1;
-    void *temp_a2;
+    PLW *temp_a2;
 
-    temp_a2 = M2C_FIELD(arg0, void **, 0x3B0);
-    if ((M2C_FIELD(temp_a2, s8 *, 0x1A2) != 0) || (M2C_FIELD(temp_a2, u8 *, 0x1A1) != 0)) {
+    temp_a2 = arg0->opp;
+    if ((temp_a2->gcrush_timer != 0) || (temp_a2->guard_crush != 0)) {
         var_s1 = 1;
-        M2C_FIELD(arg1, u8 *, 0) = (u8) M2C_FIELD(temp_a2, s8 *, 5);
-        M2C_FIELD(arg1, u8 *, 1) = (u8) M2C_FIELD(temp_a2, s8 *, 6);
-        M2C_FIELD(arg1, s8 *, 2) = (s8) M2C_FIELD(temp_a2, s8 *, 7);
+        M2C_FIELD(arg1, u8 *, 0) = (u8) temp_a2->routine_1;
+        M2C_FIELD(arg1, u8 *, 1) = (u8) temp_a2->routine_2;
+        M2C_FIELD(arg1, s8 *, 2) = (s8) temp_a2->step;
         M2C_FIELD(arg1, s8 *, 3) = 0;
         M2C_FIELD(arg1, u8 *, 4) = 0U;
         M2C_FIELD(arg1, u8 *, 5) = 0U;
         gp_judge(arg0, var_s1);
-    } else if (((M2C_FIELD(arg1, u8 *, 5) != 0) || (temp_v1 = M2C_FIELD(arg1, u8 *, 1), (temp_v1 == 0xD)) || (temp_v1 == 0x12) || ((M2C_FIELD(arg1, u8 *, 0) == 0) && (temp_v1 == 6))) && (M2C_FIELD(temp_a2, s8 *, 5) != 3)) {
+    } else if (((M2C_FIELD(arg1, u8 *, 5) != 0) || (temp_v1 = M2C_FIELD(arg1, u8 *, 1), (temp_v1 == 0xD)) || (temp_v1 == 0x12) || ((M2C_FIELD(arg1, u8 *, 0) == 0) && (temp_v1 == 6))) && (temp_a2->routine_1 != 3)) {
         var_s1 = 0;
         gp_judge(arg0, 2);
     } else {
@@ -499,7 +499,7 @@ static s32 gp_fko_calc(void *arg0, s32 arg1) {
     return fko_level_tbl[arg1][i];
 }
 
-static void judge_mark_add(void *a0, void *a1) {
+static void judge_mark_add(PLW *a0, void *a1) {
     pl_gp_calc(a0, a1, (void *)-1);
 }
 
@@ -2437,13 +2437,13 @@ void damage_point_set(PLW *wk) {
 }
 
 s32 provoke_gauge_up();
-s32 provoke_gauge_up(void *arg0) {
+s32 provoke_gauge_up(PLW *arg0) {
     PLW *temp_s0;
     s8 temp_v0;
 
-    temp_s0 = M2C_FIELD(arg0, PLW **, 0x3B0);
+    temp_s0 = arg0->opp;
     ((struct { s8 p[0x244]; s8 v; } *)arg0)->v = 1;
-    if ((Sys->unk_03B[0xD5] == 0) && (M2C_FIELD(arg0, s8 *, 0x549) == 0)) {
+    if ((Sys->unk_03B[0xD5] == 0) && (arg0->is_cpu == 0)) {
         M2C_FIELD(arg0, s8 *, 0x544) = (s8) (M2C_FIELD(arg0, s8 *, 0x544) + 1);
         if (M2C_FIELD(arg0, s8 *, 0x544) > 0x63) {
             ((struct { s8 p[0x544]; s8 v; } *)arg0)->v = 0x63;
@@ -3058,12 +3058,12 @@ void oshi_check(PLW *a, PLW *b) {
     }
 }
 
-void kabe_oshi_set(void *arg0, void *arg1, s32 arg2) {
+void kabe_oshi_set(PLW *arg0, PLW *arg1, s32 arg2) {
 
-    if (M2C_FIELD(arg0, u8 *, 0x1E0) == 1) {
-        M2C_FIELD(arg1, s16 *, 0x3E) = M2C_FIELD(arg1, s16 *, 0x3E) + arg2;
+    if ((u8) arg0->wall_edge == 1) {
+        arg1->pos_x = arg1->pos_x + arg2;
     } else {
-        M2C_FIELD(arg1, s16 *, 0x3E) = M2C_FIELD(arg1, s16 *, 0x3E) - arg2;
+        arg1->pos_x = arg1->pos_x - arg2;
     }
 }
 

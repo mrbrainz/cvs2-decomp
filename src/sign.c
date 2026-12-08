@@ -8,54 +8,54 @@ static void sign_pit03_mv();
 static void sign_pit02_mv();
 static void sign_pit01_mv();
 
-void bonus_gp_calc(void *arg0, s32 arg1) {
-    if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
+void bonus_gp_calc(PLW *arg0, s32 arg1) {
+    if (arg0->is_cpu == 0) {
         bonus_gp[5] = arg1;
     }
 }
 
-static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2);
+static s32 pull_sign_sub(PLW *arg0, M2C_UNK arg1, M2C_UNK arg2);
 extern void *ctrl_work;
 void sign_control(PLW *wk);
 void PullSign(void);
 void PullSign(void) {
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_6;
-    s32 temp_v0_7;
-    s32 temp_v0_8;
-    void *temp_v0;
-    void *temp_v0_5;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_6;
+    PLW *temp_v0_7;
+    PLW *temp_v0_8;
+    PLW *temp_v0;
+    PLW *temp_v0_5;
 
-    if ((temp_v0 = (void *)Pull_work(0, 6, 0)) != 0) {
-        (&ctrl_work)[0] = temp_v0;
+    if ((temp_v0 = (PLW *) Pull_work(0, 6, 0)) != 0) {
+        (&ctrl_work)[0] = (void *) temp_v0;
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sign_control;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = &player_work[1];
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
-        temp_v0_2 = pull_sign_sub(temp_v0, 0, 2);
+        temp_v0->owner = &player_work[1];
+        temp_v0->pl_slot = 0;
+        temp_v0_2 = (PLW *) pull_sign_sub(temp_v0, 0, 2);
         if (temp_v0_2 != 0) {
-            M2C_FIELD(temp_v0, s32 *, 0xA8) = temp_v0_2;
-            temp_v0_3 = pull_sign_sub(temp_v0, 0, 1);
+            M2C_FIELD(temp_v0, s32 *, 0xA8) = (s32) temp_v0_2;
+            temp_v0_3 = (PLW *) pull_sign_sub(temp_v0, 0, 1);
             if (temp_v0_3 != 0) {
-                M2C_FIELD(temp_v0, s32 *, 0xA4) = temp_v0_3;
-                temp_v0_4 = pull_sign_sub(temp_v0, 0, 0);
+                M2C_FIELD(temp_v0, s32 *, 0xA4) = (s32) temp_v0_3;
+                temp_v0_4 = (PLW *) pull_sign_sub(temp_v0, 0, 0);
                 if (temp_v0_4 != 0) {
-                    M2C_FIELD(temp_v0, s32 *, 0xA0) = temp_v0_4;
-                    if ((temp_v0_5 = (void *)Pull_work(0, 6, 0)) != 0) {
-                        (&ctrl_work)[1] = temp_v0_5;
+                    M2C_FIELD(temp_v0, s32 *, 0xA0) = (s32) temp_v0_4;
+                    if ((temp_v0_5 = (PLW *) Pull_work(0, 6, 0)) != 0) {
+                        (&ctrl_work)[1] = (void *) temp_v0_5;
                         M2C_FIELD(temp_v0_5, M2C_UNK **, 0x10) = (void *)sign_control;
-                        M2C_FIELD(temp_v0_5, PLW **, 0x18) = player_work;
-                        M2C_FIELD(temp_v0_5, s8 *, 0x8C) = 1;
-                        temp_v0_6 = pull_sign_sub(temp_v0_5, 1, 2);
+                        temp_v0_5->owner = player_work;
+                        temp_v0_5->pl_slot = 1;
+                        temp_v0_6 = (PLW *) pull_sign_sub(temp_v0_5, 1, 2);
                         if (temp_v0_6 != 0) {
-                            M2C_FIELD(temp_v0_5, s32 *, 0xA8) = temp_v0_6;
-                            temp_v0_7 = pull_sign_sub(temp_v0_5, 1, 1);
+                            M2C_FIELD(temp_v0_5, s32 *, 0xA8) = (s32) temp_v0_6;
+                            temp_v0_7 = (PLW *) pull_sign_sub(temp_v0_5, 1, 1);
                             if (temp_v0_7 != 0) {
-                                M2C_FIELD(temp_v0_5, s32 *, 0xA4) = temp_v0_7;
-                                temp_v0_8 = pull_sign_sub(temp_v0_5, 1, 0);
+                                M2C_FIELD(temp_v0_5, s32 *, 0xA4) = (s32) temp_v0_7;
+                                temp_v0_8 = (PLW *) pull_sign_sub(temp_v0_5, 1, 0);
                                 if (temp_v0_8 != 0) {
-                                    M2C_FIELD(temp_v0_5, s32 *, 0xA0) = temp_v0_8;
+                                    M2C_FIELD(temp_v0_5, s32 *, 0xA0) = (s32) temp_v0_8;
                                     player_work->unk_518[0x23] = -1;
                                     player_work[1].unk_518[0x23] = -1;
                                 }
@@ -69,8 +69,8 @@ void PullSign(void) {
 }
 
 extern void (*sign_jmp_tbl__685[])();
-static void sign_mv(void *arg0);
-static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
+static void sign_mv(PLW *arg0);
+static s32 pull_sign_sub(PLW *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     struct { s8 p[0x14]; void *v; } *fa_14;
     struct { s8 p[0x20]; s8 v; } *fa_20;
     struct { s8 p[0x23]; s8 v; } *fa_23;
@@ -79,30 +79,30 @@ static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     struct { s8 p[0x8c]; s8 v; } *fa_8C;
     struct { s8 p[0x2]; s8 v; } *fa_2;
     s32 i;
-    void *temp_s1;
+    PLW *temp_s1;
     PLW *temp_s2;
-    void *var_v0;
+    PLW *var_v0;
 
-    var_v0 = (void *)Pull_work(arg0, 6, 2);
+    var_v0 = (PLW *) Pull_work(arg0, 6, 2);
     if (var_v0 == 0) {
         return 0;
     }
-    fa_2 = var_v0;
-    fa_8C = var_v0;
-    fa_80 = var_v0;
-    fa_28 = var_v0;
-    fa_23 = var_v0;
-    fa_20 = var_v0;
-    fa_14 = var_v0;
+    fa_2 = (void *) var_v0;
+    fa_8C = (void *) var_v0;
+    fa_80 = (void *) var_v0;
+    fa_28 = (void *) var_v0;
+    fa_23 = (void *) var_v0;
+    fa_20 = (void *) var_v0;
+    fa_14 = (void *) var_v0;
     M2C_FIELD(var_v0, void **, 0x10) = (void *)sign_mv;
     temp_s2 = &player_work[1 - (s8)arg1];
-    M2C_FIELD(var_v0, PLW **, 0x18) = temp_s2;
+    var_v0->owner = temp_s2;
     fa_2->v = 0;
     fa_28->v |= 1;
     fa_20->v = 0;
     fa_8C->v = (s8)arg1;
     fa_23->v = (s8)arg2;
-    fa_14->v = arg0;
+    fa_14->v = (void *) arg0;
     if (arg1 != 0) {
         fa_28->v |= 4;
         fa_80->v = 0x43340000;
@@ -110,25 +110,25 @@ static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     i = 1;
     temp_s1 = var_v0;
     do {
-        var_v0 = (void *)Pull_work(var_v0, 6, 2);
+        var_v0 = (PLW *) Pull_work(var_v0, 6, 2);
         if (var_v0 == 0) {
             return 0;
         }
-        fa_2 = var_v0;
-        fa_8C = var_v0;
-        fa_80 = var_v0;
-        fa_28 = var_v0;
-        fa_23 = var_v0;
-        fa_20 = var_v0;
-        fa_14 = var_v0;
+        fa_2 = (void *) var_v0;
+        fa_8C = (void *) var_v0;
+        fa_80 = (void *) var_v0;
+        fa_28 = (void *) var_v0;
+        fa_23 = (void *) var_v0;
+        fa_20 = (void *) var_v0;
+        fa_14 = (void *) var_v0;
         M2C_FIELD(var_v0, void **, 0x10) = (void *)sign_mv;
-        M2C_FIELD(var_v0, PLW **, 0x18) = temp_s2;
+        var_v0->owner = temp_s2;
         fa_2->v = 0;
         fa_28->v |= 1;
         fa_20->v = i;
         fa_8C->v = (s8)arg1;
         fa_23->v = (s8)arg2;
-        fa_14->v = temp_s1;
+        fa_14->v = (void *) temp_s1;
         if (fa_8C->v != 0) {
             if ((i == 0) || (i == 5)) {
                 fa_28->v |= 4;
@@ -140,10 +140,10 @@ static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     return (s32)temp_s1;
 }
 
-static void sign_pit_mv(void *arg0);
+static void sign_pit_mv(PLW *arg0);
 static void gp_point_set(PLW *arg0, PLW *arg1);
 static void gp_point_set(PLW *arg0, PLW *arg1) {
-    void sign_pit_mv(void *);
+    void sign_pit_mv(PLW *);
     s8 temp_a0;
     s8 temp_v1;
     s32 var_a0;
@@ -267,13 +267,13 @@ static void sign_mess_set(PLW *wk, s16 mes) {
 
 extern u8 sign_pos_tbl[];
 static void sign_pos_calc();
-static void sign_pos_calc(void *arg0) {
+static void sign_pos_calc(PLW *arg0) {
     void *temp_v1;
 
-    temp_v1 = (u8 *)sign_pos_tbl + ((M2C_FIELD(arg0, s8 *, 0x8C) + (M2C_FIELD(arg0, s8 *, 0x23) * 4)) * 0xC);
-    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (M2C_FIELD(arg0, f32 *, 0x30) + ((M2C_FIELD(temp_v1, f32 *, 0x18) - M2C_FIELD(temp_v1, f32 *, 0)) / 6.0f));
-    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) + ((M2C_FIELD(temp_v1, f32 *, 0x1C) - M2C_FIELD(temp_v1, f32 *, 4)) / 6.0f));
-    M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + ((M2C_FIELD(temp_v1, f32 *, 0x20) - M2C_FIELD(temp_v1, f32 *, 8)) / 6.0f));
+    temp_v1 = (u8 *)sign_pos_tbl + ((arg0->pl_slot + (arg0->unk_023 * 4)) * 0xC);
+    arg0->pos3d_x = (f32) (arg0->pos3d_x + ((M2C_FIELD(temp_v1, f32 *, 0x18) - M2C_FIELD(temp_v1, f32 *, 0)) / 6.0f));
+    arg0->pos3d_y = (f32) (arg0->pos3d_y + ((M2C_FIELD(temp_v1, f32 *, 0x1C) - M2C_FIELD(temp_v1, f32 *, 4)) / 6.0f));
+    arg0->pos3d_z = (f32) (arg0->pos3d_z + ((M2C_FIELD(temp_v1, f32 *, 0x20) - M2C_FIELD(temp_v1, f32 *, 8)) / 6.0f));
 }
 
 typedef struct { f32 x, y, z; } V3W;
@@ -296,39 +296,39 @@ static void sign_pos_calc_cw(PLW *a, PLW *b) {
 }
 
 extern u8 model_work[];
-static void sign_num_set(void *arg0, s32 arg1);
-static void sign_num_set(void *arg0, s32 arg1) {
+static void sign_num_set(PLW *arg0, s32 arg1);
+static void sign_num_set(PLW *arg0, s32 arg1) {
     s8 t;
 
-    if (M2C_FIELD(arg0, s8 *, 0x24) != 3) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+    if (arg0->obj_prio != 3) {
+        arg0->disp_on = 0;
         return;
     }
-    t = M2C_FIELD(arg0, s8 *, 0x20);
+    t = arg0->unk_020;
     if (t == 2) {
-        M2C_FIELD(arg0, s8 *, 2) = (arg1 < 100) ? 0 : 1;
-        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
-        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
-        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(arg0, s16 *, 0x88) = (arg1 / 100) + 0xF0;
-        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+        arg0->disp_on = (arg1 < 100) ? 0 : 1;
+        arg0->disp_flags |= 0x10;
+        arg0->scale_x_bits = 0x3E800000;
+        arg0->scale_y_bits = 0x3E3851EC;
+        arg0->scale_z_bits = 0x3F800000;
+        arg0->model_id = (arg1 / 100) + 0xF0;
+        arg0->model = model_work + 0x40;
     } else if (t == 3) {
-        M2C_FIELD(arg0, s8 *, 2) = (arg1 < 10) ? 0 : 1;
-        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
-        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
-        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(arg0, s16 *, 0x88) = ((arg1 / 10) % 10) + 0xF0;
-        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+        arg0->disp_on = (arg1 < 10) ? 0 : 1;
+        arg0->disp_flags |= 0x10;
+        arg0->scale_x_bits = 0x3E800000;
+        arg0->scale_y_bits = 0x3E3851EC;
+        arg0->scale_z_bits = 0x3F800000;
+        arg0->model_id = ((arg1 / 10) % 10) + 0xF0;
+        arg0->model = model_work + 0x40;
     } else if (t == 4) {
-        M2C_FIELD(arg0, s8 *, 2) = (arg1 != 0) ? 1 : 0;
-        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
-        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
-        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(arg0, s16 *, 0x88) = (arg1 % 10) + 0xF0;
-        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+        arg0->disp_on = (arg1 != 0) ? 1 : 0;
+        arg0->disp_flags |= 0x10;
+        arg0->scale_x_bits = 0x3E800000;
+        arg0->scale_y_bits = 0x3E3851EC;
+        arg0->scale_z_bits = 0x3F800000;
+        arg0->model_id = (arg1 % 10) + 0xF0;
+        arg0->model = model_work + 0x40;
     }
 }
 
@@ -383,7 +383,7 @@ void ClearBonusCalc(s8 arg0) {
                     clr_bonus_wk[0] = 0x7530;
                 } else {
                     temp_a2 = (s16) temp_a0_2;
-                    if (temp_a2 <= M2C_FIELD(temp_v1, s16 *, 0x246)) {
+                    if (temp_a2 <= temp_v1->vital_low) {
                         clr_bonus_wk[0] = 0x1388;
                     } else {
                         temp_a3 = temp_v1->vital_max;
@@ -432,7 +432,7 @@ void ClearBonusCalc(s8 arg0) {
     }
 }
 
-static void push_q(void *arg0, s32 arg1, s32 arg2);
+static void push_q(PLW *arg0, s32 arg1, s32 arg2);
 extern s32 clr_bonus_wk[];
 void SignBoardSet(s8 arg0, s32 arg1);
 void SignBoardSet(s8 arg0, s32 arg1) {
@@ -488,7 +488,7 @@ void SignBoardErase(s8 arg0) {
     }
 }
 
-static void push_q(void *arg0, s32 arg1, s32 arg2) {
+static void push_q(PLW *arg0, s32 arg1, s32 arg2) {
     u8 *q;
     PLW *p;
     s32 i;
@@ -513,16 +513,16 @@ static void push_q(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, u8 *, 0xFD) &= 0xF;
 }
 
-static void pull_q(void *arg0, void *arg1);
-static void pull_q(void *arg0, void *arg1) {
+static void pull_q(PLW *arg0, PLW *arg1);
+static void pull_q(PLW *arg0, PLW *arg1) {
     u8 temp_a2;
     u8 *temp_a3;
 
     temp_a3 = (u8 *)arg0 + 0xA0;
-    M2C_FIELD(arg1, s8 *, 0x24) = (s8) M2C_FIELD((temp_a3 + M2C_FIELD(arg0, u8 *, 0xFC)), s8 *, 0xC);
+    arg1->obj_prio = (s8) M2C_FIELD((temp_a3 + M2C_FIELD(arg0, u8 *, 0xFC)), s8 *, 0xC);
     temp_a2 = M2C_FIELD(arg0, u8 *, 0xFC);
     M2C_FIELD(arg0, u8 *, 0xFC) = (u8) (temp_a2 + 1);
-    M2C_FIELD(arg1, s32 *, 0x90) = (s32) M2C_FIELD((temp_a3 + (temp_a2 * 4)), s32 *, 0x1C);
+    arg1->vel_x = (s32) M2C_FIELD((temp_a3 + (temp_a2 * 4)), s32 *, 0x1C);
     M2C_FIELD(arg0, u8 *, 0xFC) &= 0xF;
 }
 
@@ -1017,20 +1017,20 @@ void sign_type06(PLW *wk, PLW *pl) {
     }
 }
 
-static void sign_mv(void *arg0) {
-    sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
+static void sign_mv(PLW *arg0) {
+    sign_jmp_tbl__685[arg0->unk_020](arg0, M2C_FIELD(arg0, s32 *, 0x18));
 }
 
 static M2C_UNK sign_pit00_mv(u8 *arg0);
 static void sign_pit04_mv(u8 *arg0);
 static void sign_pit05_mv(u8 *arg0);
-static void sign_pit_mv(void *arg0) {
+static void sign_pit_mv(PLW *arg0) {
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    temp_v1 = arg0->unk_023;
     switch (temp_v1) {
     case 0:
-        sign_pit00_mv(arg0);
+        sign_pit00_mv((u8 *) arg0);
         return;
     case 1:
         sign_pit01_mv(arg0);
@@ -1042,10 +1042,10 @@ static void sign_pit_mv(void *arg0) {
         sign_pit03_mv(arg0);
         return;
     case 4:
-        sign_pit04_mv(arg0);
+        sign_pit04_mv((u8 *) arg0);
         return;
     case 5:
-        sign_pit05_mv(arg0);
+        sign_pit05_mv((u8 *) arg0);
         /* fallthrough */
     default:
         return;

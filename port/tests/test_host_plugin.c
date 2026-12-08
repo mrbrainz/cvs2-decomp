@@ -17,6 +17,7 @@
 int sceOpen(const char *name, int flags);
 int sceClose(int fd);
 int flMISCGetMicroSecond(void);
+int flMISCGetTimeOfDay(int *tv);
 void *ADXF_OpenAfs(int ptid, int fid);
 int ADXF_ReadNw(void *f, int nsct, void *buf);
 int ADXF_GetFsizeSct(void *f);
@@ -235,6 +236,10 @@ int main(void) {
     assert(flMISCGetMicroSecond() != 12345678);
     port_hle_set_override("flMISCGetMicroSecond", 0x134B38, (void *)custom_microsecond_fn);
     assert(flMISCGetMicroSecond() == 12345678);
+    {   /* P223: retail 0x34CAC0 stores the microsecond word in both words and returns 0 */
+        int tv[3] = { -1, -1, -1 };
+        assert(flMISCGetTimeOfDay(tv) == 0 && tv[0] == 12345678 && tv[1] == 12345678 && tv[2] == -1);
+    }
 
     /* 6. VFS Overlay test */
     /* Create a temporary test file and overlay directory */

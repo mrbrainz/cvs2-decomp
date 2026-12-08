@@ -153,7 +153,7 @@ void port_test_scheduler_contract(int *checks, int *fails) {
 /* Session 61p: SerifuMove (0x3426E0) and screen_fade_ck are the matched src bodies,
    linked natively; storage below is the initialized fixture state they read.
    serifu_move_sub (asm hole, 0x3428D0) remains an explicit logging double. */
-s8 CS_Pause_Work[16];
+s8 CS_Pause_Work[0x40];
 s32 ScreenWork[8];
 void contract_serifu_move_sub(s32 side) { log_event(side == 0 ? SUB0 : side == 1 ? SUB1 : -1); }
 /* Session 66q: plt_move (0x29A0D0) real in the scheduler copy; set_29A050.o + plt_test.c tables.

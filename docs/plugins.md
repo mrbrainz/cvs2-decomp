@@ -51,6 +51,7 @@ Set in the game under Options, VIDEO (docs/native-port.md "VIDEO options"); kept
 |---|---|---|
 | `render_scale` | `auto` (= 1, default), `1`-`5`, `fit` | the picture is drawn at that multiple of 640x448; `fit` = smallest whole multiple of 448 lines covering the window's display (3x on 1080 lines, 5x on 2160), shrunk to fit |
 | `texture_filter` | `sprite=MODE,poly=MODE` | `sprite`: 2D draws (sprites, and triangle batches whose triangles each have one q: fighters, HUD, menus, flat layers); `poly`: the other triangles (3D stage geometry) |
+| `widescreen` | `off` (default), `on` | the 16:9 picture (Options, VIDEO, WIDESCREEN; docs/native-port.md "Widescreen"); `PORT_WIDESCREEN=1`/`0` wins at start |
 
 Modes: `native` (the game's own filter, default), `nearest`, `bilinear`, `scale2x` / `scale4x` (the texture upscaled
 with Scale2x once or twice, then sampled nearest; at 1x the same as `nearest`). Textures are cached per palette, so
@@ -177,6 +178,9 @@ CPU raster never uses a pack.
 
 `tools/hd_test_pack.py --out DIR --sets 349,397 --classes stage,hud_font,effect [--drop-every N]` builds a test
 pack from the disc (Scale2x twice on the indices, indexed PNGs) for checking substitution without AI art.
+
+`tools/hd_build_pack.py RECIPE.toml --iso IMAGE` builds a pack (content `recipe-built`) on the player's computer from a
+recipe pack, a text file without pixels (P125, docs/hd-pipeline.md "Recipe packs").
 
 At most one texture pack is active: the first enabled by id that loads; others are logged as not used. For a pack in a
 dev folder, set `CVS2_PLUGIN_DIR` to the folder that holds it.

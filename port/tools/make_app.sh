@@ -27,8 +27,20 @@ sdl=$(otool -L "$GAME_BIN" | awk '/libSDL3/ {print $1}')
 [ -n "$sdl" ] || { say "$GAME_BIN is not linked with SDL3 (no window, sound or pads): rebuild with SDL3 installed"; exit 1; }
 [ -f "$sdl" ] || { say "SDL3 not found at $sdl (brew install sdl3)"; exit 1; }
 
-# the launcher (icons are generated from icon.svg, not committed)
-[ -f "$L/icons/icon.icns" ] || (cd "$L" && cargo tauri icon icon.svg >/dev/null)
+# the launcher. icons/ is generated from docs/images/app-icon.png, not committed; the Mac icon is the art on Apple's
+# grid (an 824 px rounded tile on a 1024 px canvas), as port/psp/builder/macicon draws it
+art=$R/docs/images/app-icon.png
+if [ ! -f "$L/icons/icon.icns" ] || [ "$art" -nt "$L/icons/icon.icns" ] || [ "$0" -nt "$L/icons/icon.icns" ]; then
+  tmp=$(mktemp -d)
+  { printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024">'
+    printf '<clipPath id="c"><rect x="100" y="100" width="824" height="824" rx="185.4"/></clipPath>'
+    printf '<image x="100" y="100" width="824" height="824" clip-path="url(#c)" xlink:href="data:image/png;base64,'
+    base64 < "$art" | tr -d '\n'; printf '"/></svg>'; } > "$tmp/mac.svg"
+  (cd "$L" && cargo tauri icon "$art" >/dev/null 2>&1 && cargo tauri icon "$tmp/mac.svg" -o "$tmp/mac" >/dev/null 2>&1) ||
+    { say "cargo tauri icon failed on $art"; exit 1; }
+  cp "$tmp/mac/icon.icns" "$tmp/mac/icon.png" "$tmp/mac/32x32.png" "$tmp/mac/128x128.png" "$tmp/mac/128x128@2x.png" "$L/icons/"
+  rm -rf "$tmp"
+fi
 (cd "$L" && cargo tauri build --bundles app 2>&1 | grep -vE '^\s+(Compiling|Downloaded|Downloading)' | tail -5)
 built=$R/build/launcher/release/bundle/macos/CvS2.app
 [ -d "$built" ] || { say "launcher build did not produce $built"; exit 1; }

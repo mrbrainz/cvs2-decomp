@@ -374,9 +374,7 @@ static int pack_load_afs(int slot, int entry) {
 
     int rd_ok = -1;
     if (afs->is_iso) {
-        psp_audio_hw_lock();
         rd_ok = psp_disc_read_at(afs->iso_off + off, buf, sz);
-        psp_audio_hw_unlock();
     } else if (afs->fp) {
         if (fseek(afs->fp, (long)off, SEEK_SET) == 0 &&
             fread(buf, 1, sz, afs->fp) == sz) {

@@ -250,7 +250,7 @@ SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hi
 #   pls1b  efct_set_00280BF0 (pls1b.c.o): v0 keeps Pull_work's work; efct_set_k links the two effects with it
 #   cmd    chg_ck_shot +0x24: a timed-out charge leaves check_reset's result
 # Every other function clang's -Wreturn-type lists (83 in all) has no caller that uses the value: docs/native-port.md.
-CHG_CK_SHOT = ('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
+CHG_CK_SHOT = ('s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
                '    u16 c;\n'
                '    s32 lev;\n'
                '    u16 var_v0;\n'
@@ -261,8 +261,8 @@ CHG_CK_SHOT = ('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
                '    if ((s8) temp_v0 == 0) {\n')
 LAST_RESULTS = {'pl2f': (('extern void (*em2f_sp_move_jmp__1591[])();', 'extern s32 (*em2f_sp_move_jmp__1591[])();'),
                          ('    em2f_sp_move_jmp__1591[', '    return em2f_sp_move_jmp__1591[')),
-                'pls1b': (('        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n}\n\nextern u8 efct_mv_tbl__77[];',
-                           '        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n    return temp_v0;\n}\n\nextern u8 efct_mv_tbl__77[];'),),
+                'pls1b': (('        temp_v0->sort_prio = 1;\n    }\n}\n\nextern u8 efct_mv_tbl__77[];',
+                           '        temp_v0->sort_prio = 1;\n    }\n    return temp_v0;\n}\n\nextern u8 efct_mv_tbl__77[];'),),
                 'cmd': ((CHG_CK_SHOT + '        check_reset(arg1);\n        return;\n',
                          CHG_CK_SHOT + '        return check_reset(arg1);\n'),)}
 

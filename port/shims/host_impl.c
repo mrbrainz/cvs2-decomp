@@ -39,11 +39,10 @@ int flMISCGetMicroSecond(void) {
     struct timeval tv; gettimeofday(&tv, 0);
     return (int)(tv.tv_sec * 1000000LL + tv.tv_usec);
 }
-int flMISCGetTimeOfDay(void) {
-    unsigned usec;
-    if (port_fixed_clock(&usec)) return (int)(usec / 1000000);
-    struct timeval tv; gettimeofday(&tv, 0);
-    return (int)tv.tv_sec;
+/* 0x34CAC0: acr_timer, the word flMISCGetMicroSecond returns, into both words of the argument; returns 0 (P223). */
+int flMISCGetTimeOfDay(int *tv) {
+    tv[0] = tv[1] = flMISCGetMicroSecond();
+    return 0;
 }
 
 /* kernel */

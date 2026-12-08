@@ -1458,6 +1458,27 @@
   "note": "2026-11-26: live windowed st00 C (least headroom of the nine P87 stages, ranked paced on a quiet machine) three-round match, 19,500 flips paced at 59.94: every fight window 59.94 except two at 59.63/59.70 (one 35 ms late tick each, rebase), worst flip gap in play 33.2 ms (under 2 vsyncs), 0 host stalls in play, headroom 1.1-1.8 ms a tick. Profile: EE main thread 36% waiting on the CPU GS raster workers at the flip + 10% present, VU1 16%, game draw about 10%; the GS raster cost is P104, no new ticket. Flip-gap counters in CVS2_PACE_LOG, tools/recomp_sweep_pads.py --match, P68 hashes unchanged. port/recomp/README.md Full speed acceptance (P95)."
  },
  {
+  "id": "P145",
+  "order": 28,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P154"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md",
+   "port/include/port_hal.h",
+   "docs/mechanics.md (camera and stage RE)"
+  ],
+  "title": "16:9 widescreen mode (wider frame, not stretch)",
+  "description": "The game draws a 4:3 frame; stretch distorts. A true 16:9 option for the native program draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, done at the fl*/port_hal layer of the native port (no PS2Recomp or GS-packet solution). Off by default; a settings option next to the aspect setting.",
+  "done_when": "In the native program with the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, paritytest and the P68 hashes are unchanged.",
+  "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend). 2026-12-08 (68c96813, 7b9b66a1): 16:9 works headless on the GPU path, off by default (Options VIDEO WIDESCREEN, game.ini widescreen=on); option off: paritytest, parityfight and the mode sweep unchanged. Left for the user: try it in a real window, and accept or reject the stage edges (st02-st09 fill gaps with stretched art, st02's right end with a mirror image; joins visible on st04, st05, st08). Story scenes dm20-dm25 and the TV noise stay 4:3. docs/native-port.md Widescreen. 2026-12-08: the user tried widescreen in a real window (initial test good) and closed the ticket, stage edges included.",
+  "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",
@@ -1568,6 +1589,26 @@
   "note": " 2026-11-08 DONE: fixed by the P47 VIF1 DIRECT/IMAGE continuation fix; gated fight capture try/scratch/p47/fixed_2043.png shows Ryu and Kyo with correct colours and no missing pieces, compared with try/scratch/p44/Screenshot.png."
  },
  {
+  "id": "P180",
+  "order": 31,
+  "phase": "Q7",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P22",
+   "P179"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "docs/native-port.md Native fight (P167)"
+  ],
+  "title": "PSP: Real PSP-2000/3000 hardware bring-up, crash watchdog and 60 fps profiling",
+  "description": "Bring up and profile the port on real PSP-2000+ hardware (CFW / ARK-4) over USB PSPLink (host0:), reusing ~/Sites/mvc2-psp's port/psp/tools/psplink.sh, port/psp/exc/ (cvs2exc.prx hardware exception / 1s main-thread watchdog + on-screen crash reporter), port/psp/debug/psp_crumbs.S, psp_prof.c (per-stage frame timers excluding audio-thread preemption), and port/psp/tools/hot_order.py (-ffunction-sections + --section-ordering-file=hot_order.ld with 8 KB I-cache way phase alignment from mvc2-psp P101/P112). Profile character select and heavy 3D-stage 3v3 fights (NO_FRAME_SKIP=1), trim per-draw draw_work_model/flExecuteClay overhead (skipping unused PS2 packet/upload bookkeeping and memoising unchanged node/blend state as in mvc2-psp P84/P96/P98/P99), and verify hardware sleep/wake (PSP_POWER_CB_SUSPENDING -> RESUME_COMPLETE) and HOME -> Exit.",
+  "done_when": "Boots and plays through menus, character select and multi-stage 3v3 fights on real PSP-2000+ hardware; sleep/wake and HOME -> Exit work cleanly; hardware [prof] timings are recorded and hot paths tuned toward 60 fps at 333 MHz.",
+  "note": "2026-12-07 (016e5d81, bc2b15f2, 0af74b63): stage, text and sprites draw right on the PSP-2003; p68 fight about 12 ms CPU a frame plus audio, near 60 fps. Fixed two hardware-only crashes in 1P modes (GTrPrint s64 prototype under o32; seven data pointers without a relocation). Disc reads reopen and retry after a wake, textures and models upload again. User on the standalone EBOOT (2026-12-07): sleep/wake works with music in menu and fight, HOME -> Exit works. The user's two picture bugs (title background, hidden arcade match names) were 16-bit depth ties: fixed in 095cab27, title frames checked by eye against the desktop build. 55652de7: light bloom (was black squares) and title flicker fixed; London VS 4-5 late frames in 300 (about 59 fps), Shanghai 9-12, all nine stages draw right on the PSP. The sweep pads landed in Survival because VS is greyed out on the PSP: TWO_PADS=1. User 2026-12-08: title glitch gone, London lights fixed, Survival London still slow in places. 983e778c: late frames catch up, disc loads and music read on their own threads, looped samples no longer stall 22 ms every loop; Survival London holds speed on the PSP-2003, 0 audio underruns, disc image loads now survive a sleep by the same retry as music (not tested). User 2026-12-08 on the 983e778c EBOOT: Survival London is smooth. Done; the two leftovers are P227. Numbers: port/psp/README.md.",
+  "origin": "Added from mvc2-psp P82/P86-P116 hardware bring-up and speed work (2026-12-02)"
+ },
+ {
   "id": "P47",
   "order": 32,
   "phase": "Q3",
@@ -1670,6 +1711,29 @@
   "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
  },
  {
+  "id": "P138",
+  "order": 36,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P137",
+   "P133"
+  ],
+  "row": "Match / Live dashboard",
+  "read": [
+   "docs/hd-art-gallery.md",
+   "docs/hd-gallery.html",
+   "tools/dashboard-tauri/core/src/gallery.rs",
+   "docs/assets.md Sprite sets"
+  ],
+  "title": "HD gallery: outlier and audit queues",
+  "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. The gallery still never writes coord.db.",
+  "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, and the dashboard Rust tests cover the new queues.",
+  "note": "2026-12-04: frame-level review of sprite sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other. 2026-12-08 (night swarm 2, 8ebfe7ec): outlier and audit queues with keyboard review; Rust and page tests on synthetic data (the real queues are empty). Not yet seen in the app window.",
+  "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
+ },
+ {
   "id": "P49",
   "order": 40,
   "phase": "Q3",
@@ -1724,6 +1788,31 @@
   "done_when": "The scripted hadouken run keeps flipping past the projectile, and the gated capture md5 is unchanged.",
   "note": "2026-11-09 DONE. Cause: the probe's guest closure (tools/recomp_closure.py) did not contain pshl00_00_move 0x29B440. pshl00_set builds its address in code (lui + addiu $v1,-0x4BC0 at 0x29B3C4) and Hitck_move calls it later through the PLW move pointer (JALR 0x2D85AC); the runtime logged [guest-branch:missing-target] and the main thread went Dormant (EeScheduler snapshot: thread 1 status 5, pc 0x29B440, ra 0x2D85B4) while the ADX vsync thread kept running. Fix (commit 37e0fde4): inventory() also follows address-taken edges, i.e. an included body that builds the exact start of a generated function with lui + addiu/ori pulls it in (test_recomp_closure test_address_taken_edge). Closure 12,922 -> 13,216 bodies. Scripted hadouken x2 (try/scratch/p05/moves.sh MOVES=...) keeps flipping to 6201 with no stall or missing target; gated capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 unchanged; fight 30.0 flips/s, menus 47.8. Targets reached only through pointers stored in data tables are still not covered (none hit so far).",
   "origin": "User live test of P05, 2026-11-09"
+ },
+ {
+  "id": "P125",
+  "order": 42,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P113",
+   "P114",
+   "P132",
+   "P198"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "assets/hd/SPEC.md (P115)",
+   "pack format doc (P114)",
+   "tools/tex.py",
+   "tools/ss.py"
+  ],
+  "title": "Recipe packs: build an HD pack locally from the user's own disc",
+  "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
+  "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
+  "note": "2026-12-07 (backlog triage): depends on P198: done_when needs the game to load the pack. 2026-12-08 (night swarm 2, be5b227f): tools/hd_build_pack.py and hd_recipes/sample-pack.toml; a fresh clone plus the ISO builds 150 images, two builds hash equal, the native game draws them (P68, 2X). seedvr2 recipes UNVERIFIED; needs numpy and Pillow.",
+  "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
  },
  {
   "id": "P53",
@@ -3938,5 +4027,106 @@
   "done_when": "claytest and motiontest pass; title/ranking 3D scenes, cpExecuteClay 3D fight effects, and all stages (st00-st09, incl. locked stages 8/9) render with accurate lighting, fog/specular/fade and 2D/3D depth ordering in PPSSPP.",
   "note": "2026-12-06: Done (commit 1b80a8a7, wired in a078d8b2). Added psp_gu_3d_eabi.{h,c} + psp_gu_mesh.{h,c} (indexed GE vertex buffers, 256 KB EDRAM static mesh pool + RAM fallback, contiguous same-material strip merge, VFPU bbox reject & near-plane check, NormalModel/NormalModel2 shader families) wired into psp_clay.c, plus tests/claytest/. PPSSPP claytest: [claytest] ALL PASSED (draws=12 tris=30 rej=1 edram=5). Unified EBOOT.PBP Title (701f) + P68 3v3 (2,600f): 0 OOMs, 29,504 KB free; test_psp_build/test_pack_psar/test_make_icon0 13/13 pass.",
   "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+ },
+ {
+  "id": "P220",
+  "order": 88,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P217"
+  ],
+  "row": "Port / PSP",
+  "read": [
+   "port/psp/tools/psp_build.py",
+   "config/guest_pointers.txt",
+   "port/tools/guest_image.py",
+   ".github/workflows/psp-release.yml"
+  ],
+  "title": "PSP build without the disc or the matching build",
+  "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
+  "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
+  "note": "2026-12-08 (night swarm 2, c91624f3): a fresh clone with no disc inputs builds the release base EBOOT, identical to the one beside the matching build; check_release_eboot.py passes; P68 equal in PPSSPP. psp-release.yml edited, not run. Also fixed: rebuilding in a kept build folder turned 3 real calls into holes.",
+  "origin": "P217 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P221",
+  "order": 89,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P133"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/assets.md",
+   "tools/hd_catalogue.py"
+  ],
+  "title": "HD catalogue: which textures the run-time ST scrollers reach",
+  "description": "P133's tile field comes from model ST only. Objects with disp_flags 0x4000 scroll ST at run time, so their textures also need seam checks. Trace them to textures; 560 loaded textures have no tile value.",
+  "done_when": "Every texture a 0x4000 scroller draws is marked in the catalogue with an address or capture, and test_hd_catalogue.py covers it.",
+  "note": "2026-12-08 (night swarm 2, a69de44c): tools/hd_scroll.py lists every 0x4000 store with its address; 51 textures carry scroll in catalogue version 3. Evidence is code and tables, not captures; the lobby load id 0x39 comes from its loader calls.",
+  "origin": "P133 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P223",
+  "order": 91,
+  "phase": "Q11",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/shims/host_impl.c"
+  ],
+  "title": "flMISCGetTimeOfDay fills its argument",
+  "description": "Retail 0x34CAC0 writes two words through its pointer; the shim ignores it, so ad_demo_move00 stores uninitialised values in keep_sec, keep_usec and keep_ck_sec. No reader found in src/, so it looks harmless. Reproduce: port/tests/pads/modes/attract.pad.",
+  "done_when": "The shim writes both words as retail does; make -C port test and mode_sweep.sh attract pass.",
+  "note": "2026-12-08 (night swarm 2, 147cd861): the shim stores acr_timer in both words and returns 0, as retail 0x34CAC0; make test and the attract sweep pass.",
+  "category": "Bug",
+  "origin": "P194 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P224",
+  "order": 92,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P129"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md \"Stages 8 and 9\"",
+   "port/tests/pads/sweep/"
+  ],
+  "title": "Arcade pad that earns stages 8 and 9",
+  "description": "P129 sets the unlock bits with a test aid. Play the real route (BossBattleCheck 0x14DF10, the boss, ending_set 0x195BC0, auto_save00 0x33E400) by pad script, which also tests the boss, the secret message and the save. What the counters Sys+0x14A/0x14C/0x17C count is UNVERIFIED.",
+  "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
+  "note": "2026-12-08 (8e75bebf): pads st08.pad and st09.pad unlock both stages through real arcade runs; make -C port stageunlocktest 6/6. The pads depend on RNG and load timing: rerun arcade_bot.py play if either changes.",
+  "category": "Testing",
+  "origin": "P129 (2026-12-07, night swarm)"
+ },
+ {
+  "id": "P225",
+  "order": 93,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P88"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/char_sweep.py"
+  ],
+  "title": "Character sweep: taunts, custom combo normals and Vega without his claw",
+  "description": "P88 plays training mode in C groove, where Start pauses. Left out: 53 Start moves (taunts, Dan's two rolling taunts and Chohatsu Densetsu), Haohmaru's 2 A groove custom combo normals and Vega's 3 normals without his claw. Play them in a versus fight. Also check whether Kim's 22K missing after a walk is input timing (UNVERIFIED).",
+  "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
+  "note": "2026-12-08 (2ee38521): all 58 moves come out as P1 and P2, 105 strict boots, equal second runs. Kim 22K was input timing (cmd_ck_init 0x2942F0, cmd_ck_move 0x2943E0), not a port fault. Shin Akuma and God Rugal still use PORT_FD_UNLOCK.",
+  "category": "Testing",
+  "origin": "P88 (2026-12-07, night swarm)"
  }
 ];

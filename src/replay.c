@@ -171,8 +171,8 @@ void pl_screen_ck(void) {
 }
 
 extern s16 scroll_work[];
-s32 screen_in_ck(void *arg0);
-s32 screen_in_ck(void *arg0)
+s32 screen_in_ck(PLW *arg0);
+s32 screen_in_ck(PLW *arg0)
 {
   s16 temp_a1;
   s16 temp_a1_2;

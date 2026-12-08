@@ -19,6 +19,7 @@
 #include <string.h>
 
 
+#define FB_W (flWidth + 2 * port_wide)   /* P145 */
 static int s_state = -1;          /* -1 unknown, 0 off, 1 on */
 static const PortHalGpu *s_gpu;
 static int s_in_frame, s_first = 1, s_readback, s_reupload;
@@ -39,12 +40,12 @@ static uint64_t fnv(uint64_t h, const void *p, size_t n);
 const PortHalGpu *port_hal_gpu_import(void);   /* host_gpu_import.c */
 
 static uint64_t frame_hash(const uint32_t *fbp) {
-    return fnv(1469598103934665603ull, fbp, (size_t)flWidth * flHeight * 4);
+    return fnv(1469598103934665603ull, fbp, (size_t)FB_W * flHeight * 4);
 }
 
 static void readback_complete(void) {
     uint32_t *fbp = port_framebuffer_raw();
-    size_t n = (size_t)flWidth * flHeight;
+    size_t n = (size_t)FB_W * flHeight;
     /* The CPU flClear buffer uses alpha 0xFF; the RGBA8 HAL target keeps GS
        alpha 0x80. Restore the CPU-facing byte only while a clear is the last draw. */
     if (s_clear_only) for (size_t i = 0; i < n; i++) fbp[i] |= 0xFF000000u;
@@ -88,8 +89,8 @@ static void full_sprite(uint32_t rgba_gs, int colour, int depth) {
     memset(&st, 0, sizeof st); memset(v, 0, sizeof v);
     st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS; st.zwrite = depth ? 1 : 0;
     st.colour_mask = colour ? 0 : 0xFFFFFFFFu;
-    st.sx1 = (int16_t)(flWidth - 1); st.sy1 = (int16_t)(flHeight - 1);
-    v[1].x = (float)flWidth; v[1].y = (float)flHeight; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
+    st.sx1 = (int16_t)(FB_W - 1); st.sy1 = (int16_t)(flHeight - 1);
+    v[1].x = (float)FB_W; v[1].y = (float)flHeight; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
     v[1].r = (uint8_t)rgba_gs; v[1].g = (uint8_t)(rgba_gs >> 8); v[1].b = (uint8_t)(rgba_gs >> 16); v[1].a = (uint8_t)(rgba_gs >> 24);
     port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
 }
@@ -102,6 +103,17 @@ static uint32_t clear_rgba(unsigned argb) {
 static void ensure_frame(void) {
     if (s_in_frame) return;
     s_gpu->begin_frame(s_first != 0, 0);   /* later frames LOAD: the target persists like the CPU frame buffer */
+#if defined(__wasm__)
+    {   /* P145: the host may have changed the frame's width (a new, black target) */
+        const int was = port_wide;
+        port_wide_begin_frame();
+        if (port_wide != was) {
+            if (s_fb_tex) s_gpu->texture_destroy(s_fb_tex);
+            s_fb_tex = 0;
+            s_reupload = 0;
+        }
+    }
+#endif
     s_first = 0;
     port_hal_submit_begin(s_gpu);
     s_in_frame = 1;
@@ -114,13 +126,13 @@ static void ensure_frame(void) {
            over the persistent GPU target. Upload only if the CPU changed bytes. */
         if (!s_readback_hash_valid || frame_hash(fbp) != s_readback_hash) {
             s_clear_only = 0;
-            if (!s_fb_tex) s_fb_tex = s_gpu->texture_create(flWidth, flHeight, fbp);
+            if (!s_fb_tex) s_fb_tex = s_gpu->texture_create(FB_W, flHeight, fbp);
             else s_gpu->texture_update(s_fb_tex, fbp);
             memset(&st, 0, sizeof st); memset(v, 0, sizeof v);
             st.texture = s_fb_tex; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
             st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
-            st.sx1 = (int16_t)(flWidth - 1); st.sy1 = (int16_t)(flHeight - 1);
-            v[1].x = (float)flWidth; v[1].y = (float)flHeight; v[1].u = v[1].v = 1; v[0].q = v[1].q = 1;
+            st.sx1 = (int16_t)(FB_W - 1); st.sy1 = (int16_t)(flHeight - 1);
+            v[1].x = (float)FB_W; v[1].y = (float)flHeight; v[1].u = v[1].v = 1; v[0].q = v[1].q = 1;
             v[0].fog = v[1].fog = 255; v[1].r = v[1].g = v[1].b = v[1].a = 0x80;
             port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
         }

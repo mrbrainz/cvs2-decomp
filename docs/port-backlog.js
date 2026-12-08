@@ -331,29 +331,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P138",
-    "order": 36,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P137",
-     "P133"
-    ],
-    "row": "Match / Live dashboard",
-    "read": [
-     "docs/hd-art-gallery.md",
-     "docs/hd-gallery.html",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "docs/assets.md Sprite sets"
-    ],
-    "title": "HD gallery: outlier and audit queues",
-    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. The gallery still never writes coord.db.",
-    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, and the dashboard Rust tests cover the new queues.",
-    "note": "2026-12-04: frame-level review of sprite sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
-    "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
-   },
-   {
     "id": "P135",
     "order": 37,
     "phase": "Q10",
@@ -378,31 +355,6 @@
     "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
     "note": "2026-12-07 (backlog triage): sprite chars removed (out of HD scope, user 2026-12-04).",
     "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
-   },
-   {
-    "id": "P125",
-    "order": 42,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P113",
-     "P114",
-     "P132",
-     "P198"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "assets/hd/SPEC.md (P115)",
-     "pack format doc (P114)",
-     "tools/tex.py",
-     "tools/ss.py"
-    ],
-    "title": "Recipe packs: build an HD pack locally from the user's own disc",
-    "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
-    "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
-    "note": "2026-12-07 (backlog triage): depends on P198: done_when needs the game to load the pack.",
-    "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
    },
    {
     "id": "P124",
@@ -452,45 +404,22 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P180",
-    "order": 31,
+    "id": "P227",
+    "order": 95,
     "phase": "Q7",
-    "size": "L",
-    "status": "In progress",
+    "size": "S",
+    "status": "Ready",
     "depends": [
-     "P22",
-     "P179"
+     "P180"
     ],
     "row": "Port / PSP",
     "read": [
-     "docs/native-port.md Native fight (P167)"
+     "port/psp/README.md"
     ],
-    "title": "PSP: Real PSP-2000/3000 hardware bring-up, crash watchdog and 60 fps profiling",
-    "description": "Bring up and profile the port on real PSP-2000+ hardware (CFW / ARK-4) over USB PSPLink (host0:), reusing ~/Sites/mvc2-psp's port/psp/tools/psplink.sh, port/psp/exc/ (cvs2exc.prx hardware exception / 1s main-thread watchdog + on-screen crash reporter), port/psp/debug/psp_crumbs.S, psp_prof.c (per-stage frame timers excluding audio-thread preemption), and port/psp/tools/hot_order.py (-ffunction-sections + --section-ordering-file=hot_order.ld with 8 KB I-cache way phase alignment from mvc2-psp P101/P112). Profile character select and heavy 3D-stage 3v3 fights (NO_FRAME_SKIP=1), trim per-draw draw_work_model/flExecuteClay overhead (skipping unused PS2 packet/upload bookkeeping and memoising unchanged node/blend state as in mvc2-psp P84/P96/P98/P99), and verify hardware sleep/wake (PSP_POWER_CB_SUSPENDING -> RESUME_COMPLETE) and HOME -> Exit.",
-    "done_when": "Boots and plays through menus, character select and multi-stage 3v3 fights on real PSP-2000+ hardware; sleep/wake and HOME -> Exit work cleanly; hardware [prof] timings are recorded and hot paths tuned toward 60 fps at 333 MHz.",
-    "note": "2026-12-07 (016e5d81, bc2b15f2, 0af74b63): stage, text and sprites draw right on the PSP-2003; p68 fight about 12 ms CPU a frame plus audio, near 60 fps. Fixed two hardware-only crashes in 1P modes (GTrPrint s64 prototype under o32; seven data pointers without a relocation). Disc reads reopen and retry after a wake, textures and models upload again. User on the standalone EBOOT (2026-12-07): sleep/wake works with music in menu and fight, HOME -> Exit works. The user's two picture bugs (title background, hidden arcade match names) were 16-bit depth ties: fixed in 095cab27, title frames checked by eye against the desktop build. 55652de7: light bloom (was black squares) and title flicker fixed; London VS 4-5 late frames in 300 (about 59 fps), Shanghai 9-12, all nine stages draw right on the PSP. The sweep pads landed in Survival because VS is greyed out on the PSP: TWO_PADS=1. Remaining: (1) Survival London speed not measured again (user 2026-12-08: title glitch gone, London lights fixed); (2) a file load in progress during sleep (stdio reads) is not covered; (3) 2-3 audio underruns a run; (4) port/psp/tests gu2dtest and claytest do not link (psp_gu_tex_map_mode, psp_gu_2d_zfar missing from their sources); (5) a cut to a nearer 3D scene can show one frame with a wrong depth range. Numbers: port/psp/README.md.",
-    "origin": "Added from mvc2-psp P82/P86-P116 hardware bring-up and speed work (2026-12-02)"
-   },
-   {
-    "id": "P145",
-    "order": 28,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P154"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md",
-     "port/include/port_hal.h",
-     "docs/mechanics.md (camera and stage RE)"
-    ],
-    "title": "16:9 widescreen mode (wider frame, not stretch)",
-    "description": "The game draws a 4:3 frame; stretch distorts. A true 16:9 option for the native program draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, done at the fl*/port_hal layer of the native port (no PS2Recomp or GS-packet solution). Off by default; a settings option next to the aspect setting.",
-    "done_when": "In the native program with the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, paritytest and the P68 hashes are unchanged.",
-    "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend).",
-    "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
+    "title": "PSP: link gu2dtest and claytest again; one frame of wrong depth range on a 3D scene cut",
+    "description": "Two leftovers from P180. (1) port/psp/tests gu2dtest and claytest do not link: psp_gu_tex_map_mode and psp_gu_2d_zfar are missing from their sources. (2) A cut to a nearer 3D scene can show one frame with a wrong depth range.",
+    "done_when": "Both tests link and run in PPSSPP or on the PSP; a scene cut to a nearer 3D scene draws its first frame with the right depth range, or the note says why it stays.",
+    "origin": "Split from P180 when it closed (2026-12-08)"
    },
    {
     "id": "P214",
@@ -566,46 +495,6 @@
     "origin": "User 2026-12-07: the Tauri app plus the player's ISO must be all a player needs; approach A (prebuilt game without disc data, data read from the ISO), as released for mvc2-psp."
    },
    {
-    "id": "P220",
-    "order": 88,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P217"
-    ],
-    "row": "Port / PSP",
-    "read": [
-     "port/psp/tools/psp_build.py",
-     "config/guest_pointers.txt",
-     "port/tools/guest_image.py",
-     ".github/workflows/psp-release.yml"
-    ],
-    "title": "PSP build without the disc or the matching build",
-    "description": "psp_build.py still reads disc/ and build/, so psp-release.yml cannot build the base EBOOT on a runner. Use the P217 pointer list where it fits; the PSP's data relocations need more than it holds.",
-    "done_when": "A clean checkout with no disc/, asm/, build/ or tools/compilers/ builds the release base EBOOT, identical to one built beside the matching build, and check_release_eboot.py passes.",
-    "origin": "P217 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P221",
-    "order": 89,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P133"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/assets.md",
-     "tools/hd_catalogue.py"
-    ],
-    "title": "HD catalogue: which textures the run-time ST scrollers reach",
-    "description": "P133's tile field comes from model ST only. Objects with disp_flags 0x4000 scroll ST at run time, so their textures also need seam checks. Trace them to textures; 560 loaded textures have no tile value.",
-    "done_when": "Every texture a 0x4000 scroller draws is marked in the catalogue with an address or capture, and test_hd_catalogue.py covers it.",
-    "origin": "P133 (2026-12-07, night swarm)"
-   },
-   {
     "id": "P222",
     "order": 90,
     "phase": "Q11",
@@ -625,67 +514,11 @@
     "origin": "P194 (2026-12-07, night swarm)"
    },
    {
-    "id": "P223",
-    "order": 91,
-    "phase": "Q11",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/shims/host_impl.c"
-    ],
-    "title": "flMISCGetTimeOfDay fills its argument",
-    "description": "Retail 0x34CAC0 writes two words through its pointer; the shim ignores it, so ad_demo_move00 stores uninitialised values in keep_sec, keep_usec and keep_ck_sec. No reader found in src/, so it looks harmless. Reproduce: port/tests/pads/modes/attract.pad.",
-    "done_when": "The shim writes both words as retail does; make -C port test and mode_sweep.sh attract pass.",
-    "category": "Bug",
-    "origin": "P194 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P224",
-    "order": 92,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P129"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md \"Stages 8 and 9\"",
-     "port/tests/pads/sweep/"
-    ],
-    "title": "Arcade pad that earns stages 8 and 9",
-    "description": "P129 sets the unlock bits with a test aid. Play the real route (BossBattleCheck 0x14DF10, the boss, ending_set 0x195BC0, auto_save00 0x33E400) by pad script, which also tests the boss, the secret message and the save. What the counters Sys+0x14A/0x14C/0x17C count is UNVERIFIED.",
-    "done_when": "A scripted arcade run without PORT_BOOT_UNLOCK_STAGES saves the unlocks, and the next boot offers both stages.",
-    "category": "Testing",
-    "origin": "P129 (2026-12-07, night swarm)"
-   },
-   {
-    "id": "P225",
-    "order": 93,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P88"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/char_sweep.py"
-    ],
-    "title": "Character sweep: taunts, custom combo normals and Vega without his claw",
-    "description": "P88 plays training mode in C groove, where Start pauses. Left out: 53 Start moves (taunts, Dan's two rolling taunts and Chohatsu Densetsu), Haohmaru's 2 A groove custom combo normals and Vega's 3 normals without his claw. Play them in a versus fight. Also check whether Kim's 22K missing after a walk is input timing (UNVERIFIED).",
-    "done_when": "Each of these moves comes out natively, proven from game state, with no trap, freeze or hole and equal traces on two runs.",
-    "category": "Testing",
-    "origin": "P88 (2026-12-07, night swarm)"
-   },
-   {
     "id": "P226",
     "order": 94,
     "phase": "Q7",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P178"
     ],
@@ -698,6 +531,7 @@
     "title": "PSP: Native sceUtilitySavedata saving and Options 'Reset save data'",
     "description": "Wire psp_save.c / psp_saveui.c (P178) into the live PSP runtime so saves use ms0:/PSP/SAVEDATA/CVS2PSP00{SYS,RD0..RD9}/ via sceUtilitySavedata (matching mvc2-psp) instead of the desktop save/ directory in ms0:/PSP/GAME/CVS2/. Include silent boot autoload, autosave, replay slot load/save/delete dialogs, and a 'Reset save data' option in the Options menu (as in the native PC port).",
     "done_when": "Live PSP EBOOT loads and saves system data and replays to ms0:/PSP/SAVEDATA/CVS2PSP00* with no GAME/CVS2/save/ folder created, 'Reset save data' in Options clears saved data cleanly, and psp_parity.sh + savetest pass.",
+    "note": "2026-12-08 (6dd097fb): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
    }
@@ -724,6 +558,7 @@
    "P113",
    "P114",
    "P12",
+   "P125",
    "P126",
    "P127",
    "P128",
@@ -735,6 +570,7 @@
    "P134",
    "P136",
    "P137",
+   "P138",
    "P139",
    "P14",
    "P140",
@@ -742,6 +578,7 @@
    "P142",
    "P143",
    "P144",
+   "P145",
    "P147",
    "P149",
    "P15",
@@ -777,6 +614,7 @@
    "P178",
    "P179",
    "P18",
+   "P180",
    "P181",
    "P182",
    "P184",
@@ -816,6 +654,11 @@
    "P217",
    "P218",
    "P22",
+   "P220",
+   "P221",
+   "P223",
+   "P224",
+   "P225",
    "P23",
    "P24",
    "P25",

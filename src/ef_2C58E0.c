@@ -5,9 +5,9 @@ void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2);
 
 static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3);
 void ef_nagenuke_set();
-void ef_nagenuke_set(s32 arg0, s32 arg1, s32 arg2) {
-    ef_nagenuke_public((PLW *) arg0, arg1, arg2, 0);
-    ef_nagenuke_public((PLW *) arg0, arg1, arg2, 1);
+void ef_nagenuke_set(PLW *arg0, s32 arg1, s32 arg2) {
+    ef_nagenuke_public(arg0, arg1, arg2, 0);
+    ef_nagenuke_public(arg0, arg1, arg2, 1);
 }
 
 extern u8 model_work[];
@@ -37,9 +37,9 @@ static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3) {
     struct { s8 p[0xac]; s16 v; } *fa_temp_v0_AC;
     struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
     s32 var_a3;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
 
     fa_temp_v0_1 = (void *)temp_v0;
     fa_temp_v0_AC = (void *)temp_v0;
@@ -88,7 +88,7 @@ static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3) {
             fa_temp_v0_21->v = 0x88U;
         }
         fa_temp_v0_88->v = (s16) fa_temp_v0_21->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        temp_v0->model = (u8 *) (model_work + 0x20);
         fa_temp_v0_24->v = (s8) ((arg3 != 0) ? 1 : 0);
         if (wk->dir != 0) {
             var_a3 = -(s16) arg1;
@@ -131,14 +131,14 @@ static void ef_nagenuke_move(PLW *wk) {
     if (wk->unk_020 != 0) {
         temp_f0 = motion_float_liner(m[2], wk->timer, c[2]) / 16.0f;
         wk->alpha = temp_f0;
-        M2C_FIELD(wk, f32 *, 0x68) = temp_f0;
-        M2C_FIELD(wk, f32 *, 0x64) = temp_f0;
+        wk->color_g = temp_f0;
+        wk->color_r = temp_f0;
         wk->ang_z = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[3], wk->timer, c[3]) / 16.0f))) / 360.0f));
     }
     wk->timer = (s16) (wk->timer + 1);
 }
 
-static void ef_blocking_move(void *arg0);
+static void ef_blocking_move(PLW *arg0);
 typedef struct { s16 x, y; } BLK_POS;
 extern BLK_POS pl_blocking_pos_air[];
 extern BLK_POS pl_blocking_pos_sit[];
@@ -156,7 +156,7 @@ void ef_blocking_set(PLW *wk) {
             return;
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_blocking_move;
-        M2C_FIELD(p, void **, 0x18) = wk;
+        p->owner = wk;
         p->char_id = wk->char_id;
         p->pl_slot = wk->slot;
         p->disp_flags = 0x10;
@@ -177,12 +177,12 @@ void ef_blocking_set(PLW *wk) {
         switch ((i << 0x18) >> 0x18) {
         case 0:
             p->obj_prio = 0;
-            M2C_FIELD(p, u8 *, 0x21) = 0x7D;
+            p->unk_021 = 0x7D;
             p->unk_022 = j;
             break;
         case 1:
             p->obj_prio = 1;
-            M2C_FIELD(p, u8 *, 0x21) = 0x7E;
+            p->unk_021 = 0x7E;
             p->unk_022 = j;
             break;
         case 2:
@@ -191,8 +191,8 @@ void ef_blocking_set(PLW *wk) {
             p->unk_022 = 5;
             break;
         }
-        p->model_id = M2C_FIELD(p, u8 *, 0x21);
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        p->model_id = (u8) p->unk_021;
+        p->model = model_work + 0x20;
         if (wk->air_flag != 0) {
             x = pl_blocking_pos_air[wk->char_id].x;
             y = pl_blocking_pos_air[wk->char_id].y;
@@ -221,36 +221,36 @@ void ef_blocking_set(PLW *wk) {
 
 extern s8 set07_cnt_tbl2[8];
 extern s32 set07_mot_tbl2[];
-static void ef_blocking_move(void *arg0) {
-    struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
-    struct { s8 p[0x48]; f32 a; f32 b; } *f = arg0;
+static void ef_blocking_move(PLW *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *a1c = (void *) arg0;
+    struct { s8 p[0x48]; f32 a; f32 b; } *f = (void *) arg0;
     f32 var_f0;
     s8 idx;
     s32 *m;
     s8 *c;
 
     if (a1c->v >= 0x16) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
         Push_work();
         return;
     }
-    M2C_FIELD(arg0, s8 *, 2) = 1;
-    idx = M2C_FIELD(arg0, s8 *, 0x22);
+    arg0->disp_on = 1;
+    idx = arg0->unk_022;
     m = &set07_mot_tbl2[idx];
     c = &set07_cnt_tbl2[idx];
     f->a = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
     f->b = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
-    if (M2C_FIELD(arg0, s8 *, 0x20) == 1) {
-        M2C_FIELD(arg0, s16 *, 0xAC) = (s16)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[1], a1c->v, c[1]) / 16.0f))) / 360.0f));
+    if (arg0->unk_020 == 1) {
+        arg0->ang_z = (s16)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[1], a1c->v, c[1]) / 16.0f))) / 360.0f));
         var_f0 = motion_float_liner(m[2], a1c->v, c[2]) / 16.0f;
-        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+        arg0->color_b = var_f0;
+        arg0->color_g = var_f0;
+        arg0->color_r = var_f0;
     } else {
         var_f0 = motion_float_liner(m[1], a1c->v, c[1]) / 16.0f;
-        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+        arg0->color_b = var_f0;
+        arg0->color_g = var_f0;
+        arg0->color_r = var_f0;
     }
     a1c->v = (s16) (a1c->v + 1);
     f->a *= 0.6f;
@@ -271,19 +271,19 @@ void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
             return;
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_power_max_move;
-        M2C_FIELD(p, void **, 0x18) = wk;
+        p->owner = wk;
         p->char_id = wk->char_id;
         p->pl_slot = wk->slot;
         p->disp_flags = 0;
         p->unk_020 = (s8)i;
         p->timer = 0;
-        M2C_FIELD(p, u8 *, 0x21) = t[0];
-        M2C_FIELD(p, u8 *, 0x22) = t[1];
-        M2C_FIELD(p, u8 *, 0x24) = t[2];
+        p->unk_021 = t[0];
+        p->unk_022 = t[1];
+        p->obj_prio = t[2];
         p->timer2 = 0xB;
         p->ang_z = 0;
-        p->model_id = M2C_FIELD(p, u8 *, 0x21);
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        p->model_id = (u8) p->unk_021;
+        p->model = model_work + 0x20;
         switch ((i << 0x18) >> 0x18) {
         case 1:
             p->ang_z = 0x4000;
@@ -332,7 +332,7 @@ static void ef_power_max_move(PLW *wk) {
     wk->timer = (s16) (wk->timer + 1);
 }
 
-static void ef_tame_pos_set(void *arg0);
+static void ef_tame_pos_set(PLW *arg0);
 static void ef_tame_move(PLW *wk);
 void ef_tame_set(PLW *wk);
 void ef_tame_set(PLW *wk) {
@@ -344,7 +344,7 @@ void ef_tame_set(PLW *wk) {
             return;
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_tame_move;
-        M2C_FIELD(p, void **, 0x18) = wk;
+        p->owner = wk;
         p->char_id = wk->char_id;
         p->pl_slot = wk->slot;
         p->disp_flags = 0x10;
@@ -365,8 +365,8 @@ void ef_tame_set(PLW *wk) {
             p->sort_prio = -1;
             M2C_FIELD(p, u8 *, 0x21) = 0xB2;
         }
-        p->model_id = M2C_FIELD(p, u8 *, 0x21);
-        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        p->model_id = (u8) p->unk_021;
+        p->model = model_work + 0x20;
         ef_tame_pos_set(p);
         p->dir = 0;
         p->ang_z = 0;
@@ -424,7 +424,7 @@ static void ef_tame_move(PLW *wk) {
                 wk->scale_y *= 1.4f;
             }
             wk->model_id = (u8) wk->unk_021 + wk->timer;
-            M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x20;
+            wk->model = model_work + 0x20;
             break;
         }
         wk->routine_0 = wk->routine_0 + 1;
@@ -438,16 +438,16 @@ static void ef_tame_move(PLW *wk) {
 }
 
 extern struct { s16 x; s16 y; } pl_tame_pos_tbl[];
-static void ef_tame_pos_set(void *arg0) {
-    void *temp_a3;
+static void ef_tame_pos_set(PLW *arg0) {
+    PLW *temp_a3;
 
-    temp_a3 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(temp_a3, s8 *, 0xA4) == 0) {
-        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_a3, s16 *, 0x3E) + pl_tame_pos_tbl[M2C_FIELD(temp_a3, s8 *, 1)].x;
+    temp_a3 = arg0->owner;
+    if (temp_a3->dir == 0) {
+        arg0->pos_x = temp_a3->pos_x + pl_tame_pos_tbl[temp_a3->char_id].x;
     } else {
-        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_a3, s16 *, 0x3E) - pl_tame_pos_tbl[M2C_FIELD(temp_a3, s8 *, 1)].x;
+        arg0->pos_x = temp_a3->pos_x - pl_tame_pos_tbl[temp_a3->char_id].x;
     }
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_a3, s16 *, 0x42) + pl_tame_pos_tbl[M2C_FIELD(arg0, s8 *, 1)].y);
+    arg0->pos_y = (s16) (temp_a3->pos_y + pl_tame_pos_tbl[arg0->char_id].y);
 }
 
 typedef long long s64;
@@ -500,13 +500,13 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-static void ef_gcancel_move(void *arg0);
+static void ef_gcancel_move(PLW *arg0);
 void ef_gcancel_set();
-void ef_gcancel_set(void *a0) {
-    ef_pgcancel2_set(a0, M2C_FIELD(a0, s16 *, 0x24C), M2C_FIELD(a0, s16 *, 0x24E));
+void ef_gcancel_set(PLW *a0) {
+    ef_pgcancel2_set((u8 *) a0, a0->hit_mark_x, a0->hit_mark_y);
 }
 
-static void ef_gcancel_move(void *arg0);
+static void ef_gcancel_move(PLW *arg0);
 void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2);
 void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
     s16 x;
@@ -542,8 +542,8 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
             n->timer2 = 0xB;
             M2C_FIELD(n, u8 *, 0x21) = 0x8A;
         }
-        n->model_id = M2C_FIELD(n, u8 *, 0x21);
-        M2C_FIELD(n, u8 **, 0x2C) = model_work + 0x20;
+        n->model_id = (u8) n->unk_021;
+        n->model = model_work + 0x20;
         n->pos_x = wk->pos_x + ((wk->dir != 0) ? -x : x);
         n->pos_y = wk->pos_y + y;
         n->scale_x_bits = 0x3F800000;
@@ -621,28 +621,28 @@ void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2) {
 
 extern s8 set07_cnt_tbl5[8];
 extern s32 set07_mot_tbl5[];
-static void ef_gcancel_move(void *arg0) {
-    struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
-    struct { s8 p[0x1e]; s16 v; } *a1e = arg0;
+static void ef_gcancel_move(PLW *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *a1c = (void *) arg0;
+    struct { s8 p[0x1e]; s16 v; } *a1e = (void *) arg0;
     f32 temp_f0;
     s8 idx;
     s32 *m;
     s8 *c;
 
     if (a1c->v >= a1e->v) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
         Push_work();
         return;
     }
-    M2C_FIELD(arg0, s8 *, 2) = 1;
-    idx = M2C_FIELD(arg0, s8 *, 0x22);
+    arg0->disp_on = 1;
+    idx = arg0->unk_022;
     m = &set07_mot_tbl5[idx];
     c = &set07_cnt_tbl5[idx];
-    M2C_FIELD(arg0, f32 *, 0x48) = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
-    M2C_FIELD(arg0, f32 *, 0x4C) = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    arg0->scale_x = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    arg0->scale_y = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
     temp_f0 = motion_float_liner(m[1], a1c->v, c[1]) / 16.0f;
-    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0;
-    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0;
-    M2C_FIELD(arg0, f32 *, 0x64) = temp_f0;
+    arg0->color_b = temp_f0;
+    arg0->color_g = temp_f0;
+    arg0->color_r = temp_f0;
     a1c->v = (s16) (a1c->v + 1);
 }

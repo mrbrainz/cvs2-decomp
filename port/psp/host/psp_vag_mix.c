@@ -79,6 +79,10 @@ static void dec_next(PspVagDec *d) {
     }
     decode_vag_block(z->bd_base + 16 * pb, &d->h1, &d->h2, d->buf + 28);
     d->blk = lb;
+    if (lb == z->nblk) {
+        d->l_ok = 1;
+        d->l0 = d->buf[28];
+    }
     if (lb == z->nblk - 1) {
         d->e_ok = 1;
         d->e1 = d->h1;
@@ -91,7 +95,7 @@ static void dec_seek(PspVagDec *d, const PspVagSample *z, int lb) {
     if (d->z != z || d->gen != z->gen) {
         d->z = z;
         d->gen = z->gen;
-        d->e_ok = 0;
+        d->e_ok = d->l_ok = 0;
         d->blk = -2;
     }
     if (d->blk >= -1 && (lb == d->blk || (lb == d->blk - 1 && d->prev) || lb > d->blk)) {
@@ -127,6 +131,9 @@ int16_t psp_vag_dec_get(PspVagDec *d, const PspVagSample *z, int i) {
         if (!z->looped) return 0;
         int body = z->len - z->loop_start;
         if (body <= 0) return 0;
+        /* The mixer asks for it next to the loop's last sample: going there and
+         * back would decode the whole loop again (22 ms for a 4 s one). */
+        if (i == z->len && d->l_ok && d->z == z && d->gen == z->gen && z->loop_start == 28 * z->nblk) return d->l0;
         i = z->loop_start + (i - z->loop_start) % body;
     }
     int lb = i / 28;

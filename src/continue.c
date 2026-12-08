@@ -220,18 +220,18 @@ void continue_cont(void) {
     }
 }
 
-static void cont_set_move(void *arg0) {
-    cont_move_jp__150[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void cont_set_move(PLW *arg0) {
+    cont_move_jp__150[arg0->unk_023]();
 }
 
-static s8 cont_player_id_return(void *arg0);
-static s8 cont_player_id_return(void *arg0) {
+static s8 cont_player_id_return(PLW *arg0);
+static s8 cont_player_id_return(PLW *arg0) {
     s32 id;
     u8 res;
 
     id = Sys->unk_03B[0xD0];
     if (id == 0) {
-        return M2C_FIELD(arg0, s8 *, 1);
+        return arg0->char_id;
     }
     if ((s8)id == 3) {
         if (player_work[0].cont_timer > player_work[1].cont_timer) {
@@ -246,7 +246,7 @@ static s8 cont_player_id_return(void *arg0) {
 }
 
 static s32 cont_fade_move(PLW *wk);
-static void continue_set01(void *arg0);
+static void continue_set01(PLW *arg0);
 extern u8 model_work[];
 void cont_set_0000(PLW *arg0) {
     s8 temp_a1;
@@ -313,7 +313,7 @@ void cont_set_0000(PLW *arg0) {
 
 static void cont_num_move();
 static s32 cont_fade_move(PLW *wk);
-static void continue_set02(s32 arg0);
+static void continue_set02(PLW *arg0);
 void cont_set_0001(PLW *arg0);
 void cont_set_0001(PLW *arg0) {
     s8 temp_a1;
@@ -336,7 +336,7 @@ void cont_set_0001(PLW *arg0) {
             if (temp_a1_3 == arg0->char_id) {
                 arg0->routine_0 = 4;
                 arg0->timer = 0x50;
-                continue_set02((s32) arg0);
+                continue_set02(arg0);
                 break;
             }
             arg0->routine_0 = 2;
@@ -358,9 +358,9 @@ void cont_set_0001(PLW *arg0) {
     }
 }
 
-static void cont_set_0002_sub(void *arg0);
-static void continue_set01(void *);
-static void continue_set01(void *arg0);
+static void cont_set_0002_sub(PLW *arg0);
+static void continue_set01(PLW *);
+static void continue_set01(PLW *arg0);
 extern u8 model_work[];
 void cont_set_0002(PLW *arg0);
 void cont_set_0002(PLW *arg0) {
@@ -413,7 +413,7 @@ void cont_set_0002(PLW *arg0) {
 }
 
 void cont_set_0003();
-void cont_set_0003(void *arg0) {
+void cont_set_0003(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
@@ -463,7 +463,7 @@ void cont_set_0003(void *arg0) {
 
 extern f32 continue_ang[];
 extern f32 continue_pos[];
-static void cont_num_move(void *arg0) {
+static void cont_num_move(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
@@ -544,7 +544,7 @@ static s32 cont_fade_move(PLW *wk) {
     return ret;
 }
 
-static void cont_set_0002_sub(void *arg0) {
+static void cont_set_0002_sub(PLW *arg0) {
     PLW *wk = arg0;
     s16 n;
 
@@ -640,12 +640,12 @@ static M2C_UNK continue_set00(s8 arg0) {
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
-static void continue_set01(void *arg0) {
-    s32 temp_s0;
+static void continue_set01(PLW *arg0) {
+    PLW *temp_s0;
     u8 *w;
     s32 temp_a2;
 
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    temp_s0 = arg0->owner;
     w = (u8 *) Pull_work(0, 5, 1);
     if (w != 0) {
         M2C_FIELD(w, void (**)(), 0x10) = cont_set_move;
@@ -653,7 +653,7 @@ static void continue_set01(void *arg0) {
         w[0x23] = 3;
         *(Vec3 *)(w + 0x30) = *(Vec3 *)(continue_pos + 9);
         *(Vec3 *)(w + 0x7C) = *(Vec3 *)(continue_ang + 9);
-        temp_a2 = M2C_FIELD(arg0, s32 *, 0x94) + 0x28;
+        temp_a2 = arg0->vel_y + 0x28;
         M2C_FIELD(w, s32 *, 0x90) = temp_a2;
         M2C_FIELD(w, s32 *, 0x94) = temp_a2;
         M2C_FIELD(w, s16 *, 0x88) = M2C_FIELD(w, s16 *, 0x90);
@@ -661,32 +661,32 @@ static void continue_set01(void *arg0) {
         M2C_FIELD(w, s32 *, 0x28) = 0x100F;
         M2C_FIELD(w, s16 *, 0x1C) = 0;
         M2C_FIELD(w, s16 *, 0x1E) = 0;
-        M2C_FIELD(w, s32 *, 0xBC) = temp_s0 + 0xC0;
-        M2C_FIELD(w, s32 *, 0x18) = temp_s0;
+        M2C_FIELD(w, s32 *, 0xBC) = (s32) temp_s0 + 0xC0;
+        M2C_FIELD(w, s32 *, 0x18) = (s32) temp_s0;
     }
 }
 
 extern u8 model_work[];
-static void continue_set02(s32 arg0) {
+static void continue_set02(PLW *arg0) {
     struct pos3 { f32 x, y, z; };
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) Pull_work(0, 5, 1);
+    temp_v0 = (PLW *) Pull_work(0, 5, 1);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = cont_set_move;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 3;
+        temp_v0->move = cont_set_move;
+        temp_v0->disp_on = 0;
+        temp_v0->unk_023 = 3;
         *(struct pos3 *)((u8 *)temp_v0 + 0x30) = *(struct pos3 *)&continue_pos[9];
         *(struct pos3 *)((u8 *)temp_v0 + 0x7C) = *(struct pos3 *)&continue_ang[9];
-        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xFE;
-        M2C_FIELD(temp_v0, s32 *, 0x94) = 0xFE;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = M2C_FIELD(temp_v0, s16 *, 0x90);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0xA0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x100F;
-        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0xBC) = arg0 + 0xC0;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        temp_v0->vel_x = 0xFE;
+        temp_v0->vel_y = 0xFE;
+        temp_v0->model_id = M2C_FIELD(temp_v0, s16 *, 0x90);
+        temp_v0->model = model_work + 0xA0;
+        temp_v0->disp_flags = 0x100F;
+        temp_v0->timer = 0;
+        temp_v0->timer2 = 0;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) arg0 + 0xC0;
+        temp_v0->owner = arg0;
     }
 }
 

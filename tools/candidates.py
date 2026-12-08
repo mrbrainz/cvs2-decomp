@@ -6,17 +6,7 @@ Usage: candidates.py [--max N] [--tu GLOB] [--game]
 Output: <instrs> <tu> <function>"""
 import argparse, fnmatch, glob, re, os
 
-from library import is_library, is_library_tu  # noqa: E402
-
-
-class _Lib:
-    """Alias kept for port/tools/game_tus.py (Port row): same answer as library.is_library_tu."""
-    @staticmethod
-    def match(tu):
-        return is_library_tu(tu)
-
-
-LIB = _Lib()
+from library import is_library  # noqa: E402
 
 
 def instrs(path):

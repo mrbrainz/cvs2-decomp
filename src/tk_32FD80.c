@@ -13,24 +13,24 @@ void set_rest_time();
 void * tk_eff_set();
 void tk_tournament_entrance();
 void tk_tournament_entrance(void) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
 
     tk_bg_set();
     tk_eff_set(1, 0x1F, (s32 *) tk_eff_dummy);
     tk_eff_set(1, 0xA5, (s32 *) tk_eff_dummy);
-    temp_v0 = (void *) (tk_eff_set(1, 0, (s32 *) tk_eff_mv_003300D0));
+    temp_v0 = tk_eff_set(1, 0, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 3;
+        temp_v0->unk_020 = 3;
     }
-    temp_v0_2 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    temp_v0_2 = tk_eff_set(1, 0, (s32 *) tk_string_mv);
     if (temp_v0_2 != 0) {
-        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+        temp_v0_2->unk_020 = 1;
     }
-    temp_v0_3 = (void *) (tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv));
+    temp_v0_3 = tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv);
     if (temp_v0_3 != 0) {
-        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 0;
+        temp_v0_3->unk_020 = 0;
     }
     net_time_disp();
     set_rest_time();
@@ -42,52 +42,52 @@ void set_rest_time();
 M2C_UNK nwSetEff_ChatExplain(M2C_UNK);
 void tk_tournament_lobby(void);
 void tk_tournament_lobby(void) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
-    void *temp_v0_6;
-    void *temp_v0_7;
-    void *temp_v0_8;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
+    PLW *temp_v0_6;
+    PLW *temp_v0_7;
+    PLW *temp_v0_8;
 
     tk_bg_set();
-    temp_v0 = (void *) (tk_eff_set(1, 0x20, (s32 *) tk_eff_mv_003300D0));
+    temp_v0 = tk_eff_set(1, 0x20, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 1;
+        temp_v0->disp_on = 1;
+        temp_v0->unk_020 = 1;
     }
-    temp_v0_2 = (void *) (tk_eff_set(1, 0xA6, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_2 = tk_eff_set(1, 0xA6, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_2 != 0) {
-        M2C_FIELD(temp_v0_2, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+        temp_v0_2->disp_on = 1;
+        temp_v0_2->unk_020 = 1;
     }
-    temp_v0_3 = (void *) (tk_eff_set(1, 0x21, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_3 = tk_eff_set(1, 0x21, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_3 != 0) {
-        M2C_FIELD(temp_v0_3, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 2;
+        temp_v0_3->disp_on = 0;
+        temp_v0_3->unk_020 = 2;
     }
-    temp_v0_4 = (void *) (tk_eff_set(1, 0xA7, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_4 = tk_eff_set(1, 0xA7, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_4 != 0) {
-        M2C_FIELD(temp_v0_4, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0_4, s8 *, 0x20) = 2;
+        temp_v0_4->disp_on = 0;
+        temp_v0_4->unk_020 = 2;
     }
     nwSetEff_ChatExplain(1);
-    temp_v0_5 = (void *) (tk_eff_set(1, 0, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_5 = tk_eff_set(1, 0, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_5 != 0) {
-        M2C_FIELD(temp_v0_5, s8 *, 0x20) = 3;
+        temp_v0_5->unk_020 = 3;
     }
-    temp_v0_6 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    temp_v0_6 = tk_eff_set(1, 0, (s32 *) tk_string_mv);
     if (temp_v0_6 != 0) {
-        M2C_FIELD(temp_v0_6, s8 *, 0x20) = 2;
+        temp_v0_6->unk_020 = 2;
     }
-    temp_v0_7 = (void *) (tk_eff_set(1, 0x22, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_7 = tk_eff_set(1, 0x22, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_7 != 0) {
-        M2C_FIELD(temp_v0_7, s8 *, 0x20) = 4;
+        temp_v0_7->unk_020 = 4;
     }
     temp_v0_8 = tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv);
     if (temp_v0_8 != 0) {
-        M2C_FIELD(temp_v0_8, s8 *, 0x20) = 1;
+        temp_v0_8->unk_020 = 1;
     }
     net_time_disp();
     set_rest_time();
@@ -96,40 +96,40 @@ void tk_tournament_lobby(void) {
 void tk_tournament_gallery(void);
 void tk_tournament_gallery(void) {
     s32 var_s0;
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
-    void *temp_v0_6;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
+    PLW *temp_v0_6;
 
     tk_bg_set();
-    temp_v0 = (void *) (tk_eff_set(1, 0x20, (s32 *) tk_eff_mv_003300D0));
+    temp_v0 = tk_eff_set(1, 0x20, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 1;
+        temp_v0->disp_on = 1;
+        temp_v0->unk_020 = 1;
     }
-    temp_v0_2 = (void *) (tk_eff_set(1, 0xA6, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_2 = tk_eff_set(1, 0xA6, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_2 != 0) {
-        M2C_FIELD(temp_v0_2, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+        temp_v0_2->disp_on = 1;
+        temp_v0_2->unk_020 = 1;
     }
-    temp_v0_3 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    temp_v0_3 = tk_eff_set(1, 0, (s32 *) tk_string_mv);
     if (temp_v0_3 != 0) {
-        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 2;
+        temp_v0_3->unk_020 = 2;
     }
-    temp_v0_4 = (void *) (tk_eff_set(1, 0x22, (s32 *) tk_eff_mv_003300D0));
+    temp_v0_4 = tk_eff_set(1, 0x22, (s32 *) tk_eff_mv_003300D0);
     if (temp_v0_4 != 0) {
-        M2C_FIELD(temp_v0_4, s8 *, 0x20) = 4;
+        temp_v0_4->unk_020 = 4;
     }
-    temp_v0_5 = (void *) (tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv));
+    temp_v0_5 = tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv);
     if (temp_v0_5 != 0) {
-        M2C_FIELD(temp_v0_5, s8 *, 0x20) = 1;
+        temp_v0_5->unk_020 = 1;
     }
     for (var_s0 = 0; var_s0 < 2; var_s0++) {
-        temp_v0_6 = (void *) (tk_eff_set(1, 0x39, (s32 *) tk_mask_mv_00));
+        temp_v0_6 = tk_eff_set(1, 0x39, (s32 *) tk_mask_mv_00);
         if (temp_v0_6 != 0) {
-            M2C_FIELD(temp_v0_6, s8 *, 0x20) = var_s0;
+            temp_v0_6->unk_020 = var_s0;
         }
     }
     net_time_disp();
@@ -343,8 +343,8 @@ block_10:
             wk->disp_on = 1;
         }
         tk_bright_sub(wk);
-        M2C_FIELD(wk, f32 *, 0x30) = cur00_pos__246[Cursor_ptr * 3];
-        M2C_FIELD(wk, f32 *, 0x34) = cur00_pos__246[Cursor_ptr * 3 + 1];
+        wk->pos3d_x = cur00_pos__246[Cursor_ptr * 3];
+        wk->pos3d_y = cur00_pos__246[Cursor_ptr * 3 + 1];
         wk->scale_x = cur00_pos__246[Cursor_ptr * 3 + 2];
         if (Shot_ptr != 0) {
             wk->routine_0 = 2;
@@ -483,11 +483,11 @@ void tk_string_mv_02(void *arg0) {
 
 void Set_disp_tour_info();
 void Set_disp_tour_info(void) {
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    temp_v0 = tk_eff_set(1, 0, (s32 *) tk_string_mv);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        temp_v0->unk_020 = 0;
     }
 }
 
@@ -853,112 +853,112 @@ extern u8 tournament_char_tbl[8];
 void set_tournament(void);
 void set_tournament(void) {
     s32 i;
-    u8 *e;
+    PLW *e;
 
     for (i = 0; i < 8; i++) {
     e = tk_eff_set(1, (s16) (tournament_char_tbl[0] + i), (s32 *) tk_tournament_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x21) = 0;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
+            e->unk_020 = i;
+            e->unk_021 = 0;
+            e->disp_on = 0;
         }
     e = tk_eff_set(1, 0x75, (s32 *) tk_block_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
-            M2C_FIELD(e, s8 *, 0x21) = 0;
-            M2C_FIELD(e, s32 *, 0x30) = 0xC3880000;
+            e->unk_020 = i;
+            e->disp_on = 0;
+            e->unk_021 = 0;
+            e->pos3d_x_bits = 0xC3880000;
         }
     e = tk_eff_set(1, 0x6C, (s32 *) tk_number_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
-            M2C_FIELD(e, s8 *, 0x21) = 0;
-            M2C_FIELD(e, s32 *, 0x30) = 0xC3720000;
+            e->unk_020 = i;
+            e->disp_on = 0;
+            e->unk_021 = 0;
+            e->pos3d_x_bits = 0xC3720000;
         }
     e = tk_eff_set(1, 0x75, (s32 *) tk_block_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
-            M2C_FIELD(e, s8 *, 0x21) = 1;
-            M2C_FIELD(e, s32 *, 0x28) = M2C_FIELD(e, s32 *, 0x28) | 0x10;
-            M2C_FIELD(e, f32 *, 0x34) = ((f32 *) tk_tor_ent_tbl)[M2C_FIELD(e, s8 *, 0x20)];
-            M2C_FIELD(e, s32 *, 0x30) = 0x42700000;
-            M2C_FIELD(e, s32 *, 0x4C) = 0x3F0CCCCD;
-            M2C_FIELD(e, s32 *, 0x48) = 0x3F0CCCCD;
-            M2C_FIELD(e, s32 *, 0x50) = 0x3F800000;
+            e->unk_020 = i;
+            e->disp_on = 0;
+            e->unk_021 = 1;
+            e->disp_flags = e->disp_flags | 0x10;
+            e->pos3d_y = ((f32 *) tk_tor_ent_tbl)[e->unk_020];
+            e->pos3d_x_bits = 0x42700000;
+            e->scale_y_bits = 0x3F0CCCCD;
+            e->scale_x_bits = 0x3F0CCCCD;
+            e->scale_z_bits = 0x3F800000;
         }
     e = tk_eff_set(1, 0x6C, (s32 *) tk_number_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
-            M2C_FIELD(e, s8 *, 0x21) = 1;
-            M2C_FIELD(e, s32 *, 0x28) = M2C_FIELD(e, s32 *, 0x28) | 0x10;
-            M2C_FIELD(e, f32 *, 0x34) = ((f32 *) tk_tor_ent_tbl)[M2C_FIELD(e, s8 *, 0x20)];
-            M2C_FIELD(e, s32 *, 0x30) = 0x42A00000;
-            M2C_FIELD(e, s32 *, 0x4C) = 0x3F0CCCCD;
-            M2C_FIELD(e, s32 *, 0x48) = 0x3F0CCCCD;
-            M2C_FIELD(e, s32 *, 0x50) = 0x3F800000;
+            e->unk_020 = i;
+            e->disp_on = 0;
+            e->unk_021 = 1;
+            e->disp_flags = e->disp_flags | 0x10;
+            e->pos3d_y = ((f32 *) tk_tor_ent_tbl)[e->unk_020];
+            e->pos3d_x_bits = 0x42A00000;
+            e->scale_y_bits = 0x3F0CCCCD;
+            e->scale_x_bits = 0x3F0CCCCD;
+            e->scale_z_bits = 0x3F800000;
         }
     e = tk_eff_set(1, 0x42, (s32 *) tk_lose_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s32 *, 0x30) = 0xC37F0000;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
+            e->unk_020 = i;
+            e->pos3d_x_bits = 0xC37F0000;
+            e->disp_on = 0;
         }
     }
     e = tk_eff_set(1, tournament_char_tbl[1], (s32 *) tk_dummy_mv);
-    M2C_FIELD(e, s8 *, 0x21) = 0;
-    M2C_FIELD(e, s8 *, 0x2) = 0;
+    e->unk_021 = 0;
+    e->disp_on = 0;
     for (i = 0; i < 4; i++) {
     e = tk_eff_set(1, (s16) (tournament_char_tbl[2] + i), (s32 *) tk_tournament_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x21) = 1;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
+            e->unk_020 = i;
+            e->unk_021 = 1;
+            e->disp_on = 0;
         }
     }
     e = tk_eff_set(1, tournament_char_tbl[3], (s32 *) tk_dummy_mv);
-    M2C_FIELD(e, s8 *, 0x21) = 1;
-    M2C_FIELD(e, s8 *, 0x2) = 0;
+    e->unk_021 = 1;
+    e->disp_on = 0;
     for (i = 0; i < 2; i++) {
     e = tk_eff_set(1, (s16) (tournament_char_tbl[4] + i), (s32 *) tk_tournament_mv);
         if (e != 0) {
-            M2C_FIELD(e, s8 *, 0x20) = i;
-            M2C_FIELD(e, s8 *, 0x21) = 2;
-            M2C_FIELD(e, s8 *, 0x2) = 0;
+            e->unk_020 = i;
+            e->unk_021 = 2;
+            e->disp_on = 0;
         }
     }
     e = tk_eff_set(1, tournament_char_tbl[5], (s32 *) tk_dummy_mv);
-    M2C_FIELD(e, s8 *, 0x2) = 0;
-    M2C_FIELD(e, s8 *, 0x21) = 2;
+    e->disp_on = 0;
+    e->unk_021 = 2;
     e = tk_eff_set(1, 0x85, (s32 *) tk_medal_mv);
     if (e != 0) {
-        M2C_FIELD(e, s8 *, 0x2) = 0;
+        e->disp_on = 0;
     }
     e = tk_eff_set(1, 0x74, (s32 *) tk_tor_plate_mv);
     if (e != 0) {
-        M2C_FIELD(e, s8 *, 0x2) = 0;
-        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
-        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+        e->disp_on = 0;
+        e->pos3d_x_bits = 0xC2A00000;
+        e->pos3d_y_bits = 0x42F00000;
     }
     e = tk_eff_set(1, 0x89, (s32 *) tk_tor_honsen_mv);
     if (e != 0) {
-        M2C_FIELD(e, s8 *, 0x2) = 0;
-        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
-        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+        e->disp_on = 0;
+        e->pos3d_x_bits = 0xC2A00000;
+        e->pos3d_y_bits = 0x42F00000;
     }
     e = tk_eff_set(1, 0x8A, (s32 *) tk_tor_number_mv);
     if (e != 0) {
-        M2C_FIELD(e, s8 *, 0x2) = 0;
-        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
-        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+        e->disp_on = 0;
+        e->pos3d_x_bits = 0xC2A00000;
+        e->pos3d_y_bits = 0x42F00000;
     }
     e = tk_eff_set(1, 0x3A, (s32 *) tk_tor_waku_mv);
     if (e != 0) {
-        M2C_FIELD(e, s8 *, 0x2) = 0;
-        M2C_FIELD(e, s32 *, 0x30) = 0;
-        M2C_FIELD(e, s32 *, 0x38) = 0x3F000000;
+        e->disp_on = 0;
+        e->pos3d_x_bits = 0;
+        e->pos3d_z_bits = 0x3F000000;
     }
 }
 
@@ -1010,13 +1010,13 @@ static void rest_time_move(PLW *wk) {
 
 static void rest_time_move(PLW *);
 void set_rest_time(void) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = tk_eff_set(1, 0x2B, (void *)rest_time_move);
-    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
-    M2C_FIELD(temp_v0, s32 *, 0x30) = 0x41E00000;
-    M2C_FIELD(temp_v0, s32 *, 0x34) = 0xC34F0000;
-    M2C_FIELD(temp_v0, s32 *, 0x48) = 0x4009999A;
-    M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
-    M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F800000;
+    temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x10);
+    temp_v0->pos3d_x_bits = 0x41E00000;
+    temp_v0->pos3d_y_bits = 0xC34F0000;
+    temp_v0->scale_x_bits = 0x4009999A;
+    temp_v0->scale_z_bits = 0x3F800000;
+    temp_v0->scale_y_bits = 0x3F800000;
 }
