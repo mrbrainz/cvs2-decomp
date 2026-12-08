@@ -490,6 +490,9 @@ charsweep: bootslice-native
 	$(PY) tools/char_sweep.py run --bin $(NATIVE_BOOT)/boot_slice --jobs 3
 	$(PY) tools/char_sweep.py replay --bin $(NATIVE_BOOT)/boot_slice --jobs 3
 	$(PY) tools/char_sweep.py report -v
+	$(PY) tools/char_sweep.py run --vs --bin $(NATIVE_BOOT)/boot_slice --jobs 3
+	$(PY) tools/char_sweep.py replay --vs --bin $(NATIVE_BOOT)/boot_slice --jobs 3
+	$(PY) tools/char_sweep.py report --vs -v
 
 boottest-native: boottest-wasm bootslice-native fputest
 	$(PY) tools/test_wasm_native.py
