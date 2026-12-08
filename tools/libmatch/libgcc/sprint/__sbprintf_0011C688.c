@@ -1,3 +1,4 @@
+typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32;
 struct sb_FILE {
     u8 *_p; s32 _r; s32 _w; u16 _flags; s16 _file;
     u8 *_bf_base; s32 _bf_size; s32 _lbfsize; void *_cookie;
@@ -12,11 +13,11 @@ s32 __sbprintf_0011C688(struct sb_FILE *fp, const char *fmt, void *ap) {
     struct sb_FILE fake;
     u8 buf[0x400];
 
+    fake._data = fp->_data;
     fake._flags = fp->_flags & ~2;
     fake._file = fp->_file;
     fake._cookie = fp->_cookie;
     fake._write = fp->_write;
-    fake._data = fp->_data;
     fake._bf_base = fake._p = buf;
     fake._bf_size = fake._w = sizeof(buf);
     fake._lbfsize = 0;

@@ -247,7 +247,7 @@ Recommendations:
 ee-gcc 2.9-ee-991111, `-O2 -G0` (same as CRI ADX). Evidence: sceDmaGetChan, sceMcMkdir, scePadGetSlotMax, sceGsSetHalfOffset match; `-G0` settled by sceMcMkdir (`mcRunCmdNo` via lui/%lo, `-G8` emits gp_rel); -O2 vs -O3 not discriminated (-O2 assumed, as Sony makefiles). Kernel syscall stubs stay hand asm. Repro and per-flag table: tools/libmatch/sdk/NOTES.md.
 
 ## libgcc / newlib: EE-GCC match (2026-10-15, kept 2026-11-20)
-142 functions MATCH with ee-gcc 2.9-ee-991111 `-O2 -G0 -Wa,-mips4` (softfloat, libgcc2, newlib 1.8.2). All library-match trials (ADX, SCE, libgcc) live in tools/libmatch/ (not built; libraries stay asm): README there has sources, re-run steps and near misses.
+144 functions MATCH with ee-gcc 2.9-ee-991111 `-O2 -G0 -Wa,-mips4` (softfloat, libgcc2, newlib 1.8.2). All library-match trials (ADX, SCE, libgcc) live in tools/libmatch/ (not built; libraries stay asm): README there has sources, re-run steps and near misses.
 
 ## Asset formats (host tools: tools/melt.py, tex.py, snd.py, clay.py)
 Moved to [docs/assets.md](docs/assets.md).

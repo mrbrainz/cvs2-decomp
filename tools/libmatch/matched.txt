@@ -697,3 +697,5 @@ libgcc strstr
 libgcc strupr
 libgcc tanf
 libgcc vsprintf
+libgcc __sbprintf_0011C688
+libgcc __sprint_0011C640
