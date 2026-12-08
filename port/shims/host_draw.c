@@ -276,6 +276,13 @@ static void gpu_state(PortHalState *st, long long alpha, unsigned test, const Sa
     st->sx0 = 0; st->sy0 = 0; st->sx1 = (int16_t)(flWidth - 1); st->sy1 = (int16_t)(flHeight - 1);
     st->rules = 0;
 }
+#if defined(__wasm__)   /* P145: 16:9 (host_wide.c) */
+void port_wide_submit(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n);
+void port_wide_full(float *x0, float *x1);
+#else
+#define port_wide_submit(prim, st, v, n) port_gpu_submit(prim, st, v, n)
+#define port_wide_full(x0, x1) ((void)0)
+#endif
 static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1,
                        const unsigned char col[4], const Sampler *tex) {
     PortHalState st;
@@ -317,7 +324,7 @@ static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0
     v[0].pad[0] = st.texel_floor != 2;   /* P199: shifted by half a pixel, as above */
     v[0].z = v[1].z = z / zs; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
     v[1].r = col[0]; v[1].g = col[1]; v[1].b = col[2]; v[1].a = col[3];
-    port_gpu_submit(PORT_HAL_SPRITES, &st, v, 2);
+    port_wide_submit(PORT_HAL_SPRITES, &st, v, 2);
 }
 static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned char *fog, const PortGsCtx *ctx) {
     PortHalState st;
@@ -347,7 +354,7 @@ static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned 
             v[i].r = p[i].c[0]; v[i].g = p[i].c[1]; v[i].b = p[i].c[2]; v[i].a = p[i].c[3];
             v[i].fog = fog ? fog[i] : 255;
         }
-        port_gpu_submit(PORT_HAL_TRIANGLES, &st, v, 3);
+        port_wide_submit(PORT_HAL_TRIANGLES, &st, v, 3);
         return;
     }
     for (i = 0; i < 3; i++) {
@@ -358,7 +365,7 @@ static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned 
         v[i].r = p[i].c[0]; v[i].g = p[i].c[1]; v[i].b = p[i].c[2]; v[i].a = p[i].c[3];
         v[i].fog = fog ? fog[i] : 255;
     }
-    port_gpu_submit(PORT_HAL_TRIANGLES, &st, v, 3);
+    port_wide_submit(PORT_HAL_TRIANGLES, &st, v, 3);
 }
 
 /* GS SPRITE: Z (and colour) from the second vertex; pixels with x0 <= px < x1, y0 <= py < y1 (sampled at pixel corners), UV linear across. */
@@ -403,8 +410,10 @@ int flps0F00(const FLPSSprT *p) {
 }
 int flps0D00(const FLPSSprF *p) {
     unsigned char col[4];
+    float x0 = sx(p->x0), x1 = sx(p->x1);
+    port_wide_full(&x0, &x1);
     rgba_of(flPS2ConvColor(p->col, 1), col);
-    sprite(sx(p->x0), sy(p->y0), sx(p->x1), sy(p->y1), flPS2ConvScreenFZ(p->z1), 0, 0, 0, 0, col, 0);
+    sprite(x0, sy(p->y0), x1, sy(p->y1), flPS2ConvScreenFZ(p->z1), 0, 0, 0, 0, col, 0);
     return 1;
 }
 

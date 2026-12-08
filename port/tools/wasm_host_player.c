@@ -341,10 +341,14 @@ static int texture_filter_value(const char *v, int f[2]) {   /* classes not name
     f[0] = out[0]; f[1] = out[1];
     return 1;
 }
-void nh_video_load(int v[3], const char *from[2]) {
+void nh_video_load(int v[4], const char *from[2]) {
     const char *s, *src;
     int n;
     v[0] = 1; v[1] = v[2] = 0;
+    s = getenv(src = "PORT_WIDESCREEN");   /* P145 */
+    if (!s || !*s) { s = ini_get("widescreen"); src = "game.ini"; }
+    v[3] = s && (!strcmp(s, "on") || !strcmp(s, "1"));
+    if (s && *s && !v[3] && strcmp(s, "off") && strcmp(s, "0")) fprintf(stderr, "[host] %s widescreen=%s ignored (on or off)\n", src, s);
     from[0] = from[1] = "default";
     src = cli_render_scale ? "--render-scale" : "PORT_RENDER_SCALE";
     s = cli_render_scale ? cli_render_scale : getenv("PORT_RENDER_SCALE");
@@ -360,7 +364,7 @@ void nh_video_load(int v[3], const char *from[2]) {
         else fprintf(stderr, "[host] %s texture_filter=%s ignored (sprite=MODE,poly=MODE: native, nearest, bilinear, scale2x or scale4x)\n", src, s);
     }
 }
-void nh_video_store(const int v[3]) {
+void nh_video_store(const int v[4]) {
     char scale[8], filter[64];
     const char *s;
     int same;
@@ -368,11 +372,13 @@ void nh_video_store(const int v[3]) {
     snprintf(scale, sizeof scale, v[0] == 6 ? "fit" : "%d", v[0]);
     snprintf(filter, sizeof filter, "sprite=%s,poly=%s", tf_names[v[1]], tf_names[v[2]]);
     same = (s = ini_get("render_scale")) && !strcmp(s, scale);
-    if (same && (s = ini_get("texture_filter")) && !strcmp(s, filter)) return;
+    same = same && (s = ini_get("texture_filter")) && !strcmp(s, filter);
+    if (same && ((s = ini_get("widescreen")) && !strcmp(s, "on")) == v[3]) return;
+    if (v[3] || ini_get("widescreen")) ini_set("widescreen", v[3] ? "on" : "off");
     ini_set("render_scale", scale);
     ini_set("texture_filter", filter);
     ini_write();
-    fprintf(stderr, "[host] saved render_scale=%s texture_filter=%s\n", scale, filter);
+    fprintf(stderr, "[host] saved render_scale=%s texture_filter=%s widescreen=%s\n", scale, filter, v[3] ? "on" : "off");
 }
 
 /* P100: the p1_* and p2_* lines; from the last up, so the first of two equal keys wins, as in ini_get */
