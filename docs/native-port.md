@@ -651,6 +651,30 @@ first call of each function:
 - `here_come_select` (P2 Start at 1000 in P1's character select, 6,000 flips): the same through `sel_main` 0x1B5230,
   1001-1312, match at 2514.
 
+**Every fighter's moves (P88, 2026-12-07; versus P225, 2026-12-08).** `make -C port charsweep` (`port/tools/char_sweep.py`,
+results in `try/char_sweep`) plays every fighter as P1 and P2 in C groove training, proves each move from game state and
+replays every boot's pad script with equal state traces. `--vs` plays the moves that fight leaves out, in a VS MODE
+single match with both pads:
+
+- **Start moves (53)**: a taunt is Start pressed while LK is held (`cmd_start_check` 0x2941A0: lever2_trg 0x8000 and
+  lever2 0x10); Dan's 236/214/236236+Start ask the same (`cmd_st_ck_shot` 0x295170). Start alone pauses;
+  `CS_PauseCheckSub` 0x2DAF30 ignores it while LK is held, in training too. Dan's Chohatsu Densetsu needs gauge: the opponent's
+  taunts fill it (`provoke_gauge_up` 0x14C070).
+- **Haohmaru 3/30, 3/31**: far and close HP in an A groove custom combo (`pl2b_nml_p00` 0x2537C0, PLW+0x15A != 0), the gauge
+  filled the same way.
+- **Vega 3/32-3/34**: LP without his claw (`pl08_nml_p00` 0x1DAC20, PLW+0x3C0 == 0). Hits and guarded hits count
+  (`pl_dm_init0` 0x26CEA0 sets PLW+0x3C2); after eight, each one drops the claw one time in four
+  (`efct08_nail_mov` 0x17C2A0, `nail_remove_ck` 0x17C3F0). He picks it up by standing on it (`nail_mv1` 0x17C7F0).
+- **Test aid**: Shin Akuma and God Rugal are unlocked for the select screen (`PORT_FD_UNLOCK`), so their second run is
+  through the harness too. Nothing else is written; every other second run is the pad script on the game alone.
+
+**22K after a walk is input timing** (Kim `cmd_haki_ck` 0x20B4E0). `cmd_22k_tbl` 0x394070 is neutral, down, neutral,
+down, kick. `cmd_ck_init` 0x2942F0 takes the first neutral at once and `cmd_check_next` 0x295E10 gives the next step 12 updates;
+`cmd_ck_move` 0x2943E0 resets on the 12th without reading the lever and the 13th is `cmd_ck_init` again, so a first
+down on either is lost. The code therefore drops the motion after 12, 13, 25 or 26 updates of neutral. Measured in training with
+turbo off (one update a flip), back held 14 flips, then 9 to 27 flips of neutral: exactly those four miss. With turbo on
+10, 20 and 21 flips miss, and so did all ten walk-ins, whose wait is about 10 flips; with turbo off all ten came out.
+
 **Stages 8 and 9 (P129, 2026-12-07).** Stage select offers stage 8 with Sys+0x179 bit 0 and stage 9 with bit 1
 (`esel_sel_stg` 0x2E5970); `CS_GameConfigSet` 0x1A1AF0 copies the byte from `CS_Option_Work`+0x1F (0x517B6F), which the
 save keeps. The unlock route, read from the code and played by pad (P224):
