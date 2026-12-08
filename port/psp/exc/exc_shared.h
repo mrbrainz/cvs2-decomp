@@ -10,7 +10,8 @@ enum { EXC_STATUS = 32, EXC_LO, EXC_HI, EXC_BADVADDR, EXC_CAUSE, EXC_EPC, EXC_FS
 
 typedef struct ExcThread {
     int id;                    /* in: asked for by the game */
-    unsigned pc, ra, sp;       /* where it was stopped (kernel code when it waits) */
+    unsigned code[8];          /* words of its saved registers that point into the game's code: pc, ra.. */
+    unsigned sp;               /* the first that points into its stack */
     unsigned user_pc, user_ra, user_sp;   /* its last system call */
 } ExcThread;
 
@@ -20,6 +21,7 @@ typedef struct ExcShared {
     volatile int crashed;      /* regs and crash_thread are filled in */
     int crash_thread;
     unsigned regs[EXC_NREG];   /* r0-r31, then the enum */
+    unsigned text_lo, text_hi;
     volatile int want;         /* game: 1 = fill threads and ge; module: back to 0 */
     int nthreads;
     ExcThread threads[EXC_THREADS];

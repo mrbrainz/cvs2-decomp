@@ -164,7 +164,7 @@ static void ask_kernel(const SceUID *ids, int n) {
 
 static void threads(void) {
     static SceUID ids[EXC_THREADS];
-    int n = 0, i, self = sceKernelGetThreadId();
+    int n = 0, i, j, self = sceKernelGetThreadId();
     if (sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, ids, EXC_THREADS, &n) < 0) return;
     if (n > EXC_THREADS) n = EXC_THREADS;
     out_flush();
@@ -179,10 +179,13 @@ static void threads(void) {
         memset(&t, 0, sizeof t);
         t.size = sizeof t;
         if (ids[i] == self || sceKernelReferThreadStatus(ids[i], &t) < 0) continue;
-        p("thread %s%s: status %d, wait %d id %x, priority %d\n  pc %x ra %x sp %x, call pc %x ra %x sp %x\n", t.name,
+        if (!is_ram((unsigned)t.entry)) continue;   /* the system's */
+        p("thread %s%s: status %d, wait %d id %x, priority %d\n  last call pc %x ra %x sp %x\n  registers: sp %x code", t.name,
           ids[i] == main_thid ? " (main)" : "", t.status, t.waitType, t.waitId, t.currentPriority,
-          k->pc, k->ra, k->sp, k->user_pc, k->user_ra, k->user_sp);
-        sp = is_ram(k->sp) ? k->sp : k->user_sp;
+          k->user_pc, k->user_ra, k->user_sp, k->sp);
+        for (j = 0; j < 8 && k->code[j]; j++) p(" %x", k->code[j]);
+        p("\n");
+        sp = t.status != PSP_THREAD_WAITING && is_ram(k->sp) ? k->sp : k->user_sp;
         if (ids[i] != crash_thid && is_ram(sp)) stack_codes(sp, (unsigned)t.stack + (unsigned)t.stackSize);
     }
 }
@@ -346,6 +349,8 @@ static void game_path(char *b, const char *name) {
 
 void psp_crash_init(void) {
     main_thid = sceKernelGetThreadId();
+    S.text_lo = (unsigned)_ftext + 8;
+    S.text_hi = (unsigned)_etext;
     game_path(crash_path, "/cvs2_crash.txt");
     game_path(run_path, "/cvs2_run.txt");
     game_path(prx_path, "/cvs2exc.prx");

@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 CODE = re.compile(r"^code ([0-9a-f]{8})-([0-9a-f]{8})")
-LINE = re.compile(r"^\s*(epc |stack:|pc )")
+LINE = re.compile(r"^\s*(epc |stack:|last call |registers:)")
 
 
 def annotate(text: str, syms: list[tuple[int, str]], base: int, size: int) -> list[str]:
