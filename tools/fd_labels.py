@@ -714,7 +714,12 @@ NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j."
 # otherwise adds 0x15 (39-50). The harness saw it (try/fd_measure 05_hit_0: 1LP plays 3/12, 2LP 3/30, nj.LP 3/39).
 # D80: the standing normals too: pl05_nml_p00 / pl05_nml_k00 pick the even slot (0-10, NML's "close") only while
 # +0x206 & 8 (back held) and the odd one otherwise, at any range (no distance test), so 5MK never played 3/8.
-NML_CHAR = {5: {}}
+# D83: Blanka pl07_nml_p00 0x1D7440 plays 0x1F for MP under distance 0x30 while +0x206 & 0xC (forward or back). Kyosuke
+# pl25_nml_k00 0x2407D0 plays 0xB for every standing HK (no distance test); 0xA is pl25_sit_k00 0x240980's, HK while
+# crouching with +0x206 & 4 (down-forward), its step 2 = pl25_nml_k02 0x240870 (jump cancel on hit).
+NML_CHAR = {5: {},
+            7: {31: ("close f/b+MP [pl07_nml_p00]", "6MP / 4MP")},
+            37: {10: ("df+HK [pl25_sit_k00]", "3HK"), 11: ("stand HK [pl25_nml_k00]", "5HK")}}
 for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
     NML_CHAR[5][2 * i] = (f"back {b} [pl05_nml_{b[1].lower()}00]", "4" + b)
     NML_CHAR[5][2 * i + 1] = (f"stand {b} [pl05_nml_{b[1].lower()}00]", "5" + b)  # D74: not "far", any range
