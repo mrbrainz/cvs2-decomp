@@ -2,7 +2,7 @@
 
 TU `sprint` (0x11C640, 2 functions) is GCC-compiled newlib, not MWCC game code: the target saves with
 `sd`/`ld`, moves with `daddu` and keeps s0 below ra, where MWCC emits `sq`/`lq` and `paddub`. It was classed
-library in `tools/candidates.py` LIB on 2026-12-01 (user decision, D40) and stays INCLUDE_ASM in `src/sprint.c`.
+library (now `config/library_tus.txt`) on 2026-12-01 (user decision, D40) and stays INCLUDE_ASM in `src/sprint.c`.
 
 These two files keep the C written from the asm during the D40 swarm (2026-12-01), so the work is not lost:
 

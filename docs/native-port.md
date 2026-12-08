@@ -52,7 +52,7 @@ P70 capture. Since P161 the build links every game TU (below), not the TUs of `b
 
 ### Every game TU (P161, 2026-11-28)
 
-`tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/candidates.py` `LIB` does not class
+`tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/library.py` does not class
 as library, plus `flcreatetexturefrommemory`. All of them compile and link; all 570 `src/` TUs also compile for the
 64-bit slice (`make nativeall`; 558 before). The title entry is still frame 702 and `dump.txt` is byte-identical to
 the 37-TU build, with empty cards and with `BOOT_CARDS=tests/cards`, under node, wasm2c and w2c2 (w2c2: empty cards).
@@ -1315,7 +1315,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 
 ## 5. Library TUs kept as asm: how each runs
 
-All 254 TUs that `candidates.LIB` classes as library (2,645 functions) fall in one group below. "Hidden" means the
+All 254 TUs that `config/library_tus.txt` classes as library (2,645 functions) fall in one group below. "Hidden" means the
 feature is not offered and the entry points return a failure; nothing is matched. Some of these TUs have matched C
 already; it is compiled only where a group says so.
 

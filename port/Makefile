@@ -264,11 +264,23 @@ $(BUILD)/native/src/set_29A050.c: ../src/set_29A050.c tools/live_args.py Makefil
 	grep -q 'M2C_FIELD(wk, s8 \*, 0x1D8)' $@
 
 # dm.c na_check is matched C calling asm hole pl_na_check; slice_dm tests supply their own na_check double.
+# grd_enable_ck is static in src/dm.c; slice_dm.c calls it from outside.
 $(BUILD)/native/src/dm.c: ../src/dm.c tools/live_args.py Makefile
 	$(PY) tools/live_args.py ../src $< $@
 	sed -E -i.bak 's/[[:<:]]na_check[[:>:]]/dm_na_check/g' $@ && rm -f $@.bak
 	grep -q 'dm_na_check' $@
 	sed -i.bak 's/dm_na_check()/na_check()/g' $@ && rm -f $@.bak
+	sed -E -i.bak 's/^static (s32 grd_enable_ck\()/\1/' $@ && rm -f $@.bak
+	grep -q '^s32 grd_enable_ck(PLW \*wk' $@
+
+# CpSnd_pl_vo_Req (0x2BD3F0) is matched C in pl_2BD270.c since 309ea772; slice_dm's recording double keeps the name.
+# The pl_*_sd(s32 arg0) wrappers pass a work (CpSnd_cm_vo_Req's PLW *arg0): s32 would cut a 64-bit host pointer.
+$(BUILD)/native/src/pl_2BD270.c: ../src/pl_2BD270.c tools/live_args.py Makefile
+	$(PY) tools/live_args.py ../src $< $@
+	sed -i.bak 's/^void CpSnd_pl_vo_Req(wk, arg1)/void src_CpSnd_pl_vo_Req(wk, arg1)/' $@ && rm -f $@.bak
+	grep -q '^void src_CpSnd_pl_vo_Req(wk, arg1)' $@
+	sed -E -i.bak 's/^(void pl_[a-z0-9_]+_sd)\(s32 arg0\)/\1(PLW *arg0)/' $@ && rm -f $@.bak
+	grep -q '^void pl_kick0_sd(PLW \*arg0)' $@
 
 $(BUILD)/native/%.o: $(BUILD)/native/src/%.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
@@ -529,7 +541,7 @@ $(BUILD)/native/scheduler_serifu.c: ../src/body.c tools/scheduler_source.py Make
 
 $(BUILD)/native/serifu_real.c: ../src/serifu.c ../src/screen.c ../src/em_190AB0.c ../src/scr.c ../src/dm.c ../src/pull.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\nextern s8 CS_Pause_Work[];\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\nextern void (*scr_main_jmp__38[])(void *);\n#include "m2c.h"\n#define check serifu_check\n#define player_check contract_player_check\n#define pshl_pshl_check contract_pshl_pshl_check\n#define pshl_pl_check contract_pshl_pl_check\n#define dist_init contract_dist_init\n#define na_check contract_na_check\n#define CpSnd_na_vo_Req contract_CpSnd_na_vo_Req\nextern s8 auto_grd_timer[2];\nvoid player_check(void), pshl_pshl_check(void), pshl_pl_check(void), dist_init(PLW *), CpSnd_na_vo_Req(s32, s32);\ns8 na_check(void);\n#define oshi_move serifu_oshi_move\n#define oshi_check contract_oshi_check\nvoid oshi_check(PLW *, PLW *);\nextern void *Hitck_chain_top;\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck ../src/em_190AB0.c:fog_move ../src/scr.c:@scroll_work_W ../src/scr.c:ScrollMainMove ../src/dm.c:check ../src/dm.c:oshi_move ../src/pull.c:Hitck_move
+	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\n#include "plw.h"\nextern CS_PAUSE_WORK CS_Pause_Work;\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\nextern void (*scr_main_jmp__38[])(void *);\n#include "m2c.h"\n#define check serifu_check\n#define player_check contract_player_check\n#define pshl_pshl_check contract_pshl_pshl_check\n#define pshl_pl_check contract_pshl_pl_check\n#define dist_init contract_dist_init\n#define na_check contract_na_check\n#define CpSnd_na_vo_Req contract_CpSnd_na_vo_Req\nextern s8 auto_grd_timer[2];\nvoid player_check(void), pshl_pshl_check(void), pshl_pl_check(void), dist_init(PLW *), CpSnd_na_vo_Req(s32, s32);\ns8 na_check(void);\n#define oshi_move serifu_oshi_move\n#define oshi_check contract_oshi_check\nvoid oshi_check(PLW *, PLW *);\nextern void *Hitck_chain_top;\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck ../src/em_190AB0.c:fog_move ../src/scr.c:@scroll_work_W ../src/scr.c:ScrollMainMove ../src/dm.c:check ../src/dm.c:oshi_move ../src/pull.c:Hitck_move
 
 $(BUILD)/native/scheduler_serifu.o: $(BUILD)/native/scheduler_serifu.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
