@@ -402,35 +402,42 @@ void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy)
 
 float psp_gu_2d_zfar = 0.999f * PSP_GU_2D_DEPTH_SPLIT, psp_gu_2d_zmax;
 
-/* Fit the far depths to the last frame: room to spare while the scene moves
- * nearer, tight to the last 90 frames once it has not for that long
- * (8 frames after a cut to a much farther scene). Frames without 3D do not
- * count; after 120 of them the next scene starts wide, then with room to
- * spare: a title still fading in must not be fitted to its first frame. */
+/* Fit the far depths to the last frame. At once, with room to spare, when its
+ * depths go past the range or use under a third of it (a cut: waiting left the
+ * title's layers mixed up for a second); else tight, every 90 frames, as the
+ * fight HUD needs every step. Frames without 3D do not count. */
 static void fit_depth(void)
 {
-    static int still, empty = 120;
+    static int still;
     static float top;   /* largest of this stretch */
     const float wide = 0.999f * PSP_GU_2D_DEPTH_SPLIT;
     float z = psp_gu_2d_zmax;
     psp_gu_2d_zmax = 0.0f;
-    if (z <= 0.0f) {
-        if (empty < 120 && ++empty == 120) psp_gu_2d_zfar = wide;
-        return;
-    }
-    if (z > psp_gu_2d_zfar || empty == 120) {
+    if (z <= 0.0f) return;
+    if (z > psp_gu_2d_zfar || z * 3.0f < psp_gu_2d_zfar) {
         z *= 1.5f;
     } else {
         if (z > top) top = z;
-        if (++still < (top * 3.0f < psp_gu_2d_zfar ? 8 : 90)) {
-            empty = 0;
-            return;
-        }
+        if (++still < 90) return;
         z = top * 1.01f;
     }
-    still = empty = 0;
+    still = 0;
     top = 0.0f;
-    psp_gu_2d_zfar = z < 0.0001f ? 0.0001f : z > wide ? wide : z;
+    psp_gu_2d_zfar = z < 0.00001f ? 0.00001f : z > wide ? wide : z;
+}
+
+/* A cut: this one frame was drawn with the old scene's range and would show its
+ * layers mixed up, fit_depth puts the next one right. Not twice in 10 frames,
+ * or something that blinks would never show. */
+static int frame_misfit(void)
+{
+    static int wait;
+    const float z = psp_gu_2d_zmax, far = psp_gu_2d_zfar;
+    if (wait) wait--;
+    if (wait || z <= 0.0f) return 0;
+    if (z * 8.0f >= far && z <= far * 4.0f) return 0;
+    wait = 10;
+    return 1;
 }
 
 void psp_gu_2d_begin_frame(void)
@@ -472,9 +479,7 @@ void psp_gu_2d_end_frame(void)
     list_open();
     psp_gu_2d_flush();
     if (overlay) overlay_frame();
-    /* A cut to a much nearer scene: this one frame has the old scene's depths
-     * and would show its layers mixed up (fit_depth puts the next one right). */
-    else psp_gu_present(psp_gu_2d_zmax > psp_gu_2d_zfar * 4.0f);
+    else psp_gu_present(frame_misfit());
     G.list_open = 0;
     G.list_half ^= 1;
     G.textured = 0;   /* frame_end may drop the EDRAM copies: bind again */
