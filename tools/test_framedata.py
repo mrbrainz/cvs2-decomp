@@ -52,6 +52,9 @@ class ExportSnapshot(unittest.TestCase):
             self.assertTrue(dhalsim[2 * i + 1]["label"].startswith("stand " + b))
         self.assertEqual([[dhalsim[n][k] for k in ("startup", "active", "recovery", "total")] for n in (33, 34, 35)],
                          [[4, 9, 10, 22], [7, 10, 14, 30], [10, 12, 21, 42]])  # slides: fd_timing.MEASURED (D66)
+        # D83: Blanka pl07_nml_p00 0x1D7440 plays 3/31; Kyosuke 3/10 is pl25_sit_k00's 3HK, 3/11 every standing HK
+        normals = {(c["id"], m["no"]): m["input"] for c in first["characters"] for m in c["moves"] if m["kind"] == 3}
+        self.assertEqual([normals[k] for k in ((7, 31), (37, 10), (37, 11))], ["6MP / 4MP", "3HK", "5HK"])
         if not SNAPSHOT.exists():
             SNAPSHOT.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
             self.skipTest(f"wrote first snapshot {SNAPSHOT.relative_to(ROOT)}")
