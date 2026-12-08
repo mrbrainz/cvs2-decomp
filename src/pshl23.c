@@ -98,7 +98,7 @@ void pshl23_int(PLW *wk) {
     wk->color_b_bits = 0x3F800000;
     wk->color_g_bits = 0x3F800000;
     wk->color_r_bits = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+    wk->alpha_bits = 0x3F800000;
     *(V3f *)&wk->scale_x = *(V3f *)&temp_s0->scale_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;

@@ -8,20 +8,20 @@ void pls02_ers();
 void pls02_die();
 
 static void pls02_move(PLW *wk);
-void pls02_set(void *arg0, s8 arg1, s8 arg2);
-void pls02_set(void *arg0, s8 arg1, s8 arg2) {
-    void *temp_v0;
+void pls02_set(PLW *arg0, s8 arg1, s8 arg2);
+void pls02_set(PLW *arg0, s8 arg1, s8 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls02_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->unk_021 = arg2;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -42,7 +42,7 @@ static void pls02_move(PLW *wk) {
     wk->disp_flags = own->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)own + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)own + 0x48);
-    if (M2C_FIELD(opp, u8 *, 0x1A4) == 0) {
+    if ((u8) opp->super_freeze == 0) {
         pls02_jmp_tbl__44[wk->unk_020]();
     }
 }

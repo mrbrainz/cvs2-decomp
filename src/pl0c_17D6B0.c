@@ -2,27 +2,27 @@
 #include "plw.h"
 #include "m2c.h"
 
-void pl0c_eff_main(void *a0);
-void pl0c_eff_set(void *arg0, s8 arg1);
-void pl0c_eff_set(void *arg0, s8 arg1) {
-    void *temp_v0;
+void pl0c_eff_main(PLW *a0);
+void pl0c_eff_set(PLW *arg0, s8 arg1);
+void pl0c_eff_set(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pl0c_eff_main;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 1;
+        temp_v0->work_status = 1;
+        temp_v0->unk_020 = arg1;
     }
 }
 
 void Push_work(void *);
 s32 special_req_ck(void *);
 extern void (*eff_jmp_tbl__44[])(void *);
-void pl0c_eff_main(void *a0) {
+void pl0c_eff_main(PLW *a0) {
     struct pos3 { f32 x, y, z; };
     signed char *p = (signed char *)a0;
     signed char *q = *(signed char **)((char *)a0 + 0x18);

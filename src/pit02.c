@@ -25,9 +25,9 @@ void pl_gp_calc(PLW *arg0, s32 arg1, s32 arg2) {
 
 extern s8 efct_req_flag;
 extern s8 efct_req_type;
-void gp_judge(void *arg0, s8 arg1);
-void gp_judge(void *arg0, s8 arg1) {
-    if ((M2C_FIELD(arg0, s8 *, 0x549) == 0) && (Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xB] != 3)) {
+void gp_judge(PLW *arg0, s8 arg1);
+void gp_judge(PLW *arg0, s8 arg1) {
+    if ((arg0->is_cpu == 0) && (Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xB] != 3)) {
         efct_req_type = arg1;
         efct_req_flag = 1;
     }
@@ -39,10 +39,10 @@ static void pit02_mv03();
 static void pit02_mv04(PLW *wk);
 static void pit02_mv04(PLW *wk);
 static void pit02_mv05(PLW *wk);
-static void pit02_mv06(void *arg0);
+static void pit02_mv06(PLW *arg0);
 static void pit02_mv07(PLW *arg0);
-static void pit02_mv08(void *arg0);
-PLW *Pull_work(s32 parent, s32 kind, s32 mode);
+static void pit02_mv08(PLW *arg0);
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode);
 static void pit02_mv02(PLW *wk);
 void pit02_mv02_sub(PLW *wk);
 void Pit02_set(void);
@@ -88,7 +88,7 @@ void Pit02_set(void) {
         }
         par = wk;
         for (i = 0; i < 12; i++) {
-            if ((wk = Pull_work((s32)wk, 5, 2)) == 0) return;
+            if ((wk = Pull_work(wk, 5, 2)) == 0) return;
             wk->move = pit02_mv02_sub;
             wk->disp_flags |= 1;
             wk->unk_023 = i;
@@ -260,7 +260,7 @@ static void pit02_mv02(PLW *wk) {
         wk->routine_0++;
         wk->timer = M2C_FIELD(Sys, s16 *, 0x10C);
     }
-    n = M2C_FIELD(link, s32 *, 0x530);
+    n = link->gp_score;
     n = n < 0 ? -n : n;
     for (i = 0; i < 7; i++) {
         ((s8 *)&w->d)[i] = -1;
@@ -347,7 +347,7 @@ void pit02_mv02_sub(PLW *wk) {
         v = 0x25;
         break;
     case 11:
-        if (M2C_FIELD(parent, s32 *, 0x530) < 0) {
+        if (parent->gp_score < 0) {
             wk->disp_on = 1;
             v = 0x1F;
             for (i = 2; i >= 0; i--) {
@@ -370,10 +370,10 @@ void pit02_mv02_sub(PLW *wk) {
 }
 
 extern u8 model_work[];
-static void pit02_mv03(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 2) = 1;
-    M2C_FIELD(arg0, s16 *, 0x88) = 0x13;
-    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+static void pit02_mv03(PLW *arg0) {
+    arg0->disp_on = 1;
+    arg0->model_id = 0x13;
+    arg0->model = (void *) (model_work + 0x40);
 }
 
 static void pit02_mv04(PLW *wk) {
@@ -493,32 +493,32 @@ static void pit02_mv05(PLW *wk) {
     }
 }
 
-static void pit02_mv06(void *arg0) {
+static void pit02_mv06(PLW *arg0) {
     s16 temp_v1_2;
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 4);
+    temp_v1 = arg0->routine_0;
     switch (temp_v1) {
     case 0:
         if (efct_req_flag != 0) {
-            M2C_FIELD(arg0, s8 *, 0x20) = (s8) efct_req_type;
+            arg0->unk_020 = (s8) efct_req_type;
             ((struct { s8 p[0x4]; s8 v; } *)arg0)->v =
                 (s8) (((struct { s8 p[0x4]; s8 v; } *)arg0)->v + 1);
             ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 1;
-            M2C_FIELD(arg0, s16 *, 0x88) = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 2) + 0x22);
-            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            arg0->model_id = (s16) ((arg0->unk_020 * 2) + 0x22);
+            arg0->model = (u8 *) (model_work + 0x40);
             ((struct { s8 p[0x1c]; s16 v; } *)arg0)->v = 8;
             ((struct { s8 p[0x54]; s32 v; } *)arg0)->v = 0x3D4CCCCD;
             return;
         }
         return;
     case 1:
-        if (efct_req_type != M2C_FIELD(arg0, s8 *, 0x20)) {
+        if (efct_req_type != arg0->unk_020) {
             ((struct { s8 p[0x4]; s8 v; } *)arg0)->v = 0;
             ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
         }
-        temp_v1_2 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
-        M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1_2;
+        temp_v1_2 = arg0->timer - 1;
+        arg0->timer = temp_v1_2;
         if ((s16) temp_v1_2 < 0) {
             ((struct { s8 p[0x4]; s8 v; } *)arg0)->v = 0;
             ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
@@ -543,7 +543,7 @@ static void pit02_mv07(PLW *arg0) {
             side = temp_t1->slot;
             arg0->pos3d_x = mark_pos_tbl__436[index + side];
             arg0->model_id = 0x49;
-            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            arg0->model = (u8 *) (model_work + 0x40);
             goto block_5;
         }
         Push_work();
@@ -552,34 +552,34 @@ static void pit02_mv07(PLW *arg0) {
 block_5:
     if (M2C_FIELD(temp_t1, s8 *, 0x53C) >= ((u8)arg0->unk_021 + 1)) {
         arg0->model_id = 0x48;
-        M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        arg0->model = (u8 *) (model_work + 0x40);
     }
 }
 
-static void pit02_mv08(void *arg0) {
+static void pit02_mv08(PLW *arg0) {
     PLW *wk = arg0;
-    void *parent = M2C_FIELD(arg0, void **, 0x14);
+    void *parent = arg0->link;
     f32 var_f1;
     u32 temp_v1;
 
     if ((Sys->unk_03B[0x13] == 0) && (Sys->unk_03B[0xB] != 1)) {
         if (wk->routine_0 == 0) {
-            M2C_FIELD(arg0, s8 *, 2) = 1;
+            arg0->disp_on = 1;
             wk->routine_0 = (s8) (wk->routine_0 + 1);
-            M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4001);
-            M2C_FIELD(arg0, s16 *, 0x88) = 0xEC;
-            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-            if (M2C_FIELD(arg0, s8 *, 0x8C) == 0) {
-                M2C_FIELD(arg0, s32 *, 0x30) = 0xC2BFB4BC;
+            arg0->disp_flags = (s32) (arg0->disp_flags | 0x4001);
+            arg0->model_id = 0xEC;
+            arg0->model = (u8 *) (model_work + 0x40);
+            if (arg0->pl_slot == 0) {
+                arg0->pos3d_x_bits = 0xC2BFB4BC;
             } else {
-                M2C_FIELD(arg0, s32 *, 0x30) = 0x42BFB4BC;
+                arg0->pos3d_x_bits = 0x42BFB4BC;
             }
             temp_v1 = M2C_FIELD(parent, u8 *, 0x15C);
             var_f1 = (f32)temp_v1;
             M2C_FIELD(arg0, f32 *, 0x100) = (f32) (0.125f * var_f1);
         }
     } else {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->disp_on = 0;
     }
     efct_req_flag = 0;
 }

@@ -15,26 +15,26 @@ M2C_UNK Push_hitck();
 void pshl20_000_ers();
 
 static void pshl20_000_move();
-void pshl20_00_set(void *arg0, s8 arg1);
-void pshl20_00_set(void *arg0, s8 arg1) {
-    void *temp_v0;
+void pshl20_00_set(PLW *arg0, s8 arg1);
+void pshl20_00_set(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    temp_v0 = (PLW *) Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl20_000_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) M2C_FIELD(arg0, u8 *, 0x142);
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 5;
+        temp_v0->move = pshl20_000_move;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->pl_slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->strength = (u8) arg0->strength;
+        temp_v0->side = (s8) arg0->side;
+        temp_v0->oricom_timer = (s16) arg0->oricom_timer;
+        temp_v0->ratio = (u8) arg0->ratio;
+        temp_v0->work_status = 1;
+        temp_v0->obj_prio = 5;
     }
-    M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
+    arg0->shell = temp_v0;
 }
 
 extern void (*pshl20_000_jmp_tbl__44[])();
@@ -47,7 +47,7 @@ static void pshl20_000_move(PLW *wk) {
     pshl20_000_jmp_tbl__44[wk->routine_0]();
 }
 
-void pshl_tbl_set2(s32, s32);
+void pshl_tbl_set2(PLW *, s32);
 void pshl20_000_int(PLW *wk);
 void pshl20_000_int(PLW *wk) {
     PLW *temp_s0;
@@ -62,7 +62,7 @@ void pshl20_000_int(PLW *wk) {
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->vital = 0xFF;
     wk->unk_146 = (s16) wk->vital;
-    pshl_tbl_set2((s32) wk, 0);
+    pshl_tbl_set2(wk, 0);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
     wk->disp_flags = 0;
@@ -109,10 +109,10 @@ void move_free_002AD670(PLW *wk) {
 }
 
 void move_damg_002AD700();
-void move_damg_002AD700(s32 a0) {
-    M2C_FIELD(a0, s8 *, 0) = 1;
-    M2C_FIELD(a0, s16 *, 0x144) = 0xFF;
-    M2C_FIELD(a0, s8 *, 5) = 0;
+void move_damg_002AD700(PLW *a0) {
+    a0->work_status = 1;
+    a0->vital = 0xFF;
+    a0->routine_1 = 0;
     pshl_tbl_set2(a0, 0);
 }
 

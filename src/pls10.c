@@ -9,17 +9,17 @@ typedef struct { f32 x, y, z; } V3f;
 void pls10_ers();
 void pls10_die();
 
-void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
-static void efct_set_00279880(void *arg0, s8 arg1, s32 arg2);
-void pls10_set(void *arg0, s32 arg1);
-void pls10_set(void *arg0, s32 arg1) {
+void free_set_002797D0(PLW *arg0, s8 arg1, s32 arg2);
+static void efct_set_00279880(PLW *arg0, s8 arg1, s32 arg2);
+void pls10_set(PLW *arg0, s32 arg1);
+void pls10_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
 
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {
     case 0:
         free_set_002797D0(arg0, 7, 0);
-        efct_set_00279880((void *)((s32) arg0), 8, 0);
+        efct_set_00279880(arg0, 8, 0);
         return;
     case 1:
         free_set_002797D0(arg0, 0xC, 1);
@@ -28,7 +28,7 @@ void pls10_set(void *arg0, s32 arg1) {
         free_set_002797D0(arg0, 0xF, 2);
         return;
     case 3:
-        efct_set_00279880((void *)((s32) arg0), 0x10, 1);
+        efct_set_00279880(arg0, 0x10, 1);
         return;
     case 4:
         free_set_002797D0(arg0, 0x12, 3);
@@ -53,8 +53,8 @@ void pls10_set(void *arg0, s32 arg1) {
     }
 }
 
-static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2);
-static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2);
+static void exp_fr_set(PLW *arg0, s32 arg1, s32 arg2);
+static void exp_bk_set(PLW *arg0, s32 arg1, s32 arg2);
 void exp10_set();
 void exp10_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_a1;
@@ -62,17 +62,17 @@ void exp10_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_a1 = arg1 & 0xFF;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        exp_fr_set((s32) arg0, arg2, arg3);
+        exp_fr_set(arg0, arg2, arg3);
         break;
     case 1:
-        exp_bk_set((s32) arg0, arg2, arg3);
+        exp_bk_set(arg0, arg2, arg3);
         break;
     }
 }
 
 extern u8 free_mv_tbl__61[];
-void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
-void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
+void free_set_002797D0(PLW *arg0, s8 arg1, s32 arg2);
+void free_set_002797D0(PLW *arg0, s8 arg1, s32 arg2) {
     struct { s8 p[0x10]; s32 v; } *fa_temp_v0_10;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
@@ -82,9 +82,9 @@ void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
     struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
     s32 temp_a2;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
 
     fa_temp_v0_2 = (void *)temp_v0;
 
@@ -104,12 +104,12 @@ void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         temp_a2 = arg2 & 0xFF;
         fa_temp_v0_10->v = *(s32 *)(free_mv_tbl__61 + (temp_a2 * 4));
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        fa_temp_v0_1->v = (s8) M2C_FIELD(arg0, s8 *, 1);
-        fa_temp_v0_8C->v = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->owner = arg0;
+        fa_temp_v0_1->v = (s8) arg0->char_id;
+        fa_temp_v0_8C->v = (s8) arg0->slot;
         fa_temp_v0_8E->v = 0;
         fa_temp_v0_20->v = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->work_status = 1;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_8F->v = 0;
         if (temp_a2 == 8) {
@@ -120,38 +120,38 @@ void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
 }
 
 extern M2C_UNK efct_mv_tbl__70;
-static void efct_set_00279880(void *arg0, s8 arg1, s32 arg2) {
-    void *temp_v0;
+static void efct_set_00279880(PLW *arg0, s8 arg1, s32 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) *(&efct_mv_tbl__70 + (arg2 & 0xFF));
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x8F) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
+        temp_v0->unk_08F = 1;
     }
 }
 
 static void exp10_move(PLW *wk);
-static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2) {
+static void exp_fr_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *wk;
 
     if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
         wk->move = exp10_move;
-        wk->owner = (PLW *)arg0;
-        wk->char_id = ((PLW *)arg0)->char_id;
-        wk->pl_slot = ((PLW *)arg0)->slot;
+        wk->owner = arg0;
+        wk->char_id = arg0->char_id;
+        wk->pl_slot = arg0->slot;
         wk->is_square = 0;
         wk->unk_020 = 0;
         wk->work_status = WORK_STATUS_ACTIVE;
-        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
-        arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->scale_x);
-        arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->scale_y);
-        if (((PLW *)arg0)->dir == 0) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&arg0->pos_fx_x;
+        arg1 = (s16)((f32)arg1 * arg0->scale_x);
+        arg2 = (s16)((f32)arg2 * arg0->scale_y);
+        if (arg0->dir == 0) {
             wk->pos_x += arg1;
         } else {
             wk->pos_x -= arg1;
@@ -161,21 +161,21 @@ static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2) {
+static void exp_bk_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *wk;
 
     if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
         wk->move = exp10_move;
-        wk->owner = (PLW *)arg0;
-        wk->char_id = ((PLW *)arg0)->char_id;
-        wk->pl_slot = ((PLW *)arg0)->slot;
+        wk->owner = arg0;
+        wk->char_id = arg0->char_id;
+        wk->pl_slot = arg0->slot;
         wk->is_square = 0;
         wk->unk_020 = 0;
         wk->work_status = WORK_STATUS_ACTIVE;
-        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
-        arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->scale_x);
-        arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->scale_y);
-        if (((PLW *)arg0)->dir == 0) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&arg0->pos_fx_x;
+        arg1 = (s16)((f32)arg1 * arg0->scale_x);
+        arg2 = (s16)((f32)arg2 * arg0->scale_y);
+        if (arg0->dir == 0) {
             wk->pos_x += arg1;
         } else {
             wk->pos_x -= arg1;
@@ -733,23 +733,23 @@ void pls10_fr_5_mov(PLW *wk) {
     }
 }
 
-void pls10_set(void *arg0, s32 arg1);
+void pls10_set(PLW *arg0, s32 arg1);
 void pls10_fr_6_mov();
-void pls10_fr_6_mov(void *arg0) {
+void pls10_fr_6_mov(PLW *arg0) {
     s8 temp_a1;
-    void *temp_a2;
+    PLW *temp_a2;
 
-    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1 = M2C_FIELD(temp_a2, s8 *, 5);
+    temp_a2 = arg0->owner;
+    temp_a1 = temp_a2->routine_1;
     if (temp_a1 != 7) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 0;
         return;
     }
-    if (M2C_FIELD(temp_a2, s8 *, 0xB0) == 0) {
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s8 *, 2) = 0;
-        pls10_set((void *) temp_a2, 8);
+    if (temp_a2->frm_03 == 0) {
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 0;
+        pls10_set(temp_a2, 8);
         return;
     }
     if (Sys->unk_13F[3] == 0) {

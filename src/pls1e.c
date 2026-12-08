@@ -79,7 +79,7 @@ void type00_int_00283270(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
@@ -148,7 +148,7 @@ void ty00_m02_00283500(PLW *wk) {
     s16 temp_a1_2;
 
     temp_a1 = wk->owner;
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - (M2C_FIELD(temp_a1, f32 *, 0x48) / 40.0f)); /* keep M2C_FIELD */
+    wk->scale_x = (f32) (wk->scale_x - (temp_a1->scale_x / 40.0f)); /* keep M2C_FIELD */
     M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - (M2C_FIELD(temp_a1, f32 *, 0x4C) / 40.0f)); /* keep M2C_FIELD */
     temp_a1_2 = wk->timer;
     wk->timer = (s16) (temp_a1_2 - 1);
@@ -181,7 +181,7 @@ void type01_int_002835B0(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags | 0x20;
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = 1.1f * temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;

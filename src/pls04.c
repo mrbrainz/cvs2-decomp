@@ -5,9 +5,9 @@ typedef struct { f32 x, y, z; } V3f;
 s32 Push_work();
 void pls04_ers();
 
-void free_set_00275F70(void *arg0, s8 arg1);
-void pls04_set(void *arg0, s32 arg1);
-void pls04_set(void *arg0, s32 arg1) {
+void free_set_00275F70(PLW *arg0, s8 arg1);
+void pls04_set(PLW *arg0, s32 arg1);
+void pls04_set(PLW *arg0, s32 arg1) {
     switch (arg1 & 0xFF) {
     case 0:
         free_set_00275F70(arg0, 7);
@@ -17,46 +17,46 @@ void pls04_set(void *arg0, s32 arg1) {
     }
 }
 
-static void pls04_move(u8 *self);
-void free_set_00275F70(void *arg0, s8 arg1) {
-    void *temp_v0;
+static void pls04_move(PLW *self);
+void free_set_00275F70(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls04_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->obj_prio = 2;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
     }
 }
 
 extern void *pls04_jmp_tbl__50[];
-static void pls04_move(u8 *self)
+static void pls04_move(PLW *self)
 {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
-    u8 *a2 = *(u8 **)(self + 0x18);
+    u8 *a2 = *(u8 **)((u8 *) self + 0x18);
     u8 *a3 = *(u8 **)(a2 + 0x3B0);
-    s32 a1 = *(s8 *)(self + 0x1);
+    s32 a1 = *(s8 *)((u8 *) self + 0x1);
 
     if (a1 != *(s8 *)(a2 + 0x1)) {
         Push_work(self, a1, a2, a3);
         return;
     }
 
-    *(s8 *)(self + 0x24) = *(s8 *)(a2 + 0x24);
-    *(s8 *)(self + 0x8B) = *(s8 *)(a2 + 0x8B) - 1;
-    *(u32 *)(self + 0x28) = *(u32 *)(a2 + 0x28) | 0x40;
+    *(s8 *)((u8 *) self + 0x24) = *(s8 *)(a2 + 0x24);
+    *(s8 *)((u8 *) self + 0x8B) = *(s8 *)(a2 + 0x8B) - 1;
+    *(u32 *)((u8 *) self + 0x28) = *(u32 *)(a2 + 0x28) | 0x40;
 
     *(struct vec4 *)((u8 *)self + 0x60) = *(struct vec4 *)((u8 *)a2 + 0x60);
     *(struct vec3 *)((u8 *)self + 0x48) = *(struct vec3 *)((u8 *)a2 + 0x48);
 
     if (*(u8 *)(a3 + 0x1A4) == 0) {
-        s32 idx = *(s8 *)(self + 0x4);
+        s32 idx = *(s8 *)((u8 *) self + 0x4);
         ((void (*)(void *))pls04_jmp_tbl__50[idx])(self);
     }
 }

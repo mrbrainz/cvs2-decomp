@@ -163,33 +163,33 @@ void pl03_atck(PLW *wk) {
 }
 
 void pl03_nml_p00();
-void pl03_nml_p00(void *arg0, s32 arg1) {
+void pl03_nml_p00(PLW *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_v0;
 
     var_a1 = arg1;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
-    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+    arg0->step = (s8) (arg0->step + 1);
+    temp_v0 = arg0->strength;
     switch (temp_v0) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x20) {
+        if (arg0->target_dist < 0x20) {
             var_a1 = 0;
         } else {
             var_a1 = 1;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x2E) {
+        if (arg0->target_dist < 0x2E) {
             var_a1 = 2;
         } else {
             var_a1 = 3;
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             var_a1 = 0x1E;
         } else {
-            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x3A) {
+            if (arg0->target_dist < 0x3A) {
                 var_a1 = 4;
             } else {
                 var_a1 = 5;
@@ -427,15 +427,15 @@ void pl03_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc03_ck();
-static s32 com_cfb_ck(s32 arg0);
-static s32 com_prv_ck(s32);
-static s32 com_snc_ck(s32 arg0);
-static s32 com_sp_sonic_ck(s32 arg0);
+static s32 com_cfb_ck(PLW *arg0);
+static s32 com_prv_ck(PLW *);
+static s32 com_snc_ck(PLW *arg0);
+static s32 com_sp_sonic_ck(PLW *arg0);
 static s32 com_ssk_ck(PLW *arg0);
 static s32 com_sss_ck(PLW *arg0);
 void pl03_special_ck();
-void pl03_special_ck(s32 arg0) {
-    if ((com_sss_ck((PLW *) arg0) == 0) && (com_cfb_ck(arg0) == 0) && (com_sp_sonic_ck(arg0) == 0) && (com_ssk_ck((PLW *) arg0) == 0) && (com_snc_ck(arg0) == 0) && (com_prv_ck(arg0) == 0)) {
+void pl03_special_ck(PLW *arg0) {
+    if ((com_sss_ck(arg0) == 0) && (com_cfb_ck(arg0) == 0) && (com_sp_sonic_ck(arg0) == 0) && (com_ssk_ck(arg0) == 0) && (com_snc_ck(arg0) == 0) && (com_prv_ck(arg0) == 0)) {
         cmd_gc03_ck(arg0);
     }
 }
@@ -475,16 +475,16 @@ s32 em03_special_ck(PLW *wk) {
 }
 
 s32 cmd_gc_check();
-M2C_UNK pl_gc_set(s32);
-s32 pl_sp_ok_ck3(s32);
-s32 cmd_gc03_ck(s32 arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+M2C_UNK pl_gc_set(PLW *);
+s32 pl_sp_ok_ck3(PLW *);
+s32 cmd_gc03_ck(PLW *arg0) {
+    if (arg0->can_gc_atck == 1) {
         if (cmd_gc_check() == 1) {
             if (pl_sp_ok_ck3(arg0) == 1) {
-                M2C_FIELD(arg0, s16 *, 0x200) = 6;
-                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
-                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
-                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                arg0->sp_id = 6;
+                arg0->dir = (u8) arg0->opp_dir;
+                arg0->atck_flag = 1;
+                arg0->strength = 1;
                 pl_gc_set(arg0);
                 return 1;
             }
@@ -493,7 +493,7 @@ s32 cmd_gc03_ck(s32 arg0) {
     return 0;
 }
 
-M2C_UNK combo_kick(s32, s32);
+M2C_UNK combo_kick(PLW *, s32);
 static s32 com_sss_ck(PLW *arg0) {
     s32 uninit_v0;
     s32 temp_s0;
@@ -505,27 +505,27 @@ static s32 com_sss_ck(PLW *arg0) {
             arg0->sp_id = SP_GUI_SOMERSAULT_STRIKE;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
-            combo_kick((s32) arg0, temp_s0);
+            combo_kick(arg0, temp_s0);
             return 0;
         }
     }
     return 0;
 }
 
-M2C_UNK chg_4646k_check(s32, s32);
-static s32 com_cfb_ck(s32 arg0) {
+M2C_UNK chg_4646k_check(PLW *, s32);
+static s32 com_cfb_ck(PLW *arg0) {
     s32 offset;
     u8 temp;
 
-    offset = arg0 + 0x2D8;
+    offset = (s32) arg0 + 0x2D8;
     if (chg_4646k_check(arg0, offset) == 1) {
-        if (super_ck((PLW *)arg0) == 1) {
-            if (super_ok_ck((PLW *)arg0) == 1) {
-                pl_super_set((PLW *)arg0);
-                M2C_FIELD(arg0, s16 *, 0x200) = 3;
-                temp = M2C_FIELD(arg0, u8 *, 0x1B6);
-                M2C_FIELD(arg0, s8 *, 0xA4) = (s8)temp;
-                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        if (super_ck(arg0) == 1) {
+            if (super_ok_ck(arg0) == 1) {
+                pl_super_set(arg0);
+                arg0->sp_id = 3;
+                temp = arg0->opp_dir;
+                arg0->dir = (s8)temp;
+                arg0->atck_flag = 1;
                 combo_kick(arg0, offset);
                 return 1;
             }
@@ -534,18 +534,18 @@ static s32 com_cfb_ck(s32 arg0) {
     return 0;
 }
 
-s32 super3_ck(s32);
-static s32 com_sp_sonic_ck(s32 arg0) {
+s32 super3_ck(PLW *);
+static s32 com_sp_sonic_ck(PLW *arg0) {
     u8 temp_a1;
 
-    if (chg_4646p_check(arg0, arg0 + 0x2E8) == 1) {
-        if ((M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super3_ck(arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
-            pl_super_set((PLW *) arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 5;
-            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
-            M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
-            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
-            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+    if (chg_4646p_check(arg0, (s32) arg0 + 0x2E8) == 1) {
+        if ((arg0->shell_cnt == 0) && (super3_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->sp_id = 5;
+            temp_a1 = arg0->opp_dir;
+            arg0->dir = temp_a1;
+            arg0->atck_flag = 1;
+            arg0->strength = 2;
             pl_com_all_clr(arg0, temp_a1);
             return 1;
         }
@@ -574,18 +574,18 @@ static s32 com_ssk_ck(PLW *arg0) {
 
 extern s32 chg_46p_check();
 extern s32 pl_sp_punch(PLW *, s32 *);
-static s32 com_snc_ck(s32 arg0)
+static s32 com_snc_ck(PLW *arg0)
 {
-    s32 *temp_s0 = (s32 *)(arg0 + 0x2C8);
+    s32 *temp_s0 = (s32 *)((s32) arg0 + 0x2C8);
 
-    if (chg_46p_check((PLW *)arg0, temp_s0) == 1) {
-        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) &&
-            (pl_sp_ok_ck((PLW *)arg0) == 1)) {
-            pl_special_set((PLW *)arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
-            M2C_FIELD(arg0, u8 *, 0x1AF) = 1;
-            pl_sp_punch((PLW *)arg0, temp_s0);
+    if (chg_46p_check(arg0, temp_s0) == 1) {
+        if ((arg0->shell_cnt == 0) &&
+            (pl_sp_ok_ck(arg0) == 1)) {
+            pl_special_set(arg0);
+            arg0->sp_id = 1;
+            arg0->dir = arg0->opp_dir;
+            arg0->atck_flag = 1;
+            pl_sp_punch(arg0, temp_s0);
             return 1;
         }
     }
@@ -593,13 +593,13 @@ static s32 com_snc_ck(s32 arg0)
 }
 
 s32 cmd_start_check();
-static s32 com_prv_ck(s32 arg0) {
+static s32 com_prv_ck(PLW *arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
-            pl_special_set((PLW *) arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 4;
-            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            pl_special_set(arg0);
+            arg0->sp_id = 4;
+            arg0->atck_flag = 0;
+            arg0->dir = (u8) arg0->opp_dir;
             return 1;
         }
     }

@@ -45,7 +45,7 @@ static void pls06_move(PLW *wk) {
     wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         pls06_jmp_tbl__44[wk->unk_020](wk, temp_a1, temp_a2, temp_a3);
     }
 }

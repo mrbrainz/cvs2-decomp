@@ -261,8 +261,8 @@ CHG_CK_SHOT = ('s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {\n'
                '    if ((s8) temp_v0 == 0) {\n')
 LAST_RESULTS = {'pl2f': (('extern void (*em2f_sp_move_jmp__1591[])();', 'extern s32 (*em2f_sp_move_jmp__1591[])();'),
                          ('    em2f_sp_move_jmp__1591[', '    return em2f_sp_move_jmp__1591[')),
-                'pls1b': (('        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n}\n\nextern u8 efct_mv_tbl__77[];',
-                           '        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;\n    }\n    return temp_v0;\n}\n\nextern u8 efct_mv_tbl__77[];'),),
+                'pls1b': (('        temp_v0->sort_prio = 1;\n    }\n}\n\nextern u8 efct_mv_tbl__77[];',
+                           '        temp_v0->sort_prio = 1;\n    }\n    return temp_v0;\n}\n\nextern u8 efct_mv_tbl__77[];'),),
                 'cmd': ((CHG_CK_SHOT + '        check_reset(arg1);\n        return;\n',
                          CHG_CK_SHOT + '        return check_reset(arg1);\n'),)}
 

@@ -57,23 +57,23 @@ void free_set_0027C770(PLW *arg0, s32 arg1) {
 extern void (*pls12_mvjmp_tbl__56[])();
 static void pls12_move(PLW *wk) {
     s8 temp_a1;
-    void *temp_a2;
-    void *temp_a3;
+    PLW *temp_a2;
+    PLW *temp_a3;
 
-    temp_a2 = M2C_FIELD(wk, void **, 0x18);
+    temp_a2 = wk->owner;
     temp_a1 = wk->char_id;
-    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
-    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
-    wk->alpha = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
-    wk->disp_flags = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    wk->alpha = (f32) temp_a2->alpha;
+    wk->disp_flags = (s32) temp_a2->disp_flags;
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    wk->obj_prio = (s8) M2C_FIELD(temp_a2, s8 *, 0x24);
-    wk->sort_prio = (s8) (M2C_FIELD(temp_a2, s8 *, 0x8B) - 1);
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    wk->obj_prio = (s8) temp_a2->obj_prio;
+    wk->sort_prio = (s8) (temp_a2->sort_prio - 1);
+    if ((u8) temp_a3->super_freeze == 0) {
         pls12_mvjmp_tbl__56[wk->unk_020](wk);
     }
 }

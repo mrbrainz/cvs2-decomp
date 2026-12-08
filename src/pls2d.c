@@ -10,9 +10,9 @@ s32 Push_work();
 void pls2d_ers();
 void pls2d_die();
 
-static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
-void efct_set_0028F510(void *arg0, s8 arg1);
-static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2);
+static void free_set2_0028F470(PLW *arg0, s8 arg1, s8 arg2);
+void efct_set_0028F510(PLW *arg0, s8 arg1);
+static void free_set_0028F3C0(PLW *arg0, s32 arg1, s8 arg2);
 void pls2d_set(PLW *arg0, s32 arg1);
 void pls2d_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -55,54 +55,54 @@ void pls2d_set(PLW *arg0, s32 arg1) {
 }
 
 extern u8 free_mv_tbl__53[];
-static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
-    void *temp_v0;
+static void free_set_0028F3C0(PLW *arg0, s32 arg1, s8 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__53)[(arg1 & 0xFF)]);
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
         *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)arg0 + 0x3C);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_020 = arg1;
+        temp_v0->unk_021 = arg2;
+        temp_v0->work_status = 1;
     }
 }
 
 static void pls2d_fr5_move(PLW *wk);
-static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
-    void *temp_v0;
+static void free_set2_0028F470(PLW *arg0, s8 arg1, s8 arg2) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 2, 0));
+    temp_v0 = (PLW *) Pull_work(0, 2, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls2d_fr5_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
         { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x3C) = *(struct vec3 *)((char *)arg0 + 0x3C); }
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_020 = arg1;
+        temp_v0->unk_021 = arg2;
+        temp_v0->work_status = 1;
     }
 }
 
 static void pls2d_move(PLW *wk);
-void efct_set_0028F510(void *arg0, s8 arg1) {
-    void *temp_v0;
+void efct_set_0028F510(PLW *arg0, s8 arg1) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    temp_v0 = (PLW *) Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls2d_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->unk_020 = arg1;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -210,7 +210,7 @@ static void pls2d_move(PLW *wk) {
     wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         pls2d_jmp_tbl__108[wk->routine_0](wk, temp_a1, temp_a2, temp_a3);
     }
 }

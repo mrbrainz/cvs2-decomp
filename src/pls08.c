@@ -30,20 +30,20 @@ void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
 extern void (*pls08_jmp_tbl__44[2])();
 static void pls08_move(PLW *wk) {
     s8 temp_a1;
-    void *temp_a2;
-    void *temp_a3;
+    PLW *temp_a2;
+    PLW *temp_a3;
 
-    temp_a2 = M2C_FIELD(wk, void **, 0x18);
+    temp_a2 = wk->owner;
     temp_a1 = wk->char_id;
-    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
-    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
-    wk->disp_flags = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+    if ((u8) temp_a3->super_freeze == 0) {
         pls08_jmp_tbl__44[wk->unk_020](wk);
     }
 }
