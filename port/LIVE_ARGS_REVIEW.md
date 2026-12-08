@@ -126,3 +126,14 @@ declaration's parameters gets `port_live_arg("tu:line")` (port/game/live_arg.c: 
 `PORT_LIVE_ARG_STRICT=1` aborts). Sixteen such sites, all in TUs that did not compile before: dm06:694,
 exbs:1063/1078, lobby:2575/3226, nando:214/221/237, net_1A1A30:599, pl2f:1536/1731/1931/2124, pls2f:764,
 tk_340100:213/220. `make -C port nativeall`: 548 -> 567/570 (ge, mc, pl15 remain: TD-103).
+
+TD-103 (2026-12-08): `nativeall` 570/570. Evidence for the three types, from the retail code:
+- `pl_char_move` (0x1A3110) returns s32: its last instructions are `lb v0,0xB3(s0)` / `andi v0,v0,0x80` (0x1A31D4-0x1A31E0),
+  and pl15_sp77 sign-extends that v0 as a byte and branches on it (0x20CCFC-0x20CD04). src/net_1A1A30.c defines it
+  so; plw.h no longer declares it.
+- `msg_no` (0x3F2808, gp-0x5468) is a 4-byte word: every store is `sw` (0x33E594-0x33E820). auto_save08 alone reads it
+  with `lbu` (0x33E85C), so its `extern u8` is a byte view of the word that the match needs. `wasm_fix.py` ALIASES
+  gives the second declaration its own C name for the same symbol (no type is changed).
+- `op_argb_tbl` in ge.c: two declarations with function-local types of one layout; the same alias.
+- `flmatmul33` (new since P161): flPS2ReleaseSystemMemory / flPS2GetSystemBuffAdrs forward $a0 to mflRelease / mflRetrieve
+  (src/mflinit.c, one s32 argument), declared `(void)` in that TU; `pass_forwarded` now opens the callee's prototype too.
