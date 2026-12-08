@@ -251,7 +251,8 @@ def routes_for(adapter):
               '/api/v1/snapshot', '/api/pipeline/status', '/api/backlog',
               '/api/pipeline/targets', '/api/pipeline/targets?status=all&sort=near', '/api/pipeline/targets?q=a&sort=name',
               '/api/pipeline/targets?stage=t0&status=all', '/api/pipeline/targets?stage=t4&status=all', '/api/pipeline/targets?status=bogus',
-              '/api/pipeline/targets?status=candidate', '/api/pipeline/targets?tu=alpha&status=all']
+              '/api/pipeline/targets?status=candidate', '/api/pipeline/targets?max_diff=3&status=all', '/api/pipeline/targets?max_diff=-1',
+              *('/api/pipeline/targets?status=all&blocker=' + b for b in ('compile', 'diff', 'parked', 'unchanged', 'rejected', 'bogus')), '/api/pipeline/targets?tu=alpha&status=all']
     for t in detail_targets:
         routes += [f'/api/target?name={t}', f'/api/v1/targets?id=cvs2:{t}']
     return routes

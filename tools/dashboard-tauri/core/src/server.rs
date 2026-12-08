@@ -207,6 +207,7 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
             Some(v) => Response::json(200, &v),
             None => Response::empty(400),
         },
+        "/api/pipeline/log" => Response::json(200, &crate::control::controller(root).logs(q.get("lines").and_then(|v| v.parse().ok()).unwrap_or(200).min(1000))),
         "/api/pipeline/errors" => Response::json(200, &json!({"log": crate::errlog::FILE, "errors": crate::errlog::recent(root, 50)})),
         "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),

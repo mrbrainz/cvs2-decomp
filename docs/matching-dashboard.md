@@ -102,10 +102,20 @@ Ids are `function@address`; status matched / close / functional / unknown; scope
 
 ## Pipeline tab
 
-**Run pipeline.** Pick **Targets** (Near misses, Value ranked, One TU, Compile-blocked, Retry tried misses for CPU + Model; compile-blocked functions have no draft, so only local Qwen can work on them), **How many**, and **Stages**:
+**Run pipeline…** opens the runner, a drawer on the right (Esc closes it). Pick **Targets** (Selected in the grid, Near misses, Value ranked, One TU, Compile-blocked, Retry tried misses for CPU + Model; compile-blocked functions have no draft, so only local Qwen can work on them), **How many**, and **Stages**:
 *Free CPU pass* (Draft, Twin copy, Auto-fix, Shuffle = ladder tiers t0–t3) or *CPU + Model* (adds Model and Re-fix = t4–t5) with a
 backend: Local Qwen 14B, Codex, Claude or Gemini CLI plus a model. A plan line previews the targets with no side effects
-(`/api/pipeline/plan`). Advanced: shuffle seconds, diff gate (1–40), call limit, loop minutes and total calls, Qwen options.
+(`/api/pipeline/plan`). **Steps** picks which ones run, always in the order Draft → Repair compile errors → Twin copy → Auto-fix → Shuffle → Model + Re-fix
+(`match_ladder.py run --tiers t0,t_fix,t1,...`). Repair is the Gate Auto-Fixer (below) as a step, only for drafts that do not compile. The Model step follows
+CPU + Model. Local Qwen has its own fixed workflow, so it shows no steps. Advanced: shuffle seconds, diff gate (1–40), call limit, loop minutes and total calls, Qwen options.
+
+**Selecting functions (R163).** Tick functions in the target grid (or press X on a row), or narrow the grid (state, TU, step, diff score, blocker) and use
+*Select all shown*, for example for one whole TU. The selection stays while filters change, up to 300 functions. *Run selected (N)…* opens the runner on it.
+Functions already matched and library code are left out, and the plan line says so. Steps that already ran on the same draft run again for selected functions
+(`--rerun`), but an unchanged draft is never sent to a model twice. Local Qwen takes at most 100 of them.
+
+**Live output (native app).** The runner shows the end of each worker's log while it works (`GET /api/pipeline/log`): the pipeline run (one line per
+function and step), local Qwen and integration. The ladder works on one function at a time, so a run has one pipeline worker.
 
 **Guards** (enforced server-side in both implementations):
 - *Token*: every POST must carry the per-process token from `/api/pipeline/status` (absent unless run control is enabled; a restart
@@ -140,7 +150,7 @@ There is no seed step (R160): every game-code function still in asm is queued as
 
 **Target grid.** Every queued function with Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix cells and an Integration
 column (*Ready to integrate*, *Integrated <commit>*, *Needs fix*, or git evidence such as `committed abc1234`). Filters: search,
-state (default *Open*), TU, step reached; sorts: active, nearest miss, name. At most 300 rows plus the total. A row shows its queue owner
+state (default *Open*), TU, step reached, diff score (`max_diff=`), blocker (`blocker=compile|diff|unchanged|parked|rejected`); sorts: active, nearest miss, name. At most 300 rows plus the total. A row shows its queue owner
 only while it is claimed, running or integrating (R233; a submitted or integrated row keeps no old owner).
 
 Work folders live in `/private/tmp/cvs2-work-pipeline-<id>/` (targets, logs, manifest); the durable record is the `runs` row.
@@ -157,7 +167,8 @@ and sanitized JSON only, never source, assembly, manifests, tokens or raw recove
 | `GET /api/v1/snapshot`, `GET /api/v1/targets?id=` | Contract 1.0 (below) |
 | `GET /api/pipeline/status` | live controller state, grid rows, report, pending / needs_fix, loop, Qwen block, runs |
 | `GET /api/pipeline/errors` | last 50 logged refusals and run failures (native app) |
-| `GET /api/pipeline/targets?status=&sort=&stage=&tu=&q=` | filterable target grid |
+| `GET /api/pipeline/targets?status=&sort=&stage=&tu=&q=&max_diff=&blocker=` | filterable target grid |
+| `GET /api/pipeline/log?lines=` | the end of each worker's output (native app) |
 | `POST /api/pipeline/plan|start|stop|integrate|seed` | run control (guards above) |
 | `GET /api/backlog`, `/api/backlog/status`, `/backlog/…` | board data hashes, git state, board page |
 | `POST /api/backlog`, `/api/backlog/sync`, `/api/backlog/publish` | board writes (below) |

@@ -3,6 +3,7 @@
 
 Each target walks a fixed ladder and stops at the first MATCH:
   t0  m2c draft + automatch variants (try/am/<fn>.c)
+  t_fix  Gate Auto-Fixer on a draft that does not compile (R161, tools/match_gate_fix.py; only when named in --tiers)
   t1  twin-shape repair (R101, tools/match_twin_repair.py)
   t2  deterministic CPU repair of the best draft (tools/match_repair.py)
   t3  time-capped permuter on the best draft (near misses only)
@@ -15,7 +16,7 @@ locked integrate command passes the full build and coverage gates. Per-target st
 rerun resumes after the last finished tier and never resends unchanged C to Codex. The live
 grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
 
-  match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-calls 20 --codex-attempts 2]
+  match_ladder.py run TARGETS.txt [--tiers 0-5 | t0,t_fix,t2] [--rerun] [--codex --codex-calls 20 --codex-attempts 2]
                       [--max-diff 8] [--perm-time 0] [--repair-seconds 30] [--state PATH]
   match_ladder.py report [--state PATH]
   match_ladder.py integrate [--state PATH | --all]
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 
 TIERS = ['t0', 't1', 't2', 't3', 't4', 't5']
+STEPS = ['t0', 't_fix', 't1', 't2', 't3', 't4', 't5']  # running order; t_fix has no grid column
 DEFAULT_STATE = ROOT / 'try/matching/matching.db'  # R144: ladder tiers live in the unified store
 LEGACY_OUT = ROOT / 'try/ladder'
 OWNER = 'match_ladder'
@@ -119,6 +121,17 @@ def tier_t0(target, score, draft, cfg):
     s, dr, notes = d.tier0(target, perm_time=0)  # permuter is t3
     d.log_tier0(target, OWNER, s, notes, round(time.time() - t, 1), 'match' if s == 0 else 'draft' if dr else 'fail')
     return s, dr, {'notes': notes}
+
+
+def tier_fix(target, score, draft, cfg):
+    """R163: the Gate Auto-Fixer as a ladder step. It repairs the draft the ladder just recorded."""
+    import match_db
+    import match_gate_fix as g
+    r = g.fix_one(target, reconcile=False)
+    if r['status'] != 'fixed' or r.get('score') is None:
+        return None, None, {'skipped': r['detail']}
+    best = match_db.ladder_load(ROOT / 'try/matching', {target})[target]['best']
+    return r['score'], best, {'detail': r['detail']}
 
 
 def tier_t1(target, score, draft, cfg):
@@ -221,7 +234,7 @@ def tier_t4(target, score, draft, cfg):
                    'provider': provider, 'model': actual_model}
 
 
-TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
+TIER_FNS = {'t0': tier_t0, 't_fix': tier_fix, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
 
 
 class CallBudget:
@@ -277,6 +290,8 @@ def keep(draft):
 
 
 def run_target(rec, cfg, fns, parked, on_change):
+    say = cfg.get('say') or (lambda text: None)  # live progress for the run's log
+
     def step(name, tier_fn):
         if rec['best_score'] == 0:
             return
@@ -292,10 +307,15 @@ def run_target(rec, cfg, fns, parked, on_change):
                 return
         if name not in cfg['tiers']:
             return
-        if name != 't0' and rec['best'] is None:
+        if name == 't_fix' and rec['best_score'] is not None:
+            rec['tiers'][name] = {'skipped': 'draft compiles', 'input_sha': current_fp}
+            return
+        if name not in ('t0', 't_fix') and rec['best'] is None:
+            say(f"{rec['target']} {name}: no draft")
             rec['tiers'][name] = {'skipped': 'no draft', 'input_sha': current_fp}
             return
         on_change(rec, name)
+        say(f"{rec['target']} {name}: running")
         t = time.time()
         s, dr, info = tier_fn(rec['target'], rec['best_score'], rec['best'], cfg)
         improved = dr is not None and (rec['best'] is None or better(s, rec['best_score']))
@@ -306,9 +326,12 @@ def run_target(rec, cfg, fns, parked, on_change):
                                   input_sha=current_fp)
         if improved:
             rec['best'], rec['best_score'] = str(dr), s
+        note = why(rec['tiers'][name])
+        say(f"{rec['target']} {name}: {'MATCH' if s == 0 else note if note else f'diff {s}'} ({rec['tiers'][name]['wall_s']} s)")
 
-    for name in ('t0', 't1', 't2', 't3'):
-        step(name, fns[name])
+    for name in ('t0', 't_fix', 't1', 't2', 't3'):
+        if name in fns:
+            step(name, fns[name])
     if rec['best_score'] != 0 and 't4' in cfg['tiers']:
         current_fp = fingerprint(rec['best'])
         prior_t4 = rec['tiers'].get('t4')
@@ -318,6 +341,8 @@ def run_target(rec, cfg, fns, parked, on_change):
             provider = (cfg.get('llm_provider') or 'codex').strip().lower()
             reason = gate(rec, cfg, parked) if llm_enabled else f'{provider} not enabled'
             rec['gate'] = reason or 'pass'
+            if reason:
+                say(f"{rec['target']} t4: not sent ({reason})")
             if reason is None:
                 rec['sent'].append(current_fp)
                 before = rec['best_score']
@@ -422,8 +447,26 @@ def report(state):
 
 
 def parse_tiers(spec):
+    """'0-3', '2', or a list of steps such as 't0,t_fix,t2'; always returned in running order."""
+    if ',' in spec or spec.startswith('t'):
+        want = set(spec.split(','))
+        if not want <= set(STEPS):
+            raise SystemExit('unknown step: ' + ', '.join(sorted(want - set(STEPS))))
+        return [t for t in STEPS if t in want]
     lo, _, hi = spec.partition('-')
     return [f't{i}' for i in range(int(lo), int(hi or lo) + 1)]
+
+
+def reopen(state, targets, tiers):
+    """R163 --rerun: forget the chosen steps' old results so they run again. The best draft, its score and the list of
+    drafts already sent to a model stay, so an unchanged draft is never paid for twice."""
+    for t in targets:
+        rec = state.get(t)
+        if rec and rec['best_score'] != 0:
+            for name in tiers:
+                if name != 't4' or fingerprint(rec['best']) not in rec['sent']:
+                    rec['tiers'].pop(name, None)
+            rec['done'] = False
 
 
 def run(targets, cfg, fns=None, parked=None, manifest=None):
@@ -434,6 +477,8 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
     state = load_state(cfg['state'], set(targets) if is_db else None)
     for t in targets:
         state.setdefault(t, new_record(t))
+    if cfg.get('rerun'):
+        reopen(state, targets, cfg['tiers'])
 
     def on_change(rec, current):
         rec['current'] = current
@@ -445,7 +490,9 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
     if is_db:
         match_db.ladder_clear_current(ROOT / 'try/matching')  # R159: markers left by a killed run are not live
     try:
-        for t in targets:
+        for n, t in enumerate(targets, 1):
+            if cfg.get('say'):
+                cfg['say'](f"[{n}/{len(targets)}] {t}" + (': already a match' if state[t]['best_score'] == 0 else ''))
             if state[t]['best_score'] != 0:  # finished tiers are skipped inside
                 run_target(state[t], cfg, fns, parked or {}, on_change)
                 scratch_runs.release_children()  # R145: per-target tier work is not needed once its drafts are promoted
@@ -491,7 +538,8 @@ def main():
     src.add_argument('--count', type=int, default=10, help='how many targets for --set (1-100)')
     r.add_argument('--callee-first', action='store_true',
                    help='R178: run targets with no unmatched ELF-LOCAL callee first, most callers unblocked first')
-    r.add_argument('--tiers', default='0-5')
+    r.add_argument('--tiers', default='0-5', help='range (0-3) or steps in any order (t0,t_fix,t1,t2,t3,t4,t5)')
+    r.add_argument('--rerun', action='store_true', help='run the chosen steps again even where they already ran on this draft')
     r.add_argument('--llm', '--codex', dest='llm', action='store_true', help='allow t4 LLM refinement calls (spends tokens)')
     r.add_argument('--llm-calls', '--codex-calls', dest='llm_calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
     r.add_argument('--llm-attempts', '--codex-attempts', dest='llm_attempts', type=int, default=2, help='attempts per target')
@@ -544,7 +592,8 @@ def main():
                llm_attempts=a.llm_attempts, codex_attempts=a.llm_attempts, max_diff=a.max_diff,
                perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
                out=LEGACY_OUT, budget=CallBudget(a.llm_calls, a.llm_provider) if a.llm else None,
-               llm_provider=a.llm_provider, llm_model=a.llm_model)
+               llm_provider=a.llm_provider, llm_model=a.llm_model, rerun=a.rerun,
+               say=lambda text: print(time.strftime('%H:%M:%S'), text, flush=True))
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     # Readers share the queue context lock; integration needs exclusive access.
     if getattr(a, 'reopen_t4', False):

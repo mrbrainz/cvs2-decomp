@@ -287,6 +287,77 @@ mod unix_processes {
     }
 }
 
+// ----------------------------------------------------------------- picked functions, chosen steps, live output (R163)
+
+fn until(what: &str, mut f: impl FnMut() -> bool) {
+    let t = std::time::Instant::now();
+    while !f() {
+        assert!(t.elapsed() < std::time::Duration::from_secs(60), "timed out: {what}");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+/// A checkout with the real Python tools, its own matching.db and a tiny src/, so nothing touches the real queue.
+fn tools_checkout(name: &str) -> PathBuf {
+    let root = scratch(name).canonicalize().unwrap();
+    for d in ["tools/dashboard-tauri/helpers", "src", "config", "try"] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    for e in std::fs::read_dir(repo().join("tools")).unwrap().flatten().filter(|e| e.path().extension().map_or(false, |x| x == "py")) {
+        std::fs::copy(e.path(), root.join("tools").join(e.file_name())).unwrap();
+    }
+    for f in ["tools/dashboard-tauri/helpers/control_helper.py", "config/library_tus.txt"] {
+        std::fs::copy(repo().join(f), root.join(f)).unwrap();
+    }
+    std::fs::write(root.join("src/alpha.c"), "INCLUDE_ASM(\"asm/nonmatchings/alpha\", one);\nINCLUDE_ASM(\"asm/nonmatchings/alpha\", two);\n").unwrap();
+    context(&root, "– | free");
+    // a repository of its own: matching.default_queue() follows git to the main checkout's queue otherwise
+    assert!(Command::new("git").args(["init", "-q", "-b", "main"]).current_dir(&root).status().unwrap().success());
+    let o = Command::new("python3").args(["-c", "import sys; sys.path.insert(0,'tools'); import match_db; match_db.ladder_save('try/matching', {}); match_db.runs_upsert('try/matching', 'init', status='completed')"]).current_dir(&root).output().unwrap();
+    assert!(o.status.success() && root.join("try/matching/matching.db").is_file(), "{}", String::from_utf8_lossy(&o.stderr));
+    root
+}
+
+#[test]
+fn picked_functions_run_the_chosen_steps_in_order_with_live_output() {
+    let root = tools_checkout("picked");
+    // the real ladder with stand-in steps: no compiler, no game files
+    let ladder = root.join("tools/match_ladder.py");
+    let fakes = "def _fake(name, score):\n    def step(target, s, d, cfg):\n        time.sleep(0.4)\n        p = ROOT / f'try/{target[-3:]}_{name}.c'\n        p.write_text(name)\n        return (score, p, {}) if score is not None else (None, None, {'skipped': 'no compile'})\n    return step\nTIER_FNS = dict(t0=_fake('t0', None), t_fix=_fake('t_fix', 5), t1=_fake('t1', 4), t2=_fake('t2', 2), t3=_fake('t3', 1), t4=None)\n\n\nif __name__ == '__main__':";
+    std::fs::write(&ladder, std::fs::read_to_string(&ladder).unwrap().replace("if __name__ == '__main__':", fakes)).unwrap();
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let req = |stages: Value| json!({"token": t, "mode": "cpu", "set": "picked", "targets": ["alpha/two", "alpha/gone", "alpha/one"], "stages": stages});
+    let (s, v) = post(&root, "/api/pipeline/plan", &req(json!(["t2", "t_fix", "t0"])));
+    assert_eq!((s, v["plan"]["targets"].clone(), v["plan"]["tiers"].as_str()), (200, json!(["alpha/two", "alpha/one"]), Some("t0,t_fix,t2")), "{v}");
+    assert_eq!(post(&root, "/api/pipeline/start", &req(json!([]))).1["error"], "Choose at least one step.");
+    assert_eq!(post(&root, "/api/pipeline/start", &req(json!(["t4"]))).0, 400, "a model step never starts from the free pass");
+    let log = || -> Value {
+        serde_json::from_slice::<Value>(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/log?lines=300", None, &[]).body).unwrap()["logs"].clone()
+    };
+    assert_eq!(log(), json!([]));
+    let (s, v) = post(&root, "/api/pipeline/start", &req(json!(["t2", "t_fix", "t0"])));
+    assert_eq!(s, 200, "{v}");
+    let mut live = false;
+    until("run", || {
+        let l = log();
+        let text = l[0]["text"].as_str().unwrap_or("").to_string();
+        live |= l[0]["running"] == true && text.contains("alpha/two t0:") && !text.contains("[2/2]");
+        l[0]["running"] == false
+    });
+    assert!(live, "progress must be readable while the run works on the first function: {}", log());
+    let l = log();
+    let text = l[0]["text"].as_str().unwrap();
+    assert_eq!(l[0]["worker"], "pipeline");
+    let mut at = 0;
+    for want in ["[1/2] alpha/two", "alpha/two t0: Draft doesn't compile", "alpha/two t_fix: diff 5", "alpha/two t2: diff 2", "[2/2] alpha/one", "alpha/one t2: diff 2"] {
+        at += text[at..].find(want).unwrap_or_else(|| panic!("{want:?} missing or out of order in:\n{text}"));
+    }
+    assert!(!text.contains(" t1:") && !text.contains(" t3:"), "steps not chosen do not run");
+    let rec = db::ladder_load(&db::Store::new(&root), None).unwrap().into_iter().find(|(k, _)| k == "alpha/one").unwrap().1;
+    assert_eq!(rec["best_score"], 2);
+}
+
 // ----------------------------------------------------------------- backlog writer vs backlog.mjs
 
 fn node_ok() -> bool {
