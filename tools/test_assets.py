@@ -64,6 +64,26 @@ class ClayMaterialTexture(unittest.TestCase):
                          ["mat0", "tex6.png", "mat1", "tex4.png", "mat2"])
 
 
+class ClayMaterialColours(unittest.TestCase):
+    """AMO +0x00 ambient, +0x10 diffuse, +0x20 specular (plAMOSetMaterialData 0x138250); PMD stores diffuse first."""
+    AMBIENT, DIFFUSE, SPECULAR = (0.5, 0.25, 0.125, 0.0), (1.0, 0.75, 0.5, 1.0), (0.0, 0.25, 1.0, 0.0)
+    DATA = amo_file([(0, 0)], []).replace(struct.pack("<13f", *[0.5] * 13),
+                                          struct.pack("<13f", *AMBIENT, *DIFFUSE, *SPECULAR, 50.0))
+
+    def test_pmd_vectors(self):
+        pmd = clay.pmd_pack(clay.parse(self.DATA), [])
+        self.assertEqual(struct.unpack_from("<13f", pmd, 16), self.DIFFUSE + self.AMBIENT + self.SPECULAR + (50.0,))
+
+    def test_obj_kd_is_diffuse(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(f"{d}/m", "wb") as f:
+                f.write(self.DATA)
+            with contextlib.redirect_stdout(io.StringIO()):
+                clay.main(["obj", f"{d}/m", d])
+            with open(f"{d}/amom.mtl") as f:
+                self.assertIn("Kd 1.0000 0.7500 0.5000\n", f.read())
+
+
 class Melt(unittest.TestCase):
     def test_literal_overlapping_copy_zero_run_and_end(self):
         # flags 0111...: literal 'AB', copy 3 words from 1 back (overlap), 2 zero words, end (n read as 0)

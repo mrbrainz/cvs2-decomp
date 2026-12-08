@@ -60,7 +60,7 @@ Needs clang (Apple clang works) and python3.
 - Native slice (`make slicetest`): `src/dm.c` damage path built for the 64-bit host and run on the ELF's
   `atck_level_tbl` (`tests/slice_dm.c`); shadow headers from `tools/host_headers.py` (PLW offset map for
   M2C_FIELD), asm-hole traps from `tools/hole_stubs.py`, trimmed 0-arg calls fixed by `tools/live_args.py`
-  (live $a0), host bodies for small asm holes in `game/` (weak). Also `dm_data_set` end to end, including the weak host `no_guard_set` reaction body (3,550 checks, including weak dizzy/combo and difficulty eligibility bodies; matched hit-voice bodies from `src/pl_2BD270.c`, observed through `port_sd_request_hook`).
+  (live $a0), host bodies for small asm holes in `game/` (weak). Also `dm_data_set` end to end, including the `no_guard_set` reactions and dizzy/combo counts from `src/dm.c` (10,312 checks, including weak difficulty eligibility bodies; matched hit-voice bodies from `src/pl_2BD270.c`, observed through `port_sd_request_hook`).
   Live-argument audit: `LIVE_ARGS_REVIEW.md`. `make nativeall` snapshots tracked TUs once and fails on compile errors:
   native compile of all 570 TUs. READINESS.md section 6.
 - `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.

@@ -211,7 +211,8 @@ sets +0x1A1, +0x141 = 2, hitstop >= 16) -> `calc_main` -> `hs_timer_set` on the 
 `shock_set` / `hit_flag_set` -> `hit_mark_set` -> `sp_point_set`, for all 128 levels on hit and 15 on guard, plus
 shells (owner +0x194 = -1/-2). The remaining holes on the path are allowed and their call order checked
 (`hole_allowed` takes a comma list, `hole_log` records order). `hit_flag_set` (0x147620) and `shock_set` (0x14AD20)
-are host bodies transcribed from the asm in `port/game/dm_holes.c`, weak so matched game C replaces them.
+were weak host bodies in `port/game/dm_holes.c`; all of that file's dm.c bodies (also `no_guard_set`, `piyo_calc`,
+`dm_cnt_calc` below) were removed 2026-12-08: the slice links the matched C in `src/dm.c`.
 Slice 3 extension (2026-10-25): weak host `no_guard_set` (0x1477E0–0x147BC0) now executes
 first-hit bookkeeping (shell owner via +0x18), counter flags, announcer/slow/vibration paths,
 and the normal/air reaction dispatch (semantic host-pointer tables corresponding to 0x3814E0 /
