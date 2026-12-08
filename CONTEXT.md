@@ -42,7 +42,7 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus-5.5/ci-manual 2026-12-08 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
@@ -76,7 +76,7 @@ Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit
 ## Hard rules
 - **Never commit** ISO/ELF, extracted assets, splat asm/bin, `.s`, Ghidra DBs, or anything byte-derived from the disc. Hook: `git config core.hooksPath .githooks`. Add files by name; never `git add -A`/`.`.
 - **Verify, don't guess.** Unconfirmed → `maybe_`/`_UNK`/`UNVERIFIED`. Struct fields need evidence (address + xref).
-- Ask first: large installs, Docker pulls, system settings, deleting, history rewrites, pushing.
+- Ask first: large installs, Docker pulls, system settings, deleting, history rewrites, pushing, starting a CI run (Port CI is manual only: `gh workflow run port-ci.yml --ref <branch>`).
 - **No PS2Recomp**: the recomp was removed (P202); don't rebuild it, link it or add code against it. Old behaviour is in git (d4da66e3) for reference only.
 - Blockers (compiler, VU microcode, overlays): present options, don't silently work around. Small commits per milestone.
 
