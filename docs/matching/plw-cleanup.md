@@ -1,4 +1,4 @@
-# D10 PLW cleanup: M2C_FIELD survey and pass 1 (2026-11-23)
+# D10 PLW cleanup: M2C_FIELD survey and passes 1-5 (2026-11-23, 2026-12-08)
 
 Scripts (scratch, gitignored): try/scratch/d10/survey.py (classify), plw_cmp2.py (PLW.txt compare),
 pilot.py (rewrite a TU copy), recheck.py (HEAD vs rewrite object check). Counts are occurrences of
@@ -78,3 +78,28 @@ Pass 2 retyped scale_x/y/z, unk_054 and unk_058 to `f32`, which changed the mean
 
 D10 was then parked (status Backlog): the passes improve readability and header types but do not move game INCLUDE_ASM, and each needs the src/ row.
 
+
+## Pass 5: proven PLW bases (2026-12-08)
+
+`M2C_FIELD(` in src/*.c: 12,840 → 8,595 (pl/pls/pshl/pet/pit TUs) → 5,980 (other game TUs) → 5,756 (cs_151DB0, tk_306FE0, tk_329BE0, tk_32FD80). Full `ninja` is byte-identical after each step. PLW.txt and plw.h are unchanged.
+
+A `void *`/`s32`/`u8 *` parameter or local became `PLW *` only when a fixed-point search over all of src/ proved it. No evidence came from the offsets used or from what the callee does with the pointer. The evidence classes, with the variables each one proved on the starting tree:
+
+| Class | Variables | Evidence |
+|---|---:|---|
+| caller | 990 | a call passes a proven `PLW *`; no call passes a constant, another struct or an address |
+| assigned (locals) | 426 | every assignment is 0 or a proven PLW: `wk->owner`/`opp`/`link`, another proven variable, a function that returns one, `Pull_work`/`Pull_hitck` (objects in the PLW layout, D16) |
+| table | 85 | the function is in a dispatch table (asm/data `.word` lists) whose call passes a proven PLW |
+| live table, live caller | 315 | the same, but the matched call has no arguments and the callee reads the caller's `$a0`, its proven first parameter (the rule `live_args.py` applies in the port) |
+| move routine | 69 | stored in `move` (0x10) of a proven work; `Work_move`/`Hitck_move` (src/pull.c) call it with that work |
+
+A live `$a0` is accepted at any argument-less call, also after another call, as in the port. A variable was rejected if it is stepped, subscripted, dereferenced, used in bit operations or has its address taken. Cross-check: no proven base reaches past 0x5D0. UI works reuse some 0x90-0xA8 fields at other widths; those uses stay raw.
+
+Swaps: same type; same width with other signedness (a read gets the cast, `(u8) wk->dir`; a plain store needs none); `void *` against a pointer member; handlers whose type differs from `move` get a `(void (*)(PLW *))` cast. Prototypes in the same TU follow the definition. Byte arithmetic on a retyped `s32` keeps its cast: `(s32) arg0 + 0x2C8`.
+
+- **Check per TU:** compile with the ninja rule, compare `objdump -dr` and `-s -r` with the old object. On a difference the function's lines are bisected, then the function is dropped.
+- **Float constants again:** in cs_151DB0, tk_306FE0, tk_329BE0 and tk_32FD80 the whole-TU rewrite changed the object even with the differing function left raw (in the two tk TUs looked at, the order of float constant loads). Bisecting by function kept all but 9 functions.
+- **64-bit slice:** `slicetest` caught `(s32) arg0` passed to the K&R `CpSnd_cm_vo_Req` (pl_2BD270), which truncates a host pointer; its prototypes now say `PLW *`.
+- **Port:** `wasm_fix.py` `LAST_RESULTS` for pls1b and cmd (`CHG_CK_SHOT`) follow the new text.
+
+Left on proven PLW bases (922): 397 at offsets without a field (0x100/0x104 f32, 0xC0, fillers; see pass 4), 262 with another type or width (96 of them 0x10 handlers stored as data pointers), 175 in 0x3C0-0x3FF (R99 keeps them raw, the user's decision), 87 that change codegen or sit in skipped functions, 1 variable offset. The other 4,800 or so are not proven PLW: `Sys` about 2,050, the rest command buffers, tables, other structs and library TUs.

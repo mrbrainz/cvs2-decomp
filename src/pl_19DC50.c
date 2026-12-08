@@ -158,7 +158,7 @@ void pl_move02(PLW *wk) {
     for (i = 0; i < wk->unk_518[0x15]; i++) {
         wk->unk_558[i + 0x10] = wk->unk_518[i + 4];
     }
-    M2C_FIELD(wk, s32 *, 0x574) = (s32) M2C_FIELD(wk, s32 *, 0x530);
+    M2C_FIELD(wk, s32 *, 0x574) = (s32) wk->gp_score;
     wk->unk_558[0x16] = M2C_FIELD(wk, s8 *, 0x4DB);
     wk->unk_558[0x15] = wk->unk_518[0x14];
     M2C_FIELD(wk, s32 *, 0x578) = (s32) M2C_FIELD(Sys, s32 *, 0x15C);
@@ -449,8 +449,8 @@ static void rename_sub(PLW *wk) {
 }
 
 extern u8 slang_rename_tbl[];
-static void rename_sub2(void *arg0, s8 arg1);
-static void rename_sub2(void *arg0, s8 arg1) {
+static void rename_sub2(PLW *arg0, s8 arg1);
+static void rename_sub2(PLW *arg0, s8 arg1) {
     s8 i = 0;
     s32 pos;
     s8 *p = (s8 *)slang_rename_tbl + arg1 * 3;
@@ -699,8 +699,8 @@ void to_game_init(PLW *wk) {
     M2C_FIELD(wk, s32 *, 0x558) = 0;
     M2C_FIELD(wk, s32 *, 0x55C) = 0;
     M2C_FIELD(wk, s32 *, 0x560) = 0;
-    M2C_FIELD(wk, s32 *, 0x4E4) = 0;
-    M2C_FIELD(wk, s32 *, 0x530) = 0x186A0;
+    wk->clear_bonus_gp = 0;
+    wk->gp_score = 0x186A0;
     wk->unk_4B3[0x28] = 0;
     wk->unk_54B[0] = 0;
     wk->unk_518[0x17] = 0;
@@ -724,7 +724,7 @@ static void to_continue_init(PLW *wk) {
         wk->unk_4B3[0x26] = 9;
     }
     wk->unk_558[0x16] = 0;
-    M2C_FIELD(wk, s32 *, 0x530) = (s32) M2C_FIELD(wk, s32 *, 0x4E8);
+    wk->gp_score = (s32) wk->cont_gp_score;
     wk->unk_4B3[0x28] = 0;
     wk->surv_wins = 0;
     cont_nando();

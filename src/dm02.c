@@ -2,7 +2,7 @@
 #include "plw.h"
 static void dm02_move_008(PLW *wk); /* D16: a0 accesses fit PLW */
 void dm02_move_017(PLW *wk); /* D16: a0 accesses fit PLW */
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern f32 dm02_001_pull_pos[12];
 extern f32 dm02_010_pos_tbl[4][3];
@@ -219,7 +219,7 @@ void dm02_move_002(PLW *wk) {
     }
 }
 
-s32 ratio_sel_pl_check(void *arg0);
+s32 ratio_sel_pl_check(PLW *arg0);
 static void dm02_move_003(PLW *wk) {
     s32 v;
     s32 old;
@@ -266,7 +266,7 @@ static void dm02_move_003(PLW *wk) {
     }
 }
 
-static void dm0204_uv_set(void *arg0, s8 arg1);
+static void dm0204_uv_set(PLW *arg0, s8 arg1);
 static void dm02_move_004(PLW *wk);
 static void dm02_move_004(PLW *wk) {
     s8 t;
@@ -328,7 +328,7 @@ static s32 reader_pl_type(PLW *wk) {
 }
 
 extern u8 dm02_pl_type_uv[];
-static void dm0204_uv_set(void *arg0, s8 arg1) {
+static void dm0204_uv_set(PLW *arg0, s8 arg1) {
     s32 temp_a1;
 
     temp_a1 = arg1 * 2;
@@ -1180,7 +1180,7 @@ void dm02_00_set(PLW *wk) {
         par->unk_022 = t2->f4;
         par->timer2 = 0;
         par->disp_flags = 1;
-        w2 = Pull_work((s32)par, 5, 2);
+        w2 = Pull_work(par, 5, 2);
         if (w2 == 0) {
             return;
         }
@@ -1233,7 +1233,7 @@ static M2C_UNK dm02_00_set2_sub(s32 arg0, s32 arg1) {
     w->unk_022 = 0;
     w->timer2 = 0;
     w->disp_flags = 1;
-    if ((w2 = Pull_work((s32)w, 5, 2)) == 0) return;
+    if ((w2 = Pull_work(w, 5, 2)) == 0) return;
     w2->move = dm02_move;
     w2->disp_on = 0;
     w2->vel_x = 0x15;
@@ -1352,9 +1352,9 @@ static void dm02_00_set3(PLW *wk) {
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work((s32) wk, 5, 2));
+    temp_v0 = Pull_work(wk, 5, 2);
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
@@ -1368,11 +1368,11 @@ static void dm02_00_set3(PLW *wk) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm02_move;
+        temp_v0->move = dm02_move;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_90->v = 0x5F;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_30->v = -16.914f;
         fa_temp_v0_34->v = 0x408E9FBE;
         fa_temp_v0_38->v = 0xC20C051F;
@@ -1387,7 +1387,7 @@ static void dm02_00_set3(PLW *wk) {
         fa_temp_v0_21->v = *(u8 *)&wk->unk_021;
         fa_temp_v0_22->v = (s8) wk->unk_022;
         fa_temp_v0_28->v = 0x401;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = wk;
+        temp_v0->owner = wk;
     }
 }
 
@@ -1406,9 +1406,9 @@ void dm02_00_set4(PLW *wk) {
     struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 5, 1));
+    temp_v0 = Pull_work(0, 5, 1);
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
     fa_temp_v0_88 = (void *)temp_v0;
@@ -1422,11 +1422,11 @@ void dm02_00_set4(PLW *wk) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm02_move;
+        temp_v0->move = dm02_move;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_90->v = 0x60;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_30->v = -16.914f;
         fa_temp_v0_34->v = 0x408E9FBE;
         fa_temp_v0_38->v = 0xC20BFCEE;

@@ -1,44 +1,44 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-static void pit01_04(void *arg0);
+static void pit01_04(PLW *arg0);
 static void pit01_mv02_00();
 static void pit01_mv01();
 
-static void pit01_mv00(s32 a0);
+static void pit01_mv00(PLW *a0);
 static void pit01_mv02(u8 *arg0);
 extern float vec0[];
 extern u8 model_work[];
 void Pit01_set(PLW *arg0);
 void Pit01_set(PLW *arg0) {
     typedef struct { f32 x, y, z; } V3;
-    u8 *w;
+    PLW *w;
     s32 i;
     s32 n;
     s8 t;
 
     for (i = 0; i < 4; i++) {
-        w = (u8 *)Pull_work(0, 5, 1);
+        w = (PLW *) Pull_work(0, 5, 1);
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv00;
-        M2C_FIELD(w, PLW **, 0x14) = arg0;
-        M2C_FIELD(w, s32 *, 0x28) |= 0x401;
-        M2C_FIELD(w, s8 *, 0x23) = i;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
-        M2C_FIELD(w, PLW **, 0x18) = arg0;
-        *(V3 *)(w + 0x48) = *(V3 *)vec0;
+        w->link = arg0;
+        w->disp_flags |= 0x401;
+        w->unk_023 = i;
+        w->unk_020 = arg0->slot;
+        w->owner = arg0;
+        *(V3 *)((u8 *) w + 0x48) = *(V3 *)vec0;
     }
     for (i = 0; i < 2; i++) {
-        w = (u8 *)Pull_work(0, 5, 1);
+        w = (PLW *) Pull_work(0, 5, 1);
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv00;
-        M2C_FIELD(w, PLW **, 0x14) = arg0;
-        M2C_FIELD(w, s32 *, 0x28) |= 0x401;
-        M2C_FIELD(w, s8 *, 0x23) = 4;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
-        M2C_FIELD(w, s8 *, 0x21) = i;
-        M2C_FIELD(w, PLW **, 0x18) = arg0;
-        *(V3 *)(w + 0x48) = *(V3 *)vec0;
+        w->link = arg0;
+        w->disp_flags |= 0x401;
+        w->unk_023 = 4;
+        w->unk_020 = arg0->slot;
+        w->unk_021 = i;
+        w->owner = arg0;
+        *(V3 *)((u8 *) w + 0x48) = *(V3 *)vec0;
     }
     if (Sys->unk_03B[0x13] == 1) {
         n = 1;
@@ -46,60 +46,60 @@ void Pit01_set(PLW *arg0) {
         n = arg0->unk_518[0x15] - arg0->unk_518[0x16];
     }
     for (i = 0; i < n; i++) {
-        w = (u8 *)Pull_work(0, 5, 1);
+        w = (PLW *) Pull_work(0, 5, 1);
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
-        M2C_FIELD(w, s32 *, 0x28) |= 1;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
-        M2C_FIELD(w, s8 *, 0x23) = 0;
-        M2C_FIELD(w, s8 *, 2) = 1;
-        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->slot * 6 + 0x32);
-        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
-        w = (u8 *)Pull_work(0, 5, 1);
+        w->disp_flags |= 1;
+        w->unk_020 = arg0->slot;
+        w->unk_023 = 0;
+        w->disp_on = 1;
+        w->model_id = i * 2 + (arg0->slot * 6 + 0x32);
+        w->model = model_work + 0x40;
+        w = (PLW *) Pull_work(0, 5, 1);
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
-        M2C_FIELD(w, s32 *, 0x28) |= 1;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
-        M2C_FIELD(w, s8 *, 0x23) = 1;
-        M2C_FIELD(w, s8 *, 2) = 1;
-        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->slot * 6 + 0x33);
-        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
+        w->disp_flags |= 1;
+        w->unk_020 = arg0->slot;
+        w->unk_023 = 1;
+        w->disp_on = 1;
+        w->model_id = i * 2 + (arg0->slot * 6 + 0x33);
+        w->model = model_work + 0x40;
     }
-    w = (u8 *)Pull_work(0, 6, 1);
+    w = (PLW *) Pull_work(0, 6, 1);
     if (w == 0) return;
     M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv02;
-    M2C_FIELD(w, PLW **, 0x14) = arg0;
-    M2C_FIELD(w, s32 *, 0x28) |= 1;
-    M2C_FIELD(w, s8 *, 0x23) = 0;
+    w->link = arg0;
+    w->disp_flags |= 1;
+    w->unk_023 = 0;
     t = arg0->slot;
-    M2C_FIELD(w, s8 *, 0x20) = t;
-    M2C_FIELD(w, s8 *, 0x21) = t;
-    M2C_FIELD(w, s8 *, 1) = arg0->char_id;
-    M2C_FIELD(w, s8 *, 7) = arg0->groove;
+    w->unk_020 = t;
+    w->unk_021 = t;
+    w->char_id = arg0->char_id;
+    w->step = arg0->groove;
 }
 
 static void pit01_02();
-static void pit01_03(void *arg0, void *arg1);
+static void pit01_03(PLW *arg0, PLW *arg1);
 static void pit01_00(s32 arg0, s32 arg1);
-static void pit01_01(s32 arg0, s32 arg1);
+static void pit01_01(PLW *arg0, PLW *arg1);
 extern u8 model_work[]; void pit01_04();
-static void pit01_mv00(s32 a0) {
-    s32 v = M2C_FIELD(a0, s8 *, 0x23);
+static void pit01_mv00(PLW *a0) {
+    s32 v = a0->unk_023;
 
     if (v == 0) {
-        pit01_00(a0, M2C_FIELD(a0, s32 *, 0x18));
+        pit01_00((s32) a0, M2C_FIELD(a0, s32 *, 0x18));
         return;
     }
     if ((s8)v == 1) {
-        pit01_01(a0, M2C_FIELD(a0, s32 *, 0x18));
+        pit01_01(a0, (PLW *) M2C_FIELD(a0, s32 *, 0x18));
         return;
     }
     if ((s8)v == 2) {
-        pit01_02(a0, M2C_FIELD(a0, s32 *, 0x18));
+        pit01_02(a0, (PLW *) M2C_FIELD(a0, s32 *, 0x18));
         return;
     }
     if ((s8)v == 3) {
-        pit01_03((void *) a0, (void *)(M2C_FIELD(a0, s32 *, 0x18)));
+        pit01_03(a0, (PLW *) (M2C_FIELD(a0, s32 *, 0x18)));
         return;
     }
     pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));
@@ -179,12 +179,12 @@ static void pit01_00(s32 arg0, s32 arg1) {
 }
 
 extern u16 frame_mdl__142[4];
-static void pit01_04(void *arg0) {
+static void pit01_04(PLW *arg0) {
     PLW *wk;
     s16 t;
     s8 st;
 
-    wk = (PLW *)arg0;
+    wk = arg0;
     st = wk->routine_0;
     switch (st) {
     case 0:
@@ -225,7 +225,7 @@ static void pit01_04(void *arg0) {
     }
 }
 
-static void pit01_01(s32 arg0, s32 arg1) {
+static void pit01_01(PLW *arg0, PLW *arg1) {
     struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
     struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
@@ -244,8 +244,8 @@ static void pit01_01(s32 arg0, s32 arg1) {
     fa_arg0_100 = (void *)arg0;
     g = (void *)arg1;
     if (fa_arg0_4->v == 0) {
-        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 1);
-        M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+        fa_arg0_88->v = (s16) ((arg0->unk_020 * 4) + 1);
+        arg0->model = (void *) (model_work + 0x40);
         fa_arg0_2->v = 1;
         fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
         fa_arg0_28->v = 0x4000;
@@ -262,7 +262,7 @@ static void pit01_01(s32 arg0, s32 arg1) {
 }
 
 extern u8 model_work[];
-static void pit01_02(void *arg0, void *arg1) {
+static void pit01_02(PLW *arg0, PLW *arg1) {
     struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
     struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
@@ -278,14 +278,14 @@ static void pit01_02(void *arg0, void *arg1) {
     fa_arg0_104 = (void *)arg0;
     fa_arg0_100 = (void *)arg0;
     if (fa_arg0_4->v == 0) {
-        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 0xA);
-        M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+        fa_arg0_88->v = (s16) ((arg0->unk_020 * 4) + 0xA);
+        arg0->model = (void *) (model_work + 0x40);
         fa_arg0_2->v = 1;
         fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
         fa_arg0_28->v = 0x4000;
         fa_arg0_104->v = 0;
     }
-    var_v1 = M2C_FIELD(arg1, s8 *, 0x1A9);
+    var_v1 = arg1->guard_bar;
     if (var_v1 < 0) {
         var_v1 = 0;
     }
@@ -294,7 +294,7 @@ static void pit01_02(void *arg0, void *arg1) {
 
 extern float vec0[];
 extern float vec1[];
-static void pit01_03(void *arg0, void *arg1) {
+static void pit01_03(PLW *arg0, PLW *arg1) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
@@ -302,15 +302,15 @@ static void pit01_03(void *arg0, void *arg1) {
     fa_arg0_2 = (void *)arg0;
     fa_arg0_88 = (void *)arg0;
     if (fa_arg0_4->v == 0) {
-        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 0xB);
-        M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_arg0_88->v = (s16) ((arg0->unk_020 * 4) + 0xB);
+        arg0->model = (u8 *) (model_work + 0x40);
         fa_arg0_2->v = 0;
         fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
         *(u32 *)((u8 *)arg0 + 0x64) = 0x3F800000;
         *(u32 *)((u8 *)arg0 + 0x68) = 0x3F800000;
         *(u32 *)((u8 *)arg0 + 0x6C) = 0x3F800000;
     }
-    if (M2C_FIELD(arg1, s8 *, 0x1A9) < 0x11) {
+    if (arg1->guard_bar < 0x11) {
         fa_arg0_2->v = 1;
         if (!(M2C_FIELD(Sys, s32 *, 0x18) & 4)) {
             *(float *)((u8 *)arg0 + 0x64) = vec0[0];
@@ -339,22 +339,22 @@ static void gauge_pull(u8 *arg0, s32 arg1) {
     u8 *p;
     s32 i;
     s32 n;
-    u8 *w;
+    PLW *w;
     n = pull_size_tbl[arg1];
     p = pull_tbl_tbl[arg1];
     for (i = 0; i < n; ) {
-        w = (u8 *)Pull_work(0, 6, 1);
+        w = (PLW *) Pull_work(0, 6, 1);
         if (w == 0) return;
         i += 1;
         M2C_FIELD(w, s32 *, 0x10) = work_prog_adrs[p[0]];
-        M2C_FIELD(w, u8 *, 0x20) = p[1];
-        M2C_FIELD(w, u8 *, 0x21) = arg0[0x21];
-        M2C_FIELD(w, s8 *, 1) = ((s8 *)arg0)[1];
-        M2C_FIELD(w, s8 *, 7) = ((s8 *)arg0)[7];
+        w->unk_020 = p[1];
+        w->unk_021 = arg0[0x21];
+        w->char_id = ((s8 *)arg0)[1];
+        w->step = ((s8 *)arg0)[7];
         M2C_FIELD(w, s32 *, 0x14) = *(s32 *)(arg0 + 0x14);
-        M2C_FIELD(w, s32 *, 0x28) = *(u16 *)(p + 2);
+        w->disp_flags = *(u16 *)(p + 2);
         p += 4;
-        *(struct r170_vec3 *)(w + 72) = *(struct r170_vec3 *)vec0;
+        *(struct r170_vec3 *)((u8 *) w + 72) = *(struct r170_vec3 *)vec0;
     }
 }
 
@@ -365,7 +365,7 @@ static void pit01_mv02(u8 *arg0) {
     u16 *p;
     u8 *s;
     struct { s8 p[0x1E9]; s8 v; } *g;
-    u8 *w;
+    PLW *w;
     u8 *w2;
     s8 t;
 
@@ -377,10 +377,10 @@ static void pit01_mv02(u8 *arg0) {
     if (g->v == -1) return;
     arg0[4] = t + 1;
     arg0[2] = 0;
-    w = (u8 *)Pull_work(0, 6, 1);
+    w = (PLW *) Pull_work(0, 6, 1);
     if (w == 0) return;
-    *(u8 **)(w + 0x10) = (u8 *)pit01_mv03;
-    *(u8 **)(w + 0x14) = s;
+    *(u8 **)((u8 *) w + 0x10) = (u8 *)pit01_mv03;
+    *(u8 **)((u8 *) w + 0x14) = s;
     p = groove_gauge_mdl + (((s8 *)s)[0x548] * 4 + g->v * 8);
     for (i = 0; i < 4; i++, p++) {
         if (*p != 0) {

@@ -20,7 +20,7 @@ s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls25_move;
+        temp_v0->move = pls25_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->slot;

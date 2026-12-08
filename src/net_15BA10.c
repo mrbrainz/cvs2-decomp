@@ -334,38 +334,38 @@ void net_menu_mv00(void *arg0) {
 }
 
 static void mdl_blink_init();
-static void mdl_blink_init(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x1E) = 0x1E;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0;
-    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
-    M2C_FIELD(arg0, f32 *, 0x54) = (f32) (0.15f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
-    M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
+static void mdl_blink_init(PLW *arg0) {
+    arg0->timer2 = 0x1E;
+    arg0->color_b_bits = 0;
+    arg0->color_g_bits = 0;
+    arg0->color_r_bits = 0;
+    arg0->scale_z_bits = 0x3F800000;
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->scale_x_bits = 0x3F800000;
+    arg0->unk_054 = (f32) (0.15f / (f32) arg0->timer2);
+    arg0->unk_05C = (f32) (1.0f / (f32) arg0->timer2);
 }
 
-static void mdl_blink_sub(void *arg0);
-static void mdl_blink_sub(void *arg0) {
+static void mdl_blink_sub(PLW *arg0);
+static void mdl_blink_sub(PLW *arg0) {
     f32 temp_f0;
     f32 temp_f0_2;
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1E) - 1;
-    M2C_FIELD(arg0, s16 *, 0x1E) = temp_v1;
+    temp_v1 = arg0->timer2 - 1;
+    arg0->timer2 = temp_v1;
     if ((s16) temp_v1 < 0) {
         ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x1E;
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) -M2C_FIELD(arg0, f32 *, 0x54);
-        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) -M2C_FIELD(arg0, f32 *, 0x5C);
+        arg0->unk_054 = (f32) -arg0->unk_054;
+        arg0->unk_05C = (f32) -arg0->unk_05C;
         return;
     }
     temp_f0 = M2C_FIELD(arg0, f32 *, 0x48) + M2C_FIELD(arg0, f32 *, 0x54);
     M2C_FIELD(arg0, f32 *, 0x4C) = M2C_FIELD(arg0, f32 *, 0x48) = temp_f0;
-    M2C_FIELD(arg0, f32 *, 0x64) += M2C_FIELD(arg0, f32 *, 0x5C);
-    temp_f0_2 = M2C_FIELD(arg0, f32 *, 0x64);
-    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0_2;
-    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
+    arg0->color_r += arg0->unk_05C;
+    temp_f0_2 = arg0->color_r;
+    arg0->color_b = temp_f0_2;
+    arg0->color_g = temp_f0_2;
 }
 
 extern u8 mdl_no__226[4];

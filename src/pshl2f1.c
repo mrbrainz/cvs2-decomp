@@ -88,7 +88,7 @@ void pshl2f0_int(PLW *wk) {
     pshl2f0_mov(wk);
 }
 
-static void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
+static void pshl2f_routine(PLW *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f0_ers();
 static s32 pshl2f_pl_atck_ck(PLW *arg0);
 void CpSnd_wk_vo_Req(PLW *wk, s32 id);
@@ -103,11 +103,11 @@ void pshl2f0_mov(PLW *wk) {
             if (Sys->unk_03B[0xE9] == 0) {
                 if (pshl2f_pl_atck_ck(wk) != 0) {
                     pshl2f_routine(wk, 2, 0, 0, 0);
-                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->char_id == CHAR_HIB) {
+                    if ((u8) wk->unk_021 == 6 && opp->char_id == CHAR_HIB) {
                         CpSnd_wk_vo_Req(wk, 0x24);
                     }
                 }
-                if (M2C_FIELD(wk, u8 *, 0x21) >= 3 && wk->frm_03 != 0) {
+                if ((u8) wk->unk_021 >= 3 && wk->frm_03 != 0) {
                     wk->frm_03 = 0;
                     if (wk->dir == 0) {
                         wk->pos_x = opp->pos_x + wk->timer;
@@ -143,24 +143,24 @@ void pshl2f0_die(PLW *wk) {
     wk->disp_on ^= 1;
 }
 
-void pshl2f0_die0(s32 a0);
-void pshl2f0_die0(s32 a0) {
+void pshl2f0_die0(PLW *a0);
+void pshl2f0_die0(PLW *a0) {
     s8 temp_v1;
-    void *temp_v0 = M2C_FIELD(a0, void **, 0x18);
+    PLW *temp_v0 = a0->owner;
 
-    M2C_FIELD(a0, s8 *, 5) = (s8)(M2C_FIELD(a0, s8 *, 5) + 1);
-    M2C_FIELD(temp_v0, s32 *, 0x3AC) = 0;
-    temp_v1 = M2C_FIELD(a0, s8 *, 0x153);
+    a0->routine_1 = (s8)(a0->routine_1 + 1);
+    temp_v0->shell = 0;
+    temp_v1 = a0->hit_flag;
     if (temp_v1 != 0) {
         if (temp_v1 != -2) {
-            pshl2f_routine((void *) a0, 3, 0, 0, 0);
+            pshl2f_routine(a0, 3, 0, 0, 0);
             return;
         }
         goto block_4;
     }
 block_4:
-    M2C_FIELD(a0, s32 *, 0x94) = 0xA0000;
-    M2C_FIELD(a0, s32 *, 0x9C) = 0xFFFF0000;
+    a0->vel_y = 0xA0000;
+    a0->acc_y = 0xFFFF0000;
     pshl2f_char_set(a0, 3);
 }
 
@@ -281,41 +281,41 @@ void pshl2f1_free00(PLW *wk) {
 void pshl2f1_exp0_pull(PLW *arg0);
 s32 pshl2f1_exp1_pull(PLW *arg0);
 void pshl2f1_free01();
-void pshl2f1_free01(void *arg0) {
+void pshl2f1_free01(PLW *arg0) {
     pshl2f_rate_sub();
-    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->routine_2 = (s8) (arg0->routine_2 + 1);
         pshl2f1_exp0_pull(arg0);
         pshl2f1_exp1_pull(arg0);
         pshl2f1_exp1_pull(arg0);
-        pshl2f_char_set(arg0, M2C_FIELD(arg0, u8 *, 0x142) + 0xC);
+        pshl2f_char_set(arg0, arg0->strength + 0xC);
         return;
     }
     shell_char_move(arg0);
 }
 
-void pshl2f1_free02(s32 a0, s32 a1);
-void pshl2f1_free02(s32 a0, s32 a1) {
+void pshl2f1_free02(PLW *a0, s32 a1);
+void pshl2f1_free02(PLW *a0, s32 a1) {
     s32 uninit_a2;
     s32 uninit_a3;
 
-    if (M2C_FIELD(a0, s8 *, 0xB3) < 0) {
-        M2C_FIELD(a0, s8 *, 0) = 2;
-        pshl2f_routine((void *) a0, 2, 0, 0, 0);
+    if ((s8) a0->frm_flags < 0) {
+        a0->work_status = 2;
+        pshl2f_routine(a0, 2, 0, 0, 0);
         return;
     }
     shell_char_move(a0, a1, uninit_a2, uninit_a3);
 }
 
-void pshl2f1_die(s32 a0);
-void pshl2f1_die(s32 a0) {
-    void *temp_s0;
+void pshl2f1_die(PLW *a0);
+void pshl2f1_die(PLW *a0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(a0, void **, 0x18);
-    pshl2f_routine((void *) a0, 3, 0, 0, 0);
-    M2C_FIELD(a0, s8 *, 0) = 2;
-    M2C_FIELD(temp_s0, s32 *, 0x3AC) = 0;
-    M2C_FIELD(temp_s0, u8 *, 0x1D6) -= 1;
+    temp_s0 = a0->owner;
+    pshl2f_routine(a0, 3, 0, 0, 0);
+    a0->work_status = 2;
+    temp_s0->shell = 0;
+    temp_s0->shell_cnt -= 1;
 }
 
 void pshl2f1_ers();
@@ -419,34 +419,34 @@ void pshl2f2_ers(PLW *wk) {
     Push_hitck();
 }
 
-static void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
+static void pshl2f_init_comn(PLW *arg0, PLW *arg1, s32 arg2) {
     s32 temp_t0;
 
     temp_t0 = arg2 & 0xFF;
-    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    M2C_FIELD(arg0, s8 *, 5) = 0;
-    M2C_FIELD(arg0, s8 *, 2) = 1;
+    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+    arg0->routine_1 = 0;
+    arg0->disp_on = 1;
     M2C_FIELD(arg0, s32 *, 0xA0) = (s32) M2C_FIELD(arg1, s32 *, 0xA0);
     M2C_FIELD(arg0, s8 *, 0x154) = (s8) (temp_t0 & 1);
-    M2C_FIELD(arg0, s8 *, 0x155) = (s8) ((s32) (temp_t0 & 2) >> 1);
-    M2C_FIELD(arg0, s8 *, 0x156) = (s8) ((s32) (temp_t0 & 4) >> 2);
+    arg0->shl_kaesi_ok = (s8) ((s32) (temp_t0 & 2) >> 1);
+    arg0->shl_golf_ok = (s8) ((s32) (temp_t0 & 4) >> 2);
     M2C_FIELD(arg0, s8 *, 0xA5) = 1;
-    M2C_FIELD(arg0, s16 *, 0xA6) = (s16) M2C_FIELD(arg1, s16 *, 0xA6);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
-    M2C_FIELD(arg0, s32 *, 0x28) = 0;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+    arg0->disp_prio = (s16) arg1->disp_prio;
+    arg0->dir = (s8) arg1->dir;
+    arg0->disp_flags = 0;
+    arg0->color_b_bits = 0x3F800000;
+    arg0->color_g_bits = 0x3F800000;
+    arg0->color_r_bits = 0x3F800000;
+    arg0->alpha_bits = 0x3F800000;
+    arg0->scale_z_bits = 0x3F800000;
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->scale_x_bits = 0x3F800000;
     M2C_FIELD(arg0, s8 *, 0xA9) = 0x10;
     M2C_FIELD(arg0, s8 *, 0xA8) = 0x10;
     M2C_FIELD(arg0, s8 *, 0xAB) = 0x20;
     M2C_FIELD(arg0, s8 *, 0xAA) = 0x20;
-    M2C_FIELD(arg0, s8 *, 0x26) = 4;
-    M2C_FIELD(arg0, s8 *, 0x27) = 5;
+    arg0->blend_src = 4;
+    arg0->blend_dst = 5;
 }
 
 static void pshl2f_char_set(PLW *arg0, s32 arg1) {
@@ -480,9 +480,9 @@ static s32 pshl2f_pl_atck_ck(PLW *arg0) {
     return 0;
 }
 
-static void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
-    M2C_FIELD(arg0, s8 *, 4) = arg1;
-    M2C_FIELD(arg0, s8 *, 5) = arg2;
-    M2C_FIELD(arg0, s8 *, 6) = arg3;
-    M2C_FIELD(arg0, s8 *, 7) = (s8) arg4;
+static void pshl2f_routine(PLW *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
+    arg0->routine_0 = arg1;
+    arg0->routine_1 = arg2;
+    arg0->routine_2 = arg3;
+    arg0->step = (s8) arg4;
 }

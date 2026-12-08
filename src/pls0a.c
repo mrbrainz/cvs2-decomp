@@ -6,7 +6,7 @@ void pls0a_die();
 s32 Push_work();
 void pls0a_ers();
 
-static void pls0a_move(void *arg0);
+static void pls0a_move(PLW *arg0);
 s32 pls0a_set();
 s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -26,20 +26,20 @@ s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls0a_jmp_tbl__44[])();
-static void pls0a_move(void *arg0) {
+static void pls0a_move(PLW *arg0) {
     s8 temp_a1;
-    void *temp_a2;
-    void *temp_v1;
+    PLW *temp_a2;
+    PLW *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
-    temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
-    if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
+    temp_v1 = arg0->owner;
+    temp_a1 = arg0->char_id;
+    temp_a2 = temp_v1->opp;
+    if (temp_a1 != temp_v1->char_id) {
         Push_work(arg0, temp_a1, temp_a2);
         return;
     }
-    if (M2C_FIELD(temp_a2, u8 *, 0x1A4) == 0) {
-        pls0a_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)](arg0, temp_a1, temp_a2);
+    if ((u8) temp_a2->super_freeze == 0) {
+        pls0a_jmp_tbl__44[arg0->unk_020](arg0, temp_a1, temp_a2);
     }
 }
 

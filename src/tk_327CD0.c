@@ -601,7 +601,7 @@ static void tk_rank_mark(PLW *arg0) {
         arg0->routine_0 = arg0->routine_0 + 1;
         arg0->disp_flags = arg0->disp_flags | 0x20;
         arg0->timer = 0;
-        M2C_FIELD(arg0, s32 *, 0x60) = 0;
+        arg0->alpha_bits = 0;
         arg0->pos3d_z = 5.0f;
         break;
     case 1:
@@ -667,8 +667,8 @@ static void tk_rank_mark2(PLW *wk) {
     }
 }
 
-static void scale_z_move00_00329330(void *arg0);
-static void scale_z_move00_00329330(void *arg0) {
+static void scale_z_move00_00329330(PLW *arg0);
+static void scale_z_move00_00329330(PLW *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
     struct { s8 p[0x84]; f32 v; } *fa_arg0_84;
@@ -687,7 +687,7 @@ static void scale_z_move00_00329330(void *arg0) {
         fa_arg0_78->v = 3.0f;
         /* fallthrough */
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x1E) > 0x78) {
+        if (arg0->timer2 > 0x78) {
             fa_arg0_5->v = (s8) (fa_arg0_5->v + 1);
             return;
         }

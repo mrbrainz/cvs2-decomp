@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void scale_xy_move01(PLW *wk);
 static void scale_xy_move02(PLW *wk);
@@ -11,7 +11,7 @@ void dm09_02_move(PLW *wk) {
     dm09_02_move_jp__38[wk->unk_023]();
 }
 
-static void scale_z_move00(void *arg0);
+static void scale_z_move00(PLW *arg0);
 extern u8 dm09_02_0000_scl[];
 extern s16 dm09_02_0000_tm[];
 void dm09_02_0000(PLW *wk);
@@ -54,7 +54,7 @@ void dm09_02_0000(PLW *wk) {
     }
 }
 
-static void scale_z_move00(void *arg0) {
+static void scale_z_move00(PLW *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
     struct { s8 p[0x84]; f32 v; } *fa_arg0_84;
@@ -73,7 +73,7 @@ static void scale_z_move00(void *arg0) {
         fa_arg0_78->v = 3.0f;
         /* fallthrough */
     case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x1E) > 0x78) {
+        if (arg0->timer2 > 0x78) {
             fa_arg0_5->v = (s8) (fa_arg0_5->v + 1);
             return;
         }

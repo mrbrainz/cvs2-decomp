@@ -133,8 +133,8 @@ void cpu_here05(void) {
 }
 
 extern void (*here_work_move_jp__86[])();
-static void here_work_move(void *item);
-static void here_work_move(void *item) {
+static void here_work_move(PLW *item);
+static void here_work_move(PLW *item) {
     here_work_move_jp__86[*(signed char *)((char *)item + 0x23)]();
 }
 
@@ -153,7 +153,7 @@ void here_work_0000(PLW *arg0) {
         arg0->routine_0 += 1;
         arg0->disp_on = 1;
         arg0->timer = 0x3C;
-        M2C_FIELD(arg0, f32 *, 0x54) = 0.99f / (f32) arg0->timer;
+        arg0->unk_054 = 0.99f / (f32) arg0->timer;
         /* fallthrough */
     case 1:
         arg0->timer -= 1;
@@ -165,7 +165,7 @@ void here_work_0000(PLW *arg0) {
             arg0->alpha = 1.0f;
             break;
         }
-        arg0->alpha = arg0->alpha + M2C_FIELD(arg0, f32 *, 0x54);
+        arg0->alpha = arg0->alpha + arg0->unk_054;
         break;
     case 2:
         if (Sys->unk_033[0] >= 3) {
@@ -232,10 +232,10 @@ void here_work_0001(PLW *arg0) {
         }
         if (arg0->timer2 > 0xB3) {
             arg0->routine_0 += 1;
-            M2C_FIELD(arg0, f32 *, 0x78) = 0.0f;
+            arg0->unk_078 = 0.0f;
         } else {
-            f32 tmp = M2C_FIELD(arg0, f32 *, 0x80);
-            M2C_FIELD(arg0, f32 *, 0x80) = tmp + M2C_FIELD(arg0, f32 *, 0x74);
+            f32 tmp = arg0->rot_y;
+            arg0->rot_y = tmp + arg0->unk_074;
         }
         break;
     case 2:
@@ -252,13 +252,13 @@ void here_work_0001(PLW *arg0) {
             }
             if (arg0->unk_020 >= 3) {
                 f32 num = here_move_tbl_r[idx] - arg0->pos3d_z;
-                M2C_FIELD(arg0, f32 *, 0x78) = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
+                arg0->unk_078 = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
             } else {
                 f32 num = here_move_tbl_l[idx] - arg0->pos3d_z;
-                M2C_FIELD(arg0, f32 *, 0x78) = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
+                arg0->unk_078 = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
             }
         }
-        arg0->pos3d_z = arg0->pos3d_z + M2C_FIELD(arg0, f32 *, 0x78);
+        arg0->pos3d_z = arg0->pos3d_z + arg0->unk_078;
         break;
     case 3:
         break;
@@ -273,9 +273,9 @@ void here_col_chg(PLW *arg0) {
             if (arg0->unk_020 == 0) {
                 here_flash_set(arg0);
             }
-            M2C_FIELD(arg0, f32 *, 0x54) = ((&here_rgb_tbl)[1].g - arg0->color_r) / (f32) (0x3D - arg0->timer2);
-            M2C_FIELD(arg0, f32 *, 0x58) = ((&here_rgb_tbl)[1].b - arg0->color_g) / (f32) (0x3D - arg0->timer2);
-            M2C_FIELD(arg0, f32 *, 0x5C) = ((&here_rgb_tbl)[1].a - arg0->color_b) / (f32) (0x3D - arg0->timer2);
+            arg0->unk_054 = ((&here_rgb_tbl)[1].g - arg0->color_r) / (f32) (0x3D - arg0->timer2);
+            arg0->unk_058 = ((&here_rgb_tbl)[1].b - arg0->color_g) / (f32) (0x3D - arg0->timer2);
+            arg0->unk_05C = ((&here_rgb_tbl)[1].a - arg0->color_b) / (f32) (0x3D - arg0->timer2);
         } else {
             break;
         }
@@ -283,22 +283,22 @@ void here_col_chg(PLW *arg0) {
     case 1:
         if (arg0->timer2 >= 0x3D) {
             arg0->routine_1 += 1;
-            M2C_FIELD(arg0, f32 *, 0x54) = ((&here_rgb_tbl)[2].g - arg0->color_r) / (f32) (0x3E - arg0->timer2);
-            M2C_FIELD(arg0, f32 *, 0x58) = ((&here_rgb_tbl)[2].b - arg0->color_g) / (f32) (0x3E - arg0->timer2);
-            M2C_FIELD(arg0, f32 *, 0x5C) = ((&here_rgb_tbl)[2].a - arg0->color_b) / (f32) (0x3E - arg0->timer2);
+            arg0->unk_054 = ((&here_rgb_tbl)[2].g - arg0->color_r) / (f32) (0x3E - arg0->timer2);
+            arg0->unk_058 = ((&here_rgb_tbl)[2].b - arg0->color_g) / (f32) (0x3E - arg0->timer2);
+            arg0->unk_05C = ((&here_rgb_tbl)[2].a - arg0->color_b) / (f32) (0x3E - arg0->timer2);
             break;
         }
-        arg0->color_r = arg0->color_r + M2C_FIELD(arg0, f32 *, 0x54);
-        arg0->color_g = arg0->color_g + M2C_FIELD(arg0, f32 *, 0x58);
-        arg0->color_b = arg0->color_b + M2C_FIELD(arg0, f32 *, 0x5C);
+        arg0->color_r = arg0->color_r + arg0->unk_054;
+        arg0->color_g = arg0->color_g + arg0->unk_058;
+        arg0->color_b = arg0->color_b + arg0->unk_05C;
         break;
     case 2:
         if (arg0->timer2 > 0x3E) {
             arg0->routine_1 += 1;
         } else {
-            arg0->color_r = arg0->color_r + M2C_FIELD(arg0, f32 *, 0x54);
-            arg0->color_g = arg0->color_g + M2C_FIELD(arg0, f32 *, 0x58);
-            arg0->color_b = arg0->color_b + M2C_FIELD(arg0, f32 *, 0x5C);
+            arg0->color_r = arg0->color_r + arg0->unk_054;
+            arg0->color_g = arg0->color_g + arg0->unk_058;
+            arg0->color_b = arg0->color_b + arg0->unk_05C;
         }
         break;
     case 3:
@@ -338,7 +338,7 @@ void here_work_0002(PLW *arg0) {
     }
 }
 
-PLW *Pull_work(s32, s32, s32);
+PLW *Pull_work(PLW *, s32, s32);
 void here_display_control_set(void) {
     PLW *temp_v0;
 
@@ -406,7 +406,7 @@ void here_flash_set(PLW *arg0) {
         temp_v0->unk_022 = 0;
         temp_v0->disp_flags = 0x401;
         temp_v0->vel_x = 7;
-        temp_v0->model_id = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        temp_v0->model_id = (s16) temp_v0->vel_x;
         temp_v0->model = model_work + 0x80;
         temp_v0->pos3d_x = 0.0f;
         temp_v0->pos3d_y = 0.0f;

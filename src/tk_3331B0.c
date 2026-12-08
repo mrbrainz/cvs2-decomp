@@ -263,31 +263,31 @@ extern f32 mask_pos__154[];
 static void Set_DownLoadChar(s32 arg0) {
     s32 var_s0;
     f32 *var_s1;
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
 
     tk_bg_set();
     tk_eff_set(1, 0x99, (s32 *) tk_eff_mv_00333AF0);
     tk_eff_set(1, 0xB7, (s32 *) tk_eff_dummy);
-    temp_v0 = (void *) (tk_eff_set(1, 0x98, (s32 *) tk_eff_mv3_00333B80));
-    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    temp_v0 = (PLW *) tk_eff_set(1, 0x98, (s32 *) tk_eff_mv3_00333B80);
+    temp_v0->unk_020 = 0;
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg0;
-    temp_v0_2 = (void *) (tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv3_00333B80));
-    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+    temp_v0_2 = (PLW *) tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv3_00333B80);
+    temp_v0_2->unk_020 = 1;
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg0;
     for (var_s0 = 0; var_s0 < 3; var_s0++) {
         if (download_suu > var_s0) {
             continue;
         }
-        temp_v0_3 = (void *) (tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy));
-        M2C_FIELD(temp_v0_3, s8 *, 2) = 1;
-        M2C_FIELD(temp_v0_3, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_3, s32 *, 0x28) | 0x10);
-        M2C_FIELD(temp_v0_3, s32 *, 0x30) = 0;
-        M2C_FIELD(temp_v0_3, f32 *, 0x34) = mask_pos__154[var_s0];
-        M2C_FIELD(temp_v0_3, f32 *, 0x38) = 1.5f;
-        M2C_FIELD(temp_v0_3, f32 *, 0x48) = 1.8f;
-        M2C_FIELD(temp_v0_3, f32 *, 0x4C) = 1.0f;
+        temp_v0_3 = (PLW *) tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy);
+        temp_v0_3->disp_on = 1;
+        temp_v0_3->disp_flags = (s32) (temp_v0_3->disp_flags | 0x10);
+        temp_v0_3->pos3d_x_bits = 0;
+        temp_v0_3->pos3d_y = mask_pos__154[var_s0];
+        temp_v0_3->pos3d_z = 1.5f;
+        temp_v0_3->scale_x = 1.8f;
+        temp_v0_3->scale_y = 1.0f;
     }
     net_time_disp();
 }

@@ -269,7 +269,7 @@ void type04_int_0028A150(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);
     wk->scale_x = temp_s0->scale_x;
     wk->scale_y = temp_s0->scale_y;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->scale_z = (f32) temp_s0->scale_z;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->obj_prio = 3;

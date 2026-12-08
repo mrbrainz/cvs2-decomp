@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-static void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+static void ef_mark_comn(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
 void ef_guard_set(PLW *wk);
 void ef_guard_set(PLW *wk) {
     s16 temp_s0;
@@ -11,11 +11,11 @@ void ef_guard_set(PLW *wk) {
     temp_s0 = wk->hit_mark_x;
     temp_s1 = wk->hit_mark_y;
     if (wk->hit_atk->kind > 0) {
-        ef_mark_comn((void *) wk, temp_s0, temp_s1, 3, 0);
-        ef_mark_comn((void *) wk, temp_s0, temp_s1, 5, 0);
+        ef_mark_comn(wk, temp_s0, temp_s1, 3, 0);
+        ef_mark_comn(wk, temp_s0, temp_s1, 5, 0);
         return;
     }
-    ef_mark_comn((void *) wk, temp_s0, temp_s1, 5, 0);
+    ef_mark_comn(wk, temp_s0, temp_s1, 5, 0);
 }
 
 void ef_pguard_sp_set(PLW *wk, s16 x, s16 y);
@@ -26,8 +26,8 @@ void ef_pguard_sp_set(PLW *wk, s16 x, s16 y) {
         x = wk->pos_x + x;
     }
     y = y + wk->pos_y;
-    ef_mark_comn((void *) wk, x, y, 3, 0);
-    ef_mark_comn((void *) wk, x, y, 5, 0);
+    ef_mark_comn(wk, x, y, 3, 0);
+    ef_mark_comn(wk, x, y, 5, 0);
 }
 
 void ef_gcrush_set(PLW *wk);
@@ -37,37 +37,37 @@ void ef_gcrush_set(PLW *wk) {
 }
 
 extern u8 model_work[];
-static void ef_guard_move(void *arg0);
+static void ef_guard_move(PLW *arg0);
 extern u8 set03_mdl_tbl[6];
-static void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
-    void *temp_v0;
+static void ef_mark_comn(PLW *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = (PLW *) Pull_work(0, 3, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = ef_guard_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = arg3;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = arg4;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) set03_mdl_tbl[M2C_FIELD(temp_v0, s8 *, 0x20)];
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 0;
-        M2C_FIELD(temp_v0, s16 *, 0x3E) = arg1;
-        M2C_FIELD(temp_v0, s16 *, 0x42) = arg2;
-        M2C_FIELD(temp_v0, s32 *, 0x48) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
-        M2C_FIELD(temp_v0, s16 *, 0xAC) = 0;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x400);
-        M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(temp_v0, s32 *, 0x64) = 0x3F800000;
-        M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
-        M2C_FIELD(temp_v0, s8 *, 0x27) = 1;
-        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x40);
+        temp_v0->move = ef_guard_move;
+        temp_v0->owner = arg0;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->disp_flags = 0;
+        temp_v0->unk_020 = arg3;
+        temp_v0->unk_021 = arg4;
+        temp_v0->model_id = (s16) set03_mdl_tbl[temp_v0->unk_020];
+        temp_v0->model = (u8 *) (model_work + 0x20);
+        temp_v0->obj_prio = 0;
+        temp_v0->pos_x = arg1;
+        temp_v0->pos_y = arg2;
+        temp_v0->scale_x_bits = 0x3F800000;
+        temp_v0->scale_y_bits = 0x3F800000;
+        temp_v0->scale_z_bits = 0x3F800000;
+        temp_v0->dir = (s8) arg0->dir;
+        temp_v0->ang_z = 0;
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x400);
+        temp_v0->color_b_bits = 0x3F800000;
+        temp_v0->color_g_bits = 0x3F800000;
+        temp_v0->color_r_bits = 0x3F800000;
+        temp_v0->blend_src = 4;
+        temp_v0->blend_dst = 1;
+        temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x40);
     }
 }
 
@@ -88,10 +88,10 @@ static void motion_move(PLW *wk) {
 
 static M2C_UNK ef_guard_move0(PLW *wk);
 static void ef_guard_move3(PLW *wk);
-static void ef_guard_move(void *arg0) {
+static void ef_guard_move(PLW *arg0) {
     s8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 0x20);
+    temp_v1 = arg0->unk_020;
     switch (temp_v1) {
     case 0:
     case 1:
@@ -160,7 +160,7 @@ static M2C_UNK ef_guard_move0(PLW *wk) {
 }
 
 static void set03_char_set();
-static s32 set03_char_move(void *arg0);
+static s32 set03_char_move(PLW *arg0);
 extern void *type05_char_tbl[11];
 extern u8 set03_time_tbl[6];
 static void ef_guard_move3(PLW *wk) {
@@ -185,16 +185,16 @@ static void ef_guard_move3(PLW *wk) {
 }
 
 extern u8 model_work[];
-static void set03_char_set(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, void **, 0xB8) = arg1;
+static void set03_char_set(PLW *arg0, void *arg1) {
+    arg0->frame = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
     M2C_FIELD(arg0, s8 *, 0x91) = (s8) M2C_FIELD(arg1, s8 *, 1);
     M2C_FIELD(arg0, s16 *, 0x92) = (s16) M2C_FIELD(arg1, s16 *, 2);
-    M2C_FIELD(arg0, s16 *, 0x88) = (s16) M2C_FIELD(arg1, s16 *, 2);
-    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x20);
+    arg0->model_id = (s16) M2C_FIELD(arg1, s16 *, 2);
+    arg0->model = (void *) (model_work + 0x20);
 }
 
-static s32 set03_char_move(void *arg0) {
+static s32 set03_char_move(PLW *arg0) {
     s8 *p = M2C_FIELD(arg0, s8 **, 0xB8);
     s32 r = 0;
 

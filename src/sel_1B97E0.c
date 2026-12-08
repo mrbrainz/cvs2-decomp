@@ -7,17 +7,17 @@ extern u8 model_work[];
 s32 sel_item00_set(void);
 s32 sel_item00_set(void) {
     s32 var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s0 = 2;
 loop_1:
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = (PLW *) Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, u8 **, 0x10) = (u8 *)sel_item00;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
-        M2C_FIELD(temp_v0, s16 *, 0x88) = var_s0;
+        temp_v0->unk_020 = var_s0;
+        temp_v0->model_id = var_s0;
         var_s0 -= 1;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x60);
+        temp_v0->model = (u8 *) (model_work + 0x60);
         if (var_s0 >= 0) {
             goto loop_1;
         }
@@ -54,25 +54,25 @@ void sel_item01_set(void);
 void sel_item01_set(void) {
     s32 i;
     u8 *p;
-    void *temp_v0;
+    PLW *temp_v0;
 
     i = 0;
     p = sel_item01_data;
     while (i < 0x47) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = (PLW *) Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item01;
         i += 1;
-        M2C_FIELD(temp_v0, u8 *, 0x22) = p[0];
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, u8 *, 0x20) = p[1];
-        M2C_FIELD(temp_v0, u8 *, 0x21) = p[2];
-        M2C_FIELD(temp_v0, u8 *, 0x23) = p[3];
-        M2C_FIELD(temp_v0, u8 *, 1) = p[4];
-        M2C_FIELD(temp_v0, u8 *, 0x25) = p[5];
+        temp_v0->unk_022 = p[0];
+        temp_v0->model_id = (s8) (u8) temp_v0->unk_022;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_020 = p[1];
+        temp_v0->unk_021 = p[2];
+        temp_v0->unk_023 = p[3];
+        temp_v0->char_id = p[4];
+        temp_v0->pal_id = p[5];
         p += 8;
     }
 }
@@ -116,22 +116,22 @@ void sel_item03(PLW *wk);
 void sel_item03_set(void);
 void sel_item03_set(void) {
     int var_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     for (var_s0 = 0; var_s0 < 4; var_s0++) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = (PLW *) Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item03;
         if (var_s0 < 2) {
-            M2C_FIELD(temp_v0, s16 *, 0x88) = 0x12;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+            temp_v0->model_id = 0x12;
+            temp_v0->model = model_work + 0x40;
         } else {
-            M2C_FIELD(temp_v0, s16 *, 0x88) = 0x67;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+            temp_v0->model_id = 0x67;
+            temp_v0->model = model_work + 0x40;
         }
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        temp_v0->unk_020 = var_s0;
     }
 }
 
@@ -142,24 +142,24 @@ void sel_item04_set(void) {
     s32 var_s0;
     u8 *var_s1;
     u8 temp_a0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = sel_item04_data;
     for (var_s0 = 0; var_s0 < 6;) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = (PLW *) Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item04;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, u8 *, 0x22) = (u8) M2C_FIELD(var_s1, u8 *, 0);
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, u8 *, 0x20) = (u8) M2C_FIELD(var_s1, u8 *, 1);
-        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 2);
+        temp_v0->unk_022 = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        temp_v0->model_id = (s16) (s8) (u8) temp_v0->unk_022;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_020 = (u8) M2C_FIELD(var_s1, u8 *, 1);
+        temp_v0->unk_021 = (u8) M2C_FIELD(var_s1, u8 *, 2);
         temp_a0 = M2C_FIELD(var_s1, u8 *, 3);
         var_s1 += 4;
-        M2C_FIELD(temp_v0, u8 *, 1) = temp_a0;
+        temp_v0->char_id = temp_a0;
     }
 }
 
@@ -169,24 +169,24 @@ void sel_item14_set(void) {
     s32 var_s0;
     u8 *var_s1;
     u8 temp_a0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = sel_item14_data;
     for (var_s0 = 0; var_s0 < 4;) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = (PLW *) Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item04;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, u8 *, 0x22) = (u8) M2C_FIELD(var_s1, u8 *, 0);
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, u8 *, 0x20) = (u8) M2C_FIELD(var_s1, u8 *, 1);
-        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 2);
+        temp_v0->unk_022 = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        temp_v0->model_id = (s16) (s8) (u8) temp_v0->unk_022;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_020 = (u8) M2C_FIELD(var_s1, u8 *, 1);
+        temp_v0->unk_021 = (u8) M2C_FIELD(var_s1, u8 *, 2);
         temp_a0 = M2C_FIELD(var_s1, u8 *, 3);
         var_s1 += 4;
-        M2C_FIELD(temp_v0, u8 *, 1) = temp_a0;
+        temp_v0->char_id = temp_a0;
     }
 }
 
@@ -197,24 +197,24 @@ void sel_item05_set(void) {
     s32 var_s0;
     u8 *var_s1;
     u8 temp_a0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     var_s1 = sel_item05_data;
     for (var_s0 = 0; var_s0 < 3;) {
-        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        temp_v0 = (PLW *) Pull_work(0, 5, 1);
         if (temp_v0 == 0) {
             return;
         }
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item05;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, u8 *, 0x22) = (u8) M2C_FIELD(var_s1, u8 *, 0);
-        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-        M2C_FIELD(temp_v0, u8 *, 0x20) = (u8) M2C_FIELD(var_s1, u8 *, 1);
-        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 2);
+        temp_v0->unk_022 = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        temp_v0->model_id = (s16) (s8) (u8) temp_v0->unk_022;
+        temp_v0->model = (u8 *) (model_work + 0x40);
+        temp_v0->unk_020 = (u8) M2C_FIELD(var_s1, u8 *, 1);
+        temp_v0->unk_021 = (u8) M2C_FIELD(var_s1, u8 *, 2);
         temp_a0 = M2C_FIELD(var_s1, u8 *, 3);
         var_s1 += 4;
-        M2C_FIELD(temp_v0, u8 *, 1) = temp_a0;
+        temp_v0->char_id = temp_a0;
     }
 }
 

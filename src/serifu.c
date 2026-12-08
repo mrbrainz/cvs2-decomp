@@ -29,7 +29,7 @@ extern SERIFU_STR SerifuWork[6];
 extern SERIFU_STR *CS_net_vsconf;
 extern s8 USER_PL_ID;
 void serifu_window(s8 arg0);
-void nfSetColor(s32 col);
+void nfSetColor(PLW *col);
 void nfDisp(s8 *str, f32 x, f32 y, f32 z);
 void SerifuDraw(void);
 void SerifuDraw(void) {

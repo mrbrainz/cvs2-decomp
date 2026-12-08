@@ -97,7 +97,7 @@ void BossBattleCheck(PLW *wk) {
     if (t1 != 0 && (flags & 0x20)) {
         n += 1;
     }
-    sum = M2C_FIELD(p, s32 *, 0x530) + M2C_FIELD(p, s32 *, 0x4E4);
+    sum = p->gp_score + p->clear_bonus_gp;
     if (sum >= 0x16E360U) {
         n += 1;
     }
@@ -1092,51 +1092,51 @@ static void dc15_model_set(PLW *wk) {
     s8 temp_a0;
     s8 temp_a0_2;
     s32 var_s0;
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
 
     var_s0 = 0;
     do {
-        temp_v0 = (void *) (Pull_work(0, 5, 0));
+        temp_v0 = (PLW *) Pull_work(0, 5, 0);
         if (temp_v0 == 0) {
             return;
         }
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = dc15_mv;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        temp_v0->move = dc15_mv;
+        temp_v0->unk_020 = var_s0;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        temp_v0->unk_023 = 0;
     } while (var_s0 < 3);
 
-    temp_v0_2 = (void *) (Pull_work(0, 5, 0));
-    if ((temp_v0_2 != 0) && (M2C_FIELD(temp_v0_2, void (**)(PLW *), 0x10) = dc15_mv, M2C_FIELD(temp_v0_2, s8 *, 0x23) = 1, temp_v0_3 = (void *)Pull_work(0, 5, 0), (temp_v0_3 != 0))) {
-        M2C_FIELD(temp_v0_3, void (**)(PLW *), 0x10) = dc15_mv;
-        M2C_FIELD(temp_v0_3, s8 *, 0x23) = 2;
-        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 0;
+    temp_v0_2 = (PLW *) Pull_work(0, 5, 0);
+    if ((temp_v0_2 != 0) && (temp_v0_2->move = dc15_mv, temp_v0_2->unk_023 = 1, temp_v0_3 = (PLW *) Pull_work(0, 5, 0), (temp_v0_3 != 0))) {
+        temp_v0_3->move = dc15_mv;
+        temp_v0_3->unk_023 = 2;
+        temp_v0_3->unk_020 = 0;
         temp_a0 = Sys->unk_03B[0xD6];
         if (temp_a0 == -1) {
-            M2C_FIELD(temp_v0_3, s8 *, 0x22) = -1;
+            temp_v0_3->unk_022 = -1;
         } else if (temp_a0 == 0) {
-            M2C_FIELD(temp_v0_3, s8 *, 0x22) = 0;
+            temp_v0_3->unk_022 = 0;
         } else {
-            M2C_FIELD(temp_v0_3, s8 *, 0x22) = 1;
+            temp_v0_3->unk_022 = 1;
         }
-        temp_v0_4 = (void *)Pull_work(0, 5, 0);
+        temp_v0_4 = (PLW *) Pull_work(0, 5, 0);
         if (temp_v0_4 != 0) {
-            M2C_FIELD(temp_v0_4, void (**)(PLW *), 0x10) = dc15_mv;
-            M2C_FIELD(temp_v0_4, s8 *, 0x23) = 2;
-            M2C_FIELD(temp_v0_4, s8 *, 0x20) = 1;
+            temp_v0_4->move = dc15_mv;
+            temp_v0_4->unk_023 = 2;
+            temp_v0_4->unk_020 = 1;
             temp_a0_2 = Sys->unk_03B[0xD6];
             if (temp_a0_2 == -1) {
-                M2C_FIELD(temp_v0_4, s8 *, 0x22) = -1;
+                temp_v0_4->unk_022 = -1;
                 return;
             }
             if (temp_a0_2 == 1) {
-                M2C_FIELD(temp_v0_4, s8 *, 0x22) = 0;
+                temp_v0_4->unk_022 = 0;
                 return;
             }
-            M2C_FIELD(temp_v0_4, s8 *, 0x22) = 1;
+            temp_v0_4->unk_022 = 1;
         }
     }
 }
@@ -1145,56 +1145,56 @@ extern struct { s8 p[0x12]; s8 unk_12; } ReplayWork;
 static void dc15_model_set2(PLW *wk) {
     s8 temp_a0;
     s32 var_s0;
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_5;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
 
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = (PLW *) Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = dc15_mv;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 6;
+        temp_v0->move = dc15_mv;
+        temp_v0->unk_020 = 6;
         var_s0 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        temp_v0->unk_023 = 0;
         do {
-            temp_v0_2 = (void *) (Pull_work(0, 5, 0));
+            temp_v0_2 = (PLW *) Pull_work(0, 5, 0);
             if (temp_v0_2 == 0) {
                 return;
             }
-            M2C_FIELD(temp_v0_2, void (**)(PLW *), 0x10) = dc15_mv;
-            M2C_FIELD(temp_v0_2, s8 *, 0x20) = var_s0;
+            temp_v0_2->move = dc15_mv;
+            temp_v0_2->unk_020 = var_s0;
             var_s0 += 1;
-            M2C_FIELD(temp_v0_2, s8 *, 0x23) = 0;
+            temp_v0_2->unk_023 = 0;
         } while (var_s0 < 3);
 
-        temp_v0_3 = (void *) (Pull_work(0, 5, 0));
-        if ((temp_v0_3 != 0) && (M2C_FIELD(temp_v0_3, void (**)(PLW *), 0x10) = dc15_mv, M2C_FIELD(temp_v0_3, s8 *, 0x23) = 1, temp_v0_4 = (void *)Pull_work(0, 5, 0), (temp_v0_4 != 0))) {
-            M2C_FIELD(temp_v0_4, void (**)(PLW *), 0x10) = dc15_mv;
-            M2C_FIELD(temp_v0_4, s8 *, 0x23) = 2;
-            M2C_FIELD(temp_v0_4, s8 *, 0x20) = 0;
+        temp_v0_3 = (PLW *) Pull_work(0, 5, 0);
+        if ((temp_v0_3 != 0) && (temp_v0_3->move = dc15_mv, temp_v0_3->unk_023 = 1, temp_v0_4 = (PLW *) Pull_work(0, 5, 0), (temp_v0_4 != 0))) {
+            temp_v0_4->move = dc15_mv;
+            temp_v0_4->unk_023 = 2;
+            temp_v0_4->unk_020 = 0;
             temp_a0 = ReplayWork.unk_12;
             if (temp_a0 == -1) {
-                M2C_FIELD(temp_v0_4, s8 *, 0x22) = -1;
+                temp_v0_4->unk_022 = -1;
             } else if (temp_a0 == 0) {
-                M2C_FIELD(temp_v0_4, s8 *, 0x22) = 0;
+                temp_v0_4->unk_022 = 0;
             } else {
-                M2C_FIELD(temp_v0_4, s8 *, 0x22) = 1;
+                temp_v0_4->unk_022 = 1;
             }
-            temp_v0_5 = (void *)Pull_work(0, 5, 0);
+            temp_v0_5 = (PLW *) Pull_work(0, 5, 0);
             if (temp_v0_5 != 0) {
-                M2C_FIELD(temp_v0_5, void (**)(PLW *), 0x10) = dc15_mv;
-                M2C_FIELD(temp_v0_5, s8 *, 0x23) = 2;
-                M2C_FIELD(temp_v0_5, s8 *, 0x20) = 1;
+                temp_v0_5->move = dc15_mv;
+                temp_v0_5->unk_023 = 2;
+                temp_v0_5->unk_020 = 1;
                 if (ReplayWork.unk_12 == -1) {
-                    M2C_FIELD(temp_v0_5, s8 *, 0x22) = -1;
+                    temp_v0_5->unk_022 = -1;
                     return;
                 }
                 if (ReplayWork.unk_12 == 1) {
-                    M2C_FIELD(temp_v0_5, s8 *, 0x22) = 0;
+                    temp_v0_5->unk_022 = 0;
                     return;
                 }
-                M2C_FIELD(temp_v0_5, s8 *, 0x22) = 1;
+                temp_v0_5->unk_022 = 1;
             }
         }
     }

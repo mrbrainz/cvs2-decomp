@@ -2,7 +2,7 @@
 #include "plw.h"
 void exbs_set_move02(PLW *wk); /* D16: a0 accesses fit PLW */
 void exbs_set_move03(PLW *wk); /* D16: a0 accesses fit PLW */
-PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+PLW *Pull_work(PLW *parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 extern void (*exbs_set_move_tbl__348[])();
 static void exbs_set_move();
 #include "m2c.h"
@@ -736,12 +736,12 @@ void ending_cut_sub(void) {
     }
 }
 
-static void exbs_set_move(void *arg0) {
-    exbs_set_move_tbl__348[M2C_FIELD(arg0, s8 *, 0x23)]();
+static void exbs_set_move(PLW *arg0) {
+    exbs_set_move_tbl__348[arg0->unk_023]();
 }
 
 static s32 comn_dead_ck();
-void end_comm00(s32 a0) {
+void end_comm00(PLW *a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
     s8 temp_a1;
@@ -955,7 +955,7 @@ void exbs_set_move03(PLW *wk) {
         if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
             wk->routine_0 += 1;
             wk->vel_x = 2;
-            wk->model_id = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->model_id = (s16) wk->vel_x;
             wk->model = model_work + 0x40;
             break;
         }
@@ -969,7 +969,7 @@ void exbs_set_move03(PLW *wk) {
         if (Sys->unk_000[4] >= 9) {
             wk->routine_0 += 1;
             wk->vel_x = 1;
-            wk->model_id = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->model_id = (s16) wk->vel_x;
             wk->model = model_work + 0x40;
             wk->timer = 0x5A;
             wk->unk_070 = (1.0f - wk->color_r) / (f32) wk->timer;
@@ -998,8 +998,8 @@ void exbs_set_move03(PLW *wk) {
 }
 
 extern f32 uv004_tbl[];
-static void uvset04(void *arg0);
-static void uvset04(void *arg0) {
+static void uvset04(PLW *arg0);
+static void uvset04(PLW *arg0) {
     u8 *p = (u8 *)arg0;
     s8 s = *(s8 *)(p + 5);
     switch (s) {
@@ -1111,7 +1111,7 @@ void exbs_set_move04(PLW *wk) {
 
 extern s8 ending_free;
 void exbs_set_move05();
-void exbs_set_move05(void *arg0) {
+void exbs_set_move05(PLW *arg0) {
     struct { s8 p[0x22]; s8 v; } *fa_arg0_22;
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
@@ -1183,7 +1183,7 @@ void exbs_set_move06(PLW *wk) {
 }
 
 void exbs_set_move07(a0, a1)
-s32 a0;
+PLW *a0;
 s32 a1;
 {
     struct { s8 p[0x1c]; s16 v; } *fa_a0_1C;
@@ -1215,9 +1215,9 @@ s32 a1;
         if (fa_a0_1E->v <= 0) {
             fa_a0_4->v = (s8) (fa_a0_4->v + 1);
             fa_a0_2->v = 1;
-            fa_a0_54->v = (f32) ((M2C_FIELD(a0, f32 *, 0x70) - fa_a0_30->v) / (f32) fa_a0_1C->v);
-            fa_a0_58->v = (f32) ((M2C_FIELD(a0, f32 *, 0x74) - fa_a0_34->v) / (f32) fa_a0_1C->v);
-            fa_a0_5C->v = (f32) ((M2C_FIELD(a0, f32 *, 0x78) - fa_a0_38->v) / (f32) fa_a0_1C->v);
+            fa_a0_54->v = (f32) ((a0->unk_070 - fa_a0_30->v) / (f32) fa_a0_1C->v);
+            fa_a0_58->v = (f32) ((a0->unk_074 - fa_a0_34->v) / (f32) fa_a0_1C->v);
+            fa_a0_5C->v = (f32) ((a0->unk_078 - fa_a0_38->v) / (f32) fa_a0_1C->v);
         case 0x1:
             fa_a0_1C->v = (s16) (fa_a0_1C->v - 1);
             if (fa_a0_1C->v <= 0) {
@@ -1358,7 +1358,7 @@ void exbs_set_move09(PLW *wk) {
 
 void exbs_set_move07();
 void exbs_set_move0a();
-void exbs_set_move0a(void *arg0) {
+void exbs_set_move0a(PLW *arg0) {
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
     struct { s8 p[0x58]; f32 v; } *fa_arg0_58;
@@ -1376,9 +1376,9 @@ void exbs_set_move0a(void *arg0) {
         fa_arg0_1E->v = (s16) (fa_arg0_1E->v - 1);
         if (fa_arg0_1E->v <= 0) {
             fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
-            fa_arg0_54->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x70) - M2C_FIELD(arg0, f32 *, 0x30)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
-            fa_arg0_58->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x74) - M2C_FIELD(arg0, f32 *, 0x34)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
-            fa_arg0_5C->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x78) - M2C_FIELD(arg0, f32 *, 0x38)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+            fa_arg0_54->v = (f32) ((arg0->unk_070 - arg0->pos3d_x) / (f32) arg0->timer);
+            fa_arg0_58->v = (f32) ((arg0->unk_074 - arg0->pos3d_y) / (f32) arg0->timer);
+            fa_arg0_5C->v = (f32) ((arg0->unk_078 - arg0->pos3d_z) / (f32) arg0->timer);
         }
     } else if (comn_dead_ck() == 0) {
         exbs_set_move07(arg0);
@@ -1386,11 +1386,11 @@ void exbs_set_move0a(void *arg0) {
 }
 
 extern u8 model_work[];
-void exbs_set_move0b(void *arg0);
-void exbs_set_move0b(void *arg0) {
+void exbs_set_move0b(PLW *arg0);
+void exbs_set_move0b(PLW *arg0) {
     s8 temp_a1;
     struct { s8 pad[4]; s8 value; } *p;
-    p = arg0;
+    p = (void *) arg0;
 
     temp_a1 = p->value;
     switch (temp_a1) {                              /* irregular */
@@ -1401,10 +1401,10 @@ void exbs_set_move0b(void *arg0) {
     case 0x2:
         if (Sys->unk_000[4] >= 0xB) {
             p->value = (s8) (temp_a1 + 1);
-            M2C_FIELD(arg0, s32 *, 0x90) = 0;
-            M2C_FIELD(arg0, s16 *, 0x88) = (s16) M2C_FIELD(arg0, s32 *, 0x90);
-            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
-            M2C_FIELD(arg0, s32 *, 0x34) = 0;
+            arg0->vel_x = 0;
+            arg0->model_id = (s16) arg0->vel_x;
+            arg0->model = (u8 *) (model_work + 0x40);
+            arg0->pos3d_y_bits = 0;
         case 0x3:
             comn_dead_ck();
             return;
@@ -1466,7 +1466,7 @@ void exbs_set_move0c(PLW *wk) {
     }
 }
 
-void exbs_set_move0d(void *arg0) {
+void exbs_set_move0d(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
@@ -1506,8 +1506,8 @@ void exbs_set_move0d(void *arg0) {
 
 extern u8 move0e_snd[8];
 extern s16 move0e_tm[];
-void exbs_set_move0e(void *arg0);
-void exbs_set_move0e(void *arg0) {
+void exbs_set_move0e(PLW *arg0);
+void exbs_set_move0e(PLW *arg0) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
@@ -1604,8 +1604,8 @@ void exbs_set_move0f(PLW *wk) {
     }
 }
 
-void exbs_set_move10(void *arg0, M2C_UNK arg2);
-void exbs_set_move10(void *arg0, M2C_UNK arg2) {
+void exbs_set_move10(PLW *arg0, M2C_UNK arg2);
+void exbs_set_move10(PLW *arg0, M2C_UNK arg2) {
     char *p = (char *)arg0;
     f32 temp_f0;
     f32 temp_f1;
@@ -1669,12 +1669,12 @@ void exbs_set_move11(PLW *arg0) {
         if (ending_window != 0) {
             if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
                 arg0->model_id = 0x12;
-                M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+                arg0->model = model_work + 0x40;
                 goto block_10;
             }
         } else if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
             arg0->model_id = 0x11;
-            M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+            arg0->model = model_work + 0x40;
 block_10:;
         }
         if (ending_mes_no < 0) {
@@ -1689,8 +1689,8 @@ block_10:;
     }
 }
 
-void exbs_set_move12(void *arg0);
-void exbs_set_move12(void *arg0) {
+void exbs_set_move12(PLW *arg0);
+void exbs_set_move12(PLW *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
@@ -1712,7 +1712,7 @@ void exbs_set_move12(void *arg0) {
         if (fa_arg0_1E->v <= 0) {
             fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
             fa_arg0_2->v = 1;
-            fa_arg0_58->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x74) - fa_arg0_34->v) / (f32) fa_arg0_1C->v);
+            fa_arg0_58->v = (f32) ((arg0->unk_074 - fa_arg0_34->v) / (f32) fa_arg0_1C->v);
         case 0x1:
             fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
             if (fa_arg0_1C->v <= 0) {
@@ -1724,7 +1724,7 @@ void exbs_set_move12(void *arg0) {
         }
         goto end;
     case 0x2:
-        if (Sys->unk_000[6] >= M2C_FIELD(arg0, s8 *, 7)) {
+        if (Sys->unk_000[6] >= arg0->step) {
             fa_arg0_4->v = (s8) (temp_a2 + 1);
             fa_arg0_1C->v = 0x55;
             return;
@@ -1851,7 +1851,7 @@ void exbs_set_move14(PLW *wk) {
 }
 
 static s32 comn_dead_ck(arg0)
-void *arg0;
+PLW *arg0;
 {
     s32 var_v0;
     s64 var_v0_2;
@@ -1861,9 +1861,9 @@ void *arg0;
     } else {
         var_v0_2 = (s64)(s8)Sys->unk_000[4];
     }
-    if ((s8) var_v0_2 >= M2C_FIELD(arg0, s8 *, 7)) {
-        M2C_FIELD(arg0, s8 *, 4) = 0x63;
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+    if ((s8) var_v0_2 >= arg0->step) {
+        arg0->routine_0 = 0x63;
+        arg0->disp_on = 0;
         return 1;
     }
     return 0;
@@ -2031,9 +2031,9 @@ static void exbs_set05(s64 arg0) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
     struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    temp_v0 = Pull_work(0, 5, 0);
     fa_temp_v0_7 = (void *)temp_v0;
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
@@ -2044,7 +2044,7 @@ static void exbs_set05(s64 arg0) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        temp_v0->move = exbs_set_move;
         fa_temp_v0_2->v = 0;
         if (fa_temp_v0_22->v < 0) {
             fa_temp_v0_22->v = (s8) arg0;
@@ -2058,11 +2058,11 @@ static void exbs_set05(s64 arg0) {
         *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
         fa_temp_v0_90->v = 0xF;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_1E->v = 0;
         fa_temp_v0_28->v = 1;
-        temp_v0 = (void *) (Pull_work(0, 5, 0));
+        temp_v0 = Pull_work(0, 5, 0);
         fa_temp_v0_7 = (void *)temp_v0;
         fa_temp_v0_2 = (void *)temp_v0;
         fa_temp_v0_90 = (void *)temp_v0;
@@ -2073,7 +2073,7 @@ static void exbs_set05(s64 arg0) {
         fa_temp_v0_1E = (void *)temp_v0;
         fa_temp_v0_1C = (void *)temp_v0;
         if (temp_v0 != 0) {
-            M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+            temp_v0->move = exbs_set_move;
             fa_temp_v0_2->v = 0;
             fa_temp_v0_22->v = (s8) arg0;
             fa_temp_v0_23->v = 5;
@@ -2087,7 +2087,7 @@ static void exbs_set05(s64 arg0) {
                 fa_temp_v0_90->v = (s16) arg0 / 2 + 0xC;
             }
             fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            temp_v0->model = (u8 *) (model_work + 0x40);
             fa_temp_v0_1C->v = 0;
             fa_temp_v0_1E->v = 0;
             fa_temp_v0_28->v = 1;
@@ -2265,9 +2265,9 @@ void exbs_set12(void) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
     struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = Pull_work(0, 3, 0);
     fa_temp_v0_7 = (void *)temp_v0;
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
@@ -2278,7 +2278,7 @@ void exbs_set12(void) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        temp_v0->move = exbs_set_move;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_23->v = 0xA;
         fa_temp_v0_7->v = 9;
@@ -2289,7 +2289,7 @@ void exbs_set12(void) {
         fa_temp_v0_74->v = 0xC12E3D71;
         fa_temp_v0_90->v = 0xD;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_1C->v = 0x78;
         fa_temp_v0_1E->v = 0x28;
         fa_temp_v0_28->v = 1;
@@ -2309,9 +2309,9 @@ static void exbs_set13(void) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
     struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = Pull_work(0, 3, 0);
     fa_temp_v0_7 = (void *)temp_v0;
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
@@ -2322,7 +2322,7 @@ static void exbs_set13(void) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        temp_v0->move = exbs_set_move;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_23->v = 0xB;
         fa_temp_v0_7->v = 0xE;
@@ -2333,11 +2333,11 @@ static void exbs_set13(void) {
         fa_temp_v0_74->v = 0xC0F00000;
         fa_temp_v0_90->v = 0xE;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_1C->v = 0x12C;
         fa_temp_v0_1E->v = 0;
         fa_temp_v0_28->v = 1;
-        temp_v0 = (void *) (Pull_work(0, 3, 0));
+        temp_v0 = Pull_work(0, 3, 0);
         fa_temp_v0_7 = (void *)temp_v0;
         fa_temp_v0_2 = (void *)temp_v0;
         fa_temp_v0_90 = (void *)temp_v0;
@@ -2349,7 +2349,7 @@ static void exbs_set13(void) {
         fa_temp_v0_1E = (void *)temp_v0;
         fa_temp_v0_1C = (void *)temp_v0;
         if (temp_v0 != 0) {
-            M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+            temp_v0->move = exbs_set_move;
             fa_temp_v0_2->v = 0;
             fa_temp_v0_23->v = 8;
             fa_temp_v0_7->v = 0xB;
@@ -2358,7 +2358,7 @@ static void exbs_set13(void) {
             *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
             fa_temp_v0_90->v = 0x13;
             fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            temp_v0->model = (u8 *) (model_work + 0x40);
             fa_temp_v0_20->v = 8;
             fa_temp_v0_21->v = 6;
             fa_temp_v0_1C->v = 0;
@@ -2383,9 +2383,9 @@ static void exbs_set14(void) {
     struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
     struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
     struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
-    void *temp_v0;
+    PLW *temp_v0;
 
-    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    temp_v0 = Pull_work(0, 3, 0);
     fa_temp_v0_7 = (void *)temp_v0;
     fa_temp_v0_2 = (void *)temp_v0;
     fa_temp_v0_90 = (void *)temp_v0;
@@ -2397,7 +2397,7 @@ static void exbs_set14(void) {
     fa_temp_v0_1E = (void *)temp_v0;
     fa_temp_v0_1C = (void *)temp_v0;
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        temp_v0->move = exbs_set_move;
         fa_temp_v0_2->v = 0;
         fa_temp_v0_23->v = 8;
         fa_temp_v0_7->v = 0xE;
@@ -2406,7 +2406,7 @@ static void exbs_set14(void) {
         *(Vec3 *)((u8 *)temp_v0 + 0x48) = *(Vec3 *)end_scl_tbl;
         fa_temp_v0_90->v = 1;
         fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
-        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_v0->model = (u8 *) (model_work + 0x40);
         fa_temp_v0_20->v = 8;
         fa_temp_v0_21->v = 6;
         fa_temp_v0_1C->v = 0;

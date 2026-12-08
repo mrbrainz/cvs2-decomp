@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-static void taiki_reset(void *arg0);
+static void taiki_reset(PLW *arg0);
 static void yoke_reset(PLW *wk);
 static void em_read(PLW *wk);
 static void a0_work_calc(s32 n);
@@ -37,7 +37,7 @@ static void a0_work_clear();
 
 extern void (*enemy_read_tbl__38[])();
 void enemy_read();
-void enemy_read(void *arg0) {
+void enemy_read(PLW *arg0) {
     struct { s8 p[0x494]; u8 v; } *fa_arg0_494;
     struct { s8 p[0x4aa]; s16 v; } *fa_arg0_4AA;
     fa_arg0_4AA = (void *)arg0;
@@ -82,23 +82,23 @@ void em_taiki(PLW *wk) {
 
 extern s32 a0;
 static u16 a0_read(s16 n);
-static void taiki_reset(void *arg0);
-static void taiki_reset(void *arg0) {
+static void taiki_reset(PLW *arg0);
+static void taiki_reset(PLW *arg0) {
     s32 temp_v0;
     s32 temp_v1;
 
-    M2C_FIELD(arg0, s8 *, 0x4AD) = 0;
-    M2C_FIELD(arg0, s8 *, 0x4B1) = 0;
-    temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), s32 *, 0x20);
+    arg0->em_script_id = 0;
+    arg0->em_yoke_disable = 0;
+    temp_v1 = M2C_FIELD(arg0->cd, s32 *, 0x20);
     a0 = temp_v1 + *(s32 *)(temp_v1 + (M2C_FIELD(arg0, u8 *, 0x495) * 4));
     a0_work_clear();
     M2C_FIELD(arg0, s16 *, 0x496) = a0_read(2);
     a0_work_calc(2);
     temp_v0 = a0_adrs_ret();
-    M2C_FIELD(arg0, s32 *, 0x4B4) = temp_v0;
+    arg0->em_taiki_ptr = temp_v0;
     M2C_FIELD(arg0, s32 *, 0x4C8) = temp_v0;
-    M2C_FIELD(arg0, s8 *, 0x4A5) = 0;
-    M2C_FIELD(arg0, s8 *, 0x4B2) = 0;
+    arg0->em_if_depth = 0;
+    arg0->em_sw_depth = 0;
 }
 
 void em_atack(PLW *wk) {
@@ -287,7 +287,7 @@ static void eye_reset(PLW *wk) {
 }
 
 
-static s32 eye_routine_ck(void *arg0);
+static s32 eye_routine_ck(PLW *arg0);
 extern void (*next_read_tbl__303[])();
 extern void (*em_read_tbl__334[])();
 extern void (*em_read0_tbl__342[])();
@@ -321,14 +321,14 @@ extern void (*em_move1_tbl__1790[])();
 extern void (*em_move3_tbl__1975[])();
 extern void (*em_read_tbl__2169[])();
 extern s32 (*em_sp_ck_jmp[])();
-static s32 eye_mekuri_ck(void *arg0);
+static s32 eye_mekuri_ck(PLW *arg0);
 s32 em_eye_ck(PLW *arg0);
 s32 em_eye_ck(PLW *arg0) {
     s32 temp_a1;
-    void *temp_s0;
+    PLW *temp_s0;
 
     temp_a1 = (u8) arg0->unk_49C[0xB];
-    temp_s0 = M2C_FIELD(arg0, void **, 0x3B0);
+    temp_s0 = arg0->opp;
     if (temp_a1 == 0) {
         return 0;
     }
@@ -341,12 +341,12 @@ s32 em_eye_ck(PLW *arg0) {
     }
     if (((u8) arg0->unk_49C[0xB] & 2) && ((u8) arg0->reversal_timer == 1)) {
         (*(&arg0->reversal_flag + (0))) = 1;
-        if ((arg0->target_dist < 0x40) && (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xB8), u8 *, 8) != 0)) {
-            M2C_FIELD(arg0, s8 *, 0x183) = 0;
-            M2C_FIELD(arg0, s8 *, 0x184) = 0;
-            M2C_FIELD(arg0, s8 *, 0x140) = 0;
+        if ((arg0->target_dist < 0x40) && (M2C_FIELD(temp_s0->frame, u8 *, 8) != 0)) {
+            arg0->juggle_cnt = 0;
+            arg0->combo_cnt = 0;
+            arg0->invuln_flag = 0;
             M2C_FIELD(arg0, s8 *, 0x190) = 6;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            arg0->dir = (u8) arg0->opp_dir;
             arg0->em_eye_kind = 1;
             return 1;
         }
@@ -356,7 +356,7 @@ s32 em_eye_ck(PLW *arg0) {
         return 1;
     }
     if ((u8) arg0->unk_49C[0xB] & 8) {
-        if ((eye_routine_ck(arg0) != 0) && (M2C_FIELD(temp_s0, s8 *, 4) == 1) && (M2C_FIELD(temp_s0, s8 *, 5) == 1) && (M2C_FIELD(temp_s0, u8 *, 0x186) == 6)) {
+        if ((eye_routine_ck(arg0) != 0) && (temp_s0->routine_0 == 1) && (temp_s0->routine_1 == 1) && (M2C_FIELD(temp_s0, u8 *, 0x186) == 6)) {
             arg0->em_eye_kind = 3;
             return 1;
         }
@@ -366,37 +366,37 @@ s32 em_eye_ck(PLW *arg0) {
 
 
 
-static s32 eye_dist_ck(void *arg0) {
-    void *temp_s0;
+static s32 eye_dist_ck(PLW *arg0) {
+    PLW *temp_s0;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x3B0);
+    temp_s0 = arg0->opp;
     if (eye_routine_ck(arg0) == 0) {
         return 0;
     }
-    if (M2C_FIELD(arg0, s16 *, 0x202) >= 0x30) {
+    if (arg0->target_dist >= 0x30) {
         return 0;
     }
-    if (M2C_FIELD(temp_s0, u8 *, 0x1AF) == 0) {
+    if (temp_s0->atck_flag == 0) {
         return 0;
     }
-    if ((M2C_FIELD(temp_s0, s8 *, 4) == 1) && (M2C_FIELD(temp_s0, s8 *, 5) == 0) && (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xB8), u8 *, 8) != 0)) {
+    if ((temp_s0->routine_0 == 1) && (temp_s0->routine_1 == 0) && (M2C_FIELD(temp_s0->frame, u8 *, 8) != 0)) {
         return 1;
     }
     return 0;
 }
 
-static s32 eye_routine_ck(void *arg0) {
+static s32 eye_routine_ck(PLW *arg0) {
     s8 v;
 
-    if (M2C_FIELD(arg0, s8 *, 4) == 1) {
-        if (M2C_FIELD(arg0, s8 *, 5) != 0) {
+    if (arg0->routine_0 == 1) {
+        if (arg0->routine_1 != 0) {
             goto block_3;
         }
     } else {
 block_3:
         return 0;
     }
-    v = M2C_FIELD(arg0, s8 *, 6);
+    v = arg0->routine_2;
     if (v == 3) return 0;
     if (v == 9) return 0;
     if (v == 16) return 0;
@@ -414,7 +414,7 @@ block_3:
     return !(v == 0x12);
 }
 
-static s32 eye_mekuri_ck(void *arg0) {
+static s32 eye_mekuri_ck(PLW *arg0) {
     s8 *p;
     u8 *q;
 
@@ -615,9 +615,9 @@ void next_read2(PLW *wk) {
     next_read0(wk);
 }
 
-static void error_to_taiki(void *arg0, s8 arg1);
-static void error_to_taiki(void *arg0, s8 arg1);
-static void error_to_taiki(void *arg0, s8 arg1);
+static void error_to_taiki(PLW *arg0, s8 arg1);
+static void error_to_taiki(PLW *arg0, s8 arg1);
+static void error_to_taiki(PLW *arg0, s8 arg1);
 extern u8 em_err_w2[4];
 static void em_read_sub(PLW *wk) {
     u16 temp_s0;
@@ -632,14 +632,14 @@ static void em_read_sub(PLW *wk) {
 }
 
 extern u8 em_err_w2[4];
-void em_read0(void *arg0);
-void em_read0(void *arg0) {
+void em_read0(PLW *arg0);
+void em_read0(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
     if ((s32) temp_s0 >= 0x13) {
-        error_to_taiki((void *)arg0, 2);
-        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        error_to_taiki(arg0, 2);
+        *(s16 *)&em_err_w2[(arg0->slot * 2)] = temp_s0;
         return;
     }
     em_read0_tbl__342[(temp_s0 & 0xFFFF)]();
@@ -929,14 +929,14 @@ void read012(PLW *wk) {
     em_read0_sub(wk);
 }
 
-void em_read1(void *arg0);
-void em_read1(void *arg0) {
+void em_read1(PLW *arg0);
+void em_read1(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
     if ((s32) temp_s0 >= 0xD) {
-        error_to_taiki((void *)arg0, 3);
-        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        error_to_taiki(arg0, 3);
+        *(s16 *)&em_err_w2[(arg0->slot * 2)] = temp_s0;
         return;
     }
     em_read1_tbl__493[(temp_s0 & 0xFFFF)]();
@@ -1176,7 +1176,7 @@ void read1b(PLW *wk) {
         wk->unk_022 = 1;
         wk->unk_49C[5] = 1;
         pl_char_set(wk, 0, 0x25);
-        M2C_FIELD(wk, s16 *, 0x206) = 4;
+        wk->lever_act = 4;
         return;
     }
     a0_work_calc(2);
@@ -1209,14 +1209,14 @@ void read1c(PLW *wk) {
     next_read(wk);
 }
 
-void em_read2(void *arg0);
-void em_read2(void *arg0) {
+void em_read2(PLW *arg0);
+void em_read2(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
     if ((s32) temp_s0 >= 4) {
-        error_to_taiki((void *)arg0, 4);
-        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        error_to_taiki(arg0, 4);
+        *(s16 *)&em_err_w2[(arg0->slot * 2)] = temp_s0;
         return;
     }
     em_read2_tbl__601[(temp_s0 & 0xFFFF)]();
@@ -1310,21 +1310,21 @@ void read23(PLW *wk) {
     }
 }
 
-void em_read3(void *arg0);
-void em_read3(void *arg0) {
+void em_read3(PLW *arg0);
+void em_read3(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
     if ((s32) temp_s0 >= 4) {
-        error_to_taiki((void *)arg0, 7);
-        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        error_to_taiki(arg0, 7);
+        *(s16 *)&em_err_w2[(arg0->slot * 2)] = temp_s0;
         return;
     }
     em_read3_tbl__636[(temp_s0 & 0xFFFF)]();
 }
 
 void read30();
-void read30(void *arg0) {
+void read30(PLW *arg0) {
     struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
     struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
     struct { s8 p[0x492]; s8 v; } *fa_arg0_492;
@@ -1353,7 +1353,7 @@ void read30(void *arg0) {
     fa_arg0_7->v = 0;
     cancel_time_set();
     fa_arg0_1AF->v = 1;
-    fa_arg0_A4->v = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    fa_arg0_A4->v = (u8) arg0->opp_dir;
     fa_arg0_153->v = 0;
     fa_arg0_49A->v = a0_read(2);
     a0_work_calc(2);
@@ -1361,7 +1361,7 @@ void read30(void *arg0) {
 }
 
 void read31();
-void read31(void *arg0) {
+void read31(PLW *arg0) {
     struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
     struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
     struct { s8 p[0x492]; s8 v; } *fa_arg0_492;
@@ -1393,27 +1393,27 @@ void read31(void *arg0) {
     cancel_time_set();
     fa_arg0_1AF->v = 1;
     fa_arg0_4AE->v = 1;
-    fa_arg0_A4->v = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    fa_arg0_A4->v = (u8) arg0->opp_dir;
     fa_arg0_153->v = 0;
     fa_arg0_49A->v = a0_read(2);
     a0_work_calc(2);
     em_atck_read(arg0, (u16) fa_arg0_49A->v);
 }
 
-void sp_gauge_up_set(s32);
+void sp_gauge_up_set(PLW *);
 void read32();
-void read32(void *arg0) {
-    if ((M2C_FIELD(arg0, s8 *, 0x1E9) == 3) && (M2C_FIELD(arg0, s16 *, 0x208) == 0)) {
-        M2C_FIELD(arg0, s8 *, 0x492) = 3;
-        M2C_FIELD(arg0, s8 *, 0x493) = 2;
-        sp_gauge_up_set((s32) arg0);
-        M2C_FIELD(arg0, s8 *, 0x153) = 0;
-        M2C_FIELD(arg0, s16 *, 0x4AA) = a0_read(2);
+void read32(PLW *arg0) {
+    if ((arg0->groove == 3) && (arg0->max_timer == 0)) {
+        arg0->em_act_group = 3;
+        arg0->em_act_sub = 2;
+        sp_gauge_up_set(arg0);
+        arg0->hit_flag = 0;
+        arg0->em_timer = a0_read(2);
         a0_work_calc(2);
         return;
     }
     a0_work_calc(2);
-    next_read((PLW *)arg0);
+    next_read(arg0);
 }
 
 s32 max_start_ok_ck(PLW *);
@@ -1445,7 +1445,7 @@ void em_read4(PLW *arg0) {
         next_read(arg0);
         return;
     }
-    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
+    if ((u8) arg0->reversal_timer == 1) {
         arg0->reversal_flag = 1;
     }
     arg0->em_act_group = 4;
@@ -1455,19 +1455,19 @@ void em_read4(PLW *arg0) {
     arg0->routine_2 = 7;
     arg0->step = 0;
     arg0->atck_flag = 1;
-    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
+    arg0->dir = (u8) arg0->opp_dir;
     arg0->hit_flag = 0;
     arg0->crouch = 0;
 }
 
-void em_read5(void *arg0);
-void em_read5(void *arg0) {
+void em_read5(PLW *arg0);
+void em_read5(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, s16 *, 0x498) & 0xF;
     if (temp_s0 >= 2) {
-        error_to_taiki((void *)arg0, 8);
-        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        error_to_taiki(arg0, 8);
+        *(s16 *)&em_err_w2[(arg0->slot * 2)] = temp_s0;
         return;
     }
     em_read5_tbl__680[(temp_s0 & 0xFFFF)]();
@@ -1483,7 +1483,7 @@ void em_read50(PLW *arg0) {
         next_read(arg0);
         return;
     }
-    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
+    if ((u8) arg0->reversal_timer == 1) {
         arg0->reversal_flag = 1;
     }
     arg0->em_act_group = 5;
@@ -1493,45 +1493,45 @@ void em_read50(PLW *arg0) {
     arg0->routine_2 = 8;
     arg0->step = 0;
     arg0->atck_flag = 1;
-    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
+    arg0->dir = (u8) arg0->opp_dir;
     arg0->hit_flag = 0;
     arg0->crouch = 0;
 }
 
-s32 oricom_ok_ck(void *);
+s32 oricom_ok_ck(PLW *);
 void em_read51();
-void em_read51(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x49A) = a0_read(2);
+void em_read51(PLW *arg0) {
+    arg0->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    if (M2C_FIELD(arg0, s8 *, 0x1E9) == 1) {
-        if ((M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) && (oricom_ok_ck(arg0) == 1)) {
-            M2C_FIELD(arg0, s8 *, 0x492) = 5;
-            M2C_FIELD(arg0, s8 *, 0x493) = 1;
-            M2C_FIELD(arg0, s8 *, 4) = 1;
-            M2C_FIELD(arg0, s8 *, 5) = 0;
-            M2C_FIELD(arg0, s8 *, 6) = 8;
-            M2C_FIELD(arg0, s8 *, 7) = 0;
-            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
-            M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
-            M2C_FIELD(arg0, s8 *, 0x153) = 0;
+    if (arg0->groove == 1) {
+        if ((arg0->sp_gauge >= 0x48) && (oricom_ok_ck(arg0) == 1)) {
+            arg0->em_act_group = 5;
+            arg0->em_act_sub = 1;
+            arg0->routine_0 = 1;
+            arg0->routine_1 = 0;
+            arg0->routine_2 = 8;
+            arg0->step = 0;
+            arg0->atck_flag = 1;
+            arg0->reversal_flag = 1;
+            arg0->dir = (u8) arg0->opp_dir;
+            arg0->hit_flag = 0;
             return;
         }
         goto block_5;
     }
 block_5:
-    next_read((PLW *)arg0);
+    next_read(arg0);
 }
 
 extern u8 em_err_w2[4];
-void em_read6(s32 a0);
-void em_read6(s32 a0) {
+void em_read6(PLW *a0);
+void em_read6(PLW *a0) {
     s32 temp_a2;
 
     temp_a2 = M2C_FIELD(a0, s16 *, 0x498) & 0xF;
     if (temp_a2 >= 3) {
-        *(s16 *)&em_err_w2[(M2C_FIELD(a0, s8 *, 0x548) * 2)] = temp_a2;
-        error_to_taiki((void *)a0, 9);
+        *(s16 *)&em_err_w2[(a0->slot * 2)] = temp_a2;
+        error_to_taiki(a0, 9);
         return;
     }
     em_read6_tbl__706[(temp_a2 & 0xFFFF)]();
@@ -1648,7 +1648,7 @@ void em_read606(PLW *wk) {
 void em_read607();
 void em_read607(PLW *wk) {
     PLW *temp_v0;
-    void *temp_v1;
+    PLW *temp_v1;
 
     temp_v0 = wk->opp;
     temp_v1 = temp_v0->shell;
@@ -1660,7 +1660,7 @@ void em_read607(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (M2C_FIELD(temp_v1, s8 *, 4) != 1) {
+    if (temp_v1->routine_0 != 1) {
         em_read61(wk);
         return;
     }
@@ -1787,9 +1787,9 @@ void em_read60d(PLW *wk) {
 
 static s32 em_catch_ck();
 void em_read60e();
-void em_read60e(s32 arg0) {
+void em_read60e(PLW *arg0) {
     if (em_catch_ck() != 0) {
-        next_read((PLW *)arg0);
+        next_read(arg0);
         return;
     }
     em_read61(arg0);
@@ -1949,7 +1949,7 @@ void em_read61c(PLW *wk) {
     u8 v;
     v = a0_read(2);
     a0_work_calc(2);
-    if (M2C_FIELD(M2C_FIELD(wk, void **, 0x3B0), s8 *, 1) == v) {
+    if (wk->opp->char_id == v) {
         next_read(wk);
         return;
     }
@@ -2041,10 +2041,10 @@ void em_read6_dm(PLW *wk) {
 
 static void if_read_sub(PLW *wk);
 extern u8 d6_w;
-void em_read61(void *arg0) {
-    d6_w = M2C_FIELD(arg0, u8 *, 0x4A5);
-    if_read_sub((PLW *)arg0);
-    next_read((PLW *)arg0);
+void em_read61(PLW *arg0) {
+    d6_w = arg0->em_if_depth;
+    if_read_sub(arg0);
+    next_read(arg0);
 }
 
 void em_read62();
@@ -2251,12 +2251,12 @@ void em_read7(PLW *wk) {
 
 M2C_UNK atck_reset();
 void em_read70();
-void em_read70(void *arg0) {
-    M2C_FIELD(arg0, u16 *, 0x4A8) = (u16) M2C_FIELD(arg0, u16 *, 0x496);
-    M2C_FIELD(arg0, s8 *, 0x494) = 1;
-    M2C_FIELD(arg0, s32 *, 0x4B4) = a0_adrs_ret();
+void em_read70(PLW *arg0) {
+    arg0->em_saved_reset = (u16) M2C_FIELD(arg0, u16 *, 0x496);
+    arg0->em_mode = 1;
+    arg0->em_taiki_ptr = a0_adrs_ret();
     atck_reset();
-    next_read((PLW *)arg0);
+    next_read(arg0);
 }
 
 void em_read71(PLW *arg0);
@@ -2457,11 +2457,11 @@ void em_reada06(PLW *wk) {
 void em_reada07();
 void em_reada07(PLW *wk) {
     PLW *temp_v0;
-    void *temp_v1;
+    PLW *temp_v1;
 
     temp_v0 = wk->opp;
     temp_v1 = temp_v0->shell;
-    if ((temp_v0->shell_cnt == 0) || (temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 4) != 1)) {
+    if ((temp_v0->shell_cnt == 0) || (temp_v1 == 0) || (temp_v1->routine_0 != 1)) {
         sw_case_seek(wk);
         return;
     }
@@ -2545,9 +2545,9 @@ void em_reada0d(PLW *wk) {
 }
 
 void em_reada0e();
-void em_reada0e(s32 arg0) {
+void em_reada0e(PLW *arg0) {
     if (em_catch_ck() != 0) {
-        next_read((PLW *)arg0);
+        next_read(arg0);
         return;
     }
     sw_case_seek(arg0);
@@ -2691,10 +2691,10 @@ void em_reada1b(PLW *wk) {
 void em_reada1c(PLW *wk);
 void em_reada1c(PLW *wk) {
     s16 v;
-    void *p = M2C_FIELD(wk, void **, 0x3B0);
+    PLW *p = wk->opp;
     v = a0_read(2);
     a0_work_calc(2);
-    if (M2C_FIELD(p, s8 *, 1) == v) {
+    if (p->char_id == v) {
         next_read(wk);
         return;
     }
@@ -2810,17 +2810,17 @@ void em_readc(PLW *wk) {
 }
 
 static void sw_read_sub(PLW *wk);
-static void sw_case_seek(void *arg0) {
-    d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
-    sw_read_sub((PLW *)arg0);
-    next_read((PLW *)arg0);
+static void sw_case_seek(PLW *arg0) {
+    d6_w = arg0->em_sw_depth;
+    sw_read_sub(arg0);
+    next_read(arg0);
 }
 
 static void es_read_sub(PLW *wk);
-static void sw_end_seek(void *arg0) {
-    d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
-    es_read_sub((PLW *)arg0);
-    next_read((PLW *)arg0);
+static void sw_end_seek(PLW *arg0) {
+    d6_w = arg0->em_sw_depth;
+    es_read_sub(arg0);
+    next_read(arg0);
 }
 
 static void sw_read_sub(PLW *wk) {
@@ -3221,7 +3221,7 @@ void em_move03(PLW *arg0) {
         em_yoke_set(arg0);
         return;
     }
-    if (M2C_FIELD(arg0->opp, s8 *, 0x157) != 1) {
+    if (arg0->opp->air_flag != 1) {
         em_move_exit(arg0);
     }
 }
@@ -3330,7 +3330,7 @@ void em_move09(PLW *wk) {
 }
 
 void em_move0a();
-void em_move0a(s32 arg0) {
+void em_move0a(PLW *arg0) {
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
@@ -3379,7 +3379,7 @@ block_5:
 }
 
 void em_move0d();
-void em_move0d(s32 arg0) {
+void em_move0d(PLW *arg0) {
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
@@ -3483,14 +3483,14 @@ void em_move12(PLW *wk) {
 
 
 void em_move13();
-void em_move13(void *arg0) {
+void em_move13(PLW *arg0) {
     struct { s8 p[0x4aa]; s16 v; } *fa_arg0_4AA;
     fa_arg0_4AA = (void *)arg0;
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
     }
-    if (M2C_FIELD(arg0, s8 *, 6) == 0) {
+    if (arg0->routine_2 == 0) {
         em_move_exit(arg0);
         return;
     }
@@ -3500,7 +3500,7 @@ void em_move13(void *arg0) {
         em_move_exit(arg0);
         return;
     }
-    if ((M2C_FIELD(arg0, s8 *, 0x22) != 0) && (walk_stop_check(arg0) != 0)) {
+    if ((arg0->unk_022 != 0) && (walk_stop_check(arg0) != 0)) {
         em_move_exit();
     }
 }
@@ -3702,16 +3702,16 @@ void em_move30(PLW *wk) {
     }
 }
 
-static s32 em_supercom_ck(void *arg0);
+static s32 em_supercom_ck(PLW *arg0);
 void em_move31();
-void em_move31(void *arg0) {
+void em_move31(PLW *arg0) {
     struct { s8 p[0x4ae]; u8 v; } *fa_arg0_4AE;
     fa_arg0_4AE = (void *)arg0;
-    if (M2C_FIELD(arg0, s8 *, 6) == 0) {
+    if (arg0->routine_2 == 0) {
         em_move_exit();
         return;
     }
-    if ((M2C_FIELD(arg0, s8 *, 0x153) != 0) && (M2C_FIELD(arg0, s8 *, 0x1AB) != 0)) {
+    if ((arg0->hit_flag != 0) && (M2C_FIELD(arg0, s8 *, 0x1AB) != 0)) {
         if (fa_arg0_4AE->v != 0) {
             fa_arg0_4AE->v = 0U;
         }
@@ -3785,7 +3785,7 @@ void em_move7(PLW *wk) {
     }
 }
 
-static s32 em_supercom_ck(void *arg0) {
+static s32 em_supercom_ck(PLW *arg0) {
     PLW *wk = arg0;
     u16 v;
 
@@ -3819,20 +3819,20 @@ static void em_move_exit(PLW *wk) {
 }
 
 static s32 em_yoke_ck(PLW *arg0) {
-    void *temp_v1;
+    PLW *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x3B0);
-    if (M2C_FIELD(arg0, u8 *, 0x4B1) != 0) {
+    temp_v1 = arg0->opp;
+    if ((u8) arg0->em_yoke_disable != 0) {
         return 0;
     }
-    if ((M2C_FIELD(temp_v1, u8 *, 0x1D6) == 0) && (M2C_FIELD(temp_v1, u8 *, 0x1AF) == 0)) {
+    if ((temp_v1->shell_cnt == 0) && (temp_v1->atck_flag == 0)) {
         return 0;
     }
-    if (M2C_FIELD(M2C_FIELD(temp_v1, void **, 0x3A4), s8 *, 3) < 0) {
+    if (M2C_FIELD(temp_v1->frame_attr, s8 *, 3) < 0) {
         return 0;
     }
     if (eye_routine_ck(arg0) != 0) {
-        return kakuritu_sub(arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), void **, 0x30));
+        return kakuritu_sub(arg0, M2C_FIELD(arg0->cd, void **, 0x30));
     }
     return 0;
 }
@@ -3879,24 +3879,24 @@ static void hansya_set(PLW *wk) {
 
 static s32 em_catch_ck();
 static s32 em_catch_ck2();
-static s32 em_catch_ck2(void *arg0) {
-    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x3B0), u8 *, 0x190) != 0) {
+static s32 em_catch_ck2(PLW *arg0) {
+    if (M2C_FIELD(arg0->opp, u8 *, 0x190) != 0) {
         return 0;
     }
     return em_catch_ck();
 }
 
 static s32 em_catch_ck(arg0)
-void *arg0;
+PLW *arg0;
 {
     s8 temp_a1;
     s32 check;
-    void *temp_a0;
+    PLW *temp_a0;
 
-    temp_a0 = M2C_FIELD(arg0, void **, 0x3B0);
-    temp_a1 = M2C_FIELD(temp_a0, s8 *, 4);
+    temp_a0 = arg0->opp;
+    temp_a1 = temp_a0->routine_0;
     if (temp_a1 == 1) {
-        if (M2C_FIELD(temp_a0, s8 *, 5) == 1) {
+        if (temp_a0->routine_1 == 1) {
             check = M2C_FIELD(temp_a0, u8 *, 0x186) != 6;
             return check ^ 1;
         }
@@ -3904,14 +3904,14 @@ void *arg0;
     }
 block_4:
     if (temp_a1 == 1) {
-        if (M2C_FIELD(temp_a0, s8 *, 5) == 0) {
-            if (M2C_FIELD(temp_a0, s8 *, 0x141) != 0) {
+        if (temp_a0->routine_1 == 0) {
+            if (temp_a0->invuln_timer != 0) {
                 return 0;
             }
-            if (M2C_FIELD(M2C_FIELD(temp_a0, void **, 0xB8), u8 *, 8) == 0) {
+            if (M2C_FIELD(temp_a0->frame, u8 *, 8) == 0) {
                 return 0;
             }
-            check = M2C_FIELD(temp_a0, s8 *, 0x157) != 0;
+            check = temp_a0->air_flag != 0;
             return check ^ 1;
         }
     }
@@ -4052,10 +4052,10 @@ void em_init_yu(PLW *wk) {
     em_err_w[1] = 0;
 }
 
-static void error_to_taiki(void *arg0, s8 arg1) {
-    em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
+static void error_to_taiki(PLW *arg0, s8 arg1) {
+    em_err_w[arg0->slot] = arg1;
     taiki_reset(arg0);
-    M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);
+    arg0->em_pc = (s32) arg0->em_taiki_ptr;
     em_read(arg0);
     em_move(arg0);
 }
