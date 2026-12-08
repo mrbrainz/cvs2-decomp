@@ -1,6 +1,6 @@
-# Draft issues for m2c, decomp-permuter and objdiff (D50)
+# Notes for m2c, decomp-permuter and objdiff (D50)
 
-**Drafts only. None of these has been posted.** The maintainer decides on each one. Before posting, search the tracker
+Published here only; none of these was filed with the tools. Anyone may use them. Before filing one, search the tracker
 for duplicates, test against the tool's latest version, and say that the findings come from AI-assisted work.
 
 Versions used: m2c 708d2d2, decomp-permuter 8556c81, objdiff-cli 3.8.2. Every example was run on 2026-12-08, unless marked
