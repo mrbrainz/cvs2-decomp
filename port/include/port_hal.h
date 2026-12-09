@@ -221,6 +221,9 @@ void port_hal_sdl3_hires(uint32_t handle, void *ctx, const PortHalHires *ops);
 int port_hal_sdl3_fit_scale(void);   /* the scale FIT stands for on this display */
 int port_hal_sdl3_key(int key, int mod, int repeat);   /* P205: F11 / Cmd+Ctrl+F fullscreen toggle; 1 = taken */
 int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen);   /* P205: windowed size (points), fullscreen; 0 = no window */
+/* P103: the same window without a GPU device (no Vulkan), for frames drawn on the CPU; SDL's 2D renderer shows them */
+int port_hal_sdl3_cpu_window(const char *title);   /* 1 = open */
+void port_hal_sdl3_cpu_present(const uint32_t *rgba, int w, int h);   /* bytes R, G, B, A; alpha is not shown */
 
 /* Global HAL management */
 const PortHalRenderer *port_hal_get_renderer(void);
