@@ -245,9 +245,10 @@ Recommendations:
 
 ## Sony SCE SDK libs: EE-GCC match (2026-10-15)
 ee-gcc 2.9-ee-991111, `-O2 -G0` (same as CRI ADX). Evidence: sceDmaGetChan, sceMcMkdir, scePadGetSlotMax, sceGsSetHalfOffset match; `-G0` settled by sceMcMkdir (`mcRunCmdNo` via lui/%lo, `-G8` emits gp_rel); -O2 vs -O3 not discriminated (-O2 assumed, as Sony makefiles). Kernel syscall stubs stay hand asm. Repro and per-flag table: tools/libmatch/sdk/NOTES.md.
+Two compilers (2026-12-09 library swarm): float code needs decomp.me `ee-gcc2.9-991111-01`; several Sony functions (sceDmaPause, sceDmaPutStallAddr, sceDmaReset, VSync) need the 2.9 compiler with ee-gcc2.96's gas (`ee-gcc2.9-991111+as2.96`), which fills branch/jal/jr delay slots with volatile loads/stores. Byte-exact scorer: tools/libmatch/gccscore.py (relocations resolved against the ELF, strings and jump tables compared; `--installed` re-checks every kept file). Patterns that matched: fields gcc keeps in strict source order across two structs sit in a union; a constant in an s-register from the prologue used in one compare is a local initialised at entry; a `daddu rX,rY,zero` copy next to a 32-bit store is a sign extension into a `long` local.
 
 ## libgcc / newlib: EE-GCC match (2026-10-15, kept 2026-11-20)
-144 functions MATCH with ee-gcc 2.9-ee-991111 `-O2 -G0 -Wa,-mips4` (softfloat, libgcc2, newlib 1.8.2). All library-match trials (ADX, SCE, libgcc) live in tools/libmatch/ (not built; libraries stay asm): README there has sources, re-run steps and near misses.
+144 functions MATCH with ee-gcc 2.9-ee-991111 `-O2 -G0 -Wa,-mips4` (softfloat, libgcc2, newlib 1.8.2). All library-match trials (ADX, SCE, libgcc) live in tools/libmatch/ (not built; libraries stay asm): README there has sources, re-run steps and near misses. 2026-12-09: 24 more (fdlibm float, mallocr, vfprintf/vfiprintf, rint, raise, __unpack_d/f) recorded as flags and small patches against upstream (libgcc/held.txt, newlib.sce.patch, fp-bit.sce.patch; re-check `tools/libmatch/libgcc/held.py`).
 
 ## Asset formats (host tools: tools/melt.py, tex.py, snd.py, clay.py)
 Moved to [docs/assets.md](docs/assets.md).

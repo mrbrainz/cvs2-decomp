@@ -14,14 +14,14 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc: gam
 
 ## Status (current state only)
 Rules: one bullet per area, at most ~3 lines each, plus one `Updated` line (date + last ticket). Edit figures **in place**; no logs, narration or done lists (those go to the HISTORY handoff / ticket `note`; detail to the area doc).
-- Match: byte-identical build (TUs after set_136DB0 compile seeded, tools/mwcc_seeded.py). Game code **11,424/11,424 matched (100%, 0 INCLUDE_ASM)**; library/SDK asm tracked apart (`python3 tools/match_progress.py`: 586/2,481). Hand matches docs/hand-matches.json; swarm docs/matching-swarm.md.
+- Match: byte-identical build (TUs after set_136DB0 compile seeded, tools/mwcc_seeded.py). Game code **11,424/11,424 matched (100%, 0 INCLUDE_ASM)**; library/SDK: 1,003/2,481 in src/ (`python3 tools/match_progress.py`), 2,238 (90.2%) counting ee-gcc matches kept in tools/libmatch; the rest is hand asm or D84. Hand matches docs/hand-matches.json; swarm docs/matching-swarm.md.
 - RE: mechanics in docs/mechanics.md. Frame data `tools/framedata.py export --json` (2,834 moves incl. box geometry; docs/chardata.md); every move measured on the native harness by `make -C port fdmeasure` (D64).
 - Port runtime: the native source port (below) is the only runtime; the recomp hybrid (PS2Recomp + our HLE) was removed 2026-12-06 (P202; last tree d4da66e3). P68 fight and the mode sweep compare against frozen baselines (try/parity_baseline, P200; docs/native-port.md "Parity baselines").
 - Port render: native draws through `port_hal` (CPU raster or SDL3 GPU). Window options from game.ini (P205). Picture accepted against the baselines (P154). Render scale and filters are Options, VIDEO (P199; `make -C port videotest`). HD texture packs draw above 1X (P198). Plugins launcher-managed (docs/plugins.md). Native stays 448 progressive (user).
 - Port native: source port (Q11, docs/native-port.md): wasm32 links all 316 TUs, draws title and P68 fight via `port_hal`; parity harness `make -C port paritytest` equal on title + P68; all modes run, equal to the baselines apart from allow-listed load/card latency; sound out via the host (P155, requests equal to the baselines); reads every game file from the ISO alone (P189) and checks the disc as the recomp did (P206); the staff roll opens with the port credit (P207); live input records as a pad script (P209); live keyboard and gamepads (P190), keys and buttons set in the launcher (P100); sprites clip at the screen edge (P195); sound keeps real time when flips are slow (P196); windowed 1x GPU fights at 16.7 ms (P197, shader blends by level). Runs as a player with `--disc`/`--save`/game.ini and writes trap/freeze reports (P160) that `port/tools/report_replay.py` replays (P208). Gameplay plugins carry rule code as wasm rule modules the port interprets at 13 rule hooks (P188; docs/plugins.md); cvs2-pro plays PRO that way, no PRO code here. macOS CvS2.app (`make -C port app`, P105): Tauri launcher (disc, mods, Play) with the native game inside. Port 3D insertion UNVERIFIED. `tools/build_game.py` builds it and CvS2.app with no disc or MWCC (P217; `--matching` adds the matching build); the data block comes from the disc at start (P216).
 - Port PSP: clang o32 + PSPSDK PRX toolchain (`port/cmake/psp-clang.cmake`, `port/psp/`). P180 on a real PSP-2003 (32-bit colour, 333 MHz): all nine stages draw right in VS; fights near 60 fps, London and Shanghai included; loads and music read on their own threads. Sleep/wake, HOME -> Exit and a smooth Survival London confirmed by the user. PPSSPP ignores bad reads: only hardware finds bad pointers. Numbers: port/psp/README.md.
 - Port Linux/Windows: Linux x86-64 runs P68 equal to macOS (container under Rosetta, CPU and Vulkan); launcher packages build on both (P146, `port/tools/make_package.sh`); Linux plays a fight from the launcher, Windows starts in CI, no fight there yet; GPU is Vulkan (SPIR-V) on both. x86 under emulation is good enough (user 2026-12-07). Open: P103 (docs/native-port.md "Linux and Windows").
-- Updated 2026-12-09 (P100 launcher controls; P100, P226, R164 need the user).
+- Updated 2026-12-09 (library swarm, D84 leftovers; P100, P226, R164 need the user).
 
 ## Next (to-dos live in backlogs, not here)
 Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set Done + dated `note`, run `node tools/backlog.mjs sync`.
@@ -42,10 +42,10 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus-5.5/swarm-lib1 2026-12-09 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus-5.5/swarm-lib1 2026-12-09 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
-| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | opus-5.5/swarm-lib1 2026-12-09 | claimed |
+| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
@@ -58,7 +58,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
-| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | opus-5.5/swarm-lib1 2026-12-09 | claimed |
+| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
 
 Tests (`tools/test_*`) belong to their tool's row. **Matching / automatch** = changing src/ (`matching.py run` refuses while someone else holds it; a swarm orchestrator claims it for its run). **Matching tools** = editing those tools.
 Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit -m "CONTEXT: claim ..." -- CONTEXT.md`); release in your commit. Row taken → stop only work needing it. index.lock → wait 15 s, retry, never delete. Read-only work needs no claim.
