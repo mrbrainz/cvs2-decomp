@@ -42,6 +42,21 @@ if [ $os = linux ]; then
     start='Start CvS2. It needs WebKitGTK 4.1 (Debian and Ubuntu: libwebkit2gtk-4.1-0).'
 else
     cp "$(dirname "$GAME_BIN")/SDL3.dll" "$G/"
+    rm -f "$D/WebView2Loader.dll"
+    od=$(command -v llvm-objdump || command -v objdump || true)
+    if [ -z "$od" ]; then
+        say "no llvm-objdump: WebView2Loader.dll and the game's debug info not checked"
+    else
+        # a launcher built with Rust's gnullvm toolchain (llvm-mingw, no Visual Studio) loads WebView2Loader.dll;
+        # the MSVC build links it in
+        if "$od" -p "$D/CvS2.exe" | grep -qi 'DLL Name: WebView2Loader.dll'; then
+            cp "$R/build/launcher/release/WebView2Loader.dll" "$D/"
+        fi
+        # a game built by llvm-mingw keeps its -g DWARF in the exe (about 90 MB); clang-cl's goes to a .pdb
+        if "$od" -h "$G/cvs2-game.exe" | grep -q '\.debug_info'; then
+            "$(command -v llvm-strip || command -v strip)" --strip-debug "$G/cvs2-game.exe"
+        fi
+    fi
     start='Start CvS2.exe. It needs the WebView2 runtime, which is part of Windows 11.'
 fi
 cat > "$D/README.txt" <<EOF
