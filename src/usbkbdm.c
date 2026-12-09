@@ -142,7 +142,7 @@ extern USBKB_DATA kdat;
 extern PDS_KBD pds_kdt;
 extern s32 pds_kinfo;
 s32 sceUsbKbRead(s32, USBKB_DATA *);
-s32 usbKbConnectChk(s32);
+s32 usbKbConnectChk(s32 arg0);
 PDS_KBD *getPS2KbData(void);
 PDS_KBD *getPS2KbData(void) {
     s32 sp1C;
@@ -169,4 +169,15 @@ PDS_KBD *getPS2KbData(void) {
     return &pds_kdt;
 }
 
-INCLUDE_ASM("asm/nonmatchings/usbkbdm", usbKbConnectChk);
+s32 usbKbConnectChk(s32 arg0) {
+    s32 res;
+
+    if (sceUsbKbGetInfo(&info) != 0) {
+        return -1;
+    }
+    sceUsbKbSync(0, &res);
+    if (res != 0) {
+        return -1;
+    }
+    return (info.status[arg0] == 0) ? -1 : 0;
+}
