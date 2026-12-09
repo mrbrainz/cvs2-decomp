@@ -233,7 +233,8 @@ static int next_pow2(int v)
 
 /* SHOT_AT=f1,f2,...: write the finished frame f as raw EDRAM pixels to
  * shot_<f>.raw in the game folder (512 x 272, 2 or 4 bytes a pixel), so the
- * same frame can be compared between hardware and PPSSPP. */
+ * same frame can be compared between hardware and PPSSPP. With SHOT_NOSYNC
+ * the file holds frame f-1. */
 static void shot_frame(void)
 {
     const char *e = getenv("SHOT_AT");
@@ -251,7 +252,10 @@ static void shot_frame(void)
         if (!*e) return;
     }
     if (!*e) return;
-    psp_gu_sync(0, 0);
+    /* SHOT_NOSYNC=1: leave the GE drawing this frame (as in play) and take
+     * the frame shown before it, once the GE is done with that one. */
+    if (getenv("SHOT_NOSYNC")) psp_gu_present_wait();
+    else psp_gu_sync(0, 0);
     psp_tex_ge_get_layout(&l);
     dir = getenv("SHOT_DIR");
     snprintf(name, sizeof name, "%sshot_%u.raw", dir ? dir : "", (unsigned)g_flips);

@@ -113,7 +113,7 @@ Release base EBOOTs are built with `-DCVS2_RELEASE=ON` so `0` disc bytes or XMB 
   - The clipper cuts only past the GE's 4096-pixel guard band (Shanghai 7.2 -> 3.4 ms).
   - VS is greyed out on the PSP, so VS pad scripts (`port/tests/pads/sweep/`) need `TWO_PADS=1` in `env.txt`; without it they land in Survival London.
   - Over half of the CPU time was memory stall, mostly I-cache misses: `hot_order.ld` puts hot functions first. Regenerate: build with `-DCVS2_PSP_HOTPROF=ON`, run, then `tools/hot_order.py ELF hot.txt -o port/psp/hot_order.ld`.
-  - `SHOT_AT=1800,2200` with `SHOT_DIR=host0:/` writes those frames; `PROFILE=1` also prints the late-frame count.
+  - `SHOT_AT=1800,2200` with `SHOT_DIR=host0:/` writes those frames; `PROFILE=1` also prints the late-frame count. `SHOT_NOSYNC=1` leaves the GE running as in play (each file then holds the frame before). With `PORT_BOOT_PAD=596:8:2` (START on the scoreboard), this showed the title's orange shards on the PSP with the depth fit from before `487c9ce9`, and none with it (2026-12-09).
   - Depth is 16-bit: `psp_gu_2d_depth` fits its far part to what the last frames drew (`fit_depth`, `psp_gu_2d.c`). A cut to another scene refits at once; the fight HUD's slice of depths is magnified (`PSP_GU_2D_HUD_Z`, its layers are one step apart). Compare with the desktop build's `PORT_BOOT_SHOTS` (same pad and cards): PPSSPP rounds finer than the GE. Layers missing or flickering: look for two draws on one depth step.
   - Never call `sceGuSync(0,0)` with a list open and a frame pending (deadlock): use `psp_gu_present_wait()`.
   - After a stop, `pspsh -n -e exprint` gives the exception; `Address` is the offset in `build/port-psp/cvs2_psp`.
