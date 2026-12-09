@@ -435,11 +435,251 @@ void flPS2MakeMaterialDmaData(s32 num, s32 type, u8 *dst, u8 *list) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2SetMaterialData);
-
 void flPS2SetMaterialData_sub(s32 a0, s32 a1, s32 a2);
-extern s32 flTextureStage[2];
 void flPS2SetMaterialData_sub_mult(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
+typedef struct {
+    s32 unk_00;
+    f32 unk_04[4];
+    f32 unk_14[4];
+    f32 unk_24[4];
+    u8 pad_34[0x10];
+    s32 unk_44;
+    s32 unk_48;
+} FLMATERIAL;
+typedef struct {
+    u32 vif[4];
+    u32 pad10[4];
+    u64 giftag;
+    u32 regs[2];
+    u32 unk30[4];
+    u32 unk40[4];
+    f32 unk50[4];
+    f32 unk60[4];
+    u32 mscnt[4];
+} FL_MTLDATA0;
+typedef struct {
+    u32 vif[4];
+    u32 pad10[4];
+    u64 giftag;
+    u32 regs[2];
+    u32 unk30[4];
+    u32 unk40[4];
+    f32 unk50[4];
+    f32 unk60[4];
+    f32 unk70[4];
+    s32 unk80[4];
+    u32 mscnt[4];
+} FL_MTLDATA2;
+typedef struct {
+    u32 vif[4];
+    u32 pad10[4];
+    u64 giftag;
+    u32 regs[2];
+    u32 unk30[4];
+    u32 unk40[4];
+    u32 mscnt[4];
+} FL_MTLDATA3;
+typedef struct {
+    u32 vif[4];
+    u32 pad10[4];
+    u64 giftag;
+    u32 regs[2];
+    u32 unk30[4];
+    u32 unk40[4];
+    u32 unk50[4];
+    u32 mscnt[4];
+} FL_MTLDATA4;
+typedef struct {
+    u32 vif[4];
+    u32 pad10[4];
+    u64 giftag;
+    u32 regs[2];
+    u32 unk30[4];
+    u32 unk40[4];
+    u32 unk50[4];
+    u32 unk60[4];
+    f32 unk70[4];
+    u32 mscnt[4];
+} FL_MTLDATA5;
+extern FLMATERIAL flMATERIAL[];
+extern s32 flTextureStage[2];
+void *flPS2VIF1CodeAddUnpackr(void *, s32, s32);
+void *flPS2VIF1CodeAddMscnt(void *);
+void flPS2SetMaterialData(u8 *dst, s32 type, s32 no) {
+    FLMATERIAL *mat;
+    FL_MTLDATA0 *p0;
+    FL_MTLDATA0 *p1;
+    FL_MTLDATA2 *p2;
+    FL_MTLDATA3 *p3;
+    FL_MTLDATA4 *p4;
+    FL_MTLDATA5 *p5;
+    s32 a;
+    s32 b;
+
+    mat = &flMATERIAL[no];
+    switch (type) {
+    case 0:
+        p0 = (FL_MTLDATA0 *)dst;
+        flPS2VIF1CodeAddUnpackr(p0->vif, 6, 0);
+        p0->pad10[0] = 0;
+        p0->pad10[1] = 0;
+        p0->pad10[2] = 0;
+        p0->pad10[3] = 0;
+        p0->giftag = ((u64)1 << 60) | 0x8002;
+        p0->regs[0] = 0xE;
+        p0->regs[1] = 0;
+        flPS2SetMaterialData_sub(mat->unk_44, (s32)p0->unk40, (s32)p0->unk30);
+        p0->unk50[0] = mat->unk_04[0];
+        p0->unk50[1] = mat->unk_04[1];
+        p0->unk50[2] = mat->unk_04[2];
+        p0->unk50[3] = 128.0f * mat->unk_04[3];
+        p0->unk60[0] = mat->unk_24[0];
+        p0->unk60[1] = mat->unk_24[1];
+        p0->unk60[2] = mat->unk_24[2];
+        p0->unk60[3] = mat->unk_24[3];
+        flPS2VIF1CodeAddMscnt(p0->mscnt);
+        break;
+    case 1:
+        p1 = (FL_MTLDATA0 *)dst;
+        flPS2VIF1CodeAddUnpackr(p1->vif, 6, 0);
+        p1->pad10[0] = 0;
+        p1->pad10[1] = 0;
+        p1->pad10[2] = 0;
+        p1->pad10[3] = 0;
+        p1->giftag = ((u64)1 << 60) | 0x8002;
+        p1->regs[0] = 0xE;
+        p1->regs[1] = 0;
+        flPS2SetMaterialData_sub(0, (s32)p1->unk40, (s32)p1->unk30);
+        p1->unk50[0] = mat->unk_04[0];
+        p1->unk50[1] = mat->unk_04[1];
+        p1->unk50[2] = mat->unk_04[2];
+        p1->unk50[3] = 128.0f * mat->unk_04[3];
+        p1->unk60[0] = mat->unk_24[0];
+        p1->unk60[1] = mat->unk_24[1];
+        p1->unk60[2] = mat->unk_24[2];
+        p1->unk60[3] = mat->unk_24[3];
+        flPS2VIF1CodeAddMscnt(p1->mscnt);
+        break;
+    case 2:
+        p2 = (FL_MTLDATA2 *)dst;
+        flPS2VIF1CodeAddUnpackr(p2->vif, 8, 0);
+        p2->pad10[0] = 0;
+        p2->pad10[1] = 0;
+        p2->pad10[2] = 0;
+        p2->pad10[3] = 0;
+        p2->giftag = ((u64)1 << 60) | 0x8002;
+        p2->regs[0] = 0xE;
+        p2->regs[1] = 0;
+        flPS2SetMaterialData_sub(mat->unk_44, (s32)p2->unk40, (s32)p2->unk30);
+        p2->unk50[0] = mat->unk_04[0];
+        p2->unk50[1] = mat->unk_04[1];
+        p2->unk50[2] = mat->unk_04[2];
+        p2->unk50[3] = 128.0f * mat->unk_04[3];
+        p2->unk60[0] = mat->unk_24[0];
+        p2->unk60[1] = mat->unk_24[1];
+        p2->unk60[2] = mat->unk_24[2];
+        p2->unk60[3] = mat->unk_24[3];
+        p2->unk70[0] = mat->unk_14[0];
+        p2->unk70[1] = mat->unk_14[1];
+        p2->unk70[2] = mat->unk_14[2];
+        p2->unk70[3] = mat->unk_14[3];
+        switch (mat->unk_48) {
+        case 0:
+        case 1:
+        case 2:
+            a = 1;
+            b = 1;
+            break;
+        case 4:
+            a = 2;
+            b = 1;
+            break;
+        case 8:
+            a = 3;
+            b = 1;
+            break;
+        case 16:
+            a = 4;
+            b = 1;
+            break;
+        case 32:
+            a = 5;
+            b = 1;
+            break;
+        case 64:
+            a = 6;
+            b = 1;
+            break;
+        case 128:
+            a = 7;
+            b = 1;
+            break;
+        case 256:
+            a = 8;
+            b = 1;
+            break;
+        default:
+            a = mat->unk_48 - 1;
+            b = 0;
+            break;
+        }
+        p2->unk80[0] = a;
+        p2->unk80[1] = b;
+        p2->unk80[2] = 0;
+        p2->unk80[3] = 0;
+        flPS2VIF1CodeAddMscnt(p2->mscnt);
+        break;
+    case 3:
+        p3 = (FL_MTLDATA3 *)dst;
+        flPS2VIF1CodeAddUnpackr(p3->vif, 4, 0);
+        p3->pad10[0] = 0;
+        p3->pad10[1] = 0;
+        p3->pad10[2] = 0;
+        p3->pad10[3] = 0;
+        p3->giftag = ((u64)1 << 60) | 0x8002;
+        p3->regs[0] = 0xE;
+        p3->regs[1] = 0;
+        flPS2SetMaterialData_sub(mat->unk_44, (s32)p3->unk40, (s32)p3->unk30);
+        flPS2VIF1CodeAddMscnt(p3->mscnt);
+        break;
+    case 4:
+        p4 = (FL_MTLDATA4 *)dst;
+        flPS2VIF1CodeAddUnpackr(p4->vif, 5, 0);
+        p4->pad10[0] = 0;
+        p4->pad10[1] = 0;
+        p4->pad10[2] = 0;
+        p4->pad10[3] = 0;
+        p4->giftag = ((u64)1 << 60) | 0x8002;
+        p4->regs[0] = 0xE;
+        p4->regs[1] = 0;
+        flPS2SetMaterialData_sub(0, (s32)p4->unk40, (s32)p4->unk30);
+        p4->unk50[0] = 0;
+        p4->unk50[1] = 0;
+        p4->unk50[2] = 0;
+        p4->unk50[3] = 0;
+        flPS2VIF1CodeAddMscnt(p4->mscnt);
+        break;
+    case 5:
+        p5 = (FL_MTLDATA5 *)dst;
+        flPS2VIF1CodeAddUnpackr(p5->vif, 7, 0);
+        p5->pad10[0] = 0;
+        p5->pad10[1] = 0;
+        p5->pad10[2] = 0;
+        p5->pad10[3] = 0;
+        p5->giftag = ((u64)1 << 60) | 0x8004;
+        p5->regs[0] = 0xE;
+        p5->regs[1] = 0;
+        flPS2SetMaterialData_sub_mult(mat->unk_44, (s32)p5->unk40, (s32)p5->unk30, flTextureStage[1], (s32)p5->unk60, (s32)p5->unk50);
+        p5->unk70[0] = mat->unk_04[0];
+        p5->unk70[1] = mat->unk_04[1];
+        p5->unk70[2] = mat->unk_04[2];
+        p5->unk70[3] = 128.0f * mat->unk_04[3];
+        flPS2VIF1CodeAddMscnt(p5->mscnt);
+        break;
+    }
+}
+
+extern s32 flTextureStage[2];
 void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex);
 void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex);
 void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex) {
