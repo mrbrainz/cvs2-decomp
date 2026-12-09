@@ -4,7 +4,7 @@ every word with the splat .s (gcccmp.py drops branch targets and most address of
 Usage: gccscore.py TU FN DRAFT.c [-v]            score one draft
        gccscore.py --installed [--list FILE]     re-verify tools/libmatch/{adx,sdk}/*.c
 Flags come from the draft's first line, `/* TU/FN ee-gcc2.9-991111 -O2 -G0 */`; default `-O2 -G0`.
-Symbol addresses come from build/SLUS_202.46.elf. References to the draft's own data sections (string literals,
+Symbol addresses come from build/SLUS_202.46.elf (or $GCCSCORE_ELF, a copy that a running ninja cannot replace). References to the draft's own data sections (string literals,
 jump tables, file statics) have no known address: only those fields are masked, and the score says how many."""
 import os, re, struct, subprocess, sys, tempfile
 from pathlib import Path
@@ -186,7 +186,7 @@ def score(asm, text, fn, syms, verbose=False):
 
 def main(argv):
     container()
-    syms = symbols(ROOT / 'build/SLUS_202.46.elf')
+    syms = symbols(os.environ.get('GCCSCORE_ELF') or ROOT / 'build/SLUS_202.46.elf')
     if '--installed' in argv:
         bad = total = 0
         for p in sorted((ROOT / 'tools/libmatch').glob('[as]d[xk]/*.c')):

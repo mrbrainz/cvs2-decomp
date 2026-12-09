@@ -114,7 +114,7 @@ s32 plAMOSetMaterialData(s32 arg0, s32 arg1, AMOMatDst *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOGetTextureData);
 
-void *GetMeshAttrHeadAMOModelMesh(u8 *, M2C_UNK);
+void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1);
 u8 *plAMOGetModelHead();
 s32 plAMOGetMaterialListNum(s32 arg0, s32 arg1);
 s32 plAMOGetMaterialListNum(s32 arg0, s32 arg1) {
@@ -140,7 +140,22 @@ s32 GetFileHeadAMO(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetDataHeadAMO);
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetMeshAttrHeadAMOModelMesh);
+void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *p;
+    u32 i;
+
+    p = arg0;
+    if (*(u32 *)arg0 & arg1) {
+        p += 0xC;
+        for (i = 0; i < *(u32 *)(arg0 + 4); i++) {
+            if (*(u32 *)p == arg1) {
+                return p;
+            }
+            p += *(u32 *)(p + 8);
+        }
+    }
+    return 0;
+}
 
 s32 GetPrimitiveNumAMOModelMesh(u8 *arg0);
 s32 GetPrimitiveNumAMOModelMesh(u8 *arg0) {

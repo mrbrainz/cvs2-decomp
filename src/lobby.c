@@ -3756,7 +3756,18 @@ static void Send_DeviceData(void) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Unit2ClientUnit);
+u16 Unit2ClientUnit(u8 arg0, u16 arg1);
+u16 Unit2ClientUnit(u8 arg0, u16 arg1) {
+#pragma divbyzerocheck on
+    s32 r;
+    if (arg1 > arg0) {
+        r = (u16)((arg1 - 1) % arg0);
+    } else {
+        r = (u16)(arg1 - 1);
+    }
+    return r;
+}
+#pragma divbyzerocheck off
 
 extern u8 PLAZA_JOIN[];
 static void Acc_PlazaJoin(void) {
