@@ -33,6 +33,7 @@ GUEST = r'''
 void port_host_sleep(double ms); /* include/port_os.h */
 __attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const short *pcm, unsigned frames);
 __attribute__((import_module("env"), import_name("port_pad_host_read"))) int port_pad_host_read(void *out16);
+__attribute__((import_module("env"), import_name("port_pad_host_rumble"))) void port_pad_host_rumble(int port, int small, int large);
 static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
 
 int main(int argc, char **argv) {
@@ -50,6 +51,14 @@ int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "snd")) {   /* P155: the audio import (shims/host_snd.c port_snd_pump) */
         static short pcm[8] = { 1, -1, 2, -2, 3, -3, 0x7fff, -0x8000 };
         printf("snd %d\n", port_snd_host_push(pcm, 4));
+        return 0;
+    }
+    if (argc > 1 && !strcmp(argv[1], "rumble")) {   /* P230: the motor import (shims/host_pad.c scePadSetActDirect) */
+        port_pad_host_rumble(0, 1, 255);
+        port_pad_host_rumble(1, 0, 128);
+        port_pad_host_rumble(7, 1, 1000);   /* no such port: ignored */
+        port_pad_host_rumble(0, 0, 0);
+        printf("rumble done\n");
         return 0;
     }
     if (argc > 1 && !strcmp(argv[1], "pad")) {   /* P190: the pad import (shims/host_pad.c port_pad_poll) */
@@ -213,6 +222,19 @@ class Native(unittest.TestCase):
                 self.assertEqual(line[1], '0', r.stderr)
                 self.assertNotIn('ee', line[2:])
                 self.assertEqual(line[6:10] + line[14:18], ['80'] * 8)   # keyboard only: both pads' sticks centred
+
+    def test_pad_rumble(self):
+        # P230: the motor import links on every host and returns; headless, live (whatever gamepad is connected, none
+        # in CI) and under a stand-in (PORT_PAD_RECORD_TEST) alike, and node has a stub.
+        self.assertIn('rumble done', self.run_guest(self.node(), 'rumble').stdout)
+        for t in tools():
+            with self.subTest(t):
+                exe = [str(self.dir / t / EXE)]
+                for env in ({'PORT_HEADLESS': '1'}, {'PORT_HEADLESS': '0', 'PORT_INPUT': 'keyboard'},
+                            {'PORT_HEADLESS': '0', 'PORT_PAD_RECORD_TEST': 'S1'}):
+                    r = self.run_guest(exe, 'rumble', **env)
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    self.assertIn('rumble done', r.stdout)
 
     def test_bad_indirect_call_traps(self):
         for t in tools():

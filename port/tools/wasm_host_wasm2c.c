@@ -93,6 +93,7 @@ void w2c_env_port_host_frame(struct w2c_env *i, u32 f) { (void)i; nh_frame(f); }
 void w2c_env_port_host_present(struct w2c_env *i, u32 p, u32 w, u32 h) { (void)i; nh_present(p, w, h); }   /* P208 */
 /* P190: pad import */
 u32 w2c_env_port_pad_host_read(struct w2c_env *i, u32 p) { (void)i; return (u32)nh_pad_read(p); }
+void w2c_env_port_pad_host_rumble(struct w2c_env *i, u32 p, u32 s, u32 l) { (void)i; nh_pad_rumble(p, s, l); }
 /* P165: renderer HAL imports */
 u32 w2c_env_port_hal_host_create(struct w2c_env *i, u32 w, u32 h, f32 s, f32 sy, u32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }
 void w2c_env_port_hal_host_destroy(struct w2c_env *i) { (void)i; nh_hal_destroy(); }

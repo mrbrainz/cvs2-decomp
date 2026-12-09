@@ -26,6 +26,8 @@
  * nh_pad_report). The sticks stay live there: the game takes the lever from them, so their bytes are recorded too, in
  * sticks.txt beside pad.txt ("flip:port:frames:rrrrllll" a line: rx ry lx ly in hex; flips not listed are centred; no
  * file when the sticks never moved).
+ * P230: nh_pad_rumble is the module's motor import (shims/host_pad.c scePadSetActDirect, live pads only): it drives
+ * the gamepad of that port, and nothing headless or while a stand-in (PORT_PAD_REPLAY, PORT_PAD_RECORD_TEST) plays.
  * PORT_PAD_REPLAY=pad.txt plays such a recording back through this live path, also headless, with the sticks.txt
  * beside it (tools/report_replay.py). Nothing the guest sees says a script is running, so the save flow and the staff
  * credit stay the player's; a long session does not have to fit in the environment either. */
@@ -206,4 +208,23 @@ int32_t nh_pad_read(uint32_t out) {
     memcpy(p, &b[0], 4); memcpy(p + 4, ax[0], 4);
     memcpy(p + 8, &b[1], 4); memcpy(p + 12, ax[1], 4);
     return 0;
+}
+
+/* P230: small motor on/off, large 0..255, as the game sends them (src/vib.c Vib_execute). */
+static int rumbled;
+static unsigned said;
+static void rumble_stop(void) { port_pad_sdl_rumble(0, 0, 0); port_pad_sdl_rumble(1, 0, 0); }
+void nh_pad_rumble(uint32_t port, uint32_t small, uint32_t large) {
+    static int off = -1;
+    if (off < 0) {
+        const char *h = getenv("PORT_HEADLESS"), *r = getenv("PORT_PAD_REPLAY"), *t = getenv("PORT_PAD_RECORD_TEST");
+        off = (h && *h == '1') || (r && *r) || (t && *t);
+    }
+    if (off || port > 1) return;
+    if (!rumbled && (small || large)) { rumbled = 1; atexit(rumble_stop); }
+    if (port_pad_sdl_rumble((int)port, small ? 1 : 0, (int)(large > 255 ? 255 : large)) != 1 && (small || large) &&
+        !(said & (1u << port))) {
+        said |= 1u << port;   /* once a port: a keyboard player or a pad without motors */
+        fprintf(stderr, "[pad-host] P%u rumble: no gamepad with motors on this port\n", port + 1);
+    }
 }

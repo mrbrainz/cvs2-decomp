@@ -21,6 +21,9 @@ static unsigned char pad_axes[2][4] = { { 0x80, 0x80, 0x80, 0x80 }, { 0x80, 0x80
    stick bytes (16 bytes). -1 = no live input (node, PORT_HEADLESS=1, a host without SDL3). The boot program turns it
    on only when no pad script is set (port_pad_live), so scripted runs never see live input. */
 __attribute__((import_module("env"), import_name("port_pad_host_read"))) int port_pad_host_read(void *out16);
+/* P230: the motors of a live pad (scePadSetActDirect below); the host drives the gamepad of that port. */
+__attribute__((import_module("env"), import_name("port_pad_host_rumble"))) void port_pad_host_rumble(int port, int small,
+                                                                                                      int large);
 static int pad_live;
 void port_pad_live(int on) { pad_live = on; }
 #endif
@@ -108,6 +111,8 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) {
     (void)slot;
 #ifdef PORT_HAVE_SDL
     port_pad_sdl_rumble(port, data[0], data[1]);
+#elif defined(__EMSCRIPTEN__)
+    if (pad_live) port_pad_host_rumble(port & 1, data[0], data[1]);   /* P230: scripted runs never rumble */
 #else
     (void)port; (void)data;
 #endif

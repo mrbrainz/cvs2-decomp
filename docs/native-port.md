@@ -1062,6 +1062,25 @@ buttons are set in the launcher (Controls tab, below), or in game.ini while the 
   script's every flip), the stick through the pad decoder, remapping, hot-plug, named ports, `input`, the mapping file.
   `make -C port playertest` case 7: the game.ini lines are applied on two launches and kept.
 
+### Controller rumble (P230, 2026-12-09)
+
+The game drives the motors itself: `Vib_req` (src/vib.c) queues a kind per player when the player's VIBRATE is ON
+(Controller Settings; option byte 7, a bit per player) and `Vib_execute` sends `scePadSetActDirect` with the
+small motor on (1) and the large at 255, then off after the kind's frames (vib_req_tbl__138 0x3BBFE0 on the disc:
+4 to 80 frames). `Vib_execute` sends only while `Sys->unk_000[0]` is 2 (for a human player) or 3, or the pause
+menu is open; which modes those are is UNVERIFIED.
+- **Module.** shims/host_pad.c `scePadSetActDirect` calls the import `port_pad_host_rumble(port, small, large)`
+  when the pads are live (`port_pad_live`), so a `PORT_BOOT_PAD` run never rumbles. SDL builds without the module
+  call `port_pad_sdl_rumble` directly.
+- **Host.** tools/wasm_host_pad.c `nh_pad_rumble` (both wasm2c and w2c2) calls `port_pad_sdl_rumble`
+  (`SDL_RumbleGamepad` on the port's gamepad: small on = high-frequency motor full, large 0..255 scaled to 16 bits);
+  nothing with `PORT_HEADLESS=1`, `PORT_PAD_REPLAY` or `PORT_PAD_RECORD_TEST`. Each command lasts at most 3 s (a
+  backstop: the game sends the off), and the motors stop on exit. A port with no gamepad (keyboard) or one without
+  motors says so once on stderr.
+- **Tests.** port/tools/test_wasm_native.py `test_pad_rumble` (the import links and returns on node, wasm2c and w2c2,
+  headless, live and under a stand-in). A PS4 controller took the command through `port_pad_sdl_rumble`
+  (2026-12-09). Feeling it in a fight is the user's check.
+
 ### Recording live input as a pad script (P209, 2026-12-06)
 
 `PORT_PAD_RECORD=<file>` makes the native executable write the run's live keyboard and gamepad input as a

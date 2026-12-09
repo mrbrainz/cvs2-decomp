@@ -75,6 +75,7 @@ void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);
 int32_t nh_snd_push(uint32_t pcm, uint32_t frames);
 /* P190: pad import (wasm_host_pad.c) */
 int32_t nh_pad_read(uint32_t out);
+void nh_pad_rumble(uint32_t port, uint32_t small, uint32_t large);   /* P230: motors (wasm_host_pad.c) */
 void nh_pad_report(const char *dir);          /* P208: pad.txt and sticks.txt of the session */
 
 /* P160: player settings and reports (wasm_host_player.c) */
