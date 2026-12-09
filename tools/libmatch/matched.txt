@@ -1203,3 +1203,8 @@ sdk sceMount
 sdk sceOpen
 sdk sceRead
 adx SJX_Create
+adx ADXF_AddPartition
+adx ADXF_LoadPartition
+adx ADXF_LoadPartitionEx
+sdk sceDmaPutEnv
+sdk sceCdInit

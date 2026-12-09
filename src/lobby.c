@@ -5074,14 +5074,49 @@ void lobby_act_17_02(void) {
     Send_Req_TournamentStatus();
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_03);
-
-void To_TournamentExit(void);
 void Acc_TrEntryListAuto(s32 arg0);
 static void Acc_TrStartSignal();
+static void To_TournamentFailure(void);
+static void Acc_TrEntryList(s32 arg0);
+void lobby_act_17_03(void);
+void lobby_act_17_03(void) {
+    u16 sp1E;
+    DispTourEntranceString();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {
+        case 0x7008:
+            Acc_TrEntryList(0);
+            FirstEntryNo += 1;
+            EntryDispCount += 1;
+            if ((FirstEntryNo > ENTRY_MAX) || (EntryDispCount > 7)) {
+                COM_R_No_2 += 1;
+            } else {
+                COM_R_No_2 -= 1;
+            }
+            break;
+        case 0x7013:
+            Acc_TrEntryListAuto(0);
+            break;
+        case 0x7006:
+            Acc_TournamentStatus();
+            if (Tournament_status == 0) {
+                To_TournamentFailure();
+            }
+            break;
+        case 0x7011:
+            Acc_TrStartSignal();
+            To_TournamentGallery();
+            break;
+        default:
+            recv_data_lost(&sp1E);
+            return;
+        }
+    }
+}
+
+void To_TournamentExit(void);
 extern s8 EntryPageMax;
 void lobby_act_17_04(void);
-static void To_TournamentFailure(void);
 static void Send_Req_TourEntry();
 void lobby_act_17_04(void);
 void lobby_act_17_04(void) {
@@ -5512,7 +5547,6 @@ void lobby_act_18_02(void) {
 static void To_TournamentStart();
 extern u8 ENTRY_MAX;
 void lobby_act_18_03(void);
-static void Acc_TrEntryList(s32 arg0);
 void lobby_act_18_03(void);
 void lobby_act_18_03(void) {
     u16 sp1E;

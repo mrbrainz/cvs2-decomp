@@ -520,8 +520,8 @@ void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
     return p;
 }
 
-s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1);
-s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1) {
+static s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1);
+static s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1) {
     u8 *head;
     s32 *p;
     s32 num;
@@ -539,8 +539,8 @@ s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1) {
     return num;
 }
 
-s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2);
-s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2) {
+static s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2);
+static s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2) {
     u8 *head;
     u32 *p;
     u32 num;
@@ -603,7 +603,7 @@ typedef struct {
 } PL_CLAY;
 s32 ConvertModelMeshAMO_NormalModel(PL_CLAY *clay, u32 *arg1);
 s32 ConvertModelMeshAMO_NormalModel2(PL_CLAY *clay, u32 *arg1);
-s32 ConvertModelMeshAMO_WeightModel(void *, u32 *);
+s32 ConvertModelMeshAMO_WeightModel(PL_CLAY *clay, u32 *arg1);
 s32 ConvertModelMeshAMO(void *arg0, u32 *arg1) {
     switch (*arg1 & 0xFFF3FF00) {
     case 0xDF00:
@@ -770,7 +770,158 @@ s32 ConvertModelMeshAMO_NormalModel(PL_CLAY *clay, u32 *arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", ConvertModelMeshAMO_WeightModel);
+typedef struct {
+    u32 idx;
+    f32 weight;
+} AMO_WEIGHT;
+s32 fptosi(f32);
+s32 ConvertModelMeshAMO_WeightModel(PL_CLAY *clay, u32 *arg1) {
+    s32 size;
+    s32 weight_num;
+    s32 i;
+    u32 mtx_num;
+    s32 n;
+    s32 stride;
+    s32 j;
+    f32 *vtx;
+    s32 num;
+    AMO_WEIGHT *weight;
+    u32 idx;
+    u32 mtx[4];
+    u16 *prim;
+    f32 *src;
+    u32 *packed;
+    s32 w;
+
+    clay->flag = 0x21000;
+    clay->prim_num = GetPrimitiveNumAMOModelMesh((u8 *)arg1);
+    if (CheckMaterialChangeAMO(arg1) == 1) {
+        clay->flag |= 0x400000;
+    }
+    clay->flag |= 0x100000;
+    num = 0;
+    for (i = 0; i < clay->prim_num; i++) {
+        num += GetPrimVertexNumAMOModelMesh((u8 *)arg1, i);
+    }
+    size = (clay->prim_num + num) * 2;
+    if (clay->flag & 0x400000) {
+        size += clay->prim_num * 2;
+    }
+    if (clay->flag & 0x100000) {
+        size += clay->prim_num * 4;
+    }
+    if ((clay->prim = plmalloc(size)) == 0) {
+        return 0;
+    }
+    clay->prim_size = size;
+    prim = clay->prim;
+    for (i = 0; i < clay->prim_num; i++) {
+        num = GetPrimVertexNumAMOModelMesh((u8 *)arg1, i);
+        *prim = num;
+        if (GetPrimCullTypeAMOModelMesh((u8 *)arg1, i) != 0) {
+            *prim |= 0x8000;
+        } else {
+            *prim |= 0x4000;
+        }
+        prim++;
+        if (clay->flag & 0x400000) {
+            *prim = GetMaterialIndexAMOModelMesh((u8 *)arg1, i);
+            prim++;
+        }
+        if (clay->flag & 0x100000) {
+            *prim = 0;
+            *(u16 *)((s32)prim + 2) = 0;
+            mtx_num = GetMatrixIndexNumAMOModelMesh((u8 *)arg1, i);
+            if (mtx_num > 4) {
+                return 0;
+            }
+            mtx[0] = mtx[1] = mtx[2] = mtx[3] = 0;
+            for (j = 0; j < (s32)mtx_num; j++) {
+                mtx[j] = GetMatrixIndexAMOModelMesh((u8 *)arg1, i, j);
+            }
+            *prim = (mtx[0] << 8) | mtx[1];
+            *(u16 *)((s32)prim + 2) = (mtx[2] << 8) | mtx[3];
+            prim += 2;
+        }
+        if (clay->flag & 0x1000) {
+            for (j = 0; j < num; j++) {
+                *prim = GetPrimVertexIndexAMOModelMesh((u8 *)arg1, i, j);
+                prim++;
+            }
+        }
+    }
+    clay->format = 0x35;
+    clay->format |= 0x200;
+    clay->vertex_num = GetVertexNumAMOModelMesh((u8 *)arg1);
+    switch (clay->format & 0xF00) {
+    case 0x100:
+    case 0x200:
+    case 0x300:
+    case 0x400:
+        stride = 0x28;
+        break;
+    }
+    n = stride * clay->vertex_num;
+    vtx = plmalloc(n);
+    clay->vertex = vtx;
+    if (vtx == 0) {
+        return 0;
+    }
+    clay->vertex_size = n;
+    vtx = clay->vertex;
+    for (n = 0; n < clay->vertex_num; n++) {
+        src = GetVertexAMOModelMesh((u8 *)arg1, n);
+        vtx[0] = src[0];
+        vtx[1] = src[1];
+        vtx[2] = src[2];
+        src = GetNormalAMOModelMesh((u8 *)arg1, n);
+        vtx[3] = src[0];
+        vtx[4] = src[1];
+        vtx[5] = src[2];
+        src = GetStAMOModelMesh((u8 *)arg1, n);
+        vtx[7] = src[0];
+        vtx[8] = src[1];
+        src = GetVertexColorAMOModelMesh((u8 *)arg1, n);
+        w = ((u32)src[3] << 24) | ((u32)src[0] << 16) | ((u32)src[1] << 8) | (u32)src[2];
+        *(u32 *)&vtx[6] = w;
+        packed = (u32 *)&vtx[9];
+        *packed = 0;
+        weight_num = GetWeightNumAMOModelMesh((u8 *)arg1, n);
+        for (w = 0; w < weight_num; w++) {
+            weight = GetWeightAMOModelMesh((u8 *)arg1, n, w);
+            switch (clay->format & 0xF00) {
+            case 0x100: {
+                u32 idx = weight->idx;
+                u32 val;
+
+                if (idx < 2) {
+                    val = fptosi(65535.0f * weight->weight / 100.0f) & 0xFFFF;
+                    val <<= 16 - idx * 16;
+                    *packed |= val;
+                }
+                break;
+            }
+            case 0x200: {
+                u32 val;
+
+                idx = weight->idx;
+                if (idx < 4) {
+                    val = fptosi(255.0f * weight->weight / 100.0f) & 0xFF;
+                    val <<= 24 - idx * 8;
+                    *packed |= val;
+                }
+                break;
+            }
+            case 0x300:
+                break;
+            case 0x400:
+                break;
+            }
+        }
+        vtx += 10;
+    }
+    return 1;
+}
 
 s32 CheckMaterialChangeAMO(void *arg0) {
     s32 i;

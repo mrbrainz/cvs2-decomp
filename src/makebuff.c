@@ -57,7 +57,26 @@ s32 sdr_initDev(SdrClientData *cd, s32 id) {
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrInit);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSeReq);
+s32 SdrSeReq(u32 arg0, s8 arg1, s8 arg2, s16 arg3);
+s32 SdrSeReq(u32 arg0, s8 arg1, s8 arg2, s16 arg3) {
+    s32 off;
+    s32 idx;
+    s8 flags;
+
+    off = sque_w_idx[0] * 8;
+    if (*(s32 *)&sndque_tbl[off] >= 0) {
+        return -1;
+    }
+    flags = (((arg1 >= 0) ? 1 : 0) & 1) | ((((arg2 >= 0) ? 1 : 0) & 1) << 1) | ((((arg3 >= 0) ? 1 : 0) & 1) << 2);
+    *(s32 *)&sndque_tbl[off] = (flags << 24) | (arg0 & 0xFFFFFF);
+    sndque_tbl[off + 4] = arg1;
+    sndque_tbl[off + 5] = arg2;
+    *(s16 *)((u8 *)(sndque_tbl + 6) + off) = arg3;
+    idx = sque_w_idx[0] + 1;
+    sque_w_idx[0] = idx;
+    sque_w_idx[0] = idx % 32;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSeChg);
 
