@@ -108,7 +108,39 @@ s32 tmp_getsyn(u8 *arg0, s32 arg1, SynOut *arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmp", shift_temp);
+extern s32 temp_page;u8 *load_temp(s32);
+char *strncpy(char *, char *, s16);
+void shift_temp(s32 no);
+void shift_temp(s32 no) {
+    char yomi[0x5C];
+    HashNode *node;
+    s16 len;
+    s32 size;
+    u8 *rec;
+    u8 *dst;
+    u8 *top;
+
+    if (temp_page == (s16)(no >> 12)) {
+        return;
+    }
+    top = rec = load_temp(no);
+    dst = alloc_record(size = (u16)(rec[0] + (rec[1] << 8)));
+    if ((s16)(no >> 12) == temp_page) {
+        return;
+    }
+    len = rec[2];
+    strncpy(yomi, (char *)rec + 3, len);
+    yomi[len] = 0;
+    srch_node((u8 *)yomi, len, &node);
+    if (node->rec == rec) {
+        node->rec = dst;
+        while (size--) {
+            *dst++ = *rec++;
+        }
+        top[2] = 0;
+        clear_entid_tmp(no);
+    }
+}
 
 extern u8 temp_updated;
 void update_nowtmp(void);

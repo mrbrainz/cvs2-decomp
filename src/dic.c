@@ -172,7 +172,70 @@ u8 *ins_wds(u8 *p, s32 rtime, s32 size, s32 len) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_learn);
+void clear_allrtime(u64 *entid, s32 num);
+extern s32 gaku_mode;extern s32 suji_mode;void clear_allrtime(u64 *entid, s32 num);
+s32 dic_learn(u64 id, u16 pos, u64 *entid, s32 num);
+s32 dic_learn(u64 id, u16 pos, u64 *entid, s32 num) {
+    s32 ofs;
+    s32 tmp;
+    s32 rtime;
+    s32 page;
+    u8 *p;
+    u8 now;
+
+    if (gaku_mode == 0) {
+        return 3;
+    }
+    if (dic_fd == -1) {
+        return -3;
+    }
+    if (id == (u64)-1) {
+        s32 mode = pos;
+        if (mode >= 0 && mode < 4) {
+            suji_mode = mode;
+            clear_allrtime(entid, num);
+            update_entid_rtime(entid, num, 0);
+            return 3;
+        }
+    }
+    page = get_entid_tab(id, &ofs, &tmp, &rtime);
+    if (page == -1) {
+        return 0;
+    }
+    if (pos & 0x8000) {
+        if (tmp == -1) {
+            return 0;
+        }
+        p = load_temp(tmp);
+    } else {
+        if (ofs == -1) {
+            return 0;
+        }
+        p = load_page(page) + ofs;
+    }
+    rtime = get_maxtime(entid, num);
+    p = p + (pos & ~0x8000) + 1;
+    if ((now = *p) != 0 && now == rtime) {
+        if (pos & 0x8000) {
+            shift_temp(tmp);
+            update_nowtmp();
+        }
+        return 3;
+    }
+    if (++rtime == 0xFF) {
+        clear_allrtime(entid, num);
+        rtime = 1;
+    }
+    *p = rtime;
+    if (pos & 0x8000) {
+        shift_temp(tmp);
+        update_nowtmp();
+    } else {
+        update_nowpage();
+    }
+    update_entid_rtime(entid, num, rtime);
+    return 3;
+}
 
 u8 *next_wd(u8 *p, u8 *end);
 void clear_rtime(u8 *p);
@@ -191,7 +254,6 @@ void clear_rtime(u8 *p) {
 }
 
 void clear_rtime(u8 *p);
-void clear_allrtime(u64 *entid, s32 num);
 void clear_allrtime(u64 *entid, s32 num) {
     s32 ofs;
     s32 tmp;
