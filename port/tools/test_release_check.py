@@ -118,6 +118,16 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(self.check(NOISE + BLOCK[:64], '--allow', str(allow))[0], 0)
         self.assertEqual(self.check(NOISE + BLOCK[:80], '--allow', str(allow))[0], 1)
 
+    def test_suggest_writes_lines_the_allow_list_accepts(self):
+        sug = self.dir / 'suggest'
+        for run in (BLOCK[:64], self.secret[40:140]):   # an ELF place and an unpacked part (a name with spaces)
+            sug.unlink(missing_ok=True)
+            self.assertEqual(self.check(NOISE + run, '--suggest', str(sug))[0], 1)
+            lines = sug.read_text().splitlines()
+            self.assertEqual(len(lines), 1, lines)
+            self.assertEqual(self.check(NOISE + run, '--allow', str(sug))[0], 0, lines)
+        self.assertTrue(lines[0].startswith('PS2/AFS02.AFS%20#1%20unpacked '), lines)
+
     def test_tracked_allow_list(self):
         places = rc.load_allowed(rc.ALLOW)
         self.assertGreater(len(places), 20)
