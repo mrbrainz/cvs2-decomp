@@ -1,10 +1,11 @@
 # PSP release: base EBOOT (no game data) + EBOOT builders, as packages.
-# A v* tag attaches them to a DRAFT release (publish by hand); a manual run
-# only uploads them as workflow artifacts.
+# Manual only (user 2026-12-09): Actions > "psp-release" > Run workflow, or
+#   gh workflow run psp-release.yml --ref main     (packages as workflow artifacts)
+#   gh workflow run psp-release.yml --ref v0.1     (also a DRAFT release for that
+#                                                  existing tag; publish by hand)
+# No push, tag or pull request starts it. Adapted from mvc2-psp's psp-release.yml.
 name: psp-release
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: write
