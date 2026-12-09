@@ -285,3 +285,7 @@ anon_372  # flPS2RetouchMaterialTexData switch table (flps2setmaterialdata.rodat
 anon_373_003DFA00  # lobby_act_00_09 switch table (lobby.rodata, automatch)
 anon_220_003E0610  # AvepppGetStatus switch table (sock.rodata, automatch)
 anon_221_003E05D0  # AvepppGetStatus switch table (sock.rodata, automatch)
+anon_252  # flGetRenderState switch table (flps2sendrenderstate.rodata, automatch)
+anon_361  # flPS2SendRenderState_ALPHA switch table (flps2sendrenderstate.rodata, automatch)
+anon_304  # flPS2SendRenderState_TEST switch table (flps2sendrenderstate.rodata, automatch)
+anon_352_003E3730  # ch_check switch table (free_34CE70.rodata, automatch)
