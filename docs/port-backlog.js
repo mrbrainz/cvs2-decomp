@@ -296,6 +296,26 @@
     "origin": "Backlog triage 2026-12-07 (user: order the work for a public-ready native port); no ticket covered this step."
    },
    {
+    "id": "P229",
+    "order": 24,
+    "phase": "Q9",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [
+     "P219"
+    ],
+    "row": "Docs / Operating manual",
+    "read": [
+     "docs/site/index.html",
+     ".github/workflows/pages.yml",
+     ".github/workflows/psp-release.yml"
+    ],
+    "title": "Project page: real download links for Windows, Linux, macOS and PSP",
+    "description": "docs/site/index.html (the github.io page) has four download buttons with href=\"#\" and data-placeholder=windows|linux|macos|psp. Point each at its release asset (desktop packages from P219, the PSP EBOOT package from psp-release.yml), drop the 'links are placeholders' line, and update each card's status tag (Windows says Preview until a fight is played there, P103). Refresh the progress figures from README.md while there.",
+    "done_when": "No data-placeholder or href=\"#\" left in docs/site/index.html; each button downloads its package from the published release; the pages workflow has deployed the page (running it is the user's step).",
+    "origin": "User 2026-12-09, when the project page was added with placeholder links."
+   },
+   {
     "id": "P215",
     "order": 23,
     "phase": "Q9",
