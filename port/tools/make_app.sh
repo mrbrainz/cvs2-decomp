@@ -4,7 +4,10 @@
 # Contents/Frameworks, signed ad hoc. Output: <repo>/build/app/CvS2.app (gitignored).
 # The game binary is the wasm32 module translated to C, built from the user's own disc: the bundle is for this
 # machine only and is never published, uploaded or committed.
-# Usage: port/tools/make_app.sh   env: GAME_BIN (default try/scratch/p151/wasm2c/boot_slice), APP_OUT (default build/app)
+# Usage: port/tools/make_app.sh   env: GAME_BIN (default try/scratch/p151/wasm2c/boot_slice), APP_OUT (default build/app),
+#   SDL3_LIB (the SDL3 dylib when GAME_BIN links it by @rpath, e.g. one built for an older macOS than Homebrew's),
+#   RELEASE=1 (P219: a release build, from a game built without the disc (P216, P217) and checked by release_check.py:
+#   no for-this-computer-only notice; macOS 12 or later needs a game and SDL3 built for it, MACOSX_DEPLOYMENT_TARGET=12.0)
 set -euo pipefail
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 GAME_BIN=${GAME_BIN:-$R/try/scratch/p151/wasm2c/boot_slice}
@@ -13,7 +16,7 @@ L=$R/port/launcher
 APP=$OUT/CvS2.app
 say() { echo "make_app: $*"; }
 [ "$(uname)" = Darwin ] || { say "macOS only"; exit 2; }
-cat <<'EOF'
+[ "${RELEASE:-0}" = 1 ] || cat <<'EOF'
 ========================================================================================================
  CvS2.app contains code derived from YOUR disc (the game translated from your SLUS-20246 image).
  It is for this computer only: never publish, upload, share or commit it. It is written to build/app/
@@ -25,7 +28,9 @@ command -v cargo-tauri >/dev/null || [ -x "$HOME/.cargo/bin/cargo-tauri" ] || { 
 export PATH="$HOME/.cargo/bin:$PATH"
 sdl=$(otool -L "$GAME_BIN" | awk '/libSDL3/ {print $1}')
 [ -n "$sdl" ] || { say "$GAME_BIN is not linked with SDL3 (no window, sound or pads): rebuild with SDL3 installed"; exit 1; }
-[ -f "$sdl" ] || { say "SDL3 not found at $sdl (brew install sdl3)"; exit 1; }
+sdl_file=$sdl
+case $sdl in @rpath/*) sdl_file=${SDL3_LIB:-}; [ -n "$sdl_file" ] || { say "$GAME_BIN links $sdl: set SDL3_LIB to that dylib"; exit 1; } ;; esac
+[ -f "$sdl_file" ] || { say "SDL3 not found at $sdl_file (brew install sdl3)"; exit 1; }
 
 # the launcher. icons/ is generated from docs/images/app-icon.png, not committed; the Mac icon is the art on Apple's
 # grid (an 824 px rounded tile on a 1024 px canvas), as port/psp/builder/macicon draws it
@@ -52,16 +57,20 @@ cp "$GAME_BIN" "$APP/Contents/MacOS/cvs2-game"
 chmod u+w "$APP/Contents/MacOS/cvs2-game"
 mkdir -p "$APP/Contents/Frameworks"
 lib=$(basename "$sdl")
-cp -L "$sdl" "$APP/Contents/Frameworks/$lib"
+cp -L "$sdl_file" "$APP/Contents/Frameworks/$lib"
 chmod u+w "$APP/Contents/Frameworks/$lib"
 install_name_tool -id "@rpath/$lib" "$APP/Contents/Frameworks/$lib" 2>/dev/null
 install_name_tool -change "$sdl" "@executable_path/../Frameworks/$lib" "$APP/Contents/MacOS/cvs2-game" 2>/dev/null
+# no build machine's library folders in the game (an @rpath SDL3 build leaves one)
+for rp in $(otool -l "$APP/Contents/MacOS/cvs2-game" | awk '/cmd LC_RPATH/ {f=1} f && /path / {print $2; f=0}'); do
+    install_name_tool -delete_rpath "$rp" "$APP/Contents/MacOS/cvs2-game"
+done
 # SDL3 must need nothing else from Homebrew
 if otool -L "$APP/Contents/Frameworks/$lib" | tail -n +2 | awk '{print $1}' | grep -vE '^(/System/|/usr/lib/|@rpath/libSDL3)' | grep -q .; then
     say "SDL3 links other non-system libraries:"; otool -L "$APP/Contents/Frameworks/$lib"; exit 1
 fi
 otool -L "$APP/Contents/MacOS/cvs2-game" | grep -q "@executable_path/../Frameworks/$lib" || { say "relinking cvs2-game to the bundled SDL3 failed"; exit 1; }
-cat > "$APP/Contents/Resources/NOT-FOR-DISTRIBUTION.txt" <<EOF
+[ "${RELEASE:-0}" = 1 ] || cat > "$APP/Contents/Resources/NOT-FOR-DISTRIBUTION.txt" <<EOF
 This app was built on this computer from its owner's own Capcom vs. SNK 2 disc (SLUS-20246).
 Contents/MacOS/cvs2-game contains code derived from that disc. Do not publish, upload, share or commit it.
 Built $(date '+%Y-%m-%d %H:%M') from $(git -C "$R" rev-parse --short HEAD 2>/dev/null || echo unknown).
