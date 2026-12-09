@@ -63,8 +63,113 @@ s32 tmsndPackFree(s32 arg0) {
     return temp_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmsndoutputmode", tmsndRequest);
+typedef struct {
+    u8 use;
+    u8 pan;
+    u8 key;
+    u8 link;
+} TSB;
+s32 SdrSeReq(s32, s8, s8, s32);
+extern s32 SND_PanTbl[];
+s32 tmsndRequest(s32 bank, u32 no, s32 pan, s32 oct);
+s32 tmsndRequest(s32 bank, u32 no, s32 pan, s32 oct) {
+    TSB *p;
+    s32 on;
+    s32 key;
 
-INCLUDE_ASM("asm/nonmatchings/tmsndoutputmode", tmsndPanChg);
+    p = (TSB *)(no * 4 + (tsb2_005528D0 + (bank << 9)));
+    while (1) {
+        if (no >= 0x80) {
+            break;
+        }
+        if (p->use == 1) {
+            if (p->key == 0xFF) {
+                key = 0;
+                on = 0;
+            } else {
+                key = p->key + oct * 20;
+                on = 1;
+            }
+            if (p->pan & 0x80) {
+                pan = p->pan & 0x7F;
+            } else {
+                pan = SND_PanTbl[pan];
+            }
+            if (SdrSeReq(((bank & 0x7F) << 16) | ((no & 0x7F) << 8) | (((on & 1) << 7) | (key & 0x7F)), -1, pan, -1) < 0) {
+                break;
+            }
+        }
+        if (p->link == 0) {
+            break;
+        }
+        no++;
+        p++;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/tmsndoutputmode", tmsndVolChg);
+s32 SdrSeChg(s32, s8, s8, s32);
+extern s32 SND_PanTbl[];
+s32 tmsndPanChg(s32 bank, u32 no, s32 pan, s32 oct);
+s32 tmsndPanChg(s32 bank, u32 no, s32 pan, s32 oct) {
+    TSB *p;
+    s32 key;
+
+    p = (TSB *)(no * 4 + (tsb2_005528D0 + (bank << 9)));
+    while (1) {
+        if (no >= 0x80) {
+            break;
+        }
+        if (p->use == 1) {
+            if (p->key == 0xFF) {
+                key = 0;
+            } else {
+                key = p->key + oct * 20;
+            }
+            if (p->pan & 0x80) {
+                pan = p->pan & 0x7F;
+            } else {
+                pan = SND_PanTbl[pan];
+            }
+            if (SdrSeChg(((bank & 0x7F) << 16) | ((no & 0x7F) << 8) | (key & 0x7F), -1, pan, -1) < 0) {
+                break;
+            }
+        }
+        if (p->link == 0) {
+            break;
+        }
+        no++;
+        p++;
+    }
+    return 0;
+}
+
+s32 tmsndVolChg(s32 bank, u32 no, s32 vol, s32 oct);
+s32 tmsndVolChg(s32 bank, u32 no, s32 vol, s32 oct) {
+    TSB *p;
+    s32 key;
+
+    p = (TSB *)(no * 4 + (tsb2_005528D0 + (bank << 9)));
+    while (1) {
+        if (no >= 0x80) {
+            break;
+        }
+        if (p->use == 1) {
+            key = p->key;
+            if (key == 0xFF) {
+                key = 0;
+            } else {
+                key += oct * 20;
+            }
+            if (SdrSeChg(((bank & 0x7F) << 16) | ((no & 0x7F) << 8) | (key & 0x7F), vol, -1, -1) < 0) {
+                break;
+            }
+        }
+        if (p->link == 0) {
+            break;
+        }
+        no++;
+        p++;
+    }
+    return 0;
+}
