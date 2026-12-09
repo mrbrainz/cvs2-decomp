@@ -559,7 +559,7 @@ def _box_timeline(ch, trace):
 
 # D66: code-driven moves as the native harness plays them: frames:attack box index (0 = none) from the move's first
 # frame to its last before neutral, hitstop out; total = their sum + 1. Equal on hit and on block (P2 = Kyo) for every
-# entry. They replace the hand-written handler sims (last tree bf68541a). The frame list alone gives most of these
+# entry. They replace the hand-written handler sims (last tree 38d44277). The frame list alone gives most of these
 # moves no total, so the plain export uses them too. Check against the boot logs: framedata_measure.py --timelines.
 MEASURED = {
     # Ryu: air arc + landing anim (pl00_sp00..)

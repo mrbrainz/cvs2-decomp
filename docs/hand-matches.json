@@ -17419,7 +17419,7 @@
     "src/dm21.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17439,7 +17439,7 @@
     "src/esel.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17459,7 +17459,7 @@
     "src/gameover.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17479,7 +17479,7 @@
     "src/load_140750.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17499,7 +17499,7 @@
     "src/load_140750.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17519,7 +17519,7 @@
     "src/pet1e.c"
    ],
    "date": "2026-11-12",
-   "commit": "9dccefae",
+   "commit": "43a5a0b5",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17539,7 +17539,7 @@
     "src/pl05.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17559,7 +17559,7 @@
     "src/pl05.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17579,7 +17579,7 @@
     "src/pl0e.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17599,7 +17599,7 @@
     "src/pl0e.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17619,7 +17619,7 @@
     "src/pl22.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17639,7 +17639,7 @@
     "src/pl2a.c"
    ],
    "date": "2026-11-12",
-   "commit": "80b34c15752a6303749cefb1775159d8b75194a3",
+   "commit": "a91f1b40a3358455882288f8b8a279e635335e6a",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17659,7 +17659,7 @@
     "src/gr.c"
    ],
    "date": "2026-11-12",
-   "commit": "21242d10",
+   "commit": "95ed4811",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17679,7 +17679,7 @@
     "src/mc.c"
    ],
    "date": "2026-11-12",
-   "commit": "21242d10",
+   "commit": "95ed4811",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17699,7 +17699,7 @@
     "src/pl18.c"
    ],
    "date": "2026-11-12",
-   "commit": "21242d10",
+   "commit": "95ed4811",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17719,7 +17719,7 @@
     "src/pls1b.c"
    ],
    "date": "2026-11-12",
-   "commit": "21242d10",
+   "commit": "95ed4811",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17739,7 +17739,7 @@
     "src/cmd.c"
    ],
    "date": "2026-11-12",
-   "commit": "a13b230f",
+   "commit": "64a9eb08",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17759,7 +17759,7 @@
     "src/efct1f.c"
    ],
    "date": "2026-11-12",
-   "commit": "2d6bcee6",
+   "commit": "10afc57c",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17779,7 +17779,7 @@
     "src/st01.c"
    ],
    "date": "2026-11-12",
-   "commit": "e5680dc1",
+   "commit": "b2e6f085",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17799,7 +17799,7 @@
     "src/efct08.c"
    ],
    "date": "2026-11-12",
-   "commit": "edf1f53f",
+   "commit": "c406b2ad",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17819,7 +17819,7 @@
     "src/key.c"
    ],
    "date": "2026-11-12",
-   "commit": "edf1f53f",
+   "commit": "c406b2ad",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17839,7 +17839,7 @@
     "src/pet1e.c"
    ],
    "date": "2026-11-12",
-   "commit": "edf1f53f",
+   "commit": "c406b2ad",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17859,7 +17859,7 @@
     "src/staff.c"
    ],
    "date": "2026-11-12",
-   "commit": "edf1f53f",
+   "commit": "c406b2ad",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17879,7 +17879,7 @@
     "src/tk_327CD0.c"
    ],
    "date": "2026-11-12",
-   "commit": "edf1f53f",
+   "commit": "c406b2ad",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17899,7 +17899,7 @@
     "src/gr.c"
    ],
    "date": "2026-11-12",
-   "commit": "187271a6",
+   "commit": "b178cd21",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17919,7 +17919,7 @@
     "src/exbs.c"
    ],
    "date": "2026-11-12",
-   "commit": "693e30ab",
+   "commit": "714483a4",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17939,7 +17939,7 @@
     "src/pl2a.c"
    ],
    "date": "2026-11-12",
-   "commit": "70076332",
+   "commit": "98d99728",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17959,7 +17959,7 @@
     "src/pl_2BD270.c"
    ],
    "date": "2026-11-12",
-   "commit": "6e7634c5",
+   "commit": "69b8d993",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17979,7 +17979,7 @@
     "src/pl_2BD270.c"
    ],
    "date": "2026-11-12",
-   "commit": "6e7634c5",
+   "commit": "69b8d993",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -17999,7 +17999,7 @@
     "src/pl24.c"
    ],
    "date": "2026-11-12",
-   "commit": "6e7634c5",
+   "commit": "69b8d993",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -18019,7 +18019,7 @@
     "src/pl08.c"
    ],
    "date": "2026-11-12",
-   "commit": "df09fd7a",
+   "commit": "356a6d8e",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -18039,7 +18039,7 @@
     "src/pl0e.c"
    ],
    "date": "2026-11-12",
-   "commit": "df09fd7a",
+   "commit": "356a6d8e",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -18059,7 +18059,7 @@
     "src/st00.c"
    ],
    "date": "2026-11-14",
-   "commit": "d344b2d9",
+   "commit": "87dd8244",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18079,7 +18079,7 @@
     "src/st00.c"
    ],
    "date": "2026-11-14",
-   "commit": "d344b2d9",
+   "commit": "87dd8244",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18099,7 +18099,7 @@
     "src/key.c"
    ],
    "date": "2026-11-14",
-   "commit": "d344b2d9",
+   "commit": "87dd8244",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18119,7 +18119,7 @@
     "src/dialing.c"
    ],
    "date": "2026-11-14",
-   "commit": "b5cb9da9",
+   "commit": "52707151",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18139,7 +18139,7 @@
     "src/pl04.c"
    ],
    "date": "2026-11-14",
-   "commit": "bb646454",
+   "commit": "88bd8aca",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18159,7 +18159,7 @@
     "src/pl04.c"
    ],
    "date": "2026-11-14",
-   "commit": "bb646454",
+   "commit": "88bd8aca",
    "usage": null,
    "verification": "claimed",
    "provenance": {
@@ -18274,7 +18274,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/replay.c",
-   "note": "replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; c8dc4848",
+   "note": "replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; 699e1ff2",
    "evidence": [
     "src/replay.c"
    ],
@@ -18294,7 +18294,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl0e.c",
-   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "note": "stored draft MATCH in current TU (4645eadd)",
    "evidence": [
     "src/pl0e.c"
    ],
@@ -18314,7 +18314,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl0e.c",
-   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "note": "stored draft MATCH in current TU (4645eadd)",
    "evidence": [
     "src/pl0e.c"
    ],
@@ -18334,7 +18334,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl0c_1E9D90.c",
-   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "note": "stored draft MATCH in current TU (4645eadd)",
    "evidence": [
     "src/pl0c_1E9D90.c"
    ],
@@ -18354,7 +18354,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pet1e.c",
-   "note": "p=&((u8 *)o->unk_3C0)[5] after cd->anim load (4966600b)",
+   "note": "p=&((u8 *)o->unk_3C0)[5] after cd->anim load (0306a5f2)",
    "evidence": [
     "src/pet1e.c"
    ],
@@ -18374,7 +18374,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl0e.c",
-   "note": "cast-indexed unk_3C0 pointer (8fe8d347)",
+   "note": "cast-indexed unk_3C0 pointer (447d3226)",
    "evidence": [
     "src/pl0e.c"
    ],
@@ -18394,7 +18394,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl10.c",
-   "note": "cast-indexed unk_3C0, (s8) frm_flags, > 0xF (8e12ed3d)",
+   "note": "cast-indexed unk_3C0, (s8) frm_flags, > 0xF (2127bb74)",
    "evidence": [
     "src/pl10.c"
    ],
@@ -18414,7 +18414,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl10.c",
-   "note": "cast-indexed unk_3C0 accesses (8e12ed3d)",
+   "note": "cast-indexed unk_3C0 accesses (2127bb74)",
    "evidence": [
     "src/pl10.c"
    ],
@@ -18434,7 +18434,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl29.c",
-   "note": "unk_3C0 byte pointer counters (a75f7b78)",
+   "note": "unk_3C0 byte pointer counters (a62039dc)",
    "evidence": [
     "src/pl29.c"
    ],
@@ -18454,7 +18454,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl0b.c",
-   "note": "unk_3C0 pointer + switch((u8) field) break-only (9dd77b51)",
+   "note": "unk_3C0 pointer + switch((u8) field) break-only (5725e4c1)",
    "evidence": [
     "src/pl0b.c"
    ],
@@ -18474,7 +18474,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl02.c",
-   "note": "unk_3C0 pointer + switch(*step) break-only (9dd77b51)",
+   "note": "unk_3C0 pointer + switch(*step) break-only (5725e4c1)",
    "evidence": [
     "src/pl02.c"
    ],
@@ -18494,7 +18494,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl29.c",
-   "note": "unk_3C0 byte pointer + break-only switch (4b723f70)",
+   "note": "unk_3C0 byte pointer + break-only switch (5f150f8c)",
    "evidence": [
     "src/pl29.c"
    ],
@@ -18514,7 +18514,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/pl29.c",
-   "note": "break-only switch, alpha += 0.2f (924cba26)",
+   "note": "break-only switch, alpha += 0.2f (e79aea96)",
    "evidence": [
     "src/pl29.c"
    ],
@@ -18534,7 +18534,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/search.c",
-   "note": "break-only switch; routine_2 += 1 before dcon_tk_w store (87194264)",
+   "note": "break-only switch; routine_2 += 1 before dcon_tk_w store (3808ff81)",
    "evidence": [
     "src/search.c"
    ],
@@ -18554,7 +18554,7 @@
    "status": "matched",
    "scope": "integrated",
    "tu": "src/gameover.c",
-   "note": "break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9)",
+   "note": "break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (ad4f9b30)",
    "evidence": [
     "src/gameover.c"
    ],
@@ -19819,7 +19819,7 @@
     "net_1A1A30"
    ],
    "date": null,
-   "commit": "912a0a3b",
+   "commit": "97521009",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -19839,7 +19839,7 @@
     "dm03"
    ],
    "date": null,
-   "commit": "c4534a19",
+   "commit": "d15caa98",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -19859,7 +19859,7 @@
     "esel"
    ],
    "date": null,
-   "commit": "4225daf2",
+   "commit": "aa0f11cc",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -19879,7 +19879,7 @@
     "net_1A1A30"
    ],
    "date": null,
-   "commit": "4c66ddd4",
+   "commit": "b93d266d",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -19899,7 +19899,7 @@
     "sign"
    ],
    "date": null,
-   "commit": "f8eefe68",
+   "commit": "6a492289",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {
@@ -19919,7 +19919,7 @@
     "esel"
    ],
    "date": null,
-   "commit": "ca113d3d",
+   "commit": "d3e158de",
    "usage": null,
    "verification": "full-elf-verified",
    "provenance": {

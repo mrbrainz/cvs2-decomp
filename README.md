@@ -18,7 +18,7 @@ Matching: functions compiled from C that build byte-identical to the original (M
 | ↳ matched with ee-gcc 2.9, kept asm (tools/libmatch) | 1,235 | | | 49.78% |
 | Whole tree (built from C) | 12,427 | 13,909 | 1,482 | 89.35% |
 
-Build e1ee3d4, 2026-12-09.
+Build ba7915c, 2026-12-09.
 <!-- progress:end -->
 
 ## Play it

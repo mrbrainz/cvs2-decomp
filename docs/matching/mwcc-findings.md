@@ -154,7 +154,7 @@ tool drops lines above the function header. The compiler does not need that.
 ## One `return;` can move delay slots elsewhere
 
 An explicit `return;` at the end of an inner block can change how delay slots are filled across the whole function. In
-`esel_init_sub` (commit b4bbfcc8) the last statement of the innermost block is a `return;` that does nothing. Reproduced
+`esel_init_sub` (commit d3a827ab) the last statement of the innermost block is a `return;` that does nothing. Reproduced
 by deleting it:
 
 - a compare far above it gains a dead duplicate instruction;

@@ -144,7 +144,7 @@ def typedef_names(s):
 
 def strip_asm(declaration):
     """MWCC's asm function qualifier is not C: m2c's context parser rejects the whole context on it. It can follow
-    the storage class (`static asm void f(void);`, src/cs_2DACE0.c since 60dbdda2)."""
+    the storage class (`static asm void f(void);`, src/cs_2DACE0.c since 6ff5f43c)."""
     return re.sub(r'^((?:static|extern)\s+)?asm\s+', r'\1', declaration)
 
 

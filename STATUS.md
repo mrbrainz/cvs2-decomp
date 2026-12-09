@@ -921,21 +921,21 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | set09_char_move | 0x2C78F0 | matched | R178; twin of set03_char_move, static |
 | read22 | 0x186640 | matched | R178; pass wk to static next_read; &= keeps lhu |
 | SignBoardErase | 0x2C8890 | matched | R178; extern void *ctrl_work, s32 index, args to static work_kill |
-| Replay_status | 0x0019FD90 | matched | replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; c8dc4848 |
-| pl0e_init | 0x001F2160 | matched | stored draft MATCH in current TU (b10b90f4) |
-| pl0e_appear0 | 0x001F2410 | matched | stored draft MATCH in current TU (b10b90f4) |
-| pl0c_sp33 | 0x001EBBA0 | matched | stored draft MATCH in current TU (b10b90f4) |
-| pet1e_char_set | 0x001B1240 | matched | p=&((u8 *)o->unk_3C0)[5] after cd->anim load (4966600b) |
-| pl0e_win3 | 0x001F22E0 | matched | cast-indexed unk_3C0 pointer (8fe8d347) |
-| pl10_sp66 | 0x001FD190 | matched | cast-indexed unk_3C0, (s8) frm_flags, > 0xF (8e12ed3d) |
-| pl10_spb1 | 0x001FE2A0 | matched | cast-indexed unk_3C0 accesses (8e12ed3d) |
-| pl29_spb2 | 0x0024F160 | matched | unk_3C0 byte pointer counters (a75f7b78) |
-| win_2000 | 0x001E61C0 | matched | unk_3C0 pointer + switch((u8) field) break-only (9dd77b51) |
-| type04_app | 0x001C9040 | matched | unk_3C0 pointer + switch(*step) break-only (9dd77b51) |
-| pl29_win_type3 | 0x0024B650 | matched | unk_3C0 byte pointer + break-only switch (4b723f70) |
-| pl29_sp34 | 0x0024D7A0 | matched | break-only switch, alpha += 0.2f (924cba26) |
-| search_move_30 | 0x0032C9E0 | matched | break-only switch; routine_2 += 1 before dcon_tk_w store (87194264) |
-| gameover_move | 0x00196610 | matched | break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9) |
+| Replay_status | 0x0019FD90 | matched | replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; 699e1ff2 |
+| pl0e_init | 0x001F2160 | matched | stored draft MATCH in current TU (4645eadd) |
+| pl0e_appear0 | 0x001F2410 | matched | stored draft MATCH in current TU (4645eadd) |
+| pl0c_sp33 | 0x001EBBA0 | matched | stored draft MATCH in current TU (4645eadd) |
+| pet1e_char_set | 0x001B1240 | matched | p=&((u8 *)o->unk_3C0)[5] after cd->anim load (0306a5f2) |
+| pl0e_win3 | 0x001F22E0 | matched | cast-indexed unk_3C0 pointer (447d3226) |
+| pl10_sp66 | 0x001FD190 | matched | cast-indexed unk_3C0, (s8) frm_flags, > 0xF (2127bb74) |
+| pl10_spb1 | 0x001FE2A0 | matched | cast-indexed unk_3C0 accesses (2127bb74) |
+| pl29_spb2 | 0x0024F160 | matched | unk_3C0 byte pointer counters (a62039dc) |
+| win_2000 | 0x001E61C0 | matched | unk_3C0 pointer + switch((u8) field) break-only (5725e4c1) |
+| type04_app | 0x001C9040 | matched | unk_3C0 pointer + switch(*step) break-only (5725e4c1) |
+| pl29_win_type3 | 0x0024B650 | matched | unk_3C0 byte pointer + break-only switch (5f150f8c) |
+| pl29_sp34 | 0x0024D7A0 | matched | break-only switch, alpha += 0.2f (e79aea96) |
+| search_move_30 | 0x0032C9E0 | matched | break-only switch; routine_2 += 1 before dcon_tk_w store (3808ff81) |
+| gameover_move | 0x00196610 | matched | break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (ad4f9b30) |
 | calc_2d_zpos | 0x13FA20 | matched | R178 static leaf; M16/V4 locals |
 | cpConvertPaletteNative | 0x13D380 | matched | R178 static leaf; void * params, goto-check loop |
 | cs_c_edit_plt_defcol | 0x15F620 | matched | R178 static leaf; u8 * base, color_edit_work union |

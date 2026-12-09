@@ -1,5 +1,5 @@
 /* P207: the port credit as the first entry of the ending staff roll (native port only; the recomp's P140,
- * git show d4da66e3:port/recomp/probe.cpp install_staff_credit; docs/native-port.md "Port credit in the staff roll").
+ * git show 0069085d:port/recomp/probe.cpp install_staff_credit; docs/native-port.md "Port credit in the staff roll").
  *
  * staff_roll00 0x2D2EA0 points staff_ptr 0x3F25FC at staff_tbl 0x398B90 (0x834 bytes, a byte script); staff_roll01
  * 0x2D3040 emits one line every wait_time_tbl ticks (src/staff.c). Script codes: < 0x80 glyph (0x00-0x19 A-Z, 0x48 &,

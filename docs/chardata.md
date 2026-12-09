@@ -795,7 +795,7 @@ timed by a handler sim were measured and equal the harness on both sides; Guile 
   `--harness`) keeps every move. `framedata_measure.py --timelines` checks the table against the boot logs (0 of 100
   sides differ). Removed: `syoryu_total`, `guile_hop_total`, `sakura_total`, `dan_total`, `sagat_total`, `joe_total`,
   `terry_total`, `terry_crack_total`, `rugal_total`, `god_rugal_total`, `dhalsim_slide_total`, `super_freeze_path`,
-  `land_frame` (last tree bf68541a).
+  `land_frame` (last tree 38d44277).
 - **Super freeze record** (Yuri 2/50-52, Orochi Iori 2/62-64): the set and release frames are the flips `super_freeze`
   (+0x1A4) goes 1 and back to 0 in the logs, 6 / 55 and 5 / 54, on both sides of all six.
 - **Kept: `kyo_path`.** `input_paths` and the `kyo-paths` command answer any pair of input frames, which no measured row

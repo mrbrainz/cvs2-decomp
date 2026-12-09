@@ -273,7 +273,7 @@ $(BUILD)/native/src/dm.c: ../src/dm.c tools/live_args.py Makefile
 	sed -E -i.bak 's/^static (s32 grd_enable_ck\()/\1/' $@ && rm -f $@.bak
 	grep -q '^s32 grd_enable_ck(PLW \*wk' $@
 
-# CpSnd_pl_vo_Req (0x2BD3F0) is matched C in pl_2BD270.c since 309ea772; slice_dm's recording double keeps the name.
+# CpSnd_pl_vo_Req (0x2BD3F0) is matched C in pl_2BD270.c since 19efebf6; slice_dm's recording double keeps the name.
 # The pl_*_sd(s32 arg0) wrappers pass a work (CpSnd_cm_vo_Req's PLW *arg0): s32 would cut a 64-bit host pointer.
 $(BUILD)/native/src/pl_2BD270.c: ../src/pl_2BD270.c tools/live_args.py Makefile
 	$(PY) tools/live_args.py ../src $< $@

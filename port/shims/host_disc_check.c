@@ -1,4 +1,4 @@
-/* P206: the native player's disc check, as the recomp's check_disc_image (P97, git show d4da66e3:port/recomp/
+/* P206: the native player's disc check, as the recomp's check_disc_image (P97, git show 0069085d:port/recomp/
    disc_image.cpp) did it. The launcher (port/launcher/src/lib.rs check_disc) applies the same rule.
 
    A disc is an ISO 9660 image or the folder the disc was copied to (holding SLUS_202.46 and PS2/). Refused, in this

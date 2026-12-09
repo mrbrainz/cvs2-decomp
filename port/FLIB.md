@@ -1,6 +1,6 @@
 # flib (`fl*`) middleware survey (2026-10-15)
 
-> The recomp (port/recomp/, tools/recomp_*.py, PS2Recomp) was removed in P202 (2026-12-06). Paths to it below are history; its files are in commit d4da66e3 (`git show d4da66e3:port/recomp/README.md`).
+> The recomp (port/recomp/, tools/recomp_*.py, PS2Recomp) was removed in P202 (2026-12-06). Paths to it below are history; its files are in commit 0069085d (`git show 0069085d:port/recomp/README.md`).
 
 Scope: the 13 TUs whose splat names start with `fl` (cvs2.yaml 0x22E80-0x36E30, plus
 `flcreatetexturefrommemory` 0x44950 and `flupdate` 0x1D9520): 222 functions, ~90 KB.

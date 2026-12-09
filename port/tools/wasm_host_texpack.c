@@ -1,7 +1,7 @@
 /* P198: texture packs for the native game (wasm_host_texpack.h, docs/plugins.md "Texture packs"). The game's textures
  * reach the host with their palette indices (wasm_host_hal.c nh_hal_texture_source); blocks whose index hash is in the
  * pack's index.json are replaced by the pack's PNGs. The format and the matching are the removed recomp's (P114, P144,
- * commit d4da66e3); new here: worker threads, the colour check between images that share indices. */
+ * commit 0069085d); new here: worker threads, the colour check between images that share indices. */
 #include "wasm_host_texpack.h"
 #include "port_iso.h"
 #include "port_json.h"

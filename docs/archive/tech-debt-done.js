@@ -32,7 +32,7 @@
   "title": "mode_sweep passes a crashed run and the mode baselines hold no mode picture",
   "description": "With PARITY_STRICT=1 the sweep exits 0 when the native run traps: the load-latency allow rules (trace *@N-) also accept the rows the run lacks, and the native exit status is only printed (survival, P213). Also last.png of all ten modes/* baselines is one and the same boot frame (flip 150): the probe saved the first non-black frame, so no mode screen has a reference and the sweep compares none.",
   "done_when": "A sweep run that does not reach its stop flip with 0 holes fails. The modes have reference pictures recorded from the native build (parity_baseline.py record-native) and the sweep compares them, or last.png is dropped from the entries and the docs.",
-  "note": "2026-12-08 (night swarm 2, 4e8259bc): the sweep fails a run short of its stop flip or with holes and compares four native pictures a mode (recorded with PORT_GPU=1); full strict sweep exit 0, 40/40 pictures equal.",
+  "note": "2026-12-08 (night swarm 2, 16f6de85): the sweep fails a run short of its stop flip or with holes and compares four native pictures a mode (recorded with PORT_GPU=1); full strict sweep exit 0, 40/40 pictures equal.",
   "origin": "P154 (2026-12-06)."
  },
  {
@@ -67,7 +67,7 @@
   "title": "port/tools/game_tus.py still calls the candidates.LIB alias instead of tools/library.py",
   "description": "config/library_tus.txt became the one game/library list on 2026-12-01 (tools/library.py, dashboard core/src/library.rs). tools/candidates.py keeps LIB only as an alias for port/tools/game_tus.py, whose row (Port / Game slice / build) was claimed by P175 at the time. Switch game_tus.py to library.is_library_tu and drop the alias from candidates.py.",
   "done_when": "git grep candidates.LIB finds only HISTORY/archive lines; tools/candidates.py has no LIB; make -C port slicetest and python3 tools/test_library.py pass.",
-  "note": "2026-12-06 (P203): tools/recomp_boot_coverage.py part dropped (file removed in P202). 2026-12-08 (night swarm 2, 6d4b7fb7): game_tus.py uses library.is_library_tu, LIB alias gone; slicetest and test_library pass.",
+  "note": "2026-12-06 (P203): tools/recomp_boot_coverage.py part dropped (file removed in P202). 2026-12-08 (night swarm 2, bb673e85): game_tus.py uses library.is_library_tu, LIB alias gone; slicetest and test_library pass.",
   "origin": "Library single source 2026-12-01."
  },
  {
@@ -1730,7 +1730,7 @@
    "tools/match_daemon.py"
   ],
   "title": "Fix 7 failing test_match_daemon tests (pre-existing on main)",
-  "description": "2026-11-20: python3 tools/test_match_daemon.py on main (78e25400, before R182) gives 2 failures + 5 errors: CheapTierTest early_match_stops_and_records_success and three_calls_retry_best_and_log_each_call, StopTest flush_batch_commits_verified_once, StrongTierTest four_no_progress_calls_shared_across_tiers and progress_resets_streak_and_rejections_count (errors); HandoffTest attempt_usage_survives_scoring_failure_and_transport_unknown and LessonsTest curated_lessons_fit_budget_and_are_in_stable_prefix (failures). Find whether the daemon or the tests drifted and fix whichever is wrong.",
+  "description": "2026-11-20: python3 tools/test_match_daemon.py on main (da3482bc, before R182) gives 2 failures + 5 errors: CheapTierTest early_match_stops_and_records_success and three_calls_retry_best_and_log_each_call, StopTest flush_batch_commits_verified_once, StrongTierTest four_no_progress_calls_shared_across_tiers and progress_resets_streak_and_rejections_count (errors); HandoffTest attempt_usage_survives_scoring_failure_and_transport_unknown and LessonsTest curated_lessons_fit_budget_and_are_in_stable_prefix (failures). Find whether the daemon or the tests drifted and fix whichever is wrong.",
   "done_when": "test_match_daemon.py passes on main with no skipped cases added; the cause of each failure is named in the note.",
   "note": "2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166).",
   "category": "Matching",
@@ -1752,7 +1752,7 @@
   "title": "Native build: last 3 TUs (ge, mc, pl15) and slicetest expectations after recent dm matches",
   "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches. 2026-12-07 (P213): slicetest no longer compiles: build/native/serifu_real.c:28, member reference base type 's8[]' is not a structure.",
   "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
-  "note": "2026-12-08 (night swarm 2, 191d9023): nativeall 570/570, slicetest 10,312/10,312; ge, mc and pl15 already compiled, flmatmul33 fixed in live_args.py; type evidence in port/LIVE_ARGS_REVIEW.md.",
+  "note": "2026-12-08 (night swarm 2, 77bb8f40): nativeall 570/570, slicetest 10,312/10,312; ge, mc and pl15 already compiled, flmatmul33 fixed in live_args.py; type evidence in port/LIVE_ARGS_REVIEW.md.",
   "origin": "2026-11-23 P65 native boot prerequisites"
  },
  {
@@ -1789,7 +1789,7 @@
    "try/scratch/d26_seeded/cand/em_184520__eye_mekuri_ck/f677b276c2.c"
   ],
   "title": "tucmp and stage accept drafts whose declarations clash with the TU; ninja then fails",
-  "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (af718b12). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
+  "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (17eade04). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
   "done_when": "draft_gate or stage rejects that draft with a named conflict; regression test added.",
   "note": "2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166).",
   "origin": "2026-11-24 D26 run 6"
@@ -1826,7 +1826,7 @@
    "asm/data/body.rodata.s (anon_1534 cut)"
   ],
   "title": "strip_c_data on already-stripped asm/data leaves .space padding relative to the previous cut",
-  "description": "2026-11-24 (body/edit_player_set, 36a1a235): adding anon_1534 to config/c_data.txt and running strip_c_data.py on asm/data that already had anon_1255 cut kept `.space (-((. - .Lafter_anon_1255) + 3981504)) & 15` inside the new .rodata.after_anon_1534 section, so the cross-section expression padded 4 bytes and the ELF grew by 0x10. Hand-fixed to `.Lafter_anon_1534 + 0x3CC104`. A fresh splat split is correct (the .align lines are converted in one pass); only incremental runs, which configure.py does not repeat, break. strip_c_data should rewrite earlier .space padding lines that fall after a new cut, or the workflow should re-split.",
+  "description": "2026-11-24 (body/edit_player_set, dcc34d56): adding anon_1534 to config/c_data.txt and running strip_c_data.py on asm/data that already had anon_1255 cut kept `.space (-((. - .Lafter_anon_1255) + 3981504)) & 15` inside the new .rodata.after_anon_1534 section, so the cross-section expression padded 4 bytes and the ELF grew by 0x10. Hand-fixed to `.Lafter_anon_1534 + 0x3CC104`. A fresh splat split is correct (the .align lines are converted in one pass); only incremental runs, which configure.py does not repeat, break. strip_c_data should rewrite earlier .space padding lines that fall after a new cut, or the workflow should re-split.",
   "done_when": "An incremental strip of a second table in one asm/data file gives the same file as a one-pass strip; regression test added.",
   "note": "2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166).",
   "category": "Correctness",
@@ -1845,9 +1845,9 @@
    "src/ratio.c ratio_sel_pl_check"
   ],
   "title": "dm02_move_004 matches only with an invented ratio_sel_pl_check argument",
-  "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (0a357461, 2026-11-23 swarm batch) and dm02_move_009 (listed as dm02_move_013 when opened) as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (ea764b9c). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
+  "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (8a82ce98, 2026-11-23 swarm batch) and dm02_move_009 (listed as dm02_move_013 when opened) as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (3a33a79e). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
   "done_when": "Both call ratio_sel_pl_check with one argument and still match, or are reverted to asm with the user's approval; game INCLUDE_ASM before/after in the note.",
-  "note": "2026-11-25 (opus-5.5): neither call site sets $a1/$a2 before the jal, so the extra arguments only reuse values already there. dm02_move_009: one-argument form matches, landed (940e282b). dm02_move_004: without `t` the switch value is loaded into $a0 instead of $a1 (12-13 diff lines, all that register); 10 clean variants tried (switch on the field, decl order, s32/u8/s16 t, real prototype, PLW *p local, `!` conditions, default-first switch), best 12 (default: return; first). dm02_move_003 has the same $a1 symptom and stays asm (rejected). Remaining decision: revert dm02_move_004 to INCLUDE_ASM (+1) or keep it. Variants: try/scratch/td108/. 2026-11-25: user chose to revert dm02_move_004; it is INCLUDE_ASM again and rejected in matching.db (e4e45497). ratio_sel_pl_check now has its real prototype `s32 ratio_sel_pl_check(void *arg0);` in dm02.c, so a second argument no longer compiles there. Byte-identical; 522 -> 523 game INCLUDE_ASM. No matched code passes extra arguments to it any more.",
+  "note": "2026-11-25 (opus-5.5): neither call site sets $a1/$a2 before the jal, so the extra arguments only reuse values already there. dm02_move_009: one-argument form matches, landed (505e4418). dm02_move_004: without `t` the switch value is loaded into $a0 instead of $a1 (12-13 diff lines, all that register); 10 clean variants tried (switch on the field, decl order, s32/u8/s16 t, real prototype, PLW *p local, `!` conditions, default-first switch), best 12 (default: return; first). dm02_move_003 has the same $a1 symptom and stays asm (rejected). Remaining decision: revert dm02_move_004 to INCLUDE_ASM (+1) or keep it. Variants: try/scratch/td108/. 2026-11-25: user chose to revert dm02_move_004; it is INCLUDE_ASM again and rejected in matching.db (805aaafd). ratio_sel_pl_check now has its real prototype `s32 ratio_sel_pl_check(void *arg0);` in dm02.c, so a second argument no longer compiles there. Byte-identical; 522 -> 523 game INCLUDE_ASM. No matched code passes extra arguments to it any more.",
   "category": "Correctness",
   "origin": "2026-11-25 D16"
  },
@@ -1865,7 +1865,7 @@
    "try/am/"
   ],
   "title": "Ladder tier 0 reuses try/am drafts, so automatch fixes never reach targets that already have one",
-  "description": "D16: _tier0 runs automatch only when try/am/<fn>.c is missing, then scores that file in isolation (match_bundle.diff, not tucmp). After the automatch context fixes (021205b3) the ladder still scored the Oct 31 esel drafts, and its 'improved' counts compare isolated scores with TU-context best_diff. D16 regenerated into try/scratch/d16/am_all and stored the TU-scored wins in matching.db by hand (try/scratch/d16/store_all.py); try/am still holds the old drafts.",
+  "description": "D16: _tier0 runs automatch only when try/am/<fn>.c is missing, then scores that file in isolation (match_bundle.diff, not tucmp). After the automatch context fixes (247b3980) the ladder still scored the Oct 31 esel drafts, and its 'improved' counts compare isolated scores with TU-context best_diff. D16 regenerated into try/scratch/d16/am_all and stored the TU-scored wins in matching.db by hand (try/scratch/d16/store_all.py); try/am still holds the old drafts.",
   "done_when": "A tier-0 rerun regenerates a draft when the automatch pipeline or TU context changed (or on a flag), scores it in TU context and keeps the better of old and new; test added.",
   "note": "2026-12-07: closed by the user: game code is 100% matched, so this matching-tool work is no longer needed. Not fixed; reopen if the tools are reused for another game (R166).",
   "category": "Correctness",
@@ -1929,7 +1929,7 @@
   "description": "P26 added a plugin.toml loader with a native dylib ABI and hooks (port/shims/host_plugin.c, port_plugin.h) for the native slice runtime; the cvs2 player never calls it. P141 defined plugin.json (docs/plugins.md, data only, launcher-managed) in port/recomp/plugins.cpp. Decide with the user whether to retire plugin.toml and the dylib ABI or move host_plugin onto plugin.json, so there is one format.",
   "done_when": "One plugin manifest format remains in the port, documented in docs/plugins.md; make -C port test passes.",
   "origin": "P141 2026-11-27: found while adding plugin.json.",
-  "note": "2026-12-03: Done (4ebcb91a). User chose to retire plugin.toml: port_plugin_load_manifest/load_dir and the dlopen path removed from host_plugin.c; the in-process hook dispatcher, VFS overlay and HLE override table stay for built-in plugins. plugin.json is the only format (docs/plugins.md); cvs2-pro-survey.md marks its dylib sketch superseded. make -C port test passes."
+  "note": "2026-12-03: Done (8dd3ee80). User chose to retire plugin.toml: port_plugin_load_manifest/load_dir and the dlopen path removed from host_plugin.c; the in-process hook dispatcher, VFS overlay and HLE override table stay for built-in plugins. plugin.json is the only format (docs/plugins.md); cvs2-pro-survey.md marks its dylib sketch superseded. make -C port test passes."
  },
  {
   "id": "TD-114",
@@ -1946,7 +1946,7 @@
   "title": "paritytest passes frame 701 on a stale screenshot and fails in a clean folder",
   "description": "PARITY_FLIPS asks for a shot of flip 701, but the slice stops at the title entry in frame 701 before the flip, so none is written. try/scratch/p130/wasm/shot_0701.ppm is from 2026-11-28, and parity_check.sh compares that (allow-listed). With a new WASM_BOOT folder paritytest fails with 'frame 701: no native shot'; everything else is equal.",
   "done_when": "paritytest removes old shots, RAM dumps and traces before its run, and passes in an empty WASM_BOOT folder and in the default one.",
-  "note": "2026-12-06 Done with P154 (619bbe07): boot_run removes old shots, RAM dumps and the trace; recomp frames compare with the shot of flip N-3, so 701 needs 698. paritytest passes strict in an empty WASM_BOOT folder; the default folder was not run (same rule, old files removed first).",
+  "note": "2026-12-06 Done with P154 (ff728643): boot_run removes old shots, RAM dumps and the trace; recomp frames compare with the shot of flip N-3, so 701 needs 698. paritytest passes strict in an empty WASM_BOOT folder; the default folder was not run (same rule, old files removed first).",
   "origin": "P205 fix 2026-12-06: paritytest run with its own WASM_BOOT."
  },
  {
@@ -1964,7 +1964,7 @@
   "title": "clay.py binds wrong textures in obj and pmd exports",
   "description": "tools/clay.py reads the material's has-texture flag (+0x34) as its texture index; the index is at +0x100 (found by P133).",
   "done_when": "obj and pmd exports bind the texture at +0x100, checked on one stage model, with a test.",
-  "note": "2026-12-08 (night swarm 2, 8bf0bee5): obj and pmd bind the texture at +0x100, checked on AFS02 497 (stage 3), with a test.",
+  "note": "2026-12-08 (night swarm 2, f69a924e): obj and pmd bind the texture at +0x100, checked on AFS02 497 (stage 3), with a test.",
   "category": "Bug",
   "origin": "P133 (2026-12-07, night swarm)"
  }

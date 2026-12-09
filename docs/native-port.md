@@ -2,7 +2,7 @@
 
 Target (user, 2026-11-24/26): the decompiled game C compiled for the host with our own shims and **no
 PS2Recomp**. The recomp hybrid (port/recomp/) was the runtime until the native port replaced it; the user removed it
-on 2026-12-05/06 (P200 baselines, P201 audit, P202 removal: its last tree is commit d4da66e3). Recomp mentions below
+on 2026-12-05/06 (P200 baselines, P201 audit, P202 removal: its last tree is commit 0069085d). Recomp mentions below
 are the history of how the native port was checked.
 Open work is in docs/port-backlog.js (phase Q11).
 
@@ -559,7 +559,7 @@ native run stays in character select (Sys mode 01010102, the recomp 02010102) an
 nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). 2026-11-30, with
 `esel_init_sub` matched: Sys mode is equal to flip 1768 and both PLW hashes and fight nodes to 1554; the native run
 leaves character select at frame 1376-1378 and then stays in order select at the `oder_sel_sub` hole (first frame
-1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (a4d6f588; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. 2026-12-01 (P167): the run goes on to frame 2600 with Sys mode, fight nodes and the Sys hash equal on every flip ("Native fight (P167)"); 2026-12-01 (P176): both PLW hashes too. The figures above are the runs before those changes. New causes
+1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (eb9c3659; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. 2026-12-01 (P167): the run goes on to frame 2600 with Sys mode, fight nodes and the Sys hash equal on every flip ("Native fight (P167)"); 2026-12-01 (P176): both PLW hashes too. The figures above are the runs before those changes. New causes
 in the dumps at 790-795, besides the title-path ones:
 
 | Data | Cause |
@@ -996,7 +996,7 @@ and accepts x86-64 results from emulation (2026-12-07). Open on P103.
 
 ### Native disc check (P206, 2026-12-06)
 
-The recomp's P97 check (`check_disc_image`, git show d4da66e3:port/recomp/disc_image.cpp), natively in
+The recomp's P97 check (`check_disc_image`, git show 0069085d:port/recomp/disc_image.cpp), natively in
 port/shims/host_disc_check.c (`port_disc_check`, `port_disc_identify`, a portable SHA-256), called by the player
 (port/tools/wasm_host_player.c `set_disc`) for `--disc` or game.ini `disc=`; harness runs that set `PORT_DISC_IMAGE`
 or `PORT_DISC_DIR` themselves are not checked. The launcher applies the same rule in Rust (port/launcher/src/lib.rs
@@ -1460,7 +1460,7 @@ the credit-off run against the frozen arcade baseline has no difference outside 
 
 ## 4. PS2Recomp services and their native replacements
 
-The recomp was removed in P202 (2026-12-06; its files are in commit d4da66e3). This table is the record of what
+The recomp was removed in P202 (2026-12-06; its files are in commit 0069085d). This table is the record of what
 replaced each of its services; P201's note lists what players and developers got only from it and the tickets that
 carry those gaps (P205-P210, P198, P199).
 

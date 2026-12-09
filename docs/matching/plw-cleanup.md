@@ -30,7 +30,7 @@ The 1,798 direct `PLW *` uses against include/fields/PLW.txt:
 
 0x3C0-0x3FF: 166 uses in 24 files (pl2f 34, pet1e 20, pl0c_1E9D90 15, pl1e 14, pl06/pl07 12, pl02 11, …), with different widths at the same offsets per character. docs/chardata.md "PLW 0x3C0-0x3D7 per-character scratch" (R99) decided to keep these as M2C_FIELD; this survey does not change that.
 
-## Pass 1 (commit b3be6640)
+## Pass 1 (commit fc7979fb)
 
 Class A swaps on bases declared `PLW *`, using only non-overlay, non-array PLW.txt fields: `M2C_FIELD(wk, T *, OFF)` → `wk->name`. Each TU's rewrite was kept only if its object matched the HEAD object (ninja cc command, then `objdump -d`, `-s` and `-r` agree after normalising local `@N` label numbers).
 
@@ -40,7 +40,7 @@ Class A swaps on bases declared `PLW *`, using only non-overlay, non-array PLW.t
 - ge was fixed in pass 2 (below).
 - Pitfall: MWCC emits one `.text` section per function, so `objcopy -j .text` compares only one of them. Compare `objdump -d/-s/-r` (or the linked ELF) instead.
 
-## Pass 2: float types (commits 13d8b1bc, 673efe64)
+## Pass 2: float types (commits 59831324, 204ec549)
 
 Class C showed five PLW.txt fields typed `s32` that code reads and writes as `f32`: unk_054 (56 f32 accesses), unk_058 (62), and scale_x/y/z (17/16/16). Their existing named uses were all integer stores of float bit patterns, e.g. `scale_x = 0x3F800000` (1.0f), which compile to a plain `sw`. A plain retype would turn those into int-to-float conversions.
 
@@ -50,13 +50,13 @@ Class C showed five PLW.txt fields typed `s32` that code reads and writes as `f3
 - dm06, pls1e and pls22 still change codegen and stay as M2C_FIELD.
 - 0x30-0x50 and 0x60-0x78 (already `f32`) were handled in pass 3.
 
-## Pass 3: `_bits` overlays on existing f32 fields (commit 760e0ea1)
+## Pass 3: `_bits` overlays on existing f32 fields (commit 7ee9ccd9)
 
 - PLW.txt: unk_030/034/038/048/04C/050, alpha and unk_070/074/078 each get an `s32 <name>_bits` overlay for their raw float-bit stores. The header change alone builds byte-identical.
 - The rewriter now also targets overlay members when exactly one member at that offset has the access type. That covers the new `_bits` views and existing unions such as pos_x/pos_y/pos_x_frac.
 - 39 TUs kept, M2C_FIELD 10,826 → 10,719 (−107), full ninja byte-identical, game INCLUDE_ASM 972 → 972. dm06, pls1e and pls22 still change codegen; cs_151DB0 skipped.
 
-## Pass 4: new fields at unnamed offsets (commit 6dcde023)
+## Pass 4: new fields at unnamed offsets (commit 1f13af8d)
 
 Candidates: offsets outside 0x3C0-0x3FF that no PLW.txt field covers but that M2C_FIELD reaches on a `PLW *` base. Script try/scratch/d10/gaps.py found 60. A field was added only when every access has one width. It takes the majority type, gets an `s32 _bits` overlay when an `f32` field also sees `s32` stores, and its comment cites the access counts and user functions with addresses (meaning UNVERIFIED).
 
