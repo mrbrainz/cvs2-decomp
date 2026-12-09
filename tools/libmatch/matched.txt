@@ -1177,3 +1177,7 @@ sdk sceReadlink
 sdk sceRename
 sdk sceSymlink
 sdk sceGsSetDefDBuffDc
+adx dvCiGetFileSize
+adx dvCiReqRd
+adx dvCiSeek
+adx dvci_to_large_to_yen

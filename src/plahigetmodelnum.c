@@ -92,9 +92,30 @@ void *GetDataHeadAHI(s32 arg0, s32 arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", GetModelDataHeadAHI);
+s32 GetModelDataHeadAHI(s32 arg0, u32 arg1);
+s32 GetModelDataHeadAHI(s32 arg0, u32 arg1) {
+    u32 cnt;
+    u32 i;
+    u32 *head;
 
-s32 GetModelDataHeadAHI();
+    cnt = 0;
+    head = (u32 *)GetFileHeadAHI(arg0);
+    if (arg1 < head[1]) {
+        arg0 += 0xC;
+        for (i = 0; i < head[1]; i++) {
+            if (*(u8 *)arg0 != 0) {
+                if (cnt == arg1) {
+                    return arg0;
+                }
+                cnt++;
+            }
+            arg0 += ((s32 *)arg0)[2];
+        }
+    }
+    return 0;
+}
+
+s32 GetModelDataHeadAHI(s32 arg0, u32 arg1);
 s32 GetModelDataAHI(s32 arg0, s32 arg1) {
     s32 temp_v0;
 
