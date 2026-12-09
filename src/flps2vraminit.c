@@ -284,7 +284,75 @@ FLVRAMWORK *flPS2SearchVramSpace(u32 size) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2SearchVramChange);
+FLVRAMWORK *flPS2SearchVramChange(FLTEXWORK *tex, u32 *list, s32 num);
+FLVRAMWORK *flPS2SearchVramChange(FLTEXWORK *tex, u32 *list, s32 num) {
+    FLVRAMWORK *top;
+    s32 adrs;
+    s32 size;
+    s32 i;
+    FLVRAMWORK *last;
+    FLVRAMWORK *work;
+    FLVRAMWORK *next;
+    u32 handle;
+
+    work = (FLVRAMWORK *)flVramList;
+    if (work == 0) {
+        return 0;
+    }
+    do {
+        if (work->unk_10 == 1 || work->unk_10 == 4) {
+            for (i = 0; i < num; i++) {
+                handle = list[i];
+                if ((handle & 0xFFFF) != 0 && &flTexture[(handle & 0xFFFF) - 1] == work->unk_08) {
+                    goto skip;
+                }
+                if ((handle & 0xFFFF0000) >> 16 != 0 && &flPalette[((handle & 0xFFFF0000) >> 16) - 1] == work->unk_08) {
+                    goto skip;
+                }
+            }
+            next = work->unk_04;
+            if (next == 0) {
+                if (0x4000 - work->unk_14 < tex->unk_10) {
+                    goto skip;
+                }
+                return work;
+            }
+            top = work;
+            adrs = work->unk_14;
+            size = tex->unk_10;
+            while (next->unk_14 - adrs < size) {
+                work = next;
+                if (next->unk_10 != 1 && next->unk_10 != 4) {
+                    goto skip;
+                }
+                for (i = 0; i < num; i++) {
+                    handle = list[i];
+                    if ((handle & 0xFFFF) != 0 && &flTexture[(handle & 0xFFFF) - 1] == next->unk_08) {
+                        goto skip;
+                    }
+                    if ((handle & 0xFFFF0000) >> 16 != 0 && &flPalette[((handle & 0xFFFF0000) >> 16) - 1] == next->unk_08) {
+                        goto skip;
+                    }
+                }
+                if (next->unk_04 == 0) {
+                    if (0x4000 - top->unk_14 < size) {
+                        goto skip;
+                    }
+                    return top;
+                }
+                next = next->unk_04;
+            }
+            return top;
+        }
+skip:
+        last = work;
+        work = work->unk_04;
+    } while (work != 0);
+    if (0x4000 - (last->unk_14 + last->unk_16) >= tex->unk_10) {
+        return (FLVRAMWORK *)1;
+    }
+    return (FLVRAMWORK *)-1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flInitialize);
 

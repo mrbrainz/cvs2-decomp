@@ -277,7 +277,44 @@ s32 makebuff_vmix(u32 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff8);
+s32 makebuff8(u32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5);
+s32 makebuff8(u32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+    s32 shift;
+    s32 i;
+    s32 idx;
+
+    if (arg1 > 8) {
+        return -1;
+    }
+    idx = sbuff_idx[0];
+    if (idx + arg1 >= 0x200) {
+        return -1;
+    }
+    shift = 0x18;
+    for (i = 4; i > 0 && arg1 > 0; i--, arg1--) {
+        sbuff[idx++] = arg0 >> shift;
+        sbuff_idx[0]++;
+        shift -= 8;
+    }
+    if (arg1-- > 0) {
+        sbuff[sbuff_idx[0]] = arg2;
+        sbuff_idx[0]++;
+    }
+    if (arg1-- > 0) {
+        sbuff[sbuff_idx[0]] = arg3;
+        sbuff_idx[0]++;
+    }
+    if (arg1-- > 0) {
+        sbuff[sbuff_idx[0]] = arg4;
+        sbuff_idx[0]++;
+    }
+    if (arg1 > 0) {
+        sbuff[sbuff_idx[0]] = arg5;
+        sbuff_idx[0]++;
+    }
+    sbuff[sbuff_idx[0]] = 0xFF;
+    return 0;
+}
 
 extern u8 sbuff[];
 extern s32 sbuff_idx[];
