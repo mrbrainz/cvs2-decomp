@@ -602,7 +602,7 @@ typedef struct {
     s32 prim_size;
 } PL_CLAY;
 s32 ConvertModelMeshAMO_NormalModel(PL_CLAY *clay, u32 *arg1);
-s32 ConvertModelMeshAMO_NormalModel2(PL_CLAY *, u32 *);
+s32 ConvertModelMeshAMO_NormalModel2(PL_CLAY *clay, u32 *arg1);
 s32 ConvertModelMeshAMO_WeightModel(void *, u32 *);
 s32 ConvertModelMeshAMO(void *arg0, u32 *arg1) {
     switch (*arg1 & 0xFFF3FF00) {
@@ -616,10 +616,83 @@ s32 ConvertModelMeshAMO(void *arg0, u32 *arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", ConvertModelMeshAMO_NormalModel2);
+s32 CheckMaterialChangeAMO(void *arg0);
+extern void *(*plmalloc)(s32);
+s32 ConvertModelMeshAMO_NormalModel2(PL_CLAY *clay, u32 *arg1) {
+    s32 size;
+    s32 n;
+    s32 i;
+    u16 *prim;
+    s32 total;
+    s32 k;
+    s32 j;
+    s32 num;
+    f32 *vtx;
+    f32 *src;
+
+    clay->flag = 0x21000;
+    clay->prim_num = GetPrimitiveNumAMOModelMesh((u8 *)arg1);
+    if (CheckMaterialChangeAMO(arg1) == 1) {
+        clay->flag |= 0x400000;
+    }
+    total = 0;
+    for (i = 0; i < clay->prim_num; i++) {
+        total += GetPrimVertexNumAMOModelMesh((u8 *)arg1, i);
+    }
+    size = (clay->prim_num + total) * 2;
+    if (clay->flag & 0x400000) {
+        size += clay->prim_num * 2;
+    }
+    if ((clay->prim = plmalloc(size)) == 0) {
+        return 0;
+    }
+    clay->prim_size = size;
+    prim = clay->prim;
+    for (k = 0; k < clay->prim_num; k++) {
+        num = GetPrimVertexNumAMOModelMesh((u8 *)arg1, k);
+        *prim = num;
+        if (GetPrimCullTypeAMOModelMesh((u8 *)arg1, k) != 0) {
+            *prim |= 0x8000;
+        } else {
+            *prim |= 0x4000;
+        }
+        prim++;
+        if (clay->flag & 0x400000) {
+            *prim = GetMaterialIndexAMOModelMesh((u8 *)arg1, k);
+            prim++;
+        }
+        if (clay->flag & 0x1000) {
+            for (j = 0; j < num; j++) {
+                *prim = GetPrimVertexIndexAMOModelMesh((u8 *)arg1, k, j);
+                prim++;
+            }
+        }
+    }
+    clay->format = 0x25;
+    clay->vertex_num = GetVertexNumAMOModelMesh((u8 *)arg1);
+    size = clay->vertex_num * 0x1C;
+    if ((clay->vertex = plmalloc(size)) == 0) {
+        return 0;
+    }
+    clay->vertex_size = size;
+    vtx = clay->vertex;
+    for (n = 0; n < clay->vertex_num; n++) {
+        src = GetVertexAMOModelMesh((u8 *)arg1, n);
+        vtx[0] = src[0];
+        vtx[1] = src[1];
+        vtx[2] = src[2];
+        src = GetNormalAMOModelMesh((u8 *)arg1, n);
+        vtx[3] = src[0];
+        vtx[4] = src[1];
+        vtx[5] = src[2];
+        src = GetVertexColorAMOModelMesh((u8 *)arg1, n);
+        *(u32 *)&vtx[6] = ((u32)src[3] << 24) | ((u32)src[0] << 16) | ((u32)src[1] << 8) | (u32)src[2];
+        vtx += 7;
+    }
+    return 1;
+}
 
 extern void *(*plmalloc)(s32);
-s32 CheckMaterialChangeAMO(void *arg0);
 s32 ConvertModelMeshAMO_NormalModel(PL_CLAY *clay, u32 *arg1) {
     s32 size;
     s32 n;

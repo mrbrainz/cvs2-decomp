@@ -721,7 +721,7 @@ void lobby_act_27_02(void) {
 }
 
 M2C_UNK nwSetMenu_Invitation(u8 *);
-extern M2C_UNK invitation_button;
+extern u8 invitation_button[5];
 extern u8 invitation_button_string[];
 extern u8 invitation_button_suu;
 extern u8 invitation_text_buffer[];
@@ -732,7 +732,7 @@ void lobby_act_28_00(void) {
     Dcon_Work_Init();
     memset((s32) network_work, 0, 0x34);
     memset((s32) (void *)invitation_text_buffer, 0, 0x300);
-    memset((s32) &invitation_button, 0, 5);
+    memset((s32) invitation_button, 0, 5);
     memset((s32) (void *)invitation_button_string, 0, 0x280);
     invitation_button_suu = 0;
     nfInit(3);
@@ -756,7 +756,7 @@ void lobby_act_28_01(void) {
 }
 
 static void Send_Req_InvitationText(s32 arg0);
-extern M2C_UNK invitation_button;
+extern u8 invitation_button[5];
 extern u8 invitation_button_string[];
 extern u8 invitation_button_suu;
 extern u8 invitation_text_buffer[];
@@ -765,13 +765,66 @@ void nwReq_InvitationText(s32 arg0) {
     COM_R_No_2 = 2;
     COM_R_No_3 = 1;
     memset((s32) (void *)invitation_text_buffer, 0, 0x300);
-    memset((s32) &invitation_button, 0, 5);
+    memset((s32) invitation_button, 0, 5);
     memset((s32) (void *)invitation_button_string, 0, 0x280);
     invitation_button_suu = 0;
     Send_Req_InvitationText(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_02);
+void Acc_InvitationText(void);
+extern u8 free_request_num;
+static void Acc_InvitationButton(void);
+static void Send_Req_InvitationButton(s32 arg0);
+void lobby_act_28_02(void);
+void lobby_act_28_02(void) {
+    u16 sp1E;
+
+    switch (COM_R_No_3) {
+    case 0:
+        COM_R_No_3 += 1;
+        Send_Req_InvitationText(0);
+        break;
+    case 1:
+        if (Check_RecvData(&sp1E) != 0) {
+            switch (sp1E) {
+            case 0x6811:
+                Acc_InvitationText();
+                if ((u8)invitation_button_suu != 0) {
+                    COM_R_No_3 += 1;
+                    free_request_num = 1;
+                    Send_Req_InvitationButton(invitation_button[0]);
+                } else {
+                    COM_R_No_2 = 1;
+                    COM_R_No_3 = 0;
+                }
+                break;
+            default:
+                recv_data_lost(&sp1E);
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (Check_RecvData(&sp1E) != 0) {
+            switch (sp1E) {
+            case 0x6813:
+                Acc_InvitationButton();
+                free_request_num += 1;
+                if (free_request_num <= (u8)invitation_button_suu) {
+                    Send_Req_InvitationButton(invitation_button[free_request_num - 1]);
+                } else {
+                    COM_R_No_2 = 1;
+                    COM_R_No_3 = 0;
+                }
+                break;
+            default:
+                recv_data_lost(&sp1E);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 void nwReq_InvitationRequest(void) {
     COM_R_No_2 = 3;
@@ -3193,7 +3246,56 @@ void lobby_act_17_05(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_06);
+void lobby_act_17_06(void);
+void lobby_act_17_06(void);
+void lobby_act_17_06(void) {
+    u16 sp1E;
+
+    DispTourEntranceString();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {
+        case 0x7001:
+            switch (Acc_TourEntry()) {
+            case 1:
+                COM_R_No_2 = 8;
+                COM_R_No_3 = 0;
+                RoomErrorFlag = 0x67;
+                Vs_Cnt_0 = 0;
+                tk_disp_dialog(0x67);
+                break;
+            case 0:
+                Tournament_status = 1;
+                COM_R_No_1 = 0x12;
+                COM_R_No_2 = 0;
+                COM_R_No_3 = 0;
+                dcon_tk_w[0x4] = 0;
+                return;
+            case 2:
+                COM_R_No_2 = 8;
+                COM_R_No_3 = 0;
+                RoomErrorFlag = 0x69;
+                Vs_Cnt_0 = 0;
+                tk_disp_dialog(0x69);
+                break;
+            case 3:
+                Tournament_status = 0;
+                COM_R_No_2 = 8;
+                COM_R_No_3 = 0;
+                RoomErrorFlag = 0x68;
+                Vs_Cnt_0 = 0;
+                tk_disp_dialog(0x68);
+                break;
+            case 4:
+                break;
+            }
+            Send_Req_TournamentStatus();
+            return;
+        default:
+            recv_data_lost(&sp1E);
+            break;
+        }
+    }
+}
 
 void lobby_act_17_07();
 void lobby_act_17_07(void) {
@@ -5751,7 +5853,6 @@ void Acc_InvitationTag(void) {
     GetRecvData8(&invitation_page_suu, GetRecvDataString(invitation_tag_buffer + 0x40, GetRecvDataString((void *)invitation_tag_buffer, recv_work)));
 }
 
-void Acc_InvitationText(void);
 void Acc_InvitationText(void) {
     s32 i;
     u8 *b;
@@ -6170,8 +6271,8 @@ static void Send_Req_TrEntryTime(void) {
     Write_Socket((void *)send_work);
 }
 
-static u8 Acc_TourEntry();
-static u8 Acc_TourEntry(void) {
+static s32 Acc_TourEntry();
+static s32 Acc_TourEntry(void) {
     u8 sp1F;
 
     GetRecvData8(&sp1F, recv_work);
