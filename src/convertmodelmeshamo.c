@@ -26,8 +26,8 @@ s32 plGetInitMotionSetSizeFromAHI(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plCreateInitMotionSetFromAHI);
 
-s32 GetFileHeadAMO(s32 arg0);
-void *GetDataHeadAMO(s32, s32);
+static s32 GetFileHeadAMO(s32 arg0);
+void *GetDataHeadAMO(s32 arg0, s32 arg1);
 s32 plAMOGetModelNum(s32 arg0);
 s32 plAMOGetModelNum(s32 arg0) {
     void *temp_v0;
@@ -41,7 +41,27 @@ s32 plAMOGetModelNum(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOGetModelHead);
+u8 *plAMOGetModelHead(s32 arg0, s32 arg1);
+u8 *plAMOGetModelHead(s32 arg0, s32 arg1) {
+    u8 *head;
+    s32 size;
+    s32 i;
+
+    GetFileHeadAMO(arg0);
+    head = GetDataHeadAMO(arg0, 1);
+    if (head == 0) {
+        return 0;
+    }
+    if (*(u32 *)(head + 4) <= arg1) {
+        return 0;
+    }
+    head += 0xC;
+    for (i = 0; i < arg1; i++) {
+        size = ((s32 *)head)[2];
+        head += size;
+    }
+    return head;
+}
 
 s32 plAMOGetMaterialNum(s32 arg0);
 s32 plAMOGetMaterialNum(s32 arg0) {
@@ -56,8 +76,6 @@ s32 plAMOGetMaterialNum(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOGetMaterialData);
-
 typedef struct {
     f32 specular[4];
     f32 diffuse[4];
@@ -67,6 +85,28 @@ typedef struct {
     u8 pad[0xC8];
     s32 tex_idx;
 } AMOMatSrc;
+AMOMatSrc *plAMOGetMaterialData(s32 arg0, s32 arg1);
+AMOMatSrc *plAMOGetMaterialData(s32 arg0, s32 arg1) {
+    u8 *head;
+    s32 size;
+    s32 i;
+
+    GetFileHeadAMO(arg0);
+    head = GetDataHeadAMO(arg0, 2);
+    if (head == 0) {
+        return 0;
+    }
+    if (*(u32 *)(head + 4) <= arg1) {
+        return 0;
+    }
+    head += 0xC;
+    for (i = 0; i < arg1; i++) {
+        size = ((s32 *)head)[2];
+        head += size;
+    }
+    return (AMOMatSrc *)(head + 0xC);
+}
+
 typedef struct {
     s32 unk_00;
     f32 diffuse[4];
@@ -79,8 +119,8 @@ typedef struct {
     s32 tex;
     s32 shininess;
 } AMOMatDst;
-AMOMatSrc *plAMOGetMaterialData(s32, s32);
-s32 *plAMOGetTextureData(s32, s32);
+AMOMatSrc *plAMOGetMaterialData(s32 arg0, s32 arg1);
+s32 *plAMOGetTextureData(s32 arg0, s32 arg1);
 s32 plAMOSetMaterialData(s32 arg0, s32 arg1, AMOMatDst *arg2);
 s32 plAMOSetMaterialData(s32 arg0, s32 arg1, AMOMatDst *arg2) {
     AMOMatSrc *src;
@@ -112,16 +152,35 @@ s32 plAMOSetMaterialData(s32 arg0, s32 arg1, AMOMatDst *arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOGetTextureData);
+s32 *plAMOGetTextureData(s32 arg0, s32 arg1) {
+    u8 *head;
+    s32 size;
+    s32 i;
 
-void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1);
-u8 *plAMOGetModelHead();
+    GetFileHeadAMO(arg0);
+    head = GetDataHeadAMO(arg0, 4);
+    if (head == 0) {
+        return 0;
+    }
+    if (*(u32 *)(head + 4) <= arg1) {
+        return 0;
+    }
+    head += 0xC;
+    for (i = 0; i < arg1; i++) {
+        size = ((s32 *)head)[2];
+        head += size;
+    }
+    return (s32 *)(head + 0xC);
+}
+
+static void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1);
+u8 *plAMOGetModelHead(s32 arg0, s32 arg1);
 s32 plAMOGetMaterialListNum(s32 arg0, s32 arg1);
 s32 plAMOGetMaterialListNum(s32 arg0, s32 arg1) {
     u8 *temp_v0_2;
     void *temp_v0;
 
-    temp_v0_2 = plAMOGetModelHead();
+    temp_v0_2 = plAMOGetModelHead(arg0, arg1);
     if (*temp_v0_2 != 2) {
         return 0;
     }
@@ -132,15 +191,50 @@ s32 plAMOGetMaterialListNum(s32 arg0, s32 arg1) {
     return M2C_FIELD(temp_v0, s32 *, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOGetMaterialList);
+s32 plAMOGetMaterialList(s32 arg0, s32 arg1, s32 *arg2);
+s32 plAMOGetMaterialList(s32 arg0, s32 arg1, s32 *arg2) {
+    u8 *model;
+    u8 *head;
+    u32 i;
+    s32 *p;
 
-s32 GetFileHeadAMO(s32 arg0) {
+    model = plAMOGetModelHead(arg0, arg1);
+    if (*model != 2) {
+        return 0;
+    }
+    head = GetMeshAttrHeadAMOModelMesh(model, 0x200);
+    if (head == 0) {
+        return 0;
+    }
+    p = (s32 *)(head + 0xC);
+    for (i = 0; i < *(u32 *)(head + 4); i++) {
+        *arg2++ = *p++;
+    }
+    return 1;
+}
+
+static s32 GetFileHeadAMO(s32 arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetDataHeadAMO);
+void *GetDataHeadAMO(s32 arg0, s32 arg1) {
+    u32 *head;
+    u32 i;
 
-void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1) {
+    head = (u32 *)GetFileHeadAMO(arg0);
+    if (head[0] & arg1) {
+        arg0 += 0xC;
+        for (i = 0; i < head[1]; i++) {
+            if (*(u32 *)arg0 & arg1) {
+                return (void *)arg0;
+            }
+            arg0 += ((u32 *)arg0)[2];
+        }
+    }
+    return 0;
+}
+
+static void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1) {
     u8 *p;
     u32 i;
 
@@ -185,7 +279,28 @@ INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetPrimVertexNumAMOModelMesh
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetPrimCullTypeAMOModelMesh);
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetPrimVertexIndexAMOModelMesh);
+s32 GetPrimVertexIndexAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2);
+s32 GetPrimVertexIndexAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
+    u8 *head;
+    u8 *p;
+    u32 num;
+    s32 i;
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x100);
+    if (head != 0) {
+        p = head + 0xC;
+        for (i = 0; i < arg1; i++) {
+            num = *(u32 *)p & 0x7FFFFFFF;
+            p += num * 4 + 4;
+        }
+        if (arg2 >= (s32)(*(u32 *)p & 0x7FFFFFFF)) {
+            return -1;
+        }
+        p += 4;
+        return ((s32 *)p)[arg2];
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetVertexAMOModelMesh);
 
@@ -197,18 +312,87 @@ INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetVertexColorAMOModelMesh);
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetWeightNumAMOModelMesh);
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetWeightAMOModelMesh);
+void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2);
+void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
+    u8 *p;
+    s32 num;
+    s32 i;
+
+    p = GetMeshAttrHeadAMOModelMesh(arg0, 0x10000);
+    if (p == 0) {
+        return 0;
+    }
+    p += 0xC;
+    for (i = 0; i < arg1; i++) {
+        num = *(s32 *)p;
+        p += 4;
+        p += num * 8;
+    }
+    if (arg2 >= *(s32 *)p) {
+        return 0;
+    }
+    p += 4;
+    p += arg2 * 8;
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetMatrixIndexNumAMOModelMesh);
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetMatrixIndexAMOModelMesh);
+s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2);
+s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2) {
+    u8 *head;
+    u32 *p;
+    u32 num;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plAMOCreateClayFromImage);
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x20000);
+    if (head == 0) {
+        return 0;
+    }
+    p = (u32 *)(head + 0xC);
+    for (i = 0; i < arg1; i++) {
+        num = *p++;
+        p += num;
+    }
+    if (*p < arg2) {
+        return 0;
+    }
+    return p[arg2 + 1];
+}
+
+s32 ConvertModelMeshAMO(void *arg0, u32 *arg1);
+s32 plAMOCreateClayFromImage(void *arg0, s32 arg1, s32 arg2);
+s32 plAMOCreateClayFromImage(void *arg0, s32 arg1, s32 arg2) {
+    void *head;
+    u8 *model;
+
+    GetFileHeadAMO(arg1);
+    head = GetDataHeadAMO(arg1, 1);
+    if (head == 0) {
+        return 0;
+    }
+    if (M2C_FIELD(head, u32 *, 4) <= arg2) {
+        return 0;
+    }
+    if ((model = plAMOGetModelHead(arg1, arg2)) == 0) {
+        return 0;
+    }
+    switch (*model) {
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+        return 0;
+    case 2:
+        M2C_FIELD(arg0, s16 *, 0x20) = plAMOGetMaterialListNum(arg1, arg2);
+        return ConvertModelMeshAMO(arg0, (u32 *)model);
+    }
+    return 0;
+}
 
 s32 ConvertModelMeshAMO_NormalModel(void *, u32 *);
 s32 ConvertModelMeshAMO_NormalModel2(void *, u32 *);
 s32 ConvertModelMeshAMO_WeightModel(void *, u32 *);
-s32 ConvertModelMeshAMO(void *arg0, u32 *arg1);
 s32 ConvertModelMeshAMO(void *arg0, u32 *arg1) {
     switch (*arg1 & 0xFFF3FF00) {
     case 0xDF00:

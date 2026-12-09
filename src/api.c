@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 init_kouho(s32 arg0, s32 arg1);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 
 INCLUDE_ASM("asm/nonmatchings/api", api_Rstrconv);
@@ -54,7 +55,45 @@ void get_kouhostr(s8 *arg0, s8 *arg1) {
     strcpy(arg1, select_subtostr(cur_pos + cur_len, (kana_len - cur_pos) - cur_len));
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", api_movekh);
+extern s32 gun_nkh;
+extern s32 gun_num;
+s32 api_movekh(void *arg0);
+s32 api_movekh(void *arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 n;
+
+    if (func_mode != 3) {
+        return 0;
+    }
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s1 = M2C_FIELD(arg0, s32 *, 4);
+    switch (M2C_FIELD(arg0, s32 *, -4)) {
+    case 20:
+        if (gun_nkh > 0) {
+            gun_nkh -= 1;
+        } else if (back_gun(0, 0) == 0) {
+            init_kouho(0, 1);
+            n = gun_num;
+            while (next_gun(0, 0) != 0) {
+                n += gun_num;
+            }
+            init_kouho(n - 1, 1);
+        } else {
+            gun_nkh = gun_num - 1;
+        }
+        break;
+    case 21:
+        if (gun_nkh < (gun_num - 1)) {
+            gun_nkh += 1;
+        } else if (next_gun(0, 0) == 0) {
+            init_kouho(0, 1);
+        }
+        break;
+    }
+    get_kouhostr((s8 *) temp_s0, (s8 *) temp_s1);
+    return gun_nkh + 1;
+}
 
 extern s32 func_mode;
 extern s32 gun_num;
@@ -106,7 +145,43 @@ s32 api_allfix(s8 **arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", api_select);
+s32 api_select(void *arg0);
+s32 api_select(void *arg0) {
+    s8 *temp_s0;
+    s8 *temp_s1;
+    s16 *temp_s2;
+    s8 *temp_s3;
+    s32 ret;
+    s32 n;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    n = M2C_FIELD(arg0, s32 *, 0);
+    if (n <= 0 || n > gun_num) {
+        return 0;
+    }
+    temp_s3 = M2C_FIELD(arg0, s8 **, 4);
+    temp_s0 = M2C_FIELD(arg0, s8 **, 8);
+    temp_s1 = M2C_FIELD(arg0, s8 **, 0xC);
+    temp_s2 = M2C_FIELD(arg0, s16 **, 0x10);
+    gun_nkh = n - 1;
+    strcpy(temp_s3, select_subtostr(cur_pos, cur_len));
+    unify_khmem(cur_pos, 1);
+    ret = count_byte_kana_buf(cur_pos, cur_len);
+    cur_pos += cur_len;
+    if (cur_pos >= kana_len) {
+        *temp_s0 = 0;
+        *temp_s1 = 0;
+        *temp_s2 = 0;
+        return ret;
+    }
+    cur_len = bunsetu_len(cur_pos);
+    init_kouho(0, 1);
+    get_kouhostr(temp_s0, temp_s1);
+    *temp_s2 = kh_count(hchar[cur_pos].f3);
+    return ret;
+}
 
 extern s32 func_mode;
 s32 dic_open(M2C_UNK *);
@@ -291,8 +366,81 @@ s32 api_none(void)
 
 INCLUDE_ASM("asm/nonmatchings/api", first_kouho);
 
-INCLUDE_ASM("asm/nonmatchings/api", init_kouho);
+void all_kouho(void);
+extern s32 kwin_len;
+extern s32 top_kh;
+s32 init_kouho(s32 arg0, s32 arg1) {
+    s32 kh;
+    s32 num;
 
-INCLUDE_ASM("asm/nonmatchings/api", all_kouho);
+    if (arg1 == 1) {
+        all_kouho();
+    }
+    kh = hchar[cur_pos].f3;
+    if (func_mode > 0) {
+        kwin_len = 0x50;
+    } else {
+        kwin_len = kwin_length();
+    }
+    num = inc_gun(kh);
+    while (arg0 >= num) {
+        arg0 -= num;
+        while (num-- != 0) {
+            kh = kh_followed(kh);
+        }
+        if ((num = inc_gun(kh)) == 0) {
+            init_kouho(0, 0);
+            goto end;
+        }
+    }
+    top_kh = kh;
+    gun_nkh = arg0;
+    gun_num = num;
+end:
+    if (arg1 == 1 && func_mode == 0) {
+        disp_kouho();
+    }
+}
+
+void all_kouho(void) {
+    struct kh { s16 len; s16 unk2; s32 unk4; s32 unk8; struct kh *next; } *kh;
+    struct kl { struct kh *kh; u16 pri; u16 unk6; struct kli *list; struct kl *next; } *new, *head, *tail;
+    struct kli { u8 pad[0xE]; u16 unkE; } *list;
+    u16 pri;
+
+    kh = *(struct kh **)((u8 *)&hchar[cur_pos] + 8);
+    if (kh == (struct kh *)-1) {
+        return;
+    }
+    head = 0;
+    tail = 0;
+    for (; kh != 0; kh = kh->next) {
+        if (kh->len != cur_len) {
+            continue;
+        }
+        if ((new = (struct kl *)alloc_mem()) == 0) {
+            free_kouholists(head);
+            break;
+        }
+        new->list = list = (void *)get_kouholist(kh);
+        new->kh = kh;
+        if (list == 0) {
+            pri = 0;
+        } else {
+            pri = kh_priority(kh, list->unkE);
+        }
+        new->pri = pri;
+        new->next = 0;
+        if (head == 0) {
+            tail = new;
+            head = new;
+        } else {
+            tail->next = new;
+            tail = new;
+        }
+    }
+    kh_mergesort(cur_pos, head);
+    free_klmemlist(head);
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", get_kouholist);

@@ -4,6 +4,8 @@ every word with the splat .s (gcccmp.py drops branch targets and most address of
 Usage: gccscore.py TU FN DRAFT.c [-v]            score one draft
        gccscore.py --installed [--list FILE]     re-verify tools/libmatch/{adx,sdk}/*.c
 Flags come from the draft's first line, `/* TU/FN ee-gcc2.9-991111 -O2 -G0 */`; default `-O2 -G0`.
+`ee-gcc2.9-991111+as2.96` compiles with 2.9 but assembles with ee-gcc2.96's gas, which moves a volatile load/store
+into the next branch, jal or jr delay slot (Sony libdma, libgraph and libcdvd code needs it).
 Symbol addresses come from build/SLUS_202.46.elf (or $GCCSCORE_ELF, a copy that a running ninja cannot replace). References to the draft's own data sections (string literals,
 jump tables, file statics) have no known address: those fields are masked and counted, and read-only data is compared
 with the ELF's bytes at the address the target uses."""
@@ -27,7 +29,7 @@ def container():
 
 
 def flags_of(text):
-    m = re.search(r'(ee-gcc[\w.\-]+)\s+(-[^*]+?)\s*\*/', text.split('\n', 1)[0])
+    m = re.search(r'(ee-gcc[\w.\-]+(?:\+as2\.96)?)\s+(-[^*]+?)\s*\*/', text.split('\n', 1)[0])
     return (m.group(1), m.group(2)) if m else DEFAULT
 
 
@@ -39,8 +41,12 @@ def compile_c(text, stem):
     d = Path(tempfile.mkdtemp(prefix=stem + '_', dir=WORK))
     os.chmod(d, 0o777)
     (d / 'a.c').write_text(text)
+    cc, _, newer = cc.partition('+')
+    cmd = gcccmp.gcc_cmd(cc, flags, 'a.c', 'a.o')
+    if newer:
+        cmd = cmd.replace(f'-B/cc/{cc}/ee/bin/', '-B/cc/ee-gcc2.96/ee/bin/')
     r = subprocess.run(['docker', 'exec', NAME, 'sh', '-c',
-                        f'cd /w/{d.name} && ' + gcccmp.gcc_cmd(cc, flags, 'a.c', 'a.o')], capture_output=True, text=True)
+                        f'cd /w/{d.name} && {cmd}'], capture_output=True, text=True)
     return (d / 'a.o', '') if r.returncode == 0 and (d / 'a.o').exists() else (None, r.stderr or r.stdout)
 
 
