@@ -23,12 +23,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build
         run: |
           cmake -S port/psp/snd0 -B build/snd0 -DCMAKE_BUILD_TYPE=Release
           cmake --build build/snd0 --config Release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: snd0-${{ matrix.name }}
           path: build/snd0/bin/
@@ -37,7 +37,7 @@ jobs:
     runs-on: macos-latest  # arm64, like the tested local setup
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: newlib submodule (the game's libm)
         run: git submodule update --init --depth 1 port/third_party/newlib
       - name: Toolchain
@@ -55,7 +55,7 @@ jobs:
                 -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/psp-clang.cmake"
           ninja -C build/port-psp-rel cvs2_eboot
           python3 port/psp/tools/check_release_eboot.py build/port-psp-rel/EBOOT.PBP
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           pattern: snd0-*
           path: ${{ runner.temp }}/snd0
@@ -68,7 +68,7 @@ jobs:
           VER="${GITHUB_REF_NAME}"
           [ "$GITHUB_REF_TYPE" = tag ] || VER="dev-${GITHUB_SHA::7}"
           port/psp/release/package.sh "$VER" build/port-psp-rel/EBOOT.PBP dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: psp-packages
           path: dist/
