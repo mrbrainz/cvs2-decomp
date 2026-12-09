@@ -69,15 +69,63 @@ INCLUDE_ASM("asm/nonmatchings/dic", main_snssyn);
 
 INCLUDE_ASM("asm/nonmatchings/dic", set_synref);
 
-INCLUDE_ASM("asm/nonmatchings/dic", exist_synref);
+s32 exist_synref(u8 *p, u8 *ref);
+s32 exist_synref(u8 *p, u8 *ref) {
+    while (p < ref) {
+        if (p[0] == ref[0] && p[1] == ref[1]) {
+            if (*(u16 *)(p + 4) < *(u16 *)(ref + 4)) {
+                *(u16 *)(p + 4) = *(u16 *)(ref + 4);
+            }
+            return 1;
+        }
+        p += 6;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dic", next_wd);
+u8 *next_wd(u8 *p, u8 *end);
+u8 *next_wd(u8 *p, u8 *end) {
+    for (; p < end; p += 2) {
+        if (*p <= 0x38) {
+            break;
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_getsyn);
 
 INCLUDE_ASM("asm/nonmatchings/dic", main_getsyn);
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_get1wd);
+u8 *load_page(s32 page);
+u8 *load_temp(s32 no);
+s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3);
+s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3) {
+    s32 ofs;
+    s32 tmp;
+    s32 rtime;
+    s32 max;
+    s32 page;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    page = get_entid_tab(entid, &ofs, &tmp, &rtime);
+    if (page == -1) {
+        return 0;
+    }
+    max = -1;
+    if (ofs != -1) {
+        get1wd(load_page(page) + ofs, arg1 & 0xFF, arg2 & 0xFF, &max, arg3, 0);
+    }
+    if (tmp != -1) {
+        get1wd(load_temp(tmp), arg1 & 0xFF, arg2 & 0xFF, &max, arg3, 0x8000);
+    }
+    if (max == -1) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", get1wd);
 
@@ -98,15 +146,92 @@ INCLUDE_ASM("asm/nonmatchings/dic", dic_getallwd);
 
 INCLUDE_ASM("asm/nonmatchings/dic", getallwd);
 
-INCLUDE_ASM("asm/nonmatchings/dic", ins_wds);
+u8 *ins_wds(u8 *p, s32 rtime, s32 size, s32 len);
+u8 *ins_wds(u8 *p, s32 rtime, s32 size, s32 len) {
+    u8 *end = p + len;
+    u8 *q;
+
+    while (p < end) {
+        if (*(u16 *)(p + 2) < rtime) {
+            break;
+        }
+        p += 5;
+        while (*p++ != 0) {
+        }
+        if ((u32)p & 1) {
+            p++;
+        }
+    }
+    if (p < end) {
+        q = end - 1;
+        while (q >= p) {
+            *(q + size) = *q;
+            q--;
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_learn);
 
-INCLUDE_ASM("asm/nonmatchings/dic", clear_rtime);
+u8 *next_wd(u8 *p, u8 *end);
+void clear_rtime(u8 *p);
+void clear_rtime(u8 *p) {
+    u8 *end = p + (u16)(p[0] + (p[1] << 8));
 
-INCLUDE_ASM("asm/nonmatchings/dic", clear_allrtime);
+    p = p + p[2] + 3;
+    while (p < end) {
+        p[1] = 0;
+        p += 2;
+        if (*p < 0xC) {
+            p++;
+        }
+        p = next_wd(p, end);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dic", max_rtime);
+void clear_rtime(u8 *p);
+void clear_allrtime(u64 *entid, s32 num);
+void clear_allrtime(u64 *entid, s32 num) {
+    s32 ofs;
+    s32 tmp;
+    s32 rtime;
+    s32 page;
+    s32 i;
+
+    for (i = 0; i < num; i++) {
+        if ((page = get_entid_tab(entid[i], &ofs, &tmp, &rtime)) == -1) {
+            continue;
+        }
+        if (ofs != -1) {
+            clear_rtime(load_page(page) + ofs);
+            update_nowpage();
+        }
+        if (tmp != -1) {
+            clear_rtime(load_temp(tmp));
+            update_nowtmp();
+        }
+    }
+}
+
+s32 max_rtime(u8 *p);
+s32 max_rtime(u8 *p) {
+    u8 *end = p + (u16)(p[0] + (p[1] << 8));
+    s32 max = 0;
+
+    p = p + p[2] + 3;
+    while (p < end) {
+        if (p[1] > max) {
+            max = p[1];
+        }
+        p += 2;
+        if (*p < 0xC) {
+            p++;
+        }
+        p = next_wd(p, end);
+    }
+    return max;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_touroku);
 
@@ -120,7 +245,21 @@ u8 *end_page(u8 *arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", shiftpage);
+void shiftpage(u8 *top, u8 *end, s32 n);
+void shiftpage(u8 *top, u8 *end, s32 n) {
+    if (n > 0) {
+        end--;
+        while (top <= end) {
+            *(end + n) = *end;
+            end--;
+        }
+    } else if (n < 0) {
+        while (top < end) {
+            *(top + n) = *top;
+            top++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_delete);
 
@@ -130,7 +269,18 @@ INCLUDE_ASM("asm/nonmatchings/dic", dic_tmptouroku);
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_newlearn);
 
-INCLUDE_ASM("asm/nonmatchings/dic", isnum);
+s32 isnum(u8 *s);
+s32 isnum(u8 *s) {
+    u8 c;
+
+    while ((c = *s) != 0) {
+        if (c < '0' || c > '9') {
+            return 0;
+        }
+        s++;
+    }
+    return 1;
+}
 
 s32 dic_freeentid(s32 arg0, M2C_UNK arg1);
 s32 dic_freeentid(s32 arg0, M2C_UNK arg1) {

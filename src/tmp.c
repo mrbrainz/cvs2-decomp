@@ -1,12 +1,6 @@
 #include "common.h"
 #include "plw.h"
 
-INCLUDE_ASM("asm/nonmatchings/tmp", upd_record);
-
-INCLUDE_ASM("asm/nonmatchings/tmp", tmp_touroku);
-
-INCLUDE_ASM("asm/nonmatchings/tmp", tmp_snssyn);
-
 typedef struct HashNode {
     u8 *rec;
     struct HashNode *next;
@@ -14,14 +8,76 @@ typedef struct HashNode {
 typedef struct {
     s16 unk_0;
     s16 unk_2;
-    s32 unk_4;
+    s16 unk_4;
+    s16 unk_6;
     s32 unk_8;
     u8 *rec;
 } SynOut;
+
+void setkbuf(u8 *s, u8 *dst);
+typedef struct {
+    char *yomi;
+    s16 len;
+    u8 unk_06;
+    u8 hinsi;
+    u8 unk_08;
+    u8 pad_09[3];
+    u8 *kbuf;
+} DicWord;
+void upd_record(u8 *rec, s32 size, DicWord *wd, s8 rtime);
+void upd_record(u8 *rec, s32 size, DicWord *wd, s8 rtime) {
+    s32 len = (u16)(rec[0] + (rec[1] << 8));
+
+    size += len;
+    rec[0] = size % 256;
+    rec[1] = size / 256;
+    rec += len;
+    rec[0] = wd->hinsi;
+    rec[1] = rtime;
+    rec += 2;
+    if (wd->unk_08 != 0 || wd->hinsi >= 0x2D) {
+        *rec++ = wd->unk_08;
+    }
+    setkbuf(wd->kbuf, rec);
+}
+
+s32 ask_strncmp(u8 *, u8 *, s32);
+s32 tmpoffset(u8 *);
+extern u8 temp_updated;
+HashNode **srch_node(u8 *, s16, HashNode **);
+HashNode *alloc_node(void);
+u8 *alloc_record(s32);
+s32 tmp_touroku(u8 *yomi, DicWord *wd, s32 rtime);
+s32 tmp_touroku(u8 *yomi, DicWord *wd, s32 rtime) {
+    HashNode *node;
+    HashNode **link;
+    HashNode *new_node;
+    u8 *rec;
+    s32 size;
+
+    temp_updated = 1;
+    link = srch_node(yomi, wd->len, &node);
+    rec = node->rec;
+    if (rec[2] == wd->len && ask_strncmp(yomi, rec + 3, wd->len) == 0) {
+        rec[2] = 0;
+        *link = node->next;
+        clear_entid_tmp(tmpoffset(node->rec));
+        free_node(node);
+    }
+    new_node = alloc_node();
+    rec = alloc_record(size = newwdlen(wd));
+    set_record(rec, size, wd, rtime);
+    link = srch_node(yomi, wd->len, &node);
+    new_node->rec = rec;
+    new_node->next = node;
+    *link = new_node;
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/tmp", tmp_snssyn);
+
 extern HashNode *hash_tab[];
 s32 hashfunc(u8 *);
-s32 ask_strncmp(u8 *, u8 *, s32);
-s16 tmpoffset(u8 *);
 s32 tmp_getsyn(u8 *arg0, s32 arg1, SynOut *arg2);
 s32 tmp_getsyn(u8 *arg0, s32 arg1, SynOut *arg2) {
     u8 *rec;
@@ -60,16 +116,62 @@ void update_nowtmp(void) {
     temp_updated = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmp", setkbuflen);
-
-INCLUDE_ASM("asm/nonmatchings/tmp", setkbuf);
-
-INCLUDE_ASM("asm/nonmatchings/tmp", getkbuflen);
-
-INCLUDE_ASM("asm/nonmatchings/tmp", getkbuf);
-
 s32 iskanji(s32 arg0);
 s32 iskanji(s32 arg0);
+s32 setkbuflen(u8 *s);
+s32 setkbuflen(u8 *s) {
+    s32 len = 0;
+
+    while (*s != 0) {
+        if (iskanji(*s)) {
+            s += 2;
+        } else {
+            s += 1;
+        }
+        len += 2;
+    }
+    return len;
+}
+
+void setkbuf(u8 *s, u8 *dst) {
+    while (*s != 0) {
+        if (iskanji(*s)) {
+            *dst++ = *s++;
+        } else {
+            *dst++ = 0xFF;
+        }
+        *dst++ = *s++;
+    }
+}
+
+s32 getkbuflen(u8 *p, u8 *end);
+s32 getkbuflen(u8 *p, u8 *end) {
+    s32 len = 0;
+
+    while (p < end && *p >= 0x39) {
+        if (*p == 0xFF) {
+            len += 1;
+        } else {
+            len += 2;
+        }
+        p += 2;
+    }
+    return len;
+}
+
+void getkbuf(u8 *dst, u8 *p, u8 *end);
+void getkbuf(u8 *dst, u8 *p, u8 *end) {
+    while (p < end && *p >= 0x39) {
+        if (*p == 0xFF) {
+            p++;
+        } else {
+            *dst++ = *p++;
+        }
+        *dst++ = *p++;
+    }
+    *dst = 0;
+}
+
 s32 iskanji(s32 arg0) {
     s32 c = arg0 & 0xFF;
     if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
