@@ -404,6 +404,29 @@
     "note": "2026-12-08 (6dd097fb): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
+   },
+   {
+    "id": "P230",
+    "order": 97,
+    "phase": "Q11",
+    "size": "S",
+    "status": "In progress",
+    "depends": [
+     "P190"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "src/vib.c",
+     "port/shims/host_pad.c",
+     "port/shims/host_pad_sdl.c",
+     "port/tools/wasm_host_pad.c",
+     "port/tools/wasm_host_wasm2c.c",
+     "port/tools/wasm_host_w2c2.c"
+    ],
+    "title": "Controller rumble in the native player (wasm host)",
+    "description": "The game drives vibration itself (src/vib.c Vib_execute -> scePadSetActDirect: small motor on/off, large motor 0..255). host_pad.c turns that into SDL_RumbleGamepad only in PORT_HAVE_SDL builds; the player runs the wasm32 module, where the call does nothing. Add a module import port_pad_host_rumble(port, small, large) beside port_pad_host_read (P190), its host side in both wasm hosts calling port_pad_sdl_rumble (nothing headless, nothing for a pad script or replay), and stop the motors on exit. Also touches port/shims/host_pad.c (Port / Render/draw row). Check the game sees a vibration-capable pad (vib_connect_ck reads flpad byte 6).",
+    "done_when": "In the player a fight with a rumble-capable gamepad rumbles on hits when VIBRATE is ON in Controller Settings and stays still when OFF; the import is tested (test_host_pad or a host test); headless and scripted runs unchanged (paritytest).",
+    "origin": "User 2026-12-09, asked how easy rumble would be, then to file and build it."
    }
   ],
   "completed_ids": [
