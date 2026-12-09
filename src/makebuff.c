@@ -32,7 +32,28 @@ void sdr_initQue(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", sdr_initDev);
+typedef struct {
+    u8 pad[0x24];
+    void *serve;
+} SdrClientData;
+s32 sceSifBindRpc(SdrClientData *, s32, s32);
+s32 sdr_initDev(SdrClientData *cd, s32 id);
+s32 sdr_initDev(SdrClientData *cd, s32 id) {
+    s32 i;
+
+    for (i = 0x400; i > 0; i--) {
+        if (sceSifBindRpc(cd, id, 0) < 0) {
+            return -1;
+        }
+        if (cd->serve != 0) {
+            break;
+        }
+        if (SdrDelayThread(1) < 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrInit);
 
@@ -134,11 +155,24 @@ void cb_sifRpc(void) {
     iSignalSema();
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrGetStateSend);
-
-s32 PollSema(s32);
 M2C_UNK SignalSema(s32);
 M2C_UNK WaitSema(s32);
+s32 sceSifCallRpc(SdrClientData *, s32, s32, void *, s32, void *, s32, void *, void *);
+extern SdrClientData GetStClientData;
+extern s32 SmId_get;
+extern s32 getbuff[];
+s32 SdrGetStateSend(s32 arg0, s32 arg1);
+s32 SdrGetStateSend(s32 arg0, s32 arg1) {
+    WaitSema(SmId_get);
+    getbuff[0] = arg1;
+    if (sceSifCallRpc(&GetStClientData, arg0, 1, getbuff, 0x10, getbuff, 0x10, cb_sifRpc, (void *)SmId_get) < 0) {
+        SignalSema(SmId_get);
+        return -9;
+    }
+    return 0;
+}
+
+s32 PollSema(s32);
 extern s32 SmId_get;
 extern s32 getbuff[];
 s32 SdrGetStateReceive(s32 arg0);
@@ -158,7 +192,7 @@ block_4:
     return temp_s0;
 }
 
-s32 SdrGetStateSend(s32, s32);
+s32 SdrGetStateSend(s32 arg0, s32 arg1);
 s32 SdrGetState(s32 arg0, s32 arg1);
 s32 SdrGetState(s32 arg0, s32 arg1) {
     s32 ret;
@@ -172,7 +206,35 @@ s32 SdrGetState(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_tq);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_vmix);
+extern u8 sbuff[];
+s32 makebuff_vmix(u32 *arg0);
+s32 makebuff_vmix(u32 *arg0) {
+    s32 idx;
+    s32 shift;
+    s32 i;
+    u32 val;
+
+    idx = sbuff_idx[0];
+    if (idx + 8 >= 0x200) {
+        return -1;
+    }
+    val = arg0[0];
+    shift = 0x18;
+    for (i = 4; i > 0; i--) {
+        sbuff[idx++] = val >> shift;
+        shift -= 8;
+    }
+    sbuff_idx[0] = idx;
+    val = arg0[1];
+    shift = 0x10;
+    for (i = 3; i > 0; i--) {
+        sbuff[idx++] = val >> shift;
+        shift -= 8;
+    }
+    sbuff_idx[0] = idx;
+    sbuff[idx] = 0xFF;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff8);
 

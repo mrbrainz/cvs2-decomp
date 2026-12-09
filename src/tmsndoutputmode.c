@@ -18,10 +18,60 @@ s32 tmsndPackLoadStatus(void) {
     return SdrGetState(0x8000000C, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmsndoutputmode", PackLoadSub);
+typedef struct {
+    u8 use;
+    u8 pan;
+    u8 key;
+    u8 link;
+} TSB;
+typedef struct {
+    u8 unk_00[3];
+    u8 link;
+    u8 pan;
+    u8 unk_05[9];
+    u8 key;
+    u8 unk_0F;
+} PACK_SE;
+extern u8 tsb2_005528D0[];
+s32 SdrDmaLoadReq(s32, u8 *, u32, u8 *, u32, u8 *, u32);
+s32 PackLoadSub(s32 pack, s32 bank);
+s32 PackLoadSub(s32 pack, s32 bank) {
+    u8 *base;
+    u32 *head;
+    PACK_SE *se;
+    TSB *p;
+    TSB *tsb;
+    s32 i;
+    s32 ret;
+
+    if ((u32)bank >= 8) {
+        return -1;
+    }
+    base = (u8 *)pack;
+    head = (u32 *)pack;
+    se = (PACK_SE *)(base + head[6]);
+    tsb = (TSB *)(tsb2_005528D0 + (bank << 9));
+    p = tsb;
+    memset(tsb, 0, 0x200);
+    for (i = 0; i < 0x80 && i < head[7] >> 4; i++) {
+        p->use = 1;
+        p->pan = se->pan;
+        p->key = se->key;
+        p->link = se->link;
+        se++;
+        p++;
+    }
+    ret = SdrDmaLoadReq(bank, base + head[0], head[1], base + head[2], head[3], base + head[4], head[5]);
+    if (ret < 0) {
+        memset(tsb, 0, 0x200);
+        return ret;
+    }
+    SdrSendReq(1);
+    return 0;
+}
 
 M2C_UNK ADXM_WaitVsync(void);
-s32 PackLoadSub(s32, s32);
+s32 PackLoadSub(s32 pack, s32 bank);
 extern u8 tsb2_005528D0[];
 s32 tmsndPackLoad(s32 arg0, s32 arg1);
 s32 tmsndPackLoad(s32 arg0, s32 arg1);
@@ -63,12 +113,6 @@ s32 tmsndPackFree(s32 arg0) {
     return temp_s0;
 }
 
-typedef struct {
-    u8 use;
-    u8 pan;
-    u8 key;
-    u8 link;
-} TSB;
 s32 SdrSeReq(s32, s8, s8, s32);
 extern s32 SND_PanTbl[];
 s32 tmsndRequest(s32 bank, u32 no, s32 pan, s32 oct);
