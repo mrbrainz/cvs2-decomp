@@ -23,17 +23,127 @@ INCLUDE_ASM("asm/nonmatchings/fpcmp", __make_fp);
 
 INCLUDE_ASM("asm/nonmatchings/fpcmp", fptodp);
 
-INCLUDE_ASM("asm/nonmatchings/fpcmp", flCreateSSHandle);
-
+void *flPS2GetSystemBuffAdrs(s32);
 typedef struct {
     s32 data;
     s32 cache;
     s32 tex;
     s32 pal;
 } SeqSpHandleWork;
+typedef struct {
+    s32 len;
+    s32 shift;
+    s32 mask;
+} PLCOLOR;
+typedef struct {
+    s32 desc;
+    s32 width;
+    s32 height;
+    s32 pitch;
+    void *ptr;
+    s32 bitdepth;
+    PLCOLOR r;
+    PLCOLOR g;
+    PLCOLOR b;
+    PLCOLOR a;
+} PLCONTEXT;
+extern SeqSpHandleWork SeqSpHandle[16];
+s32 flPS2GetSystemMemoryHandle(s32, s32);
+void flMemcpy(void *, void *, s32);
+s32 flCreateTextureHandle(PLCONTEXT *, s32);
+u32 flCreatePaletteHandle(PLCONTEXT *, s32);
+s32 flLockPalette(s32 *, u32, PLCONTEXT *, s32);
+s32 flUnlockPalette(u32);
+s32 flCreateSSHandle(u8 *data, s32 mode);
+s32 flCreateSSHandle(u8 *data, s32 mode) {
+    PLCONTEXT pal;
+    PLCONTEXT tex;
+    PLCONTEXT lock;
+    s32 i;
+    SeqSpHandleWork *work;
+    s32 j;
+    s32 mem;
+    s32 size;
+    s32 *head;
+    s32 *cache;
+    s32 *texh;
+    u32 *palh;
+    u32 c;
+    s32 k;
+    u16 *src;
+    u32 *dst;
+
+    work = SeqSpHandle;
+    for (i = 0; i < 0x10; i++, work++) {
+        if (work->data == 0) {
+            head = (s32 *)(data + 0x14);
+            size = *head;
+            mem = flPS2GetSystemMemoryHandle(size, 1);
+            flMemcpy(flPS2GetSystemBuffAdrs(mem), data, size);
+            if (mode == 1) {
+                work->cache = flPS2GetSystemMemoryHandle(0x900, 1);
+                work->tex = flPS2GetSystemMemoryHandle(0xC0, 1);
+                work->pal = flPS2GetSystemMemoryHandle(0x40, 1);
+                cache = flPS2GetSystemBuffAdrs(work->cache);
+                texh = flPS2GetSystemBuffAdrs(work->tex);
+                palh = flPS2GetSystemBuffAdrs(work->pal);
+                for (j = 0; j < 0x240; j++, cache++) {
+                    *cache = 0;
+                }
+                tex.width = 0x80;
+                tex.height = 0x80;
+                tex.bitdepth = 0;
+                tex.pitch = 0x40;
+                tex.ptr = 0;
+                tex.desc = 0x14;
+                for (j = 0; j < 0x30; j++) {
+                    *texh++ = flCreateTextureHandle(&tex, 3);
+                }
+            } else {
+                return 0;
+            }
+            pal.width = 0x10;
+            pal.height = 1;
+            pal.bitdepth = 4;
+            pal.pitch = 0x40;
+            pal.ptr = 0;
+            pal.desc = 0;
+            pal.r.len = 8;
+            pal.r.shift = 0x10;
+            pal.r.mask = 0xFF;
+            pal.g.len = 8;
+            pal.g.shift = 8;
+            pal.g.mask = 0xFF;
+            pal.b.len = 8;
+            pal.b.shift = 0;
+            pal.b.mask = 0xFF;
+            pal.a.len = 8;
+            pal.a.shift = 0x18;
+            pal.a.mask = 0xFF;
+            data += *head;
+            for (j = 0; j < 0x10; j++) {
+                *palh = flCreatePaletteHandle(&pal, 3);
+                flLockPalette(0, *palh, &lock, 3);
+                dst = lock.ptr;
+                src = (u16 *)data;
+                for (k = 0; k < 0x10; k++) {
+                    c = src[k];
+                    c = (((c >> 15) & 1) << 31) | (((c >> 10) & 0x1F) << 3) | (((c >> 5) & 0x1F) << 11) | ((c & 0x1F) << 19);
+                    dst[k] = c;
+                }
+                flUnlockPalette(*palh);
+                data += 0x20;
+                palh++;
+            }
+            work->data = mem;
+            return i + 1;
+        }
+    }
+    return 0;
+}
+
 extern SeqSpHandleWork SeqSpHandle[16];
 s32 flPS2DmaTerminate(void);
-void *flPS2GetSystemBuffAdrs(s32);
 s32 flReleasePaletteHandle(u32);
 s32 flReleaseTextureHandle(u32);
 void flPS2ReleaseSystemMemory(s32);

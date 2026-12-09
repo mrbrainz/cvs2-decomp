@@ -289,3 +289,7 @@ anon_252  # flGetRenderState switch table (flps2sendrenderstate.rodata, automatc
 anon_361  # flPS2SendRenderState_ALPHA switch table (flps2sendrenderstate.rodata, automatch)
 anon_304  # flPS2SendRenderState_TEST switch table (flps2sendrenderstate.rodata, automatch)
 anon_352_003E3730  # ch_check switch table (free_34CE70.rodata, automatch)
+anon_4826  # Analysis_TagCode switch table (lobby.rodata, automatch)
+anon_177_003DF990  # lobby_act_00_03 switch table (lobby.rodata, automatch)
+anon_205_003DF9C0  # lobby_act_00_04 switch table (lobby.rodata, automatch)
+anon_903  # tk_replay_save switch table (modem_19ADC0.rodata, automatch)

@@ -269,7 +269,7 @@ u32 flCreateClayHandle(FLMLCLAY *ml, u32 flag) {
 }
 
 void flPS2SetShaderParam(void *);
-void flPS2GetClaySize(s32, void *, s32);
+void flPS2GetClaySize(s32 arg0, void *arg1, s32 arg2);
 void flPS2ConvClayData(s32, void *);
 s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1) {
     flPS2SetShaderParam(arg0);
@@ -311,7 +311,109 @@ void flPS2GetMLCLAY(MLCLAY_IN *arg0, MLCLAY_OUT *arg1) {
     arg1->unk_10 = ptr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2GetClaySize);
+typedef struct MDL_INPUT_DATA {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} MDL_INPUT_DATA;
+extern MDL_INPUT_DATA mdl_input_data[];
+extern u32 material_data_size[];
+void flMemset(void *, s32, s32);
+void flPS2GetClaySize(s32 arg0, void *arg1, s32 arg2) {
+#pragma divbyzerocheck on
+    s8 use[0x20];
+    u32 total;
+    u32 size;
+    FLPS2SHADER *shader;
+    FLPS2CLAY *clay;
+    FLMLCLAY *ml;
+    s32 i;
+    s32 j;
+    u32 vtx;
+    u32 limit;
+    s32 old;
+    s32 mat;
+    s32 count;
+    s32 num;
+    u16 *strip;
+    s32 len;
+    u32 unit;
+
+    ml = (FLMLCLAY *)arg0;
+    clay = arg1;
+    shader = clay->unk_40;
+    total = 0;
+    size = 0;
+    flMemset(use, 0, 0x20);
+    num = ml->unk_04;
+    strip = ml->unk_08;
+    old = -1;
+    size += 0x10;
+    mat = 0;
+    vtx = 0;
+    count = 0;
+    clay->unk_34 = 0;
+    clay->unk_30 = 0;
+    clay->unk_38 = 0;
+    limit = shader->unk_20 + 0x20;
+    for (i = 0; i < num; i++) {
+        len = *strip;
+        len &= 0x3FFF;
+        clay->unk_34 += len;
+        clay->unk_30 += len - 2;
+        strip++;
+        if (ml->unk_00 & 0x400000) {
+            mat = *strip++;
+        }
+        if (ml->unk_00 & 0x100000) {
+            strip += 2;
+        }
+        if (ml->unk_00 & 0x1000) {
+            strip += len;
+        }
+        if (old != mat) {
+            old = mat;
+            clay->unk_38++;
+            use[mat] = 1;
+            if (count != 0) {
+                size += vtx;
+                total += size;
+            }
+            size = 0x10;
+            total += 0x10;
+            size += 0x20;
+            vtx = 0x10;
+            vtx += 0x10;
+        }
+        for (j = 0; j < len; j++) {
+            unit = mdl_input_data[shader->unk_18].unk_00;
+            if (vtx + unit >= shader->unk_20) {
+                size += vtx;
+                if (size + limit >= 0x100000) {
+                    total += size;
+                    size = 0x10;
+                }
+                vtx = 0x10;
+                size += 0x20;
+                vtx += 0x10;
+            }
+            count += unit / mdl_input_data[shader->unk_18].unk_00;
+            vtx += unit;
+        }
+    }
+    size += vtx;
+    total += size;
+    clay->unk_18 = total;
+    clay->unk_28 = 0;
+    for (i = 0; i < 0x20; i++) {
+        if (use[i] != 0) {
+            clay->unk_50[clay->unk_28++] = i;
+        }
+    }
+    clay->unk_20 = flPS2GetSystemMemoryHandle(clay->unk_28 * material_data_size[shader->unk_14], 3);
+    clay->unk_1C = flPS2GetSystemMemoryHandle(clay->unk_18, 3);
+    clay->unk_24 = flPS2GetSystemMemoryHandle(clay->unk_38 * 4, 3);
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvClayData);
 

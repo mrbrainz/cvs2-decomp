@@ -313,10 +313,80 @@ void atcom_reopen_check(void) {
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_20);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_30);
+s32 ComWrite(s32, char *, s32);
+s32 get_modem_one(void);
+extern u8 receive_bytes;
+extern char anon_318_003CC410[];
+extern char anon_319_003CC420[];
+extern char anon_320_003CC428[];
+extern char anon_321_003CC430[];
+extern char anon_322_003CC440[];
+extern char anon_323_003CC448[];
+extern char anon_324_003CC458[];
+extern char anon_325_003CC460[];
+void modem_connect_30(void);
+void modem_connect_30(void);
+void modem_connect_30(void) {
+    char buf[0x10];
+
+    if (--timeout_ctr < 0) {
+        COM_R_No_0 = 0x15;
+        strcpy(inputbuffer, anon_318_003CC410);
+        if (SEL_PLAYER == 2) {
+            COM_RET = -0x10;
+        } else {
+            COM_RET = -2;
+        }
+        return;
+    }
+    if (get_modem_one() == 1) {
+        inputbuffer_ctr = 0;
+        if (strncmp(inputbuffer, anon_319_003CC420, 7) == 0) {
+            COM_RET = 1;
+            COM_R_No_0 += 1;
+            timeout_ctr = 0x3C;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_318_003CC410, 10) == 0) {
+            COM_RET = -2;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_320_003CC428, 4) == 0) {
+            COM_RET = -3;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_321_003CC430, 11) == 0) {
+            COM_RET = -0x14;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_322_003CC440, 7) == 0) {
+            COM_RET = -4;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_323_003CC448, 11) == 0) {
+            COM_RET = -5;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+        if (strncmp(inputbuffer, anon_324_003CC458, 4) == 0) {
+            strcpy(buf, anon_325_003CC460);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -0xA;
+                COM_R_No_0 = 0x15;
+                return;
+            }
+            COM_RET = 2;
+            timeout_ctr = 0x1770;
+            receive_bytes = 1;
+        }
+    }
+}
 
 s32 ComCarrierCheck(s32);
-s32 ComWrite(s32, char *, s32);
 extern s8 SEL_PLAYER;
 extern char anon_356_003CC468[];
 extern u8 com_ping_ctr;
@@ -361,7 +431,6 @@ void modem_connect_40(void) {
     inputbuffer_ctr = 0;
 }
 
-s32 get_modem_one(void);
 extern char anon_380_003CC470[];
 extern char anon_381_003CC478[];
 extern char anon_382_003CC480[];
@@ -403,7 +472,47 @@ void modem_connect_50(void) {
     COM_RET = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_60);
+extern char anon_409_003CC488[];
+extern char anon_410_003CC490[];
+extern char anon_411_003CC498[];
+void modem_connect_60(void);
+void modem_connect_60(void);
+void modem_connect_60(void) {
+    char buf[0x10];
+    s8 i;
+
+    if (timeout_ctr != 0) {
+        timeout_ctr -= 1;
+    }
+    if (ComCarrierCheck(modemhandle) == 0 || timeout_ctr == 0) {
+        COM_R_No_0 = 0x15;
+        COM_RET = -6;
+        return;
+    }
+    if (get_modem_one() == 1) {
+        inputbuffer_ctr = 0;
+        if (strncmp(inputbuffer, anon_409_003CC488, 4) == 0) {
+            strcpy(buf, anon_410_003CC490);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -0x12;
+                COM_R_No_0 = 0x15;
+                return;
+            }
+            com_ping_timer[com_ping_ctr] = timeout_ctr;
+            com_ping_ctr += 1;
+            COM_RET = 0;
+        } else if (strncmp(inputbuffer, anon_411_003CC498, 5) == 0) {
+            COM_R_No_0 = 0x10;
+            COM_RET = 3;
+            for (i = 7; i > 0; i--) {
+                com_ping_timer[i] = com_ping_timer[i - 1] - com_ping_timer[i];
+            }
+            com_ping_timer[0] = com_ping_timer[1] = com_ping_timer[2] = (com_ping_timer[3] + com_ping_timer[4] + com_ping_timer[5] + com_ping_timer[6] + com_ping_timer[7] + 5) / 10;
+        }
+    } else {
+        COM_RET = 0;
+    }
+}
 
 extern u16 com_ping_timer[];
 void modem_connect_70(void);
@@ -471,11 +580,160 @@ void modem_IO_sync_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_sync);
+extern char anon_282_003CC408[];
+extern char anon_411_003CC498[];
+extern char anon_497_003CC4C0[];
+extern char anon_498_003CC4C8[];
+extern char anon_499_003CC4D0[];
+s32 match_IO_sync(void);
+s32 match_IO_sync(void);
+s32 match_IO_sync(void) {
+    char buf[0x10];
+
+    if (SYN_RET < 5) {
+        COM_ShutDown_Timer += 1;
+    }
+    if (COM_ShutDown_Timer > 1200) {
+        COM_RET = 0;
+        SYN_RET = 0;
+        return -1;
+    }
+    switch (SYN_RET) {
+    case 0:
+        if (SEL_PLAYER == 1) {
+            strcpy(buf, anon_497_003CC4C0);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -6;
+                SYN_RET = -1;
+                COM_R_No_0 = 0x15;
+                return -1;
+            }
+            SYN_RET = 2;
+        } else {
+            SYN_RET = 1;
+        }
+        inputbuffer_ctr = 0;
+        break;
+    case 1:
+    case 3:
+        if (get_modem_one() == 1) {
+            inputbuffer_ctr = 0;
+            if (strncmp(inputbuffer, anon_498_003CC4C8, 5) == 0) {
+                strcpy(buf, anon_499_003CC4D0);
+                if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                    COM_RET = -6;
+                    SYN_RET = -1;
+                    COM_R_No_0 = 0x15;
+                    return -1;
+                }
+                COM_ShutDown_Timer = 0;
+                SYN_RET = 3;
+            } else if (strncmp(inputbuffer, anon_411_003CC498, 5) == 0) {
+                COM_ShutDown_Timer = 0;
+                SYN_RET = 5;
+            }
+        }
+        break;
+    case 2:
+        if (get_modem_one() == 1) {
+            inputbuffer_ctr = 0;
+            if (strncmp(inputbuffer, anon_282_003CC408, 2) == 0) {
+                strcpy(buf, anon_382_003CC480);
+                if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                    COM_RET = -6;
+                    SYN_RET = -1;
+                    COM_R_No_0 = 0x15;
+                    return -1;
+                }
+                COM_ShutDown_Timer = 0;
+                SYN_RET = 4;
+            }
+        }
+        break;
+    case 4:
+        if (--com_ping_timer[1] <= 0) {
+            COM_ShutDown_Timer = 0;
+            SYN_RET = 5;
+        }
+        break;
+    }
+    return SYN_RET;
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_read_out);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_read_in);
+s32 ComRead(s32, s8 *, s32);
+extern u8 shutdown_flag;
+extern u8 receive_bytes;
+extern u8 *buffer_ptr;
+extern u8 received_buffer[];
+s32 match_IO_read_in(void);
+s32 match_IO_read_in(void);
+s32 match_IO_read_in(void) {
+    s32 n;
+    u16 *dst;
+    u16 *p;
+    s32 wp;
+    s32 i;
+    u16 *src;
+    SW_QUEUE *q;
+
+    receive_bytes = 0;
+    n = ComRead(modemhandle, (s8 *)received_buffer, 0x100);
+    receive_bytes = n;
+    buffer_ptr = received_buffer;
+    if ((u32)(n + 2) < 2U) {
+        shutdown_flag = 1;
+        return 0;
+    }
+    do {
+        while (com_rd_ctr < 0x14U) {
+            if (n == 0) {
+                break;
+            }
+            memcpy((u8 *)com_rd_work + com_rd_ctr, buffer_ptr, 1);
+            buffer_ptr += 1;
+            com_rd_ctr += 1;
+            n -= 1;
+        }
+        if (com_rd_ctr == 0x14) {
+            wp = sw_queue_wp[VS_PL_ID];
+            dst = (u16 *)&switch_queue[VS_PL_ID][wp];
+            src = com_rd_work;
+            for (i = 0; i < sizeof(SW_QUEUE); i += 2) {
+                *dst++ = *src;
+                src += 2;
+            }
+            q = &switch_queue[VS_PL_ID][wp];
+            if (q->pad_type & 0x10) {
+                if ((p = editcol_rx_ptr) != 0) {
+                    *p++ = com_rd_work[8];
+                    editcol_rx_ptr = p;
+                }
+                q->pad_type &= ~0x10;
+            }
+            if (q->no != wp) {
+                shutdown_flag = 1;
+                return 0;
+            }
+            sw_queue_wp[VS_PL_ID] = (wp + 1) & 0x3F;
+            COM_ShutDown_Timer = 0;
+            com_rd_ctr = 0;
+            if (com_read_init != 0) {
+                com_read_init -= 1;
+            }
+        } else if (sw_queue_rp == sw_queue_wp[VS_PL_ID]) {
+            if (com_read_init == 0) {
+                read_wait = 1;
+            }
+            if (++COM_ShutDown_Timer > ((com_load_flag[VS_PL_ID] & 1) ? 0x834 : 0x384)) {
+                shutdown_flag = 1;
+            }
+            return 0;
+        }
+    } while (n != 0);
+    return 1;
+}
 
 extern u16 Psw[];
 extern u16 Csw[];
@@ -488,7 +746,7 @@ extern u8 read_wait;
 extern u16 sw_queue_rp;
 extern u16 sw_queue_wp[2];
 u8 GetPerData(void);
-void match_IO_read_in(void);
+s32 match_IO_read_in(void);
 void match_IO_read_out(u16, u16);
 s32 match_IO_read(void);
 s32 match_IO_read(void) {
@@ -739,7 +997,63 @@ void rebattle_select_sub(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", rebattle_check01);
+extern u8 rebattle_flag;
+void rebattle_check01(void);
+void rebattle_check01(void);
+void rebattle_check01(void) {
+    if (screen_fade_ck() != 0) {
+        return;
+    }
+    switch (match_IO_read()) {
+    case 1:
+        match_IO_get();
+        if (Vs_Cnt_1 == 0) {
+            rebattle_select_sub();
+        } else {
+            Vs_Cnt_1 -= 1;
+            break;
+        }
+        if (rebattle_timer != 0 && --rebattle_timer == 0) {
+            net_cursor[1] = 1;
+            net_cursor[0] = 1;
+            net_push_on[1] = 2;
+            net_push_on[0] = 2;
+            Vs_Cnt_0 = 0x1E;
+        }
+        if (net_push_on[0] == 1 && net_push_on[1] == 1) {
+            rebattle_timer = 0;
+            com_load_set(1);
+            if (--Vs_Cnt_0 == 0) {
+                rebattle_flag = 1;
+                com_ping_timer[0] = com_ping_timer[1] = com_ping_timer[2] = (com_ping_timer[3] + com_ping_timer[4] + com_ping_timer[5] + com_ping_timer[6] + com_ping_timer[7] + 5) / 10;
+            } else if (Vs_Cnt_0 == 0x10) {
+                screen_fade_set(0, 0, 6);
+            }
+        } else if (net_push_on[0] == 2 || net_push_on[1] == 2) {
+            rebattle_timer = 0;
+            if (--Vs_Cnt_0 == 0) {
+                COM_R_No_5 += 1;
+                net_cursor[1] = 1;
+                net_cursor[0] = 1;
+                net_push_on[1] = 2;
+                net_push_on[0] = 2;
+            }
+        }
+        break;
+    case -1:
+        if (--shut_cnt0 == 0) {
+            shutdown_flag = 0;
+            COM_R_No_5 += 1;
+        }
+        net_cursor[1] = 1;
+        net_cursor[0] = 1;
+        net_push_on[1] = 2;
+        net_push_on[0] = 2;
+        break;
+    case 0:
+        break;
+    }
+}
 
 void rebattle_check02(void);
 void rebattle_check02(void) {
@@ -766,7 +1080,95 @@ void rebattle_check03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", tk_replay_save);
+extern s8 Cursor_ptr;
+extern s8 dialog_signal;
+void tk_disp_dialog2(s32, void *);
+s32 tk_replay_save(void);
+s32 tk_replay_save(void);
+s32 tk_replay_save(void) {
+    switch (COM_R_No_6) {
+    case 0:
+        COM_R_No_6 += 1;
+        Dcon_Work_Init();
+        tk_bg_set();
+        Vs_Cnt_0 = 0x14;
+        screen_fade_set(0xFF000000, 0x14, 0);
+        break;
+    case 1:
+        if (--Vs_Cnt_0 != 0) {
+            break;
+        }
+        COM_R_No_6 += 1;
+    case 2:
+        COM_R_No_6 += 1;
+        Vs_Cnt_0 = 0x22;
+        Cursor_ptr = 0;
+        Vs_Cnt_1 = 0;
+        tk_disp_dialog2(0x54, &Cursor_ptr);
+    case 3:
+        if (--Vs_Cnt_0 == 0) {
+            COM_R_No_6 += 1;
+        }
+        break;
+    case 4:
+        if (tk_sw_on_ck(0x20) != 0) {
+            COM_R_No_6 += 1;
+            Sound_Heart_SYSTEM(USER_PL_ID * 2, 0x92);
+            dialog_signal = 1;
+            Vs_Cnt_1 = Cursor_ptr;
+            Vs_Cnt_0 = 0x10;
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            Sound_Heart_SYSTEM(USER_PL_ID * 2, 0x93);
+            Vs_Cnt_0 = 0;
+            COM_R_No_6 += 1;
+            Vs_Cnt_1 = 1;
+        } else {
+            tk_lever_ck(&Cursor_ptr, 1, 2);
+        }
+        break;
+    case 5:
+        Vs_Cnt_0 -= 1;
+        if (Vs_Cnt_0 < 0) {
+            COM_R_No_6 += 1;
+            Vs_Cnt_0 = 0xE;
+            tk_erase_dialog(0x54);
+        }
+        break;
+    case 6:
+        if (--Vs_Cnt_0 == 0) {
+            if (Vs_Cnt_1 == 0) {
+                COM_R_No_6 = 7;
+                Vs_Cnt_0 = 0x14;
+                screen_fade_set(-1, 0x14, 1);
+            } else {
+                screen_fade_set(0xFF000000, 0x14, 1);
+                Vs_Cnt_0 = 0x14;
+                COM_R_No_6 = 0xA;
+            }
+        }
+        break;
+    case 7:
+        if (--Vs_Cnt_0 != 0) {
+            break;
+        }
+        COM_R_No_6 += 1;
+        Sys->unk_000[5] = 0;
+    case 8:
+        rebattle_flag = 3;
+        if (replay_save_move() != 0) {
+            COM_R_No_6 += 1;
+        }
+        break;
+    case 9:
+        return 1;
+    case 10:
+        if (--Vs_Cnt_0 == 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 tk_replay_save(void);
 extern u8 bgm_play_flag;
@@ -814,7 +1216,6 @@ s32 rebattle_check(void) {
     return (s32) rebattle_flag;
 }
 
-s32 ComRead(s32, s8 *, s32);
 extern s8 inputbuffer[];
 extern s8 inputsubbuffer[];
 extern s8 inputsubbuffer_ctr;

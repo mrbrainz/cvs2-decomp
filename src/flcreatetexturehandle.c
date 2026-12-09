@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 flPS2GetTextureInfoFromContext(s32 *arg0, s32 arg1, s32 arg2);
+s32 flPS2CreateTextureHandle(s32 arg0, s32 arg1);
 s32 flPS2GetTextureHandle(void);
 s32 flPS2GetPaletteInfoFromContext(s32 *arg0, s32 arg1, s32 arg2);
 s32 flPS2CreatePaletteHandle(s32 arg0, s32 arg1);
@@ -26,9 +28,135 @@ s32 flCreateTextureHandle(s32 *arg0, s32 arg1) {
     return sp4C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureInfoFromContext);
+M2C_UNK flLogOut(M2C_UNK *, ...);
+s32 flPS2GetTextureBuffWidth(s16 arg0);
+s32 flPS2GetTextureBuffWidth(s16 arg0);
+s32 flPS2GetTextureSize(void *tex);
+static s16 flPS2GetTextureVramBlock(void *tex);
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    s32 size;
+    s32 unk_0C;
+    s16 unk_10;
+    s16 unk_12;
+    s16 unk_14;
+    s16 unk_16;
+    s16 w;
+    s16 h;
+    s32 fmt;
+    s32 unk_20;
+    s16 unk_24;
+    s16 unk_26;
+    s32 mem;
+    s16 unk_2C;
+    s16 unk_2E;
+    s32 unk_30;
+    s32 unk_34;
+    s32 unk_38;
+    s32 unk_3C;
+} FLTexWork;
+extern u8 anon_52[];
+extern u8 anon_53[];
+s32 flPS2GetTextureInfoFromContext(s32 *arg0, s32 arg1, s32 arg2) {
+    FLTexWork *tex;
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2CreateTextureHandle);
+    tex = (FLTexWork *)(flTexture + (((arg1 & 0xFFFF) - 1) << 6));
+    tex->unk_2C = 1;
+    tex->unk_00 = arg2;
+    tex->unk_04 = arg0[0];
+    tex->w = arg0[1];
+    tex->h = arg0[2];
+    tex->unk_20 = 0;
+    tex->mem = 0;
+    tex->unk_30 = 0;
+    tex->unk_34 = 0;
+    switch (arg0[5]) {
+    case 0:
+        tex->fmt = 0x14;
+        tex->unk_0C = 0;
+        break;
+    case 1:
+        tex->fmt = 0x13;
+        tex->unk_0C = 1;
+        break;
+    case 2:
+        tex->fmt = 2;
+        tex->unk_0C = 2;
+        break;
+    case 3:
+        tex->fmt = 1;
+        tex->unk_0C = 3;
+        break;
+    case 4:
+        tex->fmt = 0;
+        tex->unk_0C = 4;
+        break;
+    }
+    switch (arg0[1]) {
+    default:
+        flLogOut((void *)anon_52, arg0[1]);
+        return 0;
+    case 0x400:
+    case 0x200:
+    case 0x100:
+    case 0x80:
+    case 0x40:
+    case 0x20:
+        break;
+    }
+    tex->unk_14 = flPS2GetTextureBuffWidth(tex->w);
+    switch (arg0[2]) {
+    default:
+        flLogOut((void *)anon_53, arg0[2]);
+        return 0;
+    case 0x400:
+    case 0x200:
+    case 0x100:
+    case 0x80:
+    case 0x40:
+    case 0x20:
+        break;
+    }
+    tex->unk_16 = flPS2GetTextureBuffWidth(tex->h);
+    tex->unk_10 = flPS2GetTextureVramBlock(tex);
+    tex->size = flPS2GetTextureSize(tex);
+    return 1;
+}
+
+void *flPS2GetSystemBuffAdrs(s32);
+u32 flPS2VIF1CalcLoadImageSize(u32);
+u32 flPS2GetSystemTmpBuff(s32, s32);
+void flPS2VIF1MakeLoadImage(u32, s32, void *, s32, s16, s16, s16, s32, s32, s32, s32);
+void flPS2DmaAddQueue(u32, void *);
+extern u8 flPs2VIF1Control[];
+s32 flPS2CreateTextureHandle(s32 arg0, s32 arg1) {
+    FLTexWork *tex;
+    void *src;
+    u32 buf;
+
+    tex = (FLTexWork *)(flTexture + (((arg0 & 0xFFFF) - 1) << 6));
+    switch (arg1) {
+    case 1:
+    case 4:
+        break;
+    default:
+    case 5:
+    case 2:
+    case 3:
+        flPS2GetVramFreeArea(&arg0, 1);
+        src = flPS2GetSystemBuffAdrs(tex->mem);
+        buf = flPS2GetSystemTmpBuff(flPS2VIF1CalcLoadImageSize(tex->size), 0x10);
+        if (tex->unk_20 == 0) {
+            flPS2VIF1MakeLoadImage(buf, 1, src, tex->size, tex->unk_12, tex->w / 64, tex->fmt, 0, 0, tex->w, tex->h);
+        } else {
+            flPS2VIF1MakeLoadImage(buf, 1, src, tex->size, tex->unk_12, tex->unk_24 / 64, 0, 0, 0, tex->unk_24, tex->unk_26);
+        }
+        flPS2DmaAddQueue((buf & 0x0FFFFFFF) | 0x10000000, flPs2VIF1Control);
+        break;
+    }
+    return 1;
+}
 
 extern s32 flCTNum;
 s32 flPS2GetTextureHandle(void) {
@@ -70,14 +198,10 @@ u32 flCreatePaletteHandle(s32 *arg0, s32 arg1) {
     return (u32) sp4C >> 0x10;
 }
 
-M2C_UNK flLogOut(M2C_UNK *);
-s32 flPS2GetTextureBuffWidth(s16 arg0);
-s32 flPS2GetTextureBuffWidth(s16 arg0);
 static s16 flPS2GetPaletteVramBlock(void *tex);
 static s16 flPS2GetPaletteVramBlock(void *tex);
 extern u8 anon_115[];
 extern u8 anon_116[];
-s32 flPS2GetTextureSize(void *tex);
 s32 flPS2GetPaletteInfoFromContext(s32 *arg0, s32 arg1, s32 arg2) {
     void *tex;
 
@@ -147,11 +271,6 @@ typedef struct {
     s32 unk_3C;
 } FLPalTex;
 extern u8 flPs2VIF1Control[];
-void *flPS2GetSystemBuffAdrs(s32);
-u32 flPS2VIF1CalcLoadImageSize(u32);
-u32 flPS2GetSystemTmpBuff(s32, s32);
-void flPS2VIF1MakeLoadImage(u32, s32, void *, s32, s16, s16, s16, s32, s32, s32, s32);
-void flPS2DmaAddQueue(u32, void *);
 s32 flPS2CreatePaletteHandle(s32 arg0, s32 arg1) {
     FLPalTex *tex;
     void *src;
@@ -367,7 +486,6 @@ s32 flPS2GetTextureBuffWidth(s16 arg0) {
     return 1;
 }
 
-static s16 flPS2GetTextureVramBlock(void *tex);
 static s16 flPS2GetTextureVramBlock(void *tex) {
 #pragma divbyzerocheck on
     s16 bw;
@@ -416,10 +534,105 @@ static s16 flPS2GetPaletteVramBlock(void *tex) {
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertTextureFromContext);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertContext);
+typedef struct {
+    s32 len;
+    s32 shift;
+    s32 mask;
+} FLPixelField;
+typedef struct {
+    s32 desc;
+    s32 w;
+    s32 h;
+    s32 pitch;
+    void *ptr;
+    s32 bytes;
+    FLPixelField r;
+    FLPixelField g;
+    FLPixelField b;
+    FLPixelField a;
+} FLContext;
+extern u8 clut_tbl__505[0x20];
+s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
+s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
+s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut) {
+    u32 col;
+    s32 x;
+    s32 y;
+    u32 r;
+    u32 g;
+    u32 b;
+    u32 a;
+    s32 n;
+    s8 *sp;
+    s8 *dp;
+    s8 *q;
+    s8 *p;
 
-void Conv4to32(s32, s32, void *, void *);
-void Conv8to32(s32, s32, void *, void *);
+    sp = src->ptr;
+    dp = dst->ptr;
+    n = 0;
+    for (y = 0; y < dst->h; y++) {
+        for (x = 0; x < dst->w; x++) {
+            if (clut == 1 && dir == 1) {
+                q = sp + src->bytes * ((n & 0xE0) + clut_tbl__505[n & 0x1F]);
+            } else {
+                q = sp + src->pitch * y + src->bytes * x;
+            }
+            switch (src->bytes) {
+            case 2:
+                col = *(u16 *)q;
+                break;
+            case 3:
+                col = q[2] | ((q[2] << 16) | (q[1] << 8));
+                break;
+            case 4:
+                col = *(u32 *)q;
+                break;
+            }
+            r = (src->r.mask & (col >> src->r.shift)) << (8 - src->r.len);
+            g = (src->g.mask & (col >> src->g.shift)) << (8 - src->g.len);
+            b = (src->b.mask & (col >> src->b.shift)) << (8 - src->b.len);
+            a = (src->a.mask & (col >> src->a.shift)) << (8 - src->a.len);
+            if (clut == 1 && dir == 0) {
+                p = dp + dst->bytes * ((n & 0xE0) + clut_tbl__505[n & 0x1F]);
+            } else {
+                p = dp + dst->pitch * y + dst->bytes * x;
+            }
+            if (dir == 0) {
+                if (a == 0xFF) {
+                    a = 0x80;
+                } else {
+                    a >>= 1;
+                }
+            } else {
+                if (a == 0x80) {
+                    a = 0xFF;
+                } else {
+                    a <<= 1;
+                }
+            }
+            col = ((dst->r.mask & (r >> (8 - dst->r.len))) << dst->r.shift) | ((dst->g.mask & (g >> (8 - dst->g.len))) << dst->g.shift) | ((dst->b.mask & (b >> (8 - dst->b.len))) << dst->b.shift) | ((dst->a.mask & (a >> (8 - dst->a.len))) << dst->a.shift);
+            switch (src->bytes) {
+            case 2:
+                *(u16 *)p = col;
+                break;
+            case 3:
+                p[0] = b;
+                p[1] = g;
+                p[2] = r;
+                break;
+            case 4:
+                *(u32 *)p = col;
+                break;
+            }
+            n++;
+        }
+    }
+    return 1;
+}
+
+void Conv4to32(s32 w, s32 h, void *src, void *dst);
+void Conv8to32(s32 w, s32 h, void *src, void *dst);
 s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode);
 s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode) {
     switch (mode) {
@@ -433,15 +646,39 @@ s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", Conv4to32);
+void PageConv4to32(u8 *src, u8 *dst, s32 bw);
+void PageConv4to32(u8 *src, u8 *dst, s32 bw);
+void Conv4to32(s32 w, s32 h, void *src, void *dst) {
+    u8 page[0x2000];
+    s32 i;
+    s32 j;
+    s32 k;
+    u8 *s;
+    u8 *d;
+    s32 pw;
+    s32 ph;
+
+    pw = (w - 1) / 128 + 1;
+    ph = (h - 1) / 128 + 1;
+    for (i = 0; i < ph; i++) {
+        for (j = 0; j < pw; j++) {
+            d = page;
+            s = (u8 *)src + pw * (i * 0x2000) + j * 0x40;
+            for (k = 0; k < 0x80; k++) {
+                memcpy(d, s, 0x40);
+                s += pw * 0x40;
+                d += 0x40;
+            }
+            PageConv4to32(page, (u8 *)dst + pw * (i * 0x2000) + j * 0x100, pw);
+        }
+    }
+}
 
 void BlockConv4to32(u8 *src, u8 *dst, s32 bw);
 void BlockConv4to32(u8 *src, u8 *dst, s32 bw);
 extern s32 block_table4[];
 extern s32 idx32_h[];
 extern s32 idx32_v[];
-void PageConv4to32(u8 *src, u8 *dst, s32 bw);
-void PageConv4to32(u8 *src, u8 *dst, s32 bw);
 void PageConv4to32(u8 *src, u8 *dst, s32 bw) {
     s32 i;
     s32 j;
@@ -495,13 +732,37 @@ void BlockConv4to32(u8 *src, u8 *dst, s32 bw) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", Conv8to32);
+void PageConv8to32(u8 *src, u8 *dst, s32 bw);
+void PageConv8to32(u8 *src, u8 *dst, s32 bw);
+void Conv8to32(s32 w, s32 h, void *src, void *dst) {
+    u8 page[0x2000];
+    s32 i;
+    s32 j;
+    s32 k;
+    u8 *s;
+    u8 *d;
+    s32 pw;
+    s32 ph;
+
+    pw = (w - 1) / 128 + 1;
+    ph = (h - 1) / 64 + 1;
+    for (i = 0; i < ph; i++) {
+        for (j = 0; j < pw; j++) {
+            d = page;
+            s = (u8 *)src + pw * (i * 0x2000) + j * 0x80;
+            for (k = 0; k < 0x40; k++) {
+                memcpy(d, s, 0x80);
+                s += pw * 0x80;
+                d += 0x80;
+            }
+            PageConv8to32(page, (u8 *)dst + pw * (i * 0x2000) + j * 0x100, pw);
+        }
+    }
+}
 
 void BlockConv8to32(u8 *src, u8 *dst, s32 bw);
 void BlockConv8to32(u8 *src, u8 *dst, s32 bw);
 extern s32 block_table8[];void BlockConv8to32(u8 *src, u8 *dst, s32 bw);
-void PageConv8to32(u8 *src, u8 *dst, s32 bw);
-void PageConv8to32(u8 *src, u8 *dst, s32 bw);
 void PageConv8to32(u8 *src, u8 *dst, s32 bw) {
     s32 i;
     s32 j;
