@@ -4,7 +4,7 @@ Loaded into every session: keep it short (rules and current state only; target u
 
 ## Start
 Dashboard: `Matching Dashboard.command` (native app; Python: `python3 tools/match_dashboard.py`; docs/matching-dashboard.md). Matching: docs/parallel-matching.md; scratch: docs/scratch-lifecycle.md. Matching state: `try/matching/matching.db`.
-1. Read only the area doc you need: NOTES.md (build/compiler/splat/automatch), docs/mechanics.md, docs/chardata.md, docs/assets.md, port/README.md + FLIB.md + READINESS.md, docs/TECH_DEBT.md.
+1. Read only the area doc you need: NOTES.md (build/compiler/splat/automatch), docs/mechanics.md, docs/chardata.md, docs/assets.md, port/README.md + FLIB.md, docs/TECH_DEBT.md.
 2. Claim an **Ownership** row before editing. 3. Pass **Verify**. 4. Append a **Handoff** to docs/HISTORY.md; update Status in place.
 
 Local-only (gitignored): `disc/`, `asm/`, `build/`, `assets/`, `tools/compilers/`. Missing → you cannot build: say so, don't guess.

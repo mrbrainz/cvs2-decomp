@@ -12,7 +12,7 @@ PORT_TRACE_STUBS=1 ...   # (at runtime) log first call to each no-op stub
 Needs clang (Apple clang works) and python3.
 
 ## Layout
-- `tools/symbols.txt`: the library boundary (from the port-readiness survey, READINESS.md, section 1): CRI ADX (21),
+- `tools/symbols.txt`: the library boundary (from the port-readiness survey, section 1; READINESS.md, removed 2026-12-09, is in git history): CRI ADX (21),
   flib (77), Tamsoft snd, ADX glue, sd*N sound driver (24), kernel, sceCd/Dma/Gs/Mc/Pad/UsbKb/Vu0/Sif,
   Com* modem, libgcc softfloat helpers, plus `[host*]` groups (libc/libm names the host runtime supplies).
   `name:r` sets the return type (i/v/f/d/p); a trailing `*` means a hand-written body in `shims/host_impl.c`.
@@ -62,7 +62,7 @@ Needs clang (Apple clang works) and python3.
   M2C_FIELD), asm-hole traps from `tools/hole_stubs.py`, trimmed 0-arg calls fixed by `tools/live_args.py`
   (live $a0), host bodies for small asm holes in `game/` (weak). Also `dm_data_set` end to end, including the `no_guard_set` reactions and dizzy/combo counts from `src/dm.c` (10,312 checks, including weak difficulty eligibility bodies; matched hit-voice bodies from `src/pl_2BD270.c`, observed through `port_sd_request_hook`).
   Live-argument audit: `LIVE_ARGS_REVIEW.md`. `make nativeall` snapshots tracked TUs once and fails on compile errors:
-  native compile of all 570 TUs. READINESS.md section 6.
+  native compile of all 570 TUs.
 - `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.
 
 ## How the game build works

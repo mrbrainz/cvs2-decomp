@@ -1481,7 +1481,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | EE threads, semaphores, interrupts, INTC/DMAC handlers, alarms (`InitAlarm`, `mcHearAlarm`, `wait_alarm`) | none: no direct game caller. Their users (ADX, pad, card, net) are replaced above | none |
 | VSync (`VSync`, `VSync2`, `vsync_spin`, `vblank_interrupt`, `vblank_e_handler`, `interrupt`) | the guest loop calls the game's VBlank work (`VBlankInIrq`); `sceGsSyncV[Callback]` in `host_time.c` (done) | P153 |
 | `FlushCache`, `SyncDCache`, EE cache, COP0 | no-op | none |
-| DMA / VIF / GIF (`dma_send`, `dma_wait`, `flPS2DmaInterrupt`, `flTransSS`) and scratchpad | none: only flib uses them (READINESS 2); replaced at the `fl*` API | P154 |
+| DMA / VIF / GIF (`dma_send`, `dma_wait`, `flPS2DmaInterrupt`, `flTransSS`) and scratchpad | none: only flib uses them; replaced at the `fl*` API | P154 |
 | GS packet decode, CPU raster, GS GPU backend (`gs_raster`, `gs_gpu`, P104/P142/P143) | `fl*` draw calls to the host HAL (`host_draw`, `host_render`, `host_hal`); whether to keep a GS-packet layer and reuse `gs_gpu` is decided in P154 | P154 |
 | `libgraph` / double buffer (`reset_graph`, `set_def_dbuff_dc`, `display`, `make_load_image`, `flip`) | host window and present | P154 |
 | VU1 interpreter and translated microprograms (P92/P110/P111) | not used: `flExecuteClay` drawn by `host_clay` / `host_motion` | P154 |

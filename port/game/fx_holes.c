@@ -241,11 +241,11 @@ __attribute__((weak)) void ef_hit_set(PLW *wk) {
     hit_efct_set(wk, x, y);
 }
 
-/* ---- Effect spawners (Session 53 survey, port/READINESS.md section 6). ----
+/* ---- Effect spawners (Session 53 port-readiness survey). ----
    Bodies are port_<name> so tests can reach them past the recording doubles in tests/slice_dm.c; the weak
    <name> wrappers at the end forward to them. */
 
-/* ---- Work pool + chains (src/pull.c, port/READINESS.md section 6 "Session 53c"). ----
+/* ---- Work pool + chains (src/pull.c, port-readiness survey "Session 53c"). ----
    PS2: Work_init (0x2D7F80) threads 300 0x140-byte works of Global_work (0x4853A0) into a FIFO free list
    (Work_free_top 0x3F2550 / Work_free_end 0x3F254C, link +0x08, Work_free_ctr 0x3F2548 s16). Live works sit on
    10 doubly linked chains (Work_chain_top 0x485370 / Work_chain_end 0x485340, +0x08 prev, +0x0C next,
