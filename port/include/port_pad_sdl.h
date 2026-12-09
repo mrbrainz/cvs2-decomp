@@ -18,5 +18,5 @@ void port_pad_sdl_watch_run(void);
 /* Window close, quit or Escape held, after a read pumped events; 0 without SDL. */
 int port_pad_sdl_quit(void);
 /* Motors of the gamepad that drives `port`: small on/off, large 0..255. */
-int port_pad_sdl_rumble(int port, int small, int large);   /* 1 = a gamepad took it (P230) */
+int port_pad_sdl_rumble(int port, int small_on, int large);   /* 1 = a gamepad took it (P230) */
 #endif

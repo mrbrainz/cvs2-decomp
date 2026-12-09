@@ -214,15 +214,15 @@ int32_t nh_pad_read(uint32_t out) {
 static int rumbled;
 static unsigned said;
 static void rumble_stop(void) { port_pad_sdl_rumble(0, 0, 0); port_pad_sdl_rumble(1, 0, 0); }
-void nh_pad_rumble(uint32_t port, uint32_t small, uint32_t large) {
+void nh_pad_rumble(uint32_t port, uint32_t small_on, uint32_t large) {
     static int off = -1;
     if (off < 0) {
         const char *h = getenv("PORT_HEADLESS"), *r = getenv("PORT_PAD_REPLAY"), *t = getenv("PORT_PAD_RECORD_TEST");
         off = (h && *h == '1') || (r && *r) || (t && *t);
     }
     if (off || port > 1) return;
-    if (!rumbled && (small || large)) { rumbled = 1; atexit(rumble_stop); }
-    if (port_pad_sdl_rumble((int)port, small ? 1 : 0, (int)(large > 255 ? 255 : large)) != 1 && (small || large) &&
+    if (!rumbled && (small_on || large)) { rumbled = 1; atexit(rumble_stop); }
+    if (port_pad_sdl_rumble((int)port, small_on ? 1 : 0, (int)(large > 255 ? 255 : large)) != 1 && (small_on || large) &&
         !(said & (1u << port))) {
         said |= 1u << port;   /* once a port: a keyboard player or a pad without motors */
         fprintf(stderr, "[pad-host] P%u rumble: no gamepad with motors on this port\n", port + 1);
