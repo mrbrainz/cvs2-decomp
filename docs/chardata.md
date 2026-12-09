@@ -190,10 +190,8 @@ Hit/block advantage of the normals the comparisons counted (pre-D68 → now):
   both are D70.
 
 ### Stored wiki table and fresh comparison (D70, 2026-12-03)
-The six pages were re-read in Chrome (user's permission) and their ground normals stored in
-`tools/framedata_wiki.tsv` (100 rows, as shown on the pages; specials and jump normals not stored). Compare an export
-with `python3 tools/framedata_wiki.py OUT.json` (`--all` prints matching rows too; test `tools/test_framedata_wiki.py`).
-Rows map by label (5X = far, clX = close, 2X = crouch); a multi-hit move matches on its first or last hit; `-DWN`/`KND`
+The six pages were re-read in Chrome (user's permission) and their ground normals compared with an export (the stored
+copy of the wiki table and its compare tool were removed on 2026-12-09, P215: wiki data is not kept here). Rows map by label (5X = far, clX = close, 2X = crouch); a multi-hit move matches on its first or last hit; `-DWN`/`KND`
 rows compare block only; a wiki total that isn't its own startup + active + recovery is not compared (Terry far HK,
 Sagat cr.HP / cr.MK, Guile far LK / far MK / cl.LK / cl.HK / cr.MK / cr.HK and Sakura cr.LK have such totals).
 Advantage, export after D68 vs the stored wiki:
@@ -239,8 +237,7 @@ hit at gap 40 (Sagat 56: he cannot walk closer) and compared net of the frames t
 | Cammy cl.LK (hit, adv +3) | 4/6/15 | 4/6/15, +3 | 4/6/17, +3 |
 | Cammy cl.HK (hit, adv −1) | 7/10/31 | 7/10/31, −1 | 9/8/31, −1 |
 
-All 11 equal the export, so the wiki rows are off on these timings (their advantage is right). Not changed in
-`tools/framedata_wiki.tsv` (it keeps what the pages show).
+All 11 equal the export, so the wiki rows are off on these timings (their advantage is right).
 
 ### Every exported move on the harness (D64, 2026-12-04)
 `make -C port fdmeasure` builds the native slice and runs `tools/framedata_measure.py` (test

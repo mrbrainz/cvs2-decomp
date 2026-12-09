@@ -32,12 +32,21 @@ Not covered by this licence:
 - src/: C reconstructed from the program of Capcom vs. SNK 2 so that it builds
   byte-identical to the original. That program is the copyrighted work of its
   owners (CAPCOM CO., LTD. and SNK). The contributors claim no rights in it and
-  grant no licence to it.
+  grant no licence to it. This includes the library code in src/ and the C
+  in tools/libmatch/adx/, tools/libmatch/sdk/, tools/libmatch/libgcc/sprint/
+  and tools/libmatch/libgcc/supplement/, reconstructed from the Sony PS2 SDK,
+  CRI ADX and newlib code linked into that program, which belong to their
+  owners.
 - The game itself, its disc image, executable, code, graphics, sound and other
   data. None of these are included in this repository; you need your own copy.
 - Third-party files and code, which keep their own licences:
   - port/third_party/stb_image_write.h (public domain or MIT, see its header);
-  - tools/pcsx2-debugserver/*.patch (changes to PCSX2, under PCSX2's licence);
+  - tools/pcsx2-debugserver/*.patch (changes to PCSX2, under PCSX2's licence;
+    the files it adds are MIT, as marked in them);
+  - tools/libmatch/libgcc/fp-bit.sce.patch (changes to GCC 2.95.2's fp-bit.c,
+    under the GNU GPL version 2 or later with the libgcc exception);
+  - tools/libmatch/libgcc/newlib.sce.patch (changes to newlib's vfprintf.c and
+    s_rint.c, under those files' BSD and Sun licences, quoted in the patch);
   - tools/m2c-call-clobbers.patch (changes to m2c, under m2c's licence);
   - git submodules (tools/mwccgap, port/third_party/newlib) and tools fetched
     by setup scripts, under their own licences.

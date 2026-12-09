@@ -1,3 +1,10 @@
+Changes to fp-bit.c from GCC 2.95.2 (gcc/config/fp-bit.c), Copyright (C) 1994-1998 Free Software
+Foundation, Inc. That file is free software under the GNU General Public License, version 2 or (at your
+option) any later version, with the libgcc linking exception stated in its header. These changes are
+distributed under the same terms; they are not covered by this project's MIT licence. The GPL text:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Apply with: patch -p0 -d tools/libmatch/libgcc < tools/libmatch/libgcc/fp-bit.sce.patch
+
 --- gcc-2.95.2/gcc/config/fp-bit.c
 +++ fp-bit.c
 @@ -348,5 +348,5 @@

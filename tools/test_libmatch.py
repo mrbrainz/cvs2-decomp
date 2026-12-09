@@ -99,8 +99,9 @@ class Held(unittest.TestCase):
         held, _ = self.rows()
         for p in held.PATCHES:
             lines = open(os.path.join(LIB, "libgcc", p)).read().splitlines()
-            self.assertTrue(lines[0].startswith("--- "), p)
-            self.assertLess(len(lines), 120, p)  # our changes plus context, never a copy of upstream
+            start = next(i for i, l in enumerate(lines) if l.startswith("--- "))  # after the licence notice
+            self.assertIn("licen", "\n".join(lines[:start]).lower(), p)
+            self.assertLess(len(lines) - start, 120, p)  # our changes plus context, never a copy of upstream
 
 
 if __name__ == "__main__":
