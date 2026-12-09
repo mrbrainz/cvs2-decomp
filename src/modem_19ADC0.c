@@ -1160,7 +1160,199 @@ void rebattle_check02(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", bookmark);
+void tk_disp_dialog2(s32, void *);
+typedef struct {
+    char id[8];
+    char name[0x14];
+    s32 count;
+} FRIEND_DATA;
+extern FRIEND_DATA Friend_data[50];
+extern FRIEND_DATA tmp_friend_data[50];
+extern u8 CS_net_Tomodachi[];
+extern char VS_USER_ID[8];
+extern char VS_USER_HANDLE[];
+extern s16 Vs_Cnt_3;
+extern s8 Cursor_ptr;
+extern s8 dialog_signal;
+extern u8 memory_card_use_flag;
+extern s8 memory_card_port;
+extern s8 memory_card_socket;
+extern char anon_856[];
+void nfSetColor(s32);
+void nfDisp(char *, f32, f32, f32);
+s32 netfile_save_sub(s32, s32);
+void bookmark(void);
+void bookmark(void);
+void bookmark(void) {
+    char zen[8];
+    char num[8];
+    s16 t;
+    u16 i;
+    u16 found;
+    s32 ret;
+
+    switch (COM_R_No_6) {
+    case 0:
+        COM_R_No_6 += 1;
+        Cursor_ptr = 0;
+        Dcon_Work_Init();
+        tk_bg_set();
+        Vs_Cnt_0 = 0x14;
+        screen_fade_set(0xFF000000, 0x14, 0);
+        break;
+    case 1:
+        if (--Vs_Cnt_0 != 0) {
+            break;
+        }
+        COM_R_No_6 += 1;
+        Vs_Cnt_3 = 1200;
+        Vs_Cnt_1 = 0;
+        found = 0;
+        for (i = 0; i < 50; i++) {
+            if (strcmp(Friend_data[i].id, VS_USER_ID) == 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            Vs_Cnt_0 = 0x22;
+            tk_disp_dialog2(0x20, &Cursor_ptr);
+        } else {
+            COM_R_No_6 = 5;
+            Vs_Cnt_0 = 1;
+            Vs_Cnt_1 = 1;
+        }
+        break;
+    case 2:
+        if (--Vs_Cnt_0 == 0) {
+            COM_R_No_6 += 1;
+        }
+        break;
+    case 3:
+        t = Vs_Cnt_3;
+        if (t < 0) {
+            t = 0;
+        }
+        nfSetColor(4);
+        sprintf(num, anon_856, (u16)(t / 60));
+        han2zen(num, zen);
+        nfDisp(zen, 296.0f, 368.0f, 2.0f);
+        if (tk_sw_on_ck(0x20) != 0) {
+            if (Cursor_ptr == 0) {
+                Vs_Cnt_1 = 1;
+            } else {
+                Vs_Cnt_1 = 2;
+            }
+            dialog_signal = 1;
+            COM_R_No_6 += 1;
+            Vs_Cnt_0 = 0x10;
+            Sound_Heart_SYSTEM(USER_PL_ID * 2, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0 || --Vs_Cnt_3 == 0) {
+            Vs_Cnt_1 = 2;
+            Vs_Cnt_0 = 2;
+            COM_R_No_6 += 1;
+            Sound_Heart_SYSTEM(USER_PL_ID * 2, 0x93);
+        } else {
+            tk_lever_ck(&Cursor_ptr, 1, 2);
+        }
+        break;
+    case 4:
+        if (--Vs_Cnt_0 != 0) {
+            break;
+        }
+        COM_R_No_6 += 1;
+        Vs_Cnt_0 = 0xE;
+        tk_erase_dialog(0x20);
+    case 5:
+        if (--Vs_Cnt_0 != 0) {
+            break;
+        }
+        memcpy(tmp_friend_data, Friend_data, sizeof(FRIEND_DATA) * 50);
+        if (Vs_Cnt_1 == 1) {
+            found = 0;
+            for (i = 0; i < 50; i++) {
+                if (*(u8 *)Friend_data[i].id == 0) {
+                    found = 1;
+                    strcpy(Friend_data[i].id, VS_USER_ID);
+                    strcpy(Friend_data[i].name, VS_USER_HANDLE);
+                    Friend_data[i].count = 1;
+                    break;
+                }
+                if (strncmp(Friend_data[i].id, VS_USER_ID, 6) == 0) {
+                    found = 2;
+                    strcpy(Friend_data[i].name, VS_USER_HANDLE);
+                    if (Friend_data[i].count != -1) {
+                        Friend_data[i].count += 1;
+                    }
+                    break;
+                }
+            }
+            if (found) {
+                if (memory_card_use_flag != 0) {
+                    COM_R_No_6 = 6;
+                    netfile_save_sub_init();
+                    memcpy(CS_net_Tomodachi, Friend_data, sizeof(FRIEND_DATA) * 50);
+                } else if (found == 1) {
+                    COM_R_No_6 = 7;
+                    Vs_Cnt_0 = 0x22;
+                    tk_disp_dialog(0x15);
+                    Vs_Cnt_3 = 0x15;
+                } else {
+                    COM_R_No_6 = 0xA;
+                }
+            } else {
+                COM_R_No_6 = 7;
+                Vs_Cnt_0 = 0x22;
+                Vs_Cnt_1 = 3;
+                tk_disp_dialog(0x16);
+                Vs_Cnt_3 = 0x16;
+            }
+        } else {
+            COM_R_No_6 = 7;
+            Vs_Cnt_0 = 0x22;
+            tk_disp_dialog(0x42);
+            Vs_Cnt_3 = 0x42;
+        }
+        break;
+    case 6:
+        ret = netfile_save_sub(memory_card_socket, memory_card_port);
+        if (ret != 0) {
+            COM_R_No_6 = 0xA;
+        }
+        if (ret < 0) {
+            memcpy(Friend_data, tmp_friend_data, sizeof(FRIEND_DATA) * 50);
+            memcpy(CS_net_Tomodachi, tmp_friend_data, sizeof(FRIEND_DATA) * 50);
+        }
+        break;
+    case 7:
+        if (--Vs_Cnt_0 == 0) {
+            COM_R_No_6 += 1;
+            Vs_Cnt_0 = 0xB4;
+        }
+        break;
+    case 8:
+        if (--Vs_Cnt_0 <= 0x78) {
+            if (Vs_Cnt_0 == 0) {
+                COM_R_No_6 = 9;
+                tk_erase_dialog((u8)Vs_Cnt_3);
+                Vs_Cnt_0 = 0xE;
+            }
+            if (tk_sw_on_ck(0x30) != 0) {
+                COM_R_No_6 = 9;
+                tk_erase_dialog((u8)Vs_Cnt_3);
+                Vs_Cnt_0 = 0xE;
+            }
+        }
+        break;
+    case 9:
+        if (--Vs_Cnt_0 == 0) {
+            COM_R_No_6 = 0xA;
+        }
+        break;
+    case 10:
+        break;
+    }
+}
 
 void tk_sw_set(void);
 void bookmark(void);
@@ -1178,7 +1370,6 @@ void rebattle_check03(void) {
 
 extern s8 Cursor_ptr;
 extern s8 dialog_signal;
-void tk_disp_dialog2(s32, void *);
 s32 tk_replay_save(void);
 s32 tk_replay_save(void);
 s32 tk_replay_save(void) {
