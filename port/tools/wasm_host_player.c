@@ -58,6 +58,7 @@ static int player;
 static char ini_dir[1024];
 static volatile uint32_t cur_frame;
 static volatile int frames_seen;
+static volatile int held;   /* a quit dialog is open: no frames, but no freeze either */
 
 int nh_player_mode(void) { return player; }
 int nh_reports_on(void) { const char *e = getenv("PORT_NO_REPORTS"); return !(e && *e && *e != '0'); }
@@ -787,7 +788,7 @@ static void *watchdog(void *arg) {
     uint32_t last = cur_frame;
     for (;;) {
         sleep(1);
-        if (cur_frame != last) { last = cur_frame; idle = 0; continue; }
+        if (cur_frame != last || held) { last = cur_frame; idle = 0; continue; }
         if (++idle >= stall) {
             char msg[96];
             snprintf(msg, sizeof msg, "no frame for %u s", stall);
@@ -808,6 +809,14 @@ void nh_install_crash_handlers(void) {
 #else
     signal(SIGTRAP, on_signal);
 #endif
+}
+
+void nh_hold_watchdog(int on) { held = on; }
+
+/* Escape's dialog, F12, or EXIT GAME on the mode select: the same ending as closing the window. */
+void nh_quit(const char *why) {
+    fprintf(stderr, "[host] quit: %s\n", why);
+    exit(0);
 }
 
 /* import port_host_frame: the guest's frame counter after each frame */

@@ -1,8 +1,8 @@
 /* P190: the host side of the module's pad import (port/shims/host_pad.c port_pad_poll). Each pad poll the module asks
  * for both pads; this reads the keyboard and gamepads (shims/host_pad_sdl.c: PORT_INPUT, game.ini bindings) and
  * writes per port a u32 libpad button mask and four stick bytes (rx ry lx ly) at the guest offset: 16 bytes. Answers -1
- * (module keeps its scripted or idle input) with PORT_HEADLESS=1 or without SDL3. Escape ends the run, as closing the
- * window does (wasm_host_hal.c). PORT_PAD_RECORD=file records the live input as a pad script (P209, below). */
+ * (module keeps its scripted or idle input) with PORT_HEADLESS=1 or without SDL3. F12 ends the run, as closing the
+ * window does; Escape asks first (wasm_host_hal.c). PORT_PAD_RECORD=file records the live input as a pad script (P209, below). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +13,7 @@
 
 /* ---- P209: PORT_PAD_RECORD=file ----------------------------------------------------------------------- *
  * Records the live input of a run as a PORT_BOOT_PAD script (port/include/port_padscript.h), both ports, from the
- * first frame, written on exit (window close, Escape, frame limit, a player error; not after a crash signal or a
+ * first frame, written on exit (window close, F12 or Escape, frame limit, a player error; not after a crash signal or a
  * freeze). While recording, input is read once a frame: every pad read of a frame sees the same buttons, as a replayed
  * script gives them (the script is applied once a frame, port_on_input), and the sticks read as centred, since a
  * script has no stick bytes. The buttons the game reads in the frame the host counts as C (nh_current_frame, after

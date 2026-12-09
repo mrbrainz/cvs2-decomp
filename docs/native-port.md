@@ -1198,6 +1198,10 @@ port/tools/wasm_host_player.c makes the native executable a player without touch
   frame costs nothing while playing on the GPU: the render target is read back once, for the report, on its own thread
   with a 5 s limit in case the failure is inside the driver. The CPU raster's frame is copied at each flip (import
   `port_host_present`, player only).
+- **Quitting (P231).** Escape opens a "Quit the game?" dialog (port/tools/wasm_host_hal.c `ask_quit`; the game waits and
+  the freeze watchdog is held while it is open); F12 or closing the window quits at once. On the mode select, SELECT opens
+  an EXIT GAME? YES/NO panel (port/shims/host_options.c `cs_main_menu03`, desktop only; a hint line sits right of the
+  title bar), and YES fades out and quits through `port_hal_host_video` op 4. Escape, F11 and F12 cannot be bound.
 - **Replaying a report (P208).** `python3 port/tools/report_replay.py REPORT_DIR [--runs N] [--disc ...] [--cpu]` copies
   saves/ to a work folder under try/scratch/p208, runs the native executable headless on it and compares kind and frame
   (exit 0 same, 1 different, 2 cannot be replayed). The input goes in through the live path (`PORT_PAD_REPLAY=pad.txt`,

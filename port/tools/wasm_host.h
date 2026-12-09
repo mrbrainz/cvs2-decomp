@@ -92,5 +92,7 @@ void nh_frame(uint32_t frame);                 /* import port_host_frame */
 const char *nh_report(const char *kind, const char *message);
 void nh_fail(const char *kind, const char *message, int code); /* report, dialog in player mode, exit(code) */
 void nh_error_dialog(const char *message);    /* wasm_host_hal.c: an SDL message box when SDL3 is in */
+void nh_hold_watchdog(int on);                 /* a quit dialog is open: the freeze watchdog waits */
+void nh_quit(const char *why);                 /* logs why, exit(0) as when the window is closed */
 
 #endif

@@ -416,4 +416,77 @@ static void work_model(void *wk, int kind) {
     if (entry == 3) label_draw(video_label, 93 + list_row(VIDEO_ENTRY) * ROW_PX, rgb_of(op_argb_tbl[bar_entry == VIDEO_ENTRY ? 7 : 5] + 1));
 #endif
 }
+#ifndef __PSP__
+/* ---- Mode select: EXIT GAME (desktop; the PSP has HOME). SELECT opens an "EXIT GAME?" YES/NO panel in the look of the
+ * mode select's own prompts (dc00_mes_disp: nfDisp lines, yes_no_disp_yu); a line at the top right says so. YES
+ * fades out and the host ends the run as closing the window does (port_hal_host_video op 4). Psw per player, 10 u16
+ * apart: [0] held, [2] pressed, [8] repeat (cs_main_menu03); 0x10 OK, 0x20 cancel (joy_ok_ck, joy_cancel_ck), 0x4000
+ * SELECT, 0x8000 START (CS_SoftResetCheck: SELECT held and START pressed). ---- */
+void cs_main_menu03__matched(void);
+void dc00_mes_disp(void);
+void nfDisp(char *, float, float, float);
+void nfSetColor(int);
+void CpSnd_cm_sd_Req(int, int);
+int joy_ok_ck(void);
+int joy_cancel_ck(void);
+extern unsigned short Psw[];
+#define HOST_QUIT 4
+static int exit_open, exit_yes, exit_wait, exit_fade;
+
+static void nf_c(const char *s, float y) {
+    char buf[64];
+    snprintf(buf, sizeof buf, "%s", s);
+    nfDisp(buf, (float)(320 - (int)(strlen(buf) / 2) * 10), y, 9.7f);
+}
+
+static void exit_draw(void) {
+    panel(200, 170, 440, 290);
+    nfSetColor(0);
+    nf_c("EXIT GAME?", 196);
+    yes_no_disp_yu(!exit_yes, 244);                        /* the game's flag: 0 = YES chosen */
+}
+
+void cs_main_menu03(void) {
+    unsigned short pressed = Psw[2] | Psw[0xC];
+    if (!exit_open) {
+        cs_main_menu03__matched();
+        if (SYS8(1) != 3) return;                          /* a mode was chosen or the menu was left */
+        nfSetColor(0);
+        nfDisp("SELECT: EXIT GAME", 462, 18, 11.91f);   /* right of the title bar */
+        if (SYS16(0xE) == 0 && (pressed & 0x4000) && !((Psw[0] | Psw[0xA]) & 0x8000)) {
+            CpSnd_cm_sd_Req(0x92, 8);
+            exit_open = 1;
+            exit_yes = 0;
+            exit_wait = 8;
+        }
+        return;
+    }
+    dc00_mes_disp();
+    exit_draw();
+    if (exit_fade) {                                       /* YES: the fade, then the host quits */
+        if (--exit_fade == 0) port_hal_host_video(HOST_QUIT, 0);
+        return;
+    }
+    if (exit_wait > 0) {
+        exit_wait--;
+    } else if (joy_ok_ck() || (pressed & 0x8000)) {
+        if (exit_yes) {
+            CpSnd_cm_sd_Req(0x92, 8);
+            screen_fade_set(-1, 20, 1);
+            exit_fade = 21;
+        } else {
+            CpSnd_cm_sd_Req(0x93, 8);
+            exit_open = 0;
+        }
+    } else if (joy_cancel_ck() || (pressed & 0x4000)) {
+        CpSnd_cm_sd_Req(0x93, 8);
+        exit_open = 0;
+    } else if ((pressed | Psw[8] | Psw[0x12]) & 0xC) {
+        CpSnd_cm_sd_Req(0x90, 8);
+        exit_yes ^= 1;
+        exit_wait = 8;
+    }
+    if (!exit_open) SYS16(0xE) = 8;                        /* the menu waits a moment before it takes input again */
+}
+#endif
 #endif
