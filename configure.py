@@ -45,6 +45,9 @@ rule as
 rule bin
   command = printf '.section .data, "wa"\\n.incbin "%s"\\n' $in | {CROSS}as {AS_FLAGS} -o $out -
   description = bin $in
+rule bin128
+  command = printf '.section .data, "wa"\\n.balign 128\\n.incbin "%s"\\n' $in | {CROSS}as {AS_FLAGS} -o $out -
+  description = bin $in
 rule ld
   command = {CROSS}ld -EL -T config/undefined_syms_auto.txt -T config/undefined_funcs_auto.txt -T $ldscript -Map build/{BASENAME}.map --no-check-sections -o $out
   description = ld $out
@@ -74,7 +77,8 @@ rule check
     for b in sorted(glob.glob("assets/*.bin")):
         o = f"build/{b}.o"
         objs.append(o)
-        w(f"build {o}: bin {b}")
+        # vutext starts on a 128-byte boundary; the pad before it was trailing nops of usbKbConnectChk.s
+        w(f"build {o}: {'bin128' if b.endswith('/vutext.bin') else 'bin'} {b}")
     ld = f"build/{BASENAME}.ld"
     w(f"build build/{BASENAME}.elf: ld | {' '.join(objs)} {ld}\n  ldscript = {ld}")
     w(f"build build/{BASENAME}: objcopy build/{BASENAME}.elf")
