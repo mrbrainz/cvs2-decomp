@@ -171,9 +171,54 @@ void dummy_00(void) {
     COM_R_No_0 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_00);
-
 s32 modem_finish(void);
+extern s8 SEL_PLAYER;
+extern s8 at_retry_ctr;
+extern u8 modem_device_no;
+extern s8 outline_flag;
+extern s8 GAISENTelNo[8];
+extern char *script_ptr[];
+extern char *at_command;
+extern u8 comopen_wait;
+extern s8 inputbuffer[];
+extern s8 inputsubbuffer[];
+extern s8 inputbuffer_ctr;
+extern s8 inputsubbuffer_ctr;
+void modem_connect_00(void);
+void modem_connect_00(void) {
+    if (tsgModemFound != 0) {
+        if (modem_finish() != 0) {
+            return;
+        }
+        COM_R_No_7 = 0;
+    }
+    modem_initialize();
+    if (tsgModemFound == 0) {
+        COM_R_No_0 = 0x15;
+        COM_RET = -1;
+        return;
+    }
+    at_retry_ctr = 5;
+    ComATScriptSet(modem_device_no);
+    if (SEL_PLAYER == 1) {
+        if (outline_flag != 0 && GAISENTelNo[0] != 0) {
+            at_command = script_ptr[1];
+        } else {
+            at_command = script_ptr[0];
+        }
+    } else {
+        at_command = script_ptr[2];
+    }
+    COM_R_No_0 += 1;
+    comopen_wait = 200;
+    inputbuffer_ctr = 0;
+    inputbuffer[0] = 0;
+    inputsubbuffer_ctr = 0;
+    inputsubbuffer[0] = 0;
+    COM_R_No_1 = 0;
+    COM_RET = 0;
+}
+
 extern u8 COM_R_No_1;
 extern u8 COM_R_No_6;
 extern s8 COM_RET;
@@ -274,7 +319,7 @@ s32 ComCarrierCheck(s32);
 s32 ComWrite(s32, char *, s32);
 extern s8 SEL_PLAYER;
 extern char anon_356_003CC468[];
-extern s8 com_ping_ctr;
+extern u8 com_ping_ctr;
 extern u16 com_ping_timer[];
 extern s8 inputbuffer_ctr;
 extern s16 timeout_ctr;
@@ -316,7 +361,47 @@ void modem_connect_40(void) {
     inputbuffer_ctr = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_50);
+s32 get_modem_one(void);
+extern char anon_380_003CC470[];
+extern char anon_381_003CC478[];
+extern char anon_382_003CC480[];
+void modem_connect_50(void);
+void modem_connect_50(void) {
+    char buf[0x10];
+
+    com_ping_timer[com_ping_ctr]++;
+    if (ComCarrierCheck(modemhandle) == 0 || com_ping_timer[com_ping_ctr] > 240) {
+        COM_R_No_0 = 0x15;
+        COM_RET = -6;
+        return;
+    }
+    if (get_modem_one() == 1) {
+        inputbuffer_ctr = 0;
+        if (strncmp(inputbuffer, anon_380_003CC470, 4) != 0) {
+            return;
+        }
+        if (++com_ping_ctr < 8) {
+            strcpy(buf, anon_381_003CC478);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -0x12;
+                COM_R_No_0 = 0x15;
+                return;
+            }
+        } else {
+            com_ping_timer[0] = com_ping_timer[1] = com_ping_timer[2] = (com_ping_timer[3] + com_ping_timer[4] + com_ping_timer[5] + com_ping_timer[6] + com_ping_timer[7] + 5) / 10;
+            strcpy(buf, anon_382_003CC480);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -0x12;
+                COM_R_No_0 = 0x15;
+                return;
+            }
+            COM_R_No_0 += 2;
+        }
+        COM_RET = 0;
+        return;
+    }
+    COM_RET = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_60);
 
@@ -733,7 +818,6 @@ s32 ComRead(s32, s8 *, s32);
 extern s8 inputbuffer[];
 extern s8 inputsubbuffer[];
 extern s8 inputsubbuffer_ctr;
-s32 get_modem_one(void);
 s32 get_modem_one(void) {
     s32 n;
     s32 i;

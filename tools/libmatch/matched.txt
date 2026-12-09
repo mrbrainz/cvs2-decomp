@@ -1043,3 +1043,4 @@ sdk clear_repbuf
 sdk sceUsbKbCnvRawCode
 adx ADXAMP_Create
 sdk cnv_keypad
+sdk PS2RNA_SetOutPan
