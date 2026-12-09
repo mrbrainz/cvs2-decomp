@@ -61,7 +61,8 @@ static Bind parse_one(int class, const char *s) {
         /* SDL renames the Alt keys on macOS (Left Option) once video is up: these names always work */
         b.code = !SDL_strcasecmp(s, "Left Alt") ? SDL_SCANCODE_LALT : !SDL_strcasecmp(s, "Right Alt") ? SDL_SCANCODE_RALT
                                                                                                      : SDL_GetScancodeFromName(s);
-        if (b.code != SDL_SCANCODE_UNKNOWN && b.code != SDL_SCANCODE_ESCAPE && b.code != SDL_SCANCODE_F11) b.kind = KEY;
+        if (b.code != SDL_SCANCODE_UNKNOWN && b.code != SDL_SCANCODE_ESCAPE && b.code != SDL_SCANCODE_F11 &&
+            b.code != SDL_SCANCODE_F12) b.kind = KEY;   /* the game's quit, fullscreen and quit-now keys */
         return b;
     }
     if ((b.code = SDL_GetGamepadButtonFromString(s)) != SDL_GAMEPAD_BUTTON_INVALID) { b.kind = BUTTON; return b; }
@@ -464,9 +465,10 @@ void port_pad_sdl_watch_run(void) {
     }
 }
 
+/* Window close or F12: quit now. Escape asks first (wasm_host_hal.c pump_events). */
 int port_pad_sdl_quit(void) {
     return SDL_HasEvent(SDL_EVENT_QUIT) || SDL_HasEvent(SDL_EVENT_WINDOW_CLOSE_REQUESTED) ||
-           SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
+           SDL_GetKeyboardState(NULL)[SDL_SCANCODE_F12];
 }
 
 /* small: on/off; large: 0..255 (scePadSetActDirect data[0], data[1]); both scaled by the port's p<n>_rumble. */

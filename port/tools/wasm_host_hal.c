@@ -80,6 +80,7 @@ static void video_apply(void) {
 }
 #endif
 int32_t nh_hal_video(int32_t op, int32_t value) {
+    if (op == 4) nh_quit("EXIT GAME on the mode select");   /* port/shims/host_options.c */
     int fit = 1;
     if (!vid_ok) { nh_video_load(vid, vid_from); vid_ok = 1; }
     if (op == 3) return vid_wide << 6;   /* each frame, after begin_frame (port/shims/host_wide.c) */
@@ -96,10 +97,25 @@ int32_t nh_hal_video(int32_t op, int32_t value) {
 }
 
 #ifdef PORT_HAVE_SDL3_GPU
+/* Escape: a dialog asks first (the game waits while it is open); F12 quits at once. */
+static void ask_quit(void) {
+    static const SDL_MessageBoxButtonData b[2] = {
+        { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Keep playing" },
+        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Quit" } };
+    SDL_MessageBoxData d = { SDL_MESSAGEBOX_INFORMATION, SDL_GetKeyboardFocus(), "Capcom vs. SNK 2", "Quit the game?", 2, b, NULL };
+    int id = 0;
+    nh_hold_watchdog(1);
+    if (!SDL_ShowMessageBox(&d, &id)) fprintf(stderr, "[hal-host] quit dialog: %s\n", SDL_GetError());
+    nh_hold_watchdog(0);
+    if (id == 1) nh_quit("Escape, confirmed");
+}
+
 static void pump_events(void) {
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) { fprintf(stderr, "[hal-host] window closed\n"); exit(0); }
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.scancode == SDL_SCANCODE_F12) nh_quit("F12");
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.scancode == SDL_SCANCODE_ESCAPE) { ask_quit(); continue; }
         if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED || e.type == SDL_EVENT_WINDOW_FOCUS_LOST)
             fprintf(stderr, "[video] keyboard focus %s at %.1f s\n", e.type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "gained" : "lost", SDL_GetTicks() / 1000.0);
         if (e.type == SDL_EVENT_KEY_DOWN) port_hal_sdl3_key((int)e.key.key, (int)e.key.mod, e.key.repeat);   /* P205 */

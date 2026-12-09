@@ -336,7 +336,7 @@ const SDLKEY = {ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight:
 function sdlKey(code) {
   const m = /^(Key|Digit|Numpad)([A-Z0-9])$/.exec(code);
   if (m) return (m[1] === "Numpad" ? "Keypad " : "") + m[2];
-  if (/^F([1-9]|10|12)$/.test(code)) return code;   // F11 is the game's fullscreen key
+  if (/^F([1-9]|10)$/.test(code)) return code;   // F11 is the game's fullscreen key, F12 quits at once
   return SDLKEY[code];
 }
 // SDL's gamepad inputs go by place (a is the bottom button): Xbox name / PlayStation name
