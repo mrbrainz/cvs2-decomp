@@ -392,7 +392,7 @@ s32 flReleasePaletteHandle(u32 arg0) {
     return 1;
 }
 
-s32 flPS2LockTexture(s32 *, void *, s32 *, s32, s32);
+s32 flPS2LockTexture(s32 *arg0, void *arg1, s32 *arg2, s32 flag, s32 arg4);
 s32 flLockTexture(s32 *arg0, u32 arg1, s32 *arg2, s32 arg3);
 s32 flLockTexture(s32 *arg0, u32 arg1, s32 *arg2, s32 arg3);
 s32 flLockTexture(s32 *arg0, u32 arg1, s32 *arg2, s32 arg3) {
@@ -433,9 +433,385 @@ s32 flLockPalette(s32 *arg0, u32 arg1, s32 *arg2, s32 arg3) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2LockTexture);
+void *mflTemporaryUse(s32);
+void plMemcpy(void *, void *, s32);
+s32 plConvertContext(FLContext *, FLContext *);
+void flPS2StoreImage(void *buf, s32 size, s16 sbp, s16 sbw, s16 spsm, s16 x, s16 y, s16 w, s16 h);
+s32 flPS2LockTexture(s32 *arg0, void *arg1, s32 *arg2, s32 flag, s32 arg4) {
+    FLContext src;
+    u8 *ptr;
+    u8 *buf;
+    FLContext *ctx;
+    FLTexWork *tex;
 
-s32 flPS2UnlockTexture(void *);
+    tex = arg1;
+    ctx = (FLContext *)arg2;
+    tex->unk_34 = flag;
+    ctx->desc = tex->unk_04;
+    ctx->w = tex->w;
+    ctx->h = tex->h;
+    switch (flag & 3) {
+    case 0:
+        if (tex->mem == 0) {
+            buf = mflTemporaryUse(tex->size * 2);
+            ptr = buf + tex->size;
+            flPS2StoreImage(buf, tex->size, tex->unk_12, tex->w / 64, tex->fmt, 0, 0, tex->w, tex->h);
+        } else {
+            ptr = mflTemporaryUse(tex->size);
+            buf = flPS2GetSystemBuffAdrs(tex->mem);
+        }
+        tex->unk_30 = (s32)ptr;
+        ctx->ptr = ptr;
+        src.desc = ctx->desc;
+        src.w = ctx->w;
+        src.h = ctx->h;
+        src.ptr = buf;
+        switch (tex->fmt) {
+        case 0x14:
+            ctx->bytes = 0;
+            ctx->pitch = ctx->w / 2;
+            plMemcpy(ptr, buf, tex->size);
+            break;
+        case 0x13:
+            ctx->bytes = 1;
+            ctx->pitch = ctx->w * ctx->bytes;
+            plMemcpy(ptr, buf, tex->size);
+            break;
+        case 2:
+            ctx->bytes = 2;
+            ctx->r.len = 5;
+            ctx->r.shift = 0xA;
+            ctx->r.mask = 0x1F;
+            ctx->g.len = 5;
+            ctx->g.shift = 5;
+            ctx->g.mask = 0x1F;
+            ctx->b.len = 5;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0x1F;
+            ctx->a.len = 1;
+            ctx->a.shift = 0xF;
+            ctx->a.mask = 1;
+            ctx->pitch = ctx->w * ctx->bytes;
+            src.bytes = 2;
+            src.r.len = 5;
+            src.r.shift = 0xA;
+            src.r.mask = 0x1F;
+            src.g.len = 5;
+            src.g.shift = 5;
+            src.g.mask = 0x1F;
+            src.b.len = 5;
+            src.b.shift = 0;
+            src.b.mask = 0x1F;
+            src.a.len = 1;
+            src.a.shift = 0xF;
+            src.a.mask = 1;
+            src.r.shift = 0;
+            src.b.shift = 10;
+            src.g.len = 5;
+            src.g.mask = 0x1F;
+            src.pitch = src.w * src.bytes;
+            plConvertContext(ctx, &src);
+            break;
+        case 1:
+            ctx->bytes = 3;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 0;
+            ctx->a.shift = 0;
+            ctx->a.mask = 0;
+            ctx->pitch = ctx->w * ctx->bytes;
+            src.bytes = 3;
+            src.r.len = 8;
+            src.r.shift = 0x10;
+            src.r.mask = 0xFF;
+            src.g.len = 8;
+            src.g.shift = 8;
+            src.g.mask = 0xFF;
+            src.b.len = 8;
+            src.b.shift = 0;
+            src.b.mask = 0xFF;
+            src.a.len = 0;
+            src.a.shift = 0;
+            src.a.mask = 0;
+            src.r.shift = 0;
+            src.b.shift = 16;
+            src.pitch = src.w * src.bytes;
+            plConvertContext(ctx, &src);
+            break;
+        case 0:
+            ctx->bytes = 4;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 8;
+            ctx->a.shift = 0x18;
+            ctx->a.mask = 0xFF;
+            ctx->pitch = ctx->w * ctx->bytes;
+            src.bytes = 4;
+            src.r.len = 8;
+            src.r.shift = 0x10;
+            src.r.mask = 0xFF;
+            src.g.len = 8;
+            src.g.shift = 8;
+            src.g.mask = 0xFF;
+            src.b.len = 8;
+            src.b.shift = 0;
+            src.b.mask = 0xFF;
+            src.a.len = 8;
+            src.a.shift = 0x18;
+            src.a.mask = 0xFF;
+            src.r.shift = 0;
+            src.b.shift = 16;
+            src.pitch = src.w * src.bytes;
+            plConvertContext(ctx, &src);
+            break;
+        }
+        break;
+    case 1:
+        ptr = mflTemporaryUse(tex->size);
+        if (tex->mem == 0) {
+            flPS2StoreImage(ptr, tex->size, tex->unk_12, tex->w / 64, tex->fmt, 0, 0, tex->w, tex->h);
+        } else {
+            plMemcpy(ptr, flPS2GetSystemBuffAdrs(tex->mem), tex->size);
+        }
+        tex->unk_30 = (s32)ptr;
+        ctx->ptr = ptr;
+        switch (tex->fmt) {
+        case 0x14:
+            ctx->bytes = 0;
+            ctx->pitch = ctx->w / 2;
+            break;
+        case 0x13:
+            ctx->bytes = 1;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 2:
+            ctx->bytes = 2;
+            ctx->r.len = 5;
+            ctx->r.shift = 0xA;
+            ctx->r.mask = 0x1F;
+            ctx->g.len = 5;
+            ctx->g.shift = 5;
+            ctx->g.mask = 0x1F;
+            ctx->b.len = 5;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0x1F;
+            ctx->a.len = 1;
+            ctx->a.shift = 0xF;
+            ctx->a.mask = 1;
+            ctx->r.shift = 0;
+            ctx->b.shift = 10;
+            ctx->g.len = 5;
+            ctx->g.mask = 0x1F;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 1:
+            ctx->bytes = 3;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 0;
+            ctx->a.shift = 0;
+            ctx->a.mask = 0;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 0:
+            ctx->bytes = 4;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 8;
+            ctx->a.shift = 0x18;
+            ctx->a.mask = 0xFF;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        }
+        break;
+    case 2:
+        if (tex->mem == 0) {
+            ptr = mflTemporaryUse(tex->size);
+        } else {
+            ptr = flPS2GetSystemBuffAdrs(tex->mem);
+        }
+        tex->unk_30 = (s32)ptr;
+        ctx->ptr = ptr;
+        switch (tex->fmt) {
+        case 0x14:
+            ctx->bytes = 0;
+            ctx->pitch = ctx->w / 2;
+            break;
+        case 0x13:
+            ctx->bytes = 1;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 2:
+            ctx->bytes = 2;
+            ctx->r.len = 5;
+            ctx->r.shift = 0xA;
+            ctx->r.mask = 0x1F;
+            ctx->g.len = 5;
+            ctx->g.shift = 5;
+            ctx->g.mask = 0x1F;
+            ctx->b.len = 5;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0x1F;
+            ctx->a.len = 1;
+            ctx->a.shift = 0xF;
+            ctx->a.mask = 1;
+            ctx->r.shift = 0;
+            ctx->b.shift = 10;
+            ctx->g.len = 5;
+            ctx->g.mask = 0x1F;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 1:
+            ctx->bytes = 3;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 0;
+            ctx->a.shift = 0;
+            ctx->a.mask = 0;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 0:
+            ctx->bytes = 4;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 8;
+            ctx->a.shift = 0x18;
+            ctx->a.mask = 0xFF;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        }
+        break;
+    case 3:
+        if (tex->mem == 0) {
+            ptr = mflTemporaryUse(tex->size);
+        } else {
+            ptr = flPS2GetSystemBuffAdrs(tex->mem);
+        }
+        tex->unk_30 = (s32)ptr;
+        ctx->ptr = ptr;
+        switch (tex->fmt) {
+        case 0x14:
+            ctx->bytes = 0;
+            ctx->pitch = ctx->w / 2;
+            break;
+        case 0x13:
+            ctx->bytes = 1;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 2:
+            ctx->bytes = 2;
+            ctx->r.len = 5;
+            ctx->r.shift = 0xA;
+            ctx->r.mask = 0x1F;
+            ctx->g.len = 5;
+            ctx->g.shift = 5;
+            ctx->g.mask = 0x1F;
+            ctx->b.len = 5;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0x1F;
+            ctx->a.len = 1;
+            ctx->a.shift = 0xF;
+            ctx->a.mask = 1;
+            ctx->r.shift = 0;
+            ctx->b.shift = 10;
+            ctx->g.len = 5;
+            ctx->g.mask = 0x1F;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 1:
+            ctx->bytes = 3;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 0;
+            ctx->a.shift = 0;
+            ctx->a.mask = 0;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        case 0:
+            ctx->bytes = 4;
+            ctx->r.len = 8;
+            ctx->r.shift = 0x10;
+            ctx->r.mask = 0xFF;
+            ctx->g.len = 8;
+            ctx->g.shift = 8;
+            ctx->g.mask = 0xFF;
+            ctx->b.len = 8;
+            ctx->b.shift = 0;
+            ctx->b.mask = 0xFF;
+            ctx->a.len = 8;
+            ctx->a.shift = 0x18;
+            ctx->a.mask = 0xFF;
+            ctx->r.shift = 0;
+            ctx->b.shift = 16;
+            ctx->pitch = ctx->w * ctx->bytes;
+            break;
+        }
+        break;
+    }
+    ctx->desc |= 2;
+    return 1;
+}
+
+s32 flPS2UnlockTexture(void *arg0);
 s32 flUnlockTexture(u32 arg0);
 s32 flUnlockTexture(u32 arg0);
 s32 flUnlockTexture(u32 arg0) {
@@ -466,7 +842,180 @@ s32 flUnlockPalette(u32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2UnlockTexture);
+u32 flPS2VIF1CalcEndLoadImageSize(u32);
+void flPS2VIF1MakeEndLoadImage(u32, s32);
+s32 flPS2UnlockTexture(void *arg0) {
+    FLContext src;
+    FLContext dst;
+    u32 dma;
+    void *buf;
+    FLTexWork *tex;
+    void *sp;
+    void *dp;
+
+    tex = arg0;
+    buf = 0;
+    switch (tex->unk_34 & 3) {
+    case 0:
+        if (tex->mem != 0) {
+            dp = flPS2GetSystemBuffAdrs(tex->mem);
+            sp = (void *)tex->unk_30;
+            buf = dp;
+        } else {
+            dp = mflTemporaryUse(tex->size);
+            sp = (void *)tex->unk_30;
+            buf = dp;
+        }
+        src.desc = tex->unk_04;
+        src.w = tex->w;
+        src.h = tex->h;
+        src.ptr = sp;
+        dst.desc = tex->unk_04;
+        dst.w = tex->w;
+        dst.h = tex->h;
+        dst.ptr = dp;
+        switch (tex->fmt) {
+        case 0x14:
+        case 0x13:
+            plMemcpy(dp, sp, tex->size);
+            break;
+        case 2:
+            src.bytes = 2;
+            src.r.len = 5;
+            src.r.shift = 10;
+            src.r.mask = 0x1F;
+            src.g.len = 5;
+            src.g.shift = 5;
+            src.g.mask = 0x1F;
+            src.b.len = 5;
+            src.b.shift = 0;
+            src.b.mask = 0x1F;
+            src.a.len = 1;
+            src.a.shift = 15;
+            src.a.mask = 1;
+            src.pitch = src.w * src.bytes;
+            dst.bytes = 2;
+            dst.r.len = 5;
+            dst.r.shift = 10;
+            dst.r.mask = 0x1F;
+            dst.g.len = 5;
+            dst.g.shift = 5;
+            dst.g.mask = 0x1F;
+            dst.b.len = 5;
+            dst.b.shift = 0;
+            dst.b.mask = 0x1F;
+            dst.a.len = 1;
+            dst.a.shift = 15;
+            dst.a.mask = 1;
+            dst.r.shift = 0;
+            dst.b.shift = 10;
+            dst.g.len = 5;
+            dst.g.mask = 0x1F;
+            dst.pitch = dst.w * dst.bytes;
+            plConvertContext(&dst, &src);
+            break;
+        case 1:
+            src.bytes = 3;
+            src.r.len = 8;
+            src.r.shift = 16;
+            src.r.mask = 0xFF;
+            src.g.len = 8;
+            src.g.shift = 8;
+            src.g.mask = 0xFF;
+            src.b.len = 8;
+            src.b.shift = 0;
+            src.b.mask = 0xFF;
+            src.a.len = 0;
+            src.a.shift = 0;
+            src.a.mask = 0;
+            src.pitch = src.w * src.bytes;
+            dst.bytes = 3;
+            dst.r.len = 8;
+            dst.r.shift = 16;
+            dst.r.mask = 0xFF;
+            dst.g.len = 8;
+            dst.g.shift = 8;
+            dst.g.mask = 0xFF;
+            dst.b.len = 8;
+            dst.b.shift = 0;
+            dst.b.mask = 0xFF;
+            dst.a.len = 0;
+            dst.a.shift = 0;
+            dst.a.mask = 0;
+            dst.r.shift = 0;
+            dst.b.shift = 16;
+            dst.pitch = dst.w * dst.bytes;
+            plConvertContext(&dst, &src);
+            break;
+        case 0:
+            src.bytes = 4;
+            src.r.len = 8;
+            src.r.shift = 16;
+            src.r.mask = 0xFF;
+            src.g.len = 8;
+            src.g.shift = 8;
+            src.g.mask = 0xFF;
+            src.b.len = 8;
+            src.b.shift = 0;
+            src.b.mask = 0xFF;
+            src.a.len = 8;
+            src.a.shift = 24;
+            src.a.mask = 0xFF;
+            src.pitch = src.w * src.bytes;
+            dst.bytes = 4;
+            dst.r.len = 8;
+            dst.r.shift = 16;
+            dst.r.mask = 0xFF;
+            dst.g.len = 8;
+            dst.g.shift = 8;
+            dst.g.mask = 0xFF;
+            dst.b.len = 8;
+            dst.b.shift = 0;
+            dst.b.mask = 0xFF;
+            dst.a.len = 8;
+            dst.a.shift = 24;
+            dst.a.mask = 0xFF;
+            dst.r.shift = 0;
+            dst.b.shift = 16;
+            dst.pitch = dst.w * dst.bytes;
+            plConvertContext(&dst, &src);
+            break;
+        }
+        break;
+    case 1:
+        if (tex->mem != 0) {
+            buf = flPS2GetSystemBuffAdrs(tex->mem);
+            plMemcpy(buf, (void *)tex->unk_30, tex->size);
+        } else {
+            buf = (void *)tex->unk_30;
+        }
+        break;
+    case 2:
+        buf = (void *)tex->unk_30;
+        break;
+    case 3:
+        buf = (void *)tex->unk_30;
+        break;
+    }
+    tex->unk_04 &= ~2;
+    if (buf != 0) {
+        if (tex->unk_00 == 1 || tex->unk_00 == 4) {
+            flPS2DeleteVramList(tex);
+            return 1;
+        }
+        dma = flPS2GetSystemTmpBuff(flPS2VIF1CalcLoadImageSize(tex->size), 0x10);
+        if (tex->unk_20 == 0) {
+            flPS2VIF1MakeLoadImage(dma, 1, buf, tex->size, tex->unk_12, tex->w / 64, tex->fmt, 0, 0, tex->w, tex->h);
+        } else {
+            flPS2VIF1MakeLoadImage(dma, 1, buf, tex->size, tex->unk_12, tex->unk_24 / 64, 0, 0, 0, tex->unk_24, tex->unk_26);
+        }
+        flPS2DmaAddQueue((dma & 0x0FFFFFFF) | 0x10000000, flPs2VIF1Control);
+        dma = flPS2GetSystemTmpBuff(flPS2VIF1CalcEndLoadImageSize(tex->size), 0x10);
+        flPS2VIF1MakeEndLoadImage(dma, 1);
+        flPS2DmaAddQueue(dma & 0x0FFFFFFF, flPs2VIF1Control);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flReloadTexture);
 
@@ -555,7 +1104,6 @@ s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
 s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode);
 extern u8 anon_501[];
 void flMemcpy(void *, s32 , u32 );
-void *mflTemporaryUse(s32);
 M2C_UNK flPS2ConvertTextureFromContext(s32 *arg0, FLPalTex *tex, M2C_UNK clut) {
     FLContext dst;
     void *buf;

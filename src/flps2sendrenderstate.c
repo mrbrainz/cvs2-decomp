@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 flSetRenderState(s32 kind, s32 value);
 
 typedef struct {
     s32 unk_000[224];
@@ -46,17 +47,245 @@ s32 flPS2InitRenderState(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2sendrenderstate", flSetRenderState);
-
-s32 flPS2GetClearColor(void);
 typedef struct { f32 m[4][4]; } FLMAT;
 typedef struct {
-    u8 unk_00[0x4C];
+    s32 unk_00[0x13];
 } FLMATERIALDATA;
 extern s32 flTextureStage[2];
 extern FLMAT flMATRIX[];
 extern FLMAT flACRVIEWPORT;
 extern FLMATERIALDATA flMATERIAL[];
+
+void flPS2SetClearColor(s32 arg0);
+s32 flPS2SendRenderState_TEST(s32 func, s32 ctx);
+s32 flPS2SendRenderState_TEST(s32 func, s32 ctx);
+s32 flPS2SendRenderState_FOGCOL(u32 color);
+s32 flPS2SendRenderState_FOGCOL(u32 color);
+s32 flPS2SendRenderState_TEX1(s32 arg0, s32 arg1);
+s32 flPS2SendRenderState_TEX1(s32 arg0, s32 arg1);
+typedef struct {
+    u8 pad0[0x34];
+    f32 unk34[3];
+    u8 pad40[0x1C];
+} FLLIGHT_RS;
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    f32 zn;
+    f32 zf;
+} FLVIEWPORT_RS;
+extern FLMAT flACRVIEWPROJ;
+extern FLMAT flPS2VIEWPROJ;
+extern FLLIGHT_RS flLIGHT[];
+extern s32 flMATRIXFLAG;
+extern u32 flAmbient;
+extern u32 flFogColor;
+extern f32 flFogStart;
+extern f32 flFogEnd;
+extern s32 flCTH;
+extern u32 flFadeColor;
+extern s32 flAlphaRefValue;
+extern s32 flPs2ZOpe;
+void flvecNormalize(f32 *);
+void flmatMul(FLMAT *, FLMAT *, FLMAT *);
+void flmatrMakeViewport(s32 no, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+s32 flSetRenderState(s32 kind, s32 value) {
+    if (kind >= 0x19 && kind < 0x39) {
+        if (value != 0) {
+            flMATRIX[kind - 0x19] = *(FLMAT *)value;
+            flMATRIXFLAG |= 1 << (kind - 0x19);
+        } else {
+            flMATRIXFLAG &= ~(1 << (kind - 0x19));
+        }
+        return 1;
+    }
+    if (kind >= 0x39 && kind < 0x59) {
+        flMATERIAL[kind - 0x39] = *(FLMATERIALDATA *)value;
+        return 1;
+    }
+    if (kind >= 0x59 && kind < 0x5C) {
+        flLIGHT[kind - 0x59] = *(FLLIGHT_RS *)value;
+        flvecNormalize(flLIGHT[kind - 0x59].unk34);
+        return 1;
+    }
+    switch (kind) {
+    case 0:
+    case 3:
+    case 8:
+    case 9:
+    case 0xA:
+    case 0xB:
+        break;
+    case 0xE:
+        flAmbient = value;
+        break;
+    case 0xF:
+        if (flFogColor != value) {
+            flFogColor = value;
+            flPS2SendRenderState_FOGCOL(value);
+        }
+        break;
+    case 0x10:
+        flFogStart = *(f32 *)&value;
+        break;
+    case 0x11:
+        flFogEnd = *(f32 *)&value;
+        break;
+    case 0x12:
+        flSystemRenderState &= ~0x18000;
+        if (value != 0) {
+            flSystemRenderState |= 0x8000;
+        }
+        break;
+    case 0x13:
+        break;
+    case 1:
+        flSystemRenderState &= ~0x380;
+        switch (value) {
+        case 1:
+            flSystemRenderState |= 0x100;
+            break;
+        case 2:
+            flSystemRenderState |= 0x80;
+            break;
+        case 0:
+            break;
+        }
+        break;
+    case 2:
+        flSystemRenderState &= ~0xC;
+        switch (value) {
+        case 1:
+            flSystemRenderState |= 4;
+            break;
+        case 2:
+            flSystemRenderState |= 8;
+            break;
+        case 0:
+            break;
+        }
+        break;
+    case 0xD:
+        if ((flSystemRenderOperation & 0xC00) != value) {
+            flSystemRenderOperation &= ~0xC00;
+            flSystemRenderOperation |= value;
+            flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
+        }
+        break;
+    case 0x5D:
+        if ((flSystemRenderOperation & 0xFF) != value) {
+            flSystemRenderOperation &= ~0xFF;
+            flSystemRenderOperation |= value;
+            flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    {
+        s32 stage = value;
+
+        if (kind == 4) {
+            flCTH = stage;
+        }
+        flTextureStage[kind - 4] = stage;
+    }
+        break;
+    case 0x14:
+        flPS2SetClearColor(value);
+        break;
+    case 0x16:
+        flMATRIX[33] = *(FLMAT *)value;
+        flMATRIXFLAG = -1;
+        break;
+    case 0x17:
+        flMATRIX[32] = *(FLMAT *)value;
+        flMATRIXFLAG = -1;
+        flmatMul(&flPS2VIEWPROJ, &flMATRIX[32], &flMATRIX[34]);
+        flmatMul(&flACRVIEWPROJ, &flMATRIX[32], &flACRVIEWPORT);
+        break;
+    case 0x15:
+        flSystemRenderState &= ~3;
+        if (value == 1) {
+            flSystemRenderState |= 0;
+        } else if (value == 2) {
+            flSystemRenderState |= 2;
+        }
+        break;
+    case 0x18:
+        flmatrMakeViewport(0x22, ((FLVIEWPORT_RS *)value)->x, ((FLVIEWPORT_RS *)value)->y, ((FLVIEWPORT_RS *)value)->w,
+                           ((FLVIEWPORT_RS *)value)->h, ((FLVIEWPORT_RS *)value)->zn, ((FLVIEWPORT_RS *)value)->zf);
+        flMATRIXFLAG = -1;
+        break;
+    case 0x5C:
+        flSystemRenderState &= 0xFFFFFF;
+        flSystemRenderState |= value;
+        break;
+    case 0x5F:
+        flAlphaRefValue = value;
+        break;
+    case 0x60:
+        flSystemRenderState &= ~0x4000;
+        if (value != 0) {
+            flSystemRenderState |= 0x4000;
+        }
+        break;
+    case 0x61:
+        flSystemRenderOperation &= ~0x10000;
+        if (value == 0x10000) {
+            flSystemRenderOperation |= 0x10000;
+        }
+        flPS2SendRenderState_TEX1(flSystemRenderOperation, 0);
+        break;
+    case 0x62:
+        flSystemRenderOperation &= ~0x60000;
+        if (value == 0) {
+            flSystemRenderOperation |= 0;
+        } else if (value == 0x20000) {
+            flSystemRenderOperation |= 0x20000;
+        }
+        break;
+    case 0x64:
+        flSystemRenderState &= ~0x20000;
+        if (value != 0) {
+            flSystemRenderState |= 0x20000;
+        }
+        break;
+    case 0x65:
+        flFadeColor = value;
+        break;
+    case 0xC:
+        flSystemRenderState &= ~0x40;
+        if (value == 1) {
+            flSystemRenderState |= 0x40;
+        }
+        break;
+    case 0x67:
+        switch (value) {
+        case 0:
+        case 1:
+        case 3:
+        case 7:
+            if (flPs2ZOpe != value) {
+                flPs2ZOpe = value;
+                flPS2SendRenderState_TEST(value, 0);
+            }
+            break;
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    }
+    return 1;
+}
+
+s32 flPS2GetClearColor(void);
 s32 flGetRenderState(s32 kind);
 s32 flGetRenderState(s32 kind);
 s32 flGetRenderState(s32 kind) {
@@ -183,7 +412,6 @@ s32 flGetRenderState(s32 kind) {
 }
 
 extern FLPS2STATE_RS flPs2State;
-void flPS2SetClearColor(s32 arg0);
 void flPS2SetClearColor(s32 arg0) {
     flPs2State.unk_380 = arg0;
 }
@@ -265,8 +493,6 @@ s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx) {
 }
 
 extern u64 test_reg_tbl__286[];
-s32 flPS2SendRenderState_TEST(s32 func, s32 ctx);
-s32 flPS2SendRenderState_TEST(s32 func, s32 ctx);
 s32 flPS2SendRenderState_TEST(s32 func, s32 ctx) {
     u64 *p;
     u64 test;
@@ -478,8 +704,6 @@ s32 flPS2SendRenderState_ALPHA(s32 mode, s32 ctx) {
     return 1;
 }
 
-s32 flPS2SendRenderState_FOGCOL(u32 color);
-s32 flPS2SendRenderState_FOGCOL(u32 color);
 s32 flPS2SendRenderState_FOGCOL(u32 color) {
     u64 *p;
 
@@ -495,8 +719,6 @@ s32 flPS2SendRenderState_FOGCOL(u32 color) {
     return 1;
 }
 
-s32 flPS2SendRenderState_TEX1(s32 arg0, s32 arg1);
-s32 flPS2SendRenderState_TEX1(s32 arg0, s32 arg1);
 s32 flPS2SendRenderState_TEX1(s32 arg0, s32 arg1) {
     u64 *p;
 

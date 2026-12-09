@@ -2383,7 +2383,7 @@ void lobby_act_02_02(void) {
 }
 
 void Send_Req_RoomEntry(u16 arg0);
-extern s8 COM_R_No_5;
+extern u8 COM_R_No_5;
 extern s16 Vs_Cnt_0;
 extern s16 CHAT_LOG_VIEW;
 extern s8 RoomInNo;
@@ -2626,7 +2626,7 @@ void lobby_act_11_02(void) {
 
 static void Acc_WaitJoin();
 static void Acc_WaitJoin();
-M2C_UNK edit_chat_msg();
+void edit_chat_msg(void);
 s32 kb_input_ck();
 extern s8 kbd[8];
 void lobby_act_11_03(void);
@@ -4864,7 +4864,7 @@ s32 tk_logout(void) {
 
 extern s8 kbd_act_flag;
 extern u8 COM_R_No_4;
-extern s8 COM_R_No_5;
+extern u8 COM_R_No_5;
 static void To_TopPage();
 static void To_TopPage(void) {
     Dcon_Work_Init();
@@ -5094,7 +5094,7 @@ void lobby_act_14_03(void) {
 }
 
 extern u8 COM_R_No_4;
-extern s8 COM_R_No_5;
+extern u8 COM_R_No_5;
 extern s8 COM_R_No_6;
 extern s16 Vs_Cnt_0;
 static void To_DirectConnect(void) {
@@ -5854,7 +5854,7 @@ void lobby_act_18_03(void) {
 }
 
 M2C_UNK Ck_key_tour_chat(void);
-M2C_UNK Ck_key_tour_schedule();
+M2C_UNK Ck_key_tour_schedule(void);
 void lobby_act_18_04(void);
 void lobby_act_18_04(void) {
     u16 sp1E;
@@ -6774,7 +6774,140 @@ M2C_UNK Ck_key_gallery(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_tour_schedule);
+M2C_UNK Ck_key_tour_schedule(void) {
+    switch (Cursor_ptr) {
+    case 0:
+        if ((u8) Tour_exit_flag != 0 && tk_sw_CANCEL_ck() != 0) {
+            Cursor_ptr = 2;
+            Sound_Heart_SYSTEM(0, 0x93);
+        } else if (tk_sw_on_ck(8) != 0 || (u8) kbd[2] == 0x4F || ((u8) kbd[2] == 0x2B && !((u8) kbd[3] & 0x22))) {
+            Cursor_ptr = 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+        } else if (tk_sw_on_ck(1) != 0 || (u8) kbd[2] == 0x52 || ((u8) kbd[2] == 0x2B && ((u8) kbd[3] & 0x22))) {
+            Cursor_ptr = 3;
+            Sound_Heart_SYSTEM(0, 0x90);
+        }
+        break;
+    case 1:
+        if (tk_sw_OK_ck() != 0) {
+            COM_R_No_3 = 0;
+            Tr_matching_chat = 1;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if ((u8) Tour_exit_flag != 0 && tk_sw_CANCEL_ck() != 0) {
+            Cursor_ptr = 2;
+            Sound_Heart_SYSTEM(0, 0x93);
+        } else if (tk_sw_on_ck(4) != 0 || (u8) kbd[2] == 0x50) {
+            Cursor_ptr = 0;
+            Sound_Heart_SYSTEM(0, 0x90);
+        } else if ((u8) Tour_exit_flag != 0 && (tk_sw_on_ck(8) != 0 || (u8) kbd[2] == 0x4F)) {
+            Cursor_ptr = 2;
+            Sound_Heart_SYSTEM(0, 0x90);
+        } else if (tk_sw_on_ck(1) != 0 || (u8) kbd[2] == 0x52) {
+            Cursor_ptr = 3;
+            Sound_Heart_SYSTEM(0, 0x90);
+        } else if ((u8) kbd[2] == 0x2B) {
+            if (!((u8) kbd[3] & 0x22)) {
+                if ((u8) Tour_exit_flag == 0) {
+                    Cursor_ptr = 3;
+                    Sound_Heart_SYSTEM(0, 0x90);
+                } else {
+                    Cursor_ptr = 2;
+                    Sound_Heart_SYSTEM(0, 0x90);
+                }
+            } else {
+                Cursor_ptr = 0;
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+        }
+        break;
+    case 2:
+        if (tk_sw_OK_ck() != 0) {
+            Shot_ptr = 1;
+            Sound_Heart_SYSTEM(0, 0x92);
+            if (COM_R_No_1 == 0x12) {
+                To_TournamentExit();
+            } else {
+                To_TournamentExit2();
+            }
+        } else if (tk_sw_on_ck(4) != 0 || (u8) kbd[2] == 0x50 || ((u8) kbd[2] == 0x2B && ((u8) kbd[3] & 0x22))) {
+            Cursor_ptr = 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+        } else if (tk_sw_on_ck(1) != 0 || (u8) kbd[2] == 0x52 || ((u8) kbd[2] == 0x2B && !((u8) kbd[3] & 0x22))) {
+            Cursor_ptr = 3;
+            Sound_Heart_SYSTEM(0, 0x90);
+        }
+        break;
+    case 3:
+        if (COM_R_No_1 == 0x12) {
+            if ((u8) Tour_exit_flag != 0 && tk_sw_CANCEL_ck() != 0) {
+                Cursor_ptr = 2;
+                Sound_Heart_SYSTEM(0, 0x93);
+            } else if (tk_sw_on_ck(8) != 0 || (u8) kbd[2] == 0x4F) {
+                if (++EntryPageNo > EntryPageMax) {
+                    EntryPageNo = EntryPageMax;
+                } else {
+                    FirstEntryNo = EntryPageNo * 8 + 1;
+                    COM_R_No_2 = 2;
+                    EntryDispCount = 0;
+                    COM_R_No_3 = 0;
+                    memset(EntryInfo, 0, 0x140);
+                    Sound_Heart_SYSTEM(0, 0x90);
+                }
+            } else if (tk_sw_on_ck(4) != 0 || (u8) kbd[2] == 0x50) {
+                if (--EntryPageNo < 0) {
+                    EntryPageNo = 0;
+                } else {
+                    FirstEntryNo = EntryPageNo * 8 + 1;
+                    COM_R_No_2 = 2;
+                    EntryDispCount = 0;
+                    COM_R_No_3 = 0;
+                    memset(EntryInfo, 0, 0x140);
+                    Sound_Heart_SYSTEM(0, 0x90);
+                }
+            } else if (tk_sw_on_ck(2) != 0 || (u8) kbd[2] == 0x51) {
+                Cursor_ptr = 0;
+                Sound_Heart_SYSTEM(0, 0x90);
+            } else if ((u8) kbd[2] == 0x2B) {
+                if ((u8) kbd[3] & 0x22) {
+                    if ((u8) Tour_exit_flag == 0) {
+                        Cursor_ptr = 1;
+                    } else {
+                        Cursor_ptr = 2;
+                    }
+                    Sound_Heart_SYSTEM(0, 0x90);
+                } else {
+                    Cursor_ptr = 0;
+                    Sound_Heart_SYSTEM(0, 0x90);
+                    return;
+                }
+            }
+        } else {
+            if ((u8) Tour_exit_flag != 0 && tk_sw_CANCEL_ck() != 0) {
+                Cursor_ptr = 2;
+                Sound_Heart_SYSTEM(0, 0x93);
+            } else if (tk_sw_on_ck(2) != 0 || (u8) kbd[2] == 0x51) {
+                Cursor_ptr = 0;
+                Sound_Heart_SYSTEM(0, 0x90);
+            } else if ((u8) kbd[2] == 0x2B) {
+                if ((u8) kbd[3] & 0x22) {
+                    if ((u8) Tour_exit_flag == 0) {
+                        Cursor_ptr = 1;
+                    } else {
+                        Cursor_ptr = 2;
+                    }
+                    Sound_Heart_SYSTEM(0, 0x90);
+                } else {
+                    Cursor_ptr = 0;
+                    Sound_Heart_SYSTEM(0, 0x90);
+                    return;
+                }
+            } else {
+                Tournament_page_sub();
+            }
+        }
+        break;
+    }
+}
 
 M2C_UNK Ck_key_tour_chat(void) {
     if (COM_R_No_4 == 0) {
@@ -7378,7 +7511,32 @@ s32 Task_bar_ck(void) {
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", edit_chat_msg);
+s32 strlen(M2C_UNK *);
+s32 strlen(M2C_UNK *);
+static void Send_ChatMessage();
+s32 check_chat_kinsoku(s32 *);
+s32 kb_input_init(s32, s32, u8 *, s32, s32);
+extern f32 chat_input_pos;
+void edit_chat_msg(void) {
+    s32 ret;
+
+    if (COM_R_No_5 == 0) {
+        COM_R_No_5 += 1;
+        kb_input_init(0, chat_input_pos, (u8 *)CHAT_SEND_MESSAGE, 0x22, 3);
+    } else if ((u8)COM_R_No_5 == 1) {
+        ret = kb_input_sub();
+        if (ret != 0) {
+            if ((check_chat_kinsoku(CHAT_SEND_MESSAGE) != 0) && (ret >= 0) && (strlen(CHAT_SEND_MESSAGE) != 0)) {
+                Send_ChatMessage();
+            }
+            COM_R_No_5 += 1;
+            memset((s32) CHAT_SEND_MESSAGE, 0, 0x80);
+        }
+    } else {
+        COM_R_No_4 = 0;
+        COM_R_No_5 = 0;
+    }
+}
 
 typedef struct { u32 unk0; u16 unk4; u8 *unk8; u32 unkC; u16 unk10; u8 *unk14; u32 unk18; u32 unk1C; } NETPUB;
 extern NETPUB NetPub;
@@ -7965,7 +8123,6 @@ static void Send_UserHandle(void) {
 }
 
 M2C_UNK SetSendStringData2(u8 *arg0, M2C_UNK *arg1, u16 arg2);
-s32 strlen(M2C_UNK *);
 extern M2C_UNK USER_ID;
 static void Send_StartLogin(void) {
     SetSendCommand((s32 *) send_work, 0x6113);
@@ -8099,7 +8256,6 @@ static void Send_EncodeStart(void) {
     Write_Socket((void *)send_work);
 }
 
-s32 strlen(M2C_UNK *);
 extern s32 encode_buff[];
 void Encode(s32 *dst, u8 *src, s8 len);
 void Send_UserTelephone(void) {
@@ -8605,7 +8761,6 @@ static s32 Acc_Ans_CallRequest(void) {
 }
 
 extern s32 CHAT_SEND_MESSAGE[];
-static void Send_ChatMessage();
 static void Send_ChatMessage(void) {
     SetSendCommand((s32 *) send_work, 0x6701);
     SetSendCategory((s32 *) send_work, 0x10);

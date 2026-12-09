@@ -1208,3 +1208,5 @@ adx ADXF_LoadPartition
 adx ADXF_LoadPartitionEx
 sdk sceDmaPutEnv
 sdk sceCdInit
+sdk sceWrite
+sdk sceGsExecStoreImage
