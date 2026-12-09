@@ -881,6 +881,15 @@ signature is silent undefined behaviour instead of an adapter or a trap, and it 
   paths UTF-8. Frame waits use a high-resolution timer, since `Sleep` wakes on the 15.6 ms tick. wabt's fault handler
   is off there: it turns every access violation in the process into a trap, also those a graphics driver handles
   itself. Ours (`wasm_host_wasm2c.c`) takes only the main thread's accesses to guest memory.
+- **Windows without Visual Studio** (2026-12-09, a Windows 11 ARM machine, x64 emulation): everything builds in Git Bash
+  with llvm-mingw (`NATIVE_CC=x86_64-w64-mingw32-clang`; `wasm_native.sh` embeds the manifest with its windres), Rust's
+  `x86_64-pc-windows-gnullvm` toolchain for the launcher (llvm-mingw on the PATH links it) and emsdk 7.0.0 for the module
+  (`EMSDK_ARCH=amd64 emsdk install 7.0.0`: there is no Windows ARM64 build). Where `python3` is the Microsoft Store stub
+  the module scripts use `python`; `hole_stubs.py` asks the UCRT and msvcrt which C names the host has (glibc's
+  answer, plus `snprintf` and `clock_gettime`). `make_package.sh` adds `WebView2Loader.dll`, which the gnullvm launcher
+  loads, and strips the DWARF a mingw game keeps in its exe. Times there: module 15 min, game 6 min, launcher 37 min
+  the first time. The package passed `release_check.py`, ran 600 frames on Direct3D 11 from the disc and opened the
+  launcher; CI still builds the module on Linux and the game for the MSVC target.
 - **GPU**: Direct3D 11 on Windows (below), then Vulkan; Vulkan on Linux, with SPIR-V made from the GLSL in `port_hal_shaders.h` (`port/tools/hal_spirv.py`; tracked,
   so a build needs no shader compiler; CI checks it is current). There is no DXIL, so D3D12 is not used. Without
   a usable GPU the game falls back to the CPU raster, shown in the same window by SDL's 2D renderer (`port_hal_sdl3_cpu_window`),

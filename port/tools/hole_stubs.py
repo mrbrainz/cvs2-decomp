@@ -23,8 +23,12 @@ undef = nm(objs, ["-u"])
 defined = nm(objs + libs, ["-U"])
 # libm too: glibc keeps sqrt there (macOS has one library), and a stubbed sqrt returns 0
 hostlibs = [ctypes.CDLL(p) for p in map(ctypes.util.find_library, ("c", "m")) if p]
+POSIX = set()
+if sys.platform == "win32":   # no C library by that name: the UCRT, msvcrt for what the UCRT keeps inline (sprintf),
+    hostlibs = [ctypes.CDLL("ucrtbase"), ctypes.CDLL("msvcrt")]   # and the names glibc has that Windows lacks
+    POSIX = {"snprintf", "clock_gettime"}
 def host_has(n):  # libc/libm names (strlen, sprintf, ...) come from the host runtime
-    return any(hasattr(l, n) for l in hostlibs)
+    return n in POSIX or any(hasattr(l, n) for l in hostlibs)
 LINKER = {"port_host_sleep", "port_host_frame", "port_host_present", "__indirect_function_table", "__stack_pointer", "__memory_base", "__table_base", "__dso_handle", "stderr", "stdout"}
 need = sorted(n for n in undef - defined - {"port_asm_hole"} - LINKER if not host_has(n)
               and not n.startswith(("__asan_", "__ubsan_", "__sanitizer_", "__lsan_", "emscripten_",

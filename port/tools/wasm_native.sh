@@ -23,9 +23,17 @@ WIN=()
 case $(uname -s) in
 MINGW*|MSYS*|CYGWIN*)   # P103: Windows x86-64, Git Bash; clang with the MSVC libraries (clang-cl's target) and lld
     # WASM_RT_*: the host catches guest faults itself (wasm_host_wasm2c.c) and the depth limit fits the 64 MiB stack
-    CF+=(--target=x86_64-pc-windows-msvc -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS
-         -DWASM_RT_SKIP_SIGNAL_RECOVERY=1 -DWASM_RT_MAX_CALL_STACK_DEPTH=10000)
-    LIBS=(-fuse-ld=lld -Wl,-stack:67108864 -Wl,-manifest:embed "-Wl,-manifestinput:$(cygpath -m "$here/wasm_host.manifest")")
+    CF+=(-D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS -DWASM_RT_SKIP_SIGNAL_RECOVERY=1 -DWASM_RT_MAX_CALL_STACK_DEPTH=10000)
+    case $("$CC" -dumpmachine 2>/dev/null) in
+    *-windows-gnu|*-mingw32)   # llvm-mingw (NATIVE_CC=x86_64-w64-mingw32-clang), where there is no Visual Studio
+        # the manifest goes in as a resource; windres comes with the compiler (x86_64-w64-mingw32-windres)
+        WINDRES=${WINDRES:-${CC%clang}windres}
+        printf '1 24 "%s"\n' "$(cygpath -m "$here/wasm_host.manifest")" > "$OUT/manifest.rc"
+        "$WINDRES" "$OUT/manifest.rc" -O coff -o "$OUT/manifest.o"
+        LIBS=(-Wl,--stack,67108864 "$OUT/manifest.o") ;;
+    *)  CF+=(--target=x86_64-pc-windows-msvc)   # the compiler and libraries of clang-cl, with lld
+        LIBS=(-fuse-ld=lld -Wl,-stack:67108864 -Wl,-manifest:embed "-Wl,-manifestinput:$(cygpath -m "$here/wasm_host.manifest")") ;;
+    esac
     EXE=.exe
     WIN=("$here/wasm_host_win.c") ;;
 Linux) CF+=(-pthread '-Wl,-rpath,$ORIGIN') ;;   # P146: an SDL3 beside the game comes first (make_package.sh)
