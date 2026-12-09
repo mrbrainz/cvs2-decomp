@@ -27,12 +27,18 @@ void flCompact(void) {
 }
 
 typedef struct {
-    u8 unk_000[0x3E0];
+    s32 unk_000;
+    s32 unk_004[11];
+    f32 z_scale;
+    s32 unk_034[232];
+    u32 tmp_mode;
+    u32 tmp_no;
+    u32 tmp_start;
     u32 tmp_end;
     u32 tmp_now;
     s32 tmp_handle[2];
 } FLPS2STATE_TMP;
-extern u32 flPs2State[];
+extern FLPS2STATE_TMP flPs2State;
 s32 flPS2GetSystemMemoryHandle(s32, s32);
 void flPS2SystemTmpBuffFlush(void);
 void flPS2SystemTmpBuffInit(void);
@@ -40,34 +46,33 @@ void flPS2SystemTmpBuffInit(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        ((FLPS2STATE_TMP *)flPs2State)->tmp_handle[i] = flPS2GetSystemMemoryHandle(0x80000, 1);
+        flPs2State.tmp_handle[i] = flPS2GetSystemMemoryHandle(0x80000, 1);
     }
     flPS2SystemTmpBuffFlush();
 }
 
 void flPS2SystemTmpBuffFlush(void) {
-    switch (flPs2State[245]) {
+    switch (flPs2State.tmp_mode) {
     case 0:
     case 2:
     case 1:
-        flPs2State[247] = (u32)flPS2GetSystemBuffAdrs(flPs2State[250 + flPs2State[246]]);
-        flPs2State[249] = flPs2State[247];
-        flPs2State[248] = flPs2State[247] + 0x80000;
+        flPs2State.tmp_start = (u32)flPS2GetSystemBuffAdrs(flPs2State.tmp_handle[flPs2State.tmp_no]);
+        flPs2State.tmp_now = flPs2State.tmp_start;
+        flPs2State.tmp_end = flPs2State.tmp_start + 0x80000;
         break;
     }
 }
 
-extern u32 flPs2State[];
 void flPS2DmaWait(void);
 void flFlip(s32);
 u32 flPS2GetSystemTmpBuff(s32 size, s32 align);
 u32 flPS2GetSystemTmpBuff(s32 size, s32 align) {
     u32 now; u32 next;
-    now = flPs2State[249];
+    now = flPs2State.tmp_now;
     now = ~(align - 1) & (now + align - 1);
     next = now + size;
-    if (next > flPs2State[248]) { flPS2DmaWait(); while (1) { flFlip(0); } }
-    flPs2State[249] = next;
+    if (next > flPs2State.tmp_end) { flPS2DmaWait(); while (1) { flFlip(0); } }
+    flPs2State.tmp_now = next;
     return now;
 }
 
@@ -184,24 +189,102 @@ void flPS2MakeClipProjection(FLMAT *proj) {
     flPS2CLIPPROJ.m[0][0] /= 1.333333f;
 }
 
-void flmatMakeViewport(FLMAT *, s32, s32, s32, s32);
+void flmatMakeViewport(FLMAT *mat, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
 void flPS2SendRenderState_SCISSOR(s32, s32, s32, s32, s32);
-void flmatrMakeViewport(s32 no, s32 x, s32 y, s32 w, s32 h);
-void flmatrMakeViewport(s32 no, s32 x, s32 y, s32 w, s32 h) {
-    flmatMakeViewport(&flMATRIX[no], x, y, w, h);
+void flmatrMakeViewport(s32 no, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+void flmatrMakeViewport(s32 no, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
+    flmatMakeViewport(&flMATRIX[no], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(&flMATRIX[32]);
     flmatMul(&flPS2VIEWPROJ, &flMATRIX[32], &flMATRIX[34]);
     flmatMul(&flACRVIEWPROJ, &flMATRIX[32], &flACRVIEWPORT);
-    if (flPs2State[0] == 0) {
+    if (flPs2State.unk_000 == 0) {
         y /= 2;
         h /= 2;
     }
     flPS2SendRenderState_SCISSOR(x, y, w, h, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeViewport);
+void flmatMakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+void flmatMakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+extern f32 flViewportCX;
+extern f32 flViewportCY;
+extern f32 flViewportDX;
+extern f32 flViewportDY;
+extern s32 flWidth;
+extern s32 flHeight;
+void flmatMakeViewport(FLMAT *mat, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
+    f32 hw;
+    f32 hh;
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeClipViewport);
+    hw = w / 2;
+    hh = h / 2;
+    flmatInit(&flACRVIEWPORT);
+    flACRVIEWPORT.m[0][0] = hw;
+    flACRVIEWPORT.m[1][1] = -hh;
+    flACRVIEWPORT.m[2][2] = zf - zn;
+    flACRVIEWPORT.m[3][0] = x + hw;
+    flACRVIEWPORT.m[3][1] = y + hh;
+    flACRVIEWPORT.m[3][2] = zn;
+    flACRVIEWPORT.m[3][3] = 1.0f;
+    flACRVIEWPORT.m[0][0] /= 1.333333f;
+    if (flPs2State.unk_000 == 0) {
+        y /= 2;
+        h /= 2;
+    }
+    hw = w / 2;
+    hh = h / 2;
+    flmatInit(mat);
+    mat->m[0][0] = hw;
+    mat->m[1][1] = -hh;
+    mat->m[2][2] = zf - zn;
+    mat->m[3][0] = x + hw;
+    mat->m[3][1] = y + hh;
+    mat->m[3][2] = zn;
+    mat->m[3][3] = 1.0f;
+    mat->m[2][2] *= 0.5f * -flPs2State.z_scale;
+    mat->m[3][0] = (2048 - (flWidth >> 1)) + mat->m[3][0];
+    mat->m[3][1] = (2048 - (flHeight >> 1)) + mat->m[3][1];
+    mat->m[3][2] = 0.5f * flPs2State.z_scale;
+    mat->m[0][0] /= 1.333333f;
+    flViewportCX = mat->m[3][0];
+    flViewportCY = mat->m[3][1];
+    flViewportDX = x;
+    flViewportDY = y;
+    flViewportDW = w;
+    flViewportDH = h;
+    flViewportLX = 2048.0f - flViewportCX;
+    if (flViewportLX < 0.0f) {
+        flViewportLX *= -1.0f;
+    }
+    flViewportLX = 2048.0f - flViewportLX;
+    flViewportLY = 2048.0f - flViewportCY;
+    if (flViewportLY < 0.0f) {
+        flViewportLY *= -1.0f;
+    }
+    flViewportLY = 2048.0f - flViewportLY;
+    flmatMakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
+}
+
+extern FLMAT flPS2VIEWPORT;
+extern f32 flViewportCX;
+extern f32 flViewportCY;
+void flmatMakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
+    f32 hw = w / 2;
+    f32 hh = h / 2;
+
+    flmatInit(&flPS2VIEWPORT);
+    flPS2VIEWPORT.m[0][0] = hw;
+    flPS2VIEWPORT.m[1][1] = -hh;
+    flPS2VIEWPORT.m[2][2] = zf - zn;
+    flPS2VIEWPORT.m[3][0] = x + hw;
+    flPS2VIEWPORT.m[3][1] = y + hh;
+    flPS2VIEWPORT.m[3][2] = zn;
+    flPS2VIEWPORT.m[3][3] = 1.0f;
+    flPS2VIEWPORT.m[2][2] *= 0.5f * -flPs2State.z_scale;
+    flPS2VIEWPORT.m[3][0] = flViewportCX;
+    flPS2VIEWPORT.m[3][1] = flViewportCY;
+    flPS2VIEWPORT.m[3][2] = 0.5f * flPs2State.z_scale;
+}
 
 void flmatMakeScale(f32 *mat, f32 x, f32 y, f32 z);
 void flmatMakeScale(f32 *mat, f32 x, f32 y, f32 z) {
@@ -356,7 +439,49 @@ void flmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz) {
     flmatRotZ33(mat, rz);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeLookAt);
+f32 flvecInnerProduct(f32 *a, f32 *b);
+void flvecNormalize(f32 *);
+void flvecOuterProduct(f32 *, f32 *, f32 *);
+void flmatMakeLookAt(f32 *mat, f32 *eye, f32 *at, f32 *up);
+void flmatMakeLookAt(f32 *mat, f32 *eye, f32 *at, f32 *up);
+void flmatMakeLookAt(f32 *mat, f32 *eye, f32 *at, f32 *up) {
+    f32 xaxis[4];
+    f32 yaxis[4];
+    f32 zaxis[4];
+    f32 dir[4];
+    f32 vup[4];
+
+    dir[0] = -(at[0] - eye[0]);
+    dir[1] = -(at[1] - eye[1]);
+    dir[2] = -(at[2] - eye[2]);
+    vup[0] = up[0];
+    vup[1] = up[1];
+    vup[2] = up[2];
+    flvecNormalize(dir);
+    flvecNormalize(vup);
+    zaxis[0] = dir[0];
+    zaxis[1] = dir[1];
+    zaxis[2] = dir[2];
+    flvecOuterProduct(xaxis, vup, zaxis);
+    flvecNormalize(xaxis);
+    flvecOuterProduct(yaxis, zaxis, xaxis);
+    mat[3] = 0.0f;
+    mat[7] = 0.0f;
+    mat[11] = 0.0f;
+    mat[15] = 1.0f;
+    mat[0] = xaxis[0];
+    mat[4] = xaxis[1];
+    mat[8] = xaxis[2];
+    mat[1] = yaxis[0];
+    mat[5] = yaxis[1];
+    mat[9] = yaxis[2];
+    mat[2] = zaxis[0];
+    mat[6] = zaxis[1];
+    mat[10] = zaxis[2];
+    mat[12] = -flvecInnerProduct(eye, xaxis);
+    mat[13] = -flvecInnerProduct(eye, yaxis);
+    mat[14] = -flvecInnerProduct(eye, zaxis);
+}
 
 void flmatTranspose(FLMAT *mat);
 void flmatTranspose(FLMAT *mat) {
@@ -419,7 +544,6 @@ void flvecApplyMatTrans(f32 *dst, f32 *src, FLMAT *mat) {
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flvecNormalize);
 
-f32 flvecInnerProduct(f32 *a, f32 *b);
 f32 flvecInnerProduct(f32 *a, f32 *b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
@@ -516,6 +640,124 @@ s32 flReleaseInitMotionSetHandle(s32 arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flGetHierarchy);
+typedef struct {
+    f32 x, y, z;
+} FLVEC3;
+typedef struct {
+    s16 no;
+    u16 flag;
+    s16 unk_04;
+    s16 child;
+    s16 sibling;
+    s16 type;
+    s32 unk_0C;
+    f32 scale[4];
+    f32 rot[4];
+    f32 trans[4];
+} FLMOTIONNODE;
+typedef struct {
+    s16 unk_00;
+    s16 num;
+    u8 unk_04[0xC];
+    FLMOTIONNODE node[1];
+} FLMOTIONHEAD;
+typedef struct FLHIERARCHY {
+    s32 unk_000;
+    s16 no;
+    s16 num;
+    s16 sibling_no;
+    s16 child_no;
+    s32 unk_00C;
+    struct FLHIERARCHY *sibling;
+    struct FLHIERARCHY *child;
+    s16 type;
+    u16 flag;
+    s32 unk_01C;
+    u8 unk_020[0x40];
+    f32 mat[16];
+    u8 unk_0A0[0x80];
+    s32 unk_120;
+    s32 unk_124;
+    s32 unk_128;
+    f32 scale[3];
+    f32 rot[3];
+    f32 trans[3];
+    u8 unk_150[0x20];
+} FLHIERARCHY;
+void plmatInit(void *);
+s32 flGetHierarchyData(FLHIERARCHY *hier, FLMOTIONHEAD *head, s32 no);
+s32 plInitPostureHierarchy(FLHIERARCHY *hier, void *mat);
+s32 flGetHierarchy(FLHIERARCHY *hier, s32 handle);
+s32 flGetHierarchy(FLHIERARCHY *hier, s32 handle) {
+    f32 mat[16];
+    s32 num;
+    s32 i;
+    FLMOTIONHEAD *head;
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flGetHierarchyData);
+    head = flPS2GetSystemBuffAdrs(handle);
+    num = head->num;
+    for (i = 0; i < num; i++) {
+        hier[i].num = num;
+        hier[i].sibling_no = -1;
+        hier[i].child_no = -1;
+        hier[i].sibling = 0;
+        hier[i].child = 0;
+        hier[i].unk_120 = 0;
+        hier[i].unk_124 = 0;
+        hier[i].unk_01C = 0;
+        plmatInit(hier[i].mat);
+    }
+    for (i = 0; i < num; i++) {
+        flGetHierarchyData(&hier[i], head, i);
+    }
+    for (i = 0; i < num; i++) {
+        if (hier[i].child_no != -1) {
+            hier[i].child = &hier[hier[i].child_no];
+        }
+        if (hier[i].sibling_no != -1) {
+            hier[i].sibling = &hier[hier[i].sibling_no];
+        }
+    }
+    plmatInit(mat);
+    plInitPostureHierarchy(hier, mat);
+    return 1;
+}
+
+extern FLVEC3 anon_393;
+extern FLVEC3 anon_394;
+void plmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz);
+s32 flGetHierarchyData(FLHIERARCHY *hier, FLMOTIONHEAD *head, s32 no) {
+    FLMOTIONNODE *node = head->node;
+    FLVEC3 rot = anon_393;
+    FLVEC3 trans = anon_394;
+
+    node += no;
+    rot.x = node->rot[0];
+    rot.y = node->rot[1];
+    rot.z = node->rot[2];
+    trans.x = node->trans[0];
+    trans.y = node->trans[1];
+    trans.z = node->trans[2];
+    plmatInit(hier->mat);
+    plmatRotXYZ33(hier->mat, rot.x, rot.y, rot.z);
+    hier->mat[12] = trans.x;
+    hier->mat[13] = trans.y;
+    hier->mat[14] = trans.z;
+    hier->type = node->type;
+    hier->no = node->no;
+    hier->flag = node->flag;
+    hier->child_no = node->child;
+    hier->sibling_no = node->sibling;
+    hier->scale[0] = node->scale[0];
+    hier->scale[1] = node->scale[1];
+    hier->scale[2] = node->scale[2];
+    hier->rot[0] = node->rot[0];
+    hier->rot[1] = node->rot[1];
+    hier->rot[2] = node->rot[2];
+    hier->trans[0] = node->trans[0];
+    hier->trans[1] = node->trans[1];
+    hier->trans[2] = node->trans[2];
+    hier->unk_124 = 0;
+    hier->unk_120 = 0;
+    return 1;
+}

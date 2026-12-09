@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 set_num(s32 num, s32 len, s32 arg2, s32 mode);
+s32 main_snssyn();
 s32 getallwd(u8 *top, s32 hinsi, s32 arg2, s32 *num, s32 *size, u8 *buf, s32 flag);
 s32 get1wd(u8 *top, s32 hinsi, s32 arg2, s32 *max, void *wds, s32 flag);
 
@@ -128,7 +130,75 @@ s32 dic_snssyn(char *yomi, s32 len, DIC_SYN *syn) {
     return !((syn->entid = set_entid_tab(work.page, work.ofs, twork.ofs, max)) == (u64)-1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", main_snssyn);
+u8 *load_page(s32 page);
+s32 main_snssyn(char *yomi, s32 len, SYN_WORK *work) {
+    s16 pulen;
+    u8 *top;
+    s16 foundlen;
+    s16 maxlen;
+    s32 first;
+    u8 *p;
+    s32 reclen;
+    u8 *found;
+    s32 page;
+    s32 cmp;
+    s16 n;
+
+    work->len = work->unk_6 = 0;
+    first = 1;
+    page = srch_page(yomi);
+    if (page_fix(page, yomi) == 0) {
+        return 2;
+    }
+    maxlen = 0;
+    while (1) {
+        p = top = load_page(page);
+        pulen = calc_pulen(page, yomi);
+        foundlen = 0;
+        while ((u16)(p[0] + (p[1] << 8)) != 0) {
+            reclen = (s16)p[2];
+            n = prefix(p + 3, yomi, reclen);
+            if (n >= maxlen) {
+                maxlen = n + 1;
+            }
+            cmp = ask_strncmp(p + 3, yomi, reclen);
+            if (cmp == 0) {
+                if (reclen == (s16)len) {
+                    if (first != 0) {
+                        return 2;
+                    }
+                }
+                foundlen = reclen;
+                found = p;
+            } else if (cmp > 0) {
+                if (ask_strncmp(p + 3, yomi, (s16)len) == 0) {
+                    if (first != 0) {
+                        return 2;
+                    }
+                }
+                break;
+            }
+            p += (u16)(p[0] + (p[1] << 8));
+        }
+        if (foundlen > 0) {
+            break;
+        }
+        if (pulen < 2) {
+            work->ofs = -1;
+            return 0;
+        }
+        len = (s16)(pulen - 1);
+        yomi[len] = 0;
+        page = srch_page(yomi);
+        first = 0;
+    }
+    work->page = page;
+    work->ofs = found - top;
+    work->len = foundlen;
+    work->unk_6 = maxlen;
+    work->rec = found;
+    return 1;
+}
 
 s32 exist_synref(u8 *p, u8 *ref);
 u8 *next_wd(u8 *p, u8 *end);
@@ -222,7 +292,6 @@ s32 dic_getsyn(char *yomi, s32 len, DIC_SYN *syn) {
 
 INCLUDE_ASM("asm/nonmatchings/dic", main_getsyn);
 
-u8 *load_page(s32 page);
 u8 *load_temp(s32 no);
 s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3);
 s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3) {
@@ -782,4 +851,67 @@ s32 dic_get1num(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", set_num);
+typedef struct {
+    s16 mode;
+    s16 unk_2;
+    u8 unk_4;
+    u8 str[1];
+} DIC_NUM;
+extern u8 *num_chars[3];
+s32 set_num(s32 num, s32 len, s32 arg2, s32 mode) {
+    u8 *s = (u8 *)num;
+    DIC_NUM *out = (DIC_NUM *)arg2;
+    u8 *p;
+    u8 *top;
+    s32 i;
+    s32 keta;
+    s32 c;
+    s32 mod;
+    s32 k;
+
+    if (mode >= 2 && (s16)len > 13) {
+        return 0;
+    }
+    out->mode = mode;
+    out->unk_2 = 0;
+    out->unk_4 = 0;
+    p = out->str;
+    top = p;
+    for (i = 0; i < (s16)len; i++) {
+        c = s[i] - '0';
+        if (mode < 2) {
+            p[0] = num_chars[mode][c * 2];
+            p[1] = num_chars[mode][c * 2 + 1];
+            p += 2;
+        } else {
+            keta = (s16)len - i - 1;
+            mod = keta % 4;
+            if (c != 0 && !(mode == 2 && c == 1 && (mod == 1 || mod == 2))) {
+                k = (c > 0 && c <= 3) ? mode - 1 : 1;
+                p[0] = num_chars[k][c * 2];
+                p[1] = num_chars[k][c * 2 + 1];
+                p += 2;
+            }
+            if (keta != 0 && (mod != 0 || top != p) && (mod == 0 || c != 0)) {
+                if (mod == 0) {
+                    k = keta / 4 + 6;
+                } else if (mod == 1) {
+                    k = mode == 2 ? 4 : 0;
+                } else {
+                    k = mod + 3;
+                }
+                p[0] = num_chars[2][k * 2];
+                p[1] = num_chars[2][k * 2 + 1];
+                p += 2;
+                if (mod == 0) {
+                    top = p;
+                }
+            }
+        }
+    }
+    if (p == out->str) {
+        return 0;
+    }
+    *p++ = 0;
+    return (s32)p;
+}

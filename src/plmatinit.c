@@ -110,9 +110,86 @@ void plmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz) {
     plmatRotZ33(mat, rz);
 }
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatMul);
+typedef f32 PLMATROW[4];
+void plmatMul(PLMATROW *out, PLMATROW *a, PLMATROW *b);
+void plmatMul(PLMATROW *out, PLMATROW *a, PLMATROW *b);
+void plmatMul(PLMATROW *out, PLMATROW *a, PLMATROW *b) {
+    out[0][0] = a[0][1] * b[1][0] + a[0][0] * b[0][0] + a[0][2] * b[2][0] + a[0][3] * b[3][0];
+    out[0][1] = a[0][0] * b[0][1] + a[0][1] * b[1][1] + a[0][2] * b[2][1] + a[0][3] * b[3][1];
+    out[0][2] = a[0][0] * b[0][2] + a[0][1] * b[1][2] + a[0][2] * b[2][2] + a[0][3] * b[3][2];
+    out[0][3] = a[0][0] * b[0][3] + a[0][1] * b[1][3] + a[0][2] * b[2][3] + a[0][3] * b[3][3];
+    out[1][0] = a[1][0] * b[0][0] + a[1][1] * b[1][0] + a[1][2] * b[2][0] + a[1][3] * b[3][0];
+    out[1][1] = a[1][0] * b[0][1] + a[1][1] * b[1][1] + a[1][2] * b[2][1] + a[1][3] * b[3][1];
+    out[1][2] = a[1][0] * b[0][2] + a[1][1] * b[1][2] + a[1][2] * b[2][2] + a[1][3] * b[3][2];
+    out[1][3] = a[1][0] * b[0][3] + a[1][1] * b[1][3] + a[1][2] * b[2][3] + a[1][3] * b[3][3];
+    out[2][0] = a[2][0] * b[0][0] + a[2][1] * b[1][0] + a[2][2] * b[2][0] + a[2][3] * b[3][0];
+    out[2][1] = a[2][0] * b[0][1] + a[2][1] * b[1][1] + a[2][2] * b[2][1] + a[2][3] * b[3][1];
+    out[2][2] = a[2][0] * b[0][2] + a[2][1] * b[1][2] + a[2][2] * b[2][2] + a[2][3] * b[3][2];
+    out[2][3] = a[2][0] * b[0][3] + a[2][1] * b[1][3] + a[2][2] * b[2][3] + a[2][3] * b[3][3];
+    out[3][0] = a[3][0] * b[0][0] + a[3][1] * b[1][0] + a[3][2] * b[2][0] + a[3][3] * b[3][0];
+    out[3][1] = a[3][0] * b[0][1] + a[3][1] * b[1][1] + a[3][2] * b[2][1] + a[3][3] * b[3][1];
+    out[3][2] = a[3][0] * b[0][2] + a[3][1] * b[1][2] + a[3][2] * b[2][2] + a[3][3] * b[3][2];
+    out[3][3] = a[3][0] * b[0][3] + a[3][1] * b[1][3] + a[3][2] * b[2][3] + a[3][3] * b[3][3];
+}
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatInvert);
+typedef f32 PLMATROW[4];
+double sqrt(double);
+void plmatInvert(PLMATROW *out, PLMATROW *in);
+void plmatInvert(PLMATROW *out, PLMATROW *in);
+void plmatInvert(PLMATROW *out, PLMATROW *in) {
+    f32 mat[4][4];
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    x = in[0][0];
+    y = in[0][1];
+    z = in[0][2];
+    sx = sqrt(x * x + y * y + z * z);
+    x = in[1][0];
+    y = in[1][1];
+    z = in[1][2];
+    sy = sqrt(x * x + y * y + z * z);
+    x = in[2][0];
+    y = in[2][1];
+    z = in[2][2];
+    sz = sqrt(x * x + y * y + z * z);
+    plmatInit((u8 *)mat);
+    mat[0][0] = in[0][0] / sx;
+    mat[0][1] = in[1][0] / sy;
+    mat[0][2] = in[2][0] / sz;
+    mat[1][0] = in[0][1] / sx;
+    mat[1][1] = in[1][1] / sy;
+    mat[1][2] = in[2][1] / sz;
+    mat[2][0] = in[0][2] / sx;
+    mat[2][1] = in[1][2] / sy;
+    mat[2][2] = in[2][2] / sz;
+    x = -in[3][0];
+    y = -in[3][1];
+    z = -in[3][2];
+    mat[3][0] = mat[0][0] * x + mat[1][0] * y + mat[2][0] * z;
+    mat[3][1] = mat[0][1] * x + mat[1][1] * y + mat[2][1] * z;
+    mat[3][2] = mat[0][2] * x + mat[1][2] * y + mat[2][2] * z;
+    out[0][0] = mat[0][0] / sx;
+    out[0][1] = mat[0][1] / sy;
+    out[0][2] = mat[0][2] / sz;
+    out[0][3] = mat[0][3];
+    out[1][0] = mat[1][0] / sx;
+    out[1][1] = mat[1][1] / sy;
+    out[1][2] = mat[1][2] / sz;
+    out[1][3] = mat[1][3];
+    out[2][0] = mat[2][0] / sx;
+    out[2][1] = mat[2][1] / sy;
+    out[2][2] = mat[2][2] / sz;
+    out[2][3] = mat[2][3];
+    out[3][0] = mat[3][0] / sx;
+    out[3][1] = mat[3][1] / sy;
+    out[3][2] = mat[3][2] / sz;
+    out[3][3] = mat[3][3];
+}
 
 double cos(double);
 double sin(double);
@@ -140,9 +217,141 @@ void plvecRotZ(PLVEC *vec, f32 rad) {
     vec->y = v.x * sin(rad) + v.y * cos(rad);
 }
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plPICSetContextFromImage);
+typedef struct {
+    /* 0x00 */ s32 magic;
+    /* 0x04 */ f32 version;
+    /* 0x08 */ char comment[0x50];
+    /* 0x58 */ s32 id;
+    /* 0x5C */ u16 width;
+    /* 0x5E */ u16 height;
+    /* 0x60 */ f32 ratio;
+    /* 0x64 */ u16 fields;
+    /* 0x66 */ u16 pad;
+} PL_PIC_HEADER;
+typedef struct {
+    s32 desc;
+    s32 width;
+    s32 height;
+    s32 pitch;
+    s32 unk10;
+    s32 bytes;
+    s32 rBits;
+    s32 rShift;
+    s32 rMask;
+    s32 gBits;
+    s32 gShift;
+    s32 gMask;
+    s32 bBits;
+    s32 bShift;
+    s32 bMask;
+    s32 aBits;
+    s32 aShift;
+    s32 aMask;
+} PL_PIC_CTX;
+s32 plPICSetContextFromImage(PL_PIC_CTX *ctx, u8 *p);
+s32 plPICSetContextFromImage(PL_PIC_CTX *ctx, u8 *p);
+s32 plPICSetContextFromImage(PL_PIC_CTX *ctx, u8 *p) {
+    PL_PIC_HEADER pic;
+    s32 type;
+    u8 *q;
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plPICGetPixelAddressFromImage);
+    pic.magic = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+    pic.id = (p[88] << 24) | (p[89] << 16) | (p[90] << 8) | p[91];
+    pic.width = (p[92] << 8) | p[93];
+    pic.height = (p[94] << 8) | p[95];
+    pic.fields = (p[100] << 8) | p[101];
+    *(s32 *)&pic.version = (p[4] << 24) | (p[5] << 16) | (p[6] << 8) | p[7];
+    *(s32 *)&pic.ratio = (p[96] << 24) | (p[97] << 16) | (p[98] << 8) | p[99];
+    if (pic.magic != 0x5380F634) {
+        return 0;
+    }
+    if (pic.id != 0x50494354) {
+        return 0;
+    }
+    if (pic.ratio != 1.0f) {
+        return 0;
+    }
+    if (pic.fields != 3) {
+        return 0;
+    }
+    q = p + 0x68;
+    type = (q[0] << 24) | (q[1] << 16) | (q[2] << 8) | q[3];
+    if (type != 0x802E0) {
+        if (type != 0x10802E0) {
+            return 0;
+        }
+        q += 4;
+        if (((q[0] << 24) | (q[1] << 16) | (q[2] << 8) | q[3]) != 0x80210) {
+            return 0;
+        }
+    }
+    ctx->bytes = (type == 0x802E0) ? 3 : 4;
+    ctx->width = pic.width;
+    ctx->height = pic.height;
+    ctx->pitch = ctx->bytes * ctx->width;
+    ctx->desc = 0;
+    ctx->rShift = 0x10;
+    ctx->rBits = 8;
+    ctx->rMask = 0xFF;
+    ctx->gShift = 8;
+    ctx->gBits = 8;
+    ctx->gMask = 0xFF;
+    ctx->bShift = 0;
+    ctx->bBits = 8;
+    ctx->bMask = 0xFF;
+    if (type == 0x802E0) {
+        ctx->aShift = 0;
+        ctx->aBits = 0;
+        ctx->aMask = 0;
+    } else {
+        ctx->aShift = 0x18;
+        ctx->aBits = 8;
+        ctx->aMask = 0xFF;
+    }
+    return 1;
+}
+
+s32 plPICGetPixelAddressFromImage(u8 *p);
+s32 plPICGetPixelAddressFromImage(u8 *p);
+s32 plPICGetPixelAddressFromImage(u8 *p) {
+    PL_PIC_HEADER pic;
+    s32 type;
+    u8 *q;
+
+    pic.magic = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+    pic.id = (p[88] << 24) | (p[89] << 16) | (p[90] << 8) | p[91];
+    pic.width = (p[92] << 8) | p[93];
+    pic.height = (p[94] << 8) | p[95];
+    pic.fields = (p[100] << 8) | p[101];
+    *(s32 *)&pic.version = (p[4] << 24) | (p[5] << 16) | (p[6] << 8) | p[7];
+    *(s32 *)&pic.ratio = (p[96] << 24) | (p[97] << 16) | (p[98] << 8) | p[99];
+    if (pic.magic != 0x5380F634) {
+        return 0;
+    }
+    if (pic.id != 0x50494354) {
+        return 0;
+    }
+    if (pic.ratio != 1.0f) {
+        return 0;
+    }
+    if (pic.fields != 3) {
+        return 0;
+    }
+    q = p + 0x68;
+    type = (q[0] << 24) | (q[1] << 16) | (q[2] << 8) | q[3];
+    q += 4;
+    if (type != 0x802E0) {
+        if (type != 0x10802E0) {
+            return 0;
+        }
+        type = (q[0] << 24) | (q[1] << 16) | (q[2] << 8) | q[3];
+        q += 4;
+        if (type != 0x80210) {
+            return 0;
+        }
+    }
+    return (s32)q;
+}
 
 typedef struct {
     s32 total_size;
