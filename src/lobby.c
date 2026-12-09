@@ -1072,7 +1072,7 @@ void lobby_act_00_09(void) {
 }
 
 static void Send_Req_TrEntryTime();
-M2C_UNK To_tournament_reentry(M2C_UNK);
+M2C_UNK To_tournament_reentry(s32 arg0);
 extern u8 USER_RANK;
 extern u8 Rank_Old;
 extern u8 COM_R_No_1;
@@ -6119,26 +6119,91 @@ void lobby_act_18_09(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", To_tournament_reentry);
+static void Send_Req_TrBattleInfomation();
+s32 Block2LevelBlock(u8 arg0, u8 arg1);
+extern s8 CurrentBlockType;
+extern s16 Vs_Cnt_3;
+M2C_UNK To_tournament_reentry(s32 arg0) {
+    Scrap_RecvData();
+    COM_R_No_1 = 0x13;
+    FirstEntryNo = 1;
+    DispBlockLevel = 1;
+    DispBlockNumber = 1;
+    Tour_start_flag = 1;
+    CurrentBlockType = 8;
+    Vs_Cnt_3 = 0x3C;
+    COM_R_No_3 = 0;
+    COM_R_No_4 = 0;
+    COM_R_No_5 = 0;
+    EntryDispCount = 0;
+    EntryPageNo = 0;
+    RoomErrorFlag = 0;
+    Cursor_ptr = 0;
+    Shot_ptr = 0;
+    Tr_matching_chat = 0;
+    Tour_exit_flag = 0;
+    CHAT_LOG_VIEW = 0;
+    chat_msg_clean();
+    switch ((u8)arg0) {
+    case 0:
+        COM_R_No_2 = 0;
+        Send_Req_PlazaEntry(2);
+        Send_Req_LobbyEntry(1);
+        Send_Req_LobbyJoin(1);
+        Dcon_Work_Init();
+        DispBlockLevel = BlockInfo2[(MyEntryInfo[1] << 8) + (MyEntryInfo[2] << 5) + 0xE3];
+        DispBlockNumber = Block2LevelBlock(DispBlockLevel, MyEntryInfo[1]);
+        Set_DispEntryPtr();
+        set_tournament();
+        tk_tournament_lobby();
+        dcon_tk_w[4] = 0x14;
+        screen_fade_set(-0x01000000, 0x14, 0);
+        break;
+    case 1:
+        COM_R_No_2 = 1;
+        Send_Req_TrBattleInfomation();
+        Send_Req_LobbyJoin(1);
+        DispBlockLevel = 1;
+        DispBlockNumber = MyEntryInfo[1];
+        Set_DispEntryPtr();
+        break;
+    case 2:
+        COM_R_No_2 = 6;
+        break;
+    case 3:
+        Vs_Cnt_3 = 0xA;
+        WIN_CNT = 1;
+        COM_R_No_2 = 0;
+        Send_BattleResultTournament();
+        Send_Req_LobbyJoin(1);
+        Dcon_Work_Init();
+        DispBlockLevel = BlockInfo2[(MyEntryInfo[1] << 8) + (MyEntryInfo[2] << 5) + 0xE3];
+        DispBlockNumber = Block2LevelBlock(DispBlockLevel, MyEntryInfo[1]);
+        Set_DispEntryPtr();
+        set_tournament();
+        bgm_play_flag = 1;
+        lobby_sound = 1;
+        CpSnd_stream_play(0xF);
+        tk_tournament_lobby();
+        break;
+    }
+}
 
 extern char anon_2673[];
 extern char anon_2674[];
 extern char anon_2675[];
 void DispTourLobbyString2(void) {
     char buf[0x30];
+    f32 s = 0.8f;
 
-    f32 x = 372.0f;
-    f32 y = 38.0f;
-
-    nfSetScale(0.8f, 0.8f);
+    nfSetScale(s, s);
     nfSetColor(1);
     sprintf(buf, anon_2673, anon_2674, LOBBY_JOIN[0], anon_2675);
-    nfDisp(x, y, 1245.0f, buf);
+    nfDisp(372.0f, 38.0f, 1245.0f, buf);
     nfSetScale(1.0f, 1.0f);
 }
 
 extern s16 Vs_Cnt_3;
-static void Send_Req_TrBattleInfomation();
 void lobby_act_19_00();
 void lobby_act_19_00(void) {
     u16 sp1E;
@@ -6167,7 +6232,6 @@ void lobby_act_19_00(void) {
 
 static u8 Acc_TrEndSignal();
 static void Send_Req_TrEndSignal();
-s32 Block2LevelBlock(u8 arg0, u8 arg1);
 void lobby_act_19_01(void);
 void lobby_act_19_01(void);
 void lobby_act_19_01(void) {
