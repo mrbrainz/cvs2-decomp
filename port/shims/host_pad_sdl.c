@@ -426,12 +426,15 @@ int port_pad_sdl_quit(void) {
 }
 
 /* small: on/off; large: 0..255 (scePadSetActDirect data[0], data[1]). */
-void port_pad_sdl_rumble(int p, int small, int large) {
+int port_pad_sdl_rumble(int p, int small, int large) {
     int d = port[p & 1].dev;
     if (d >= 0) {
         Uint16 lo = (Uint16)(large * 257), hi = small ? 0xFFFF : 0;
-        SDL_RumbleGamepad(dev[d].pad, lo, hi, (lo || hi) ? 1000 : 0);
+        /* The game sends the off itself (src/vib.c Vib_execute); its longest rumble is 80 frames, so the duration
+           is only a backstop for a run that stops sending (P230). */
+        return SDL_RumbleGamepad(dev[d].pad, lo, hi, (lo || hi) ? 3000 : 0) ? 1 : 0;
     }
+    return 0;
 }
 #else
 int port_pad_sdl_read(unsigned buttons[2], unsigned char axes[2][4]) {
@@ -443,5 +446,5 @@ int port_pad_sdl_set(const char *key, const char *value, char *err, size_t n) { 
 int port_pad_sdl_watch(char *out, size_t n) { (void)out; (void)n; return 0; }
 void port_pad_sdl_watch_run(void) {}
 int port_pad_sdl_quit(void) { return 0; }
-void port_pad_sdl_rumble(int port, int small, int large) { (void)port; (void)small; (void)large; }
+int port_pad_sdl_rumble(int port, int small, int large) { (void)port; (void)small; (void)large; return 0; }
 #endif
