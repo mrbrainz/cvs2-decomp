@@ -105,7 +105,7 @@ def main():
             compile_unit(obj, unit)
             print('wasm_link: shim wins in %s: %s' % (unit[0].stem, ' '.join(clash)))
 
-    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes0.c', *o.objs, '-L', o.lib)
+    run(sys.executable, here / 'hole_stubs.py', o.symbols, out / 'holes0.c', *o.objs, '-L', o.lib)
     wanted = re.findall(r'^unsigned char (\w+)\[', (out / 'holes0.c').read_text(), re.M)
     aliases, calls, moved, unresolved = guest_image.generate(
         guest_image.ROOT, wanted, defs([*o.objs, o.lib], 'DRSBC'),
@@ -117,7 +117,7 @@ def main():
     units[str(out / 'guest_fixups.o')] = fixups_unit
     compile_unit(out / 'guest_fixups.o', fixups_unit)
     linked = [str(out / 'guest_image.o'), *o.objs, str(out / 'guest_fixups.o')]
-    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes.c', *linked, '-L', o.lib)
+    run(sys.executable, here / 'hole_stubs.py', o.symbols, out / 'holes.c', *linked, '-L', o.lib)
     holes_unit = [out / 'holes.c', '-w', []]
     units[str(out / 'holes.o')] = holes_unit
     compile_unit(out / 'holes.o', holes_unit)
