@@ -327,11 +327,60 @@ INCLUDE_ASM("asm/nonmatchings/dic", dic_delete);
 
 INCLUDE_ASM("asm/nonmatchings/dic", delwd);
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_tmptouroku);
+char *strncpy(char *, char *, s16);
+typedef struct {
+    char *yomi;
+    s16 len;
+    u8 unk6;
+    u8 hinsi;
+} DIC_WORD;
+s32 dic_tmptouroku(DIC_WORD *wd);
+s32 dic_tmptouroku(DIC_WORD *wd) {
+    char yomi[0x50];
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_newlearn);
+    if (gaku_mode == 0) {
+        return 3;
+    }
+    if (dic_fd == -1) {
+        return -3;
+    }
+    strncpy(yomi, wd->yomi, wd->len);
+    if (wd->hinsi == 0x28 || wd->hinsi == 0x29) {
+        wd->hinsi = 0x27;
+    }
+    yomi[wd->len] = 0;
+    tmp_touroku(yomi, wd, 1);
+    return 3;
+}
 
 s32 isnum(u8 *s);
+s32 dic_newlearn(DIC_WORD *wd, u64 *entid, s32 num);
+s32 dic_newlearn(DIC_WORD *wd, u64 *entid, s32 num) {
+    char yomi[0x50];
+    s32 rtime;
+
+    if (gaku_mode == 0) {
+        return 3;
+    }
+    if (dic_fd == -1) {
+        return -3;
+    }
+    strncpy(yomi, wd->yomi, wd->len);
+    yomi[wd->len] = 0;
+    if (isnum((u8 *)yomi)) {
+        wd->hinsi = 0x1F;
+    }
+    rtime = get_maxtime(entid, num);
+    rtime++;
+    if (rtime == 0xFF) {
+        clear_allrtime(entid, num);
+        rtime = 1;
+    }
+    tmp_touroku(yomi, wd, rtime);
+    update_entid_rtime(entid, num, rtime);
+    return 3;
+}
+
 s32 isnum(u8 *s) {
     u8 c;
 

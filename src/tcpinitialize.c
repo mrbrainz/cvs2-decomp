@@ -211,4 +211,121 @@ s32 PppGetATScript(s32 arg0, char **arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tcpinitialize", PppStart);
+typedef struct {
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+} PPP_MODEM;
+typedef struct {
+    s16 unk_00;
+    s16 unk_02;
+    char *unk_04;
+} PPP_DIAL;
+typedef struct {
+    PPP_MODEM *modem;
+    PPP_DIAL *dial;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+} PPP_PARAM;
+typedef struct {
+    s16 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s16 unk_18;
+    char *unk_1C;
+    s16 unk_20;
+    s16 unk_22;
+    s16 unk_24;
+    s16 unk_26;
+    s16 unk_28;
+} AVE_PPP_PARAM;
+typedef struct { char c[1]; } PPP_EMPTY;
+extern PPP_EMPTY anon_235_003F2854;
+s64 PppStart(PPP_PARAM **arg0);
+s64 PppStart(PPP_PARAM **arg0) {
+    AVE_PPP_PARAM prm;
+    PPP_EMPTY empty = anon_235_003F2854;
+    s64 ret;
+
+    prm.unk_00 = 1;
+    prm.unk_04 = (*arg0)->unk_08;
+    prm.unk_08 = (*arg0)->unk_0C;
+    prm.unk_0C = (*arg0)->unk_10;
+    prm.unk_10 = (*arg0)->unk_14;
+    prm.unk_14 = (*arg0)->unk_18;
+    prm.unk_1C = (*arg0)->dial->unk_04;
+    if (prm.unk_1C == 0) {
+        prm.unk_1C = empty.c;
+    }
+    prm.unk_20 = 6;
+    switch ((*arg0)->modem->unk_02) {
+    default:
+        prm.unk_22 = 0;
+        break;
+    case 1:
+        prm.unk_22 = 1;
+        break;
+    }
+    switch ((*arg0)->modem->unk_04) {
+    case 2:
+    default:
+        prm.unk_24 = 2;
+        break;
+    case 1:
+        prm.unk_24 = 1;
+        break;
+    case 0:
+        prm.unk_24 = 0;
+        break;
+    }
+    switch ((*arg0)->modem->unk_06) {
+    case 1:
+    default:
+        prm.unk_26 = 3;
+        break;
+    case 0:
+        prm.unk_26 = 2;
+        break;
+    }
+    switch ((*arg0)->modem->unk_08) {
+    case 1:
+    default:
+        prm.unk_28 = 1;
+        break;
+    case 2:
+        prm.unk_28 = 2;
+        break;
+    case 0:
+        prm.unk_28 = 0;
+        break;
+    }
+    switch ((*arg0)->dial->unk_00) {
+    default:
+        prm.unk_18 = 0;
+        break;
+    case 1:
+        prm.unk_18 = 1;
+        break;
+    }
+    switch ((*arg0)->dial->unk_02) {
+    case 0:
+    default:
+        prm.unk_1C[0] = 0;
+        break;
+    case 1:
+        break;
+    }
+    ret = (s16)Ave_PppStart(&prm);
+    if (AveSifRPCResult == -2) {
+        ret = -2;
+    }
+    return ret;
+}

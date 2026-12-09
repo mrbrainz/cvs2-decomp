@@ -74,10 +74,57 @@ s32 tmp_touroku(u8 *yomi, DicWord *wd, s32 rtime) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmp", tmp_snssyn);
+s32 hashfunc(u8 *);
+extern s32 (*api_func[63])(s32 *);
+extern HashNode *hash_tab[];
+s16 prefix(u8 *, u8 *, s16);
+s32 tmp_snssyn(u8 *yomi, s32 len, SynOut *out);
+s32 tmp_snssyn(u8 *yomi, s32 len, SynOut *out) {
+    HashNode *node;
+    u8 *rec;
+    u8 *found;
+    s16 maxlen;
+    s16 foundlen;
+    s32 reclen;
+    s16 n;
+    s32 cmp;
+
+    out->unk_4 = out->unk_6 = 0;
+    maxlen = foundlen = 0;
+    for (node = hash_tab[hashfunc(yomi)]; node != 0; node = node->next) {
+        rec = node->rec;
+        reclen = (s16)rec[2];
+        n = prefix(rec + 3, yomi, reclen);
+        if (n >= maxlen) {
+            maxlen = n + 1;
+        }
+        cmp = ask_strncmp(rec + 3, yomi, reclen);
+        if (cmp == 0) {
+            if (reclen == (s16)len) {
+                return 2;
+            }
+            foundlen = reclen;
+            found = rec;
+        } else if (cmp > 0) {
+            if (ask_strncmp(rec + 3, yomi, (s16)len) == 0) {
+                return 2;
+            }
+            break;
+        }
+    }
+    if (foundlen == 0) {
+        out->unk_2 = -1;
+        return 0;
+    }
+    out->unk_0 = 0;
+    out->unk_2 = tmpoffset(found);
+    out->unk_4 = foundlen;
+    out->unk_6 = maxlen;
+    out->rec = found;
+    return 1;
+}
 
 extern HashNode *hash_tab[];
-s32 hashfunc(u8 *);
 s32 tmp_getsyn(u8 *arg0, s32 arg1, SynOut *arg2);
 s32 tmp_getsyn(u8 *arg0, s32 arg1, SynOut *arg2) {
     u8 *rec;
@@ -212,4 +259,12 @@ s32 iskanji(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tmp", api_funcent);
+s32 api_funcent(s32 *arg);
+s32 api_funcent(s32 *arg) {
+    s32 no = *arg;
+
+    if (no <= 0 || no > sizeof(api_func) / sizeof(api_func[0])) {
+        return -1;
+    }
+    return api_func[no - 1](arg + 1);
+}
