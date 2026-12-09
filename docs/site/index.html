@@ -83,6 +83,19 @@ h2 b{display:block;font-weight:400;font-size:.42em;color:var(--gold);letter-spac
 .feats li{padding-left:22px;position:relative}
 .feats li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;background:var(--gold);transform:skewX(-20deg)}
 
+/* picture: widescreen frame and scale ladder, CSS only */
+.show{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:20px}
+.panel{background:var(--panel);border:3px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:34px;line-height:1;color:var(--gold)}
+.panel p{color:#e6e0f0}
+.wide{position:relative;aspect-ratio:854/448;background:linear-gradient(90deg,var(--red) 0 12.5%,#2a1f3d 12.5% 87.5%,var(--blue) 87.5%);border:3px solid #fff}
+.wide::before{content:"";position:absolute;inset:0 12.5%;border-left:3px dashed var(--gold);border-right:3px dashed var(--gold)}
+.wide span{position:absolute;bottom:8px;font:italic 400 18px/1 var(--hit);text-transform:uppercase}
+.wide .mid{left:50%;transform:translateX(-50%);color:var(--gold)}.wide .lft{left:2%}.wide .rgt{right:2%}
+.wide b{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:italic 400 clamp(34px,6vw,56px)/1 var(--hit);color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+.ladder{display:flex;align-items:flex-end;gap:8px;height:170px}
+.ladder i{flex:1;background:linear-gradient(#fff39a,var(--gold) 45%,#ff8a00);transform:skewX(-8deg);position:relative;font:italic 400 20px/1 var(--hit);color:#14060a;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.ladder i:last-child{background:linear-gradient(#ff8a99,var(--red));color:#fff}
 .callout{border-left:6px solid var(--red);background:var(--panel);padding:16px 20px;margin-top:22px;max-width:72ch}
 pre{background:#000;border:3px solid var(--line);padding:16px 18px;overflow-x:auto;font:14px/1.6 ui-monospace,monospace;margin:0 0 14px}
 
@@ -110,14 +123,14 @@ footer p+p{margin-top:8px}
       <div class="p1"><div class="bar"><i></i></div>Decomp</div><div class="clock">100</div><div class="p2"><div class="bar"><i></i></div>Port</div>
     </div>
     <h1>CvS2 <span>Decomp</span></h1>
-    <p class="lede">Capcom vs. SNK 2, decompiled function by function and rebuilt as a native game for Windows, Linux, macOS and PSP. Bring your own disc.</p>
+    <p class="lede">Capcom vs. SNK 2, decompiled function by function and rebuilt as a native game for Windows, Linux, macOS and PSP, in true widescreen and up to 4K. Bring your own disc.</p>
     <div class="cta">
       <a class="btn" href="#ports">Download the native port</a>
       <a class="btn alt" href="https://github.com/mrbrainz/cvs2-decomp">Source on GitHub</a>
     </div>
   </div>
 </header>
-<nav aria-label="Page"><div class="wrap"><a href="#ports">Ports</a><a href="#progress">Progress</a><a href="#how">How it works</a><a href="#build">Build</a><a href="#legal">Legal</a></div></nav>
+<nav aria-label="Page"><div class="wrap"><a href="#ports">Ports</a><a href="#picture">Widescreen &amp; 4K</a><a href="#progress">Progress</a><a href="#how">How it works</a><a href="#build">Build</a><a href="#legal">Legal</a></div></nav>
 
 <main class="wrap">
 <section id="ports">
@@ -128,18 +141,16 @@ footer p+p{margin-top:8px}
     <article class="card">
       <span class="glyph" aria-hidden="true">Win</span>
       <h3>Windows</h3>
-      <div class="tags"><span>x86-64</span><span>Direct3D 11</span><span class="wip">Preview</span></div>
+      <div class="tags"><span>x86-64</span><span>Direct3D 11</span><span class="ok">Plays</span></div>
       <p>Launcher and game in one package. Draws with Direct3D 11, then Vulkan. A training fight runs at full speed in a Windows 11 virtual machine; not yet tested on a Windows PC.</p>
-      <!-- placeholder: Windows release URL -->
-      <a class="btn" href="#" data-placeholder="windows">Download for Windows</a>
+      <a class="btn" href="https://github.com/mrbrainz/cvs2-decomp/releases/latest">Download for Windows</a>
     </article>
     <article class="card">
       <span class="glyph" aria-hidden="true">Lnx</span>
       <h3>Linux</h3>
       <div class="tags"><span>x86-64</span><span>Vulkan</span><span class="ok">Plays</span></div>
-      <p>Launcher package that plays a full fight, with the same results as the macOS build on the parity test.</p>
-      <!-- placeholder: Linux release URL -->
-      <a class="btn" href="#" data-placeholder="linux">Download for Linux</a>
+      <p>Launcher package that plays a full fight, with the same results as the macOS build on the parity test. Tested on a Lenovo Legion Go</p>
+      <a class="btn" href="https://github.com/mrbrainz/cvs2-decomp/releases/latest">Download for Linux</a>
     </article>
     <article class="card">
       <span class="glyph" aria-hidden="true">Mac</span>
@@ -147,20 +158,34 @@ footer p+p{margin-top:8px}
       <div class="tags"><span>Apple silicon</span><span>Metal</span><span class="ok">Plays</span></div>
       <p>CvS2.app: a launcher to choose your disc, manage plugins and set controls, with the native game inside.
         Windowed fights at a steady 60 fps.</p>
-      <!-- placeholder: macOS release URL -->
-      <a class="btn" href="#" data-placeholder="macos">Download for macOS</a>
+      <a class="btn" href="https://github.com/mrbrainz/cvs2-decomp/releases/latest">Download for macOS</a>
     </article>
     <article class="card">
       <span class="glyph" aria-hidden="true">PSP</span>
       <h3>PSP</h3>
       <div class="tags"><span>EBOOT</span><span>333 MHz</span><span class="ok">Plays</span></div>
-      <p>Runs on real hardware (tested on a PSP-2003) with 32-bit colour. All nine stages draw, and fights run near 60 fps.
-        Sleep, wake and HOME&nbsp;&rarr;&nbsp;Exit work.</p>
-      <!-- placeholder: PSP release URL -->
-      <a class="btn" href="#" data-placeholder="psp">Download for PSP</a>
+      <p>Runs on real hardware. PSP 1000 series not supported.</p>
+      <a class="btn" href="https://github.com/mrbrainz/cvs2-decomp/releases/latest">Download for PSP</a>
     </article>
   </div>
-  <p class="small" style="margin-top:14px">Release builds are not published yet: these links are placeholders.</p>
+  <p class="small" style="margin-top:14px">All downloads, checksums and release notes: <a href="https://github.com/mrbrainz/cvs2-decomp/releases">Releases on GitHub</a>.</p>
+</section>
+
+<section id="picture">
+  <h2><b>Special move</b>Widescreen and 4K</h2>
+  <div class="show">
+    <article class="panel">
+      <h3>True 16:9 widescreen</h3>
+      <div class="wide" aria-hidden="true"><b>16:9</b><span class="lft">+107</span><span class="mid">Original 4:3</span><span class="rgt">+107</span></div>
+      <p>Not a stretch: the game draws more of each stage, and the gauges move out to the screen edges. Fights play exactly as on the PS2.</p>
+    </article>
+    <article class="panel">
+      <h3>Up to 4K</h3>
+      <div class="ladder" aria-hidden="true"><i style="height:20%">1X</i><i style="height:40%">2X</i><i style="height:60%">3X</i><i style="height:80%">4X</i><i style="height:100%">5X</i></div>
+      <p>Render at up to five times the original resolution, with sharp sprites, smooth 3D stages and HD texture packs.</p>
+    </article>
+  </div>
+  <p class="small" style="margin-top:14px">Windows, Linux and macOS, under Options &gt; VIDEO.</p>
 </section>
 
 <section id="progress">
@@ -192,7 +217,7 @@ footer p+p{margin-top:8px}
   </ol>
   <h3 style="font-size:30px;margin:34px 0 14px">What the native port adds</h3>
   <ul class="feats">
-    <li>Render scale and texture filters under Options &gt; VIDEO, with support for HD texture packs above 1X.</li>
+    <li>True 16:9 widescreen and rendering up to 4K, set live under Options &gt; VIDEO, with HD texture packs above 1X.</li>
     <li>Keyboard and any gamepad, with keys and buttons set in the launcher.</li>
     <li>Gameplay plugins: rule changes ship as small sandboxed WebAssembly modules the game runs at fixed hooks.</li>
     <li>Automatic saves; no memory card to manage.</li>
