@@ -128,8 +128,8 @@ footer p+p{margin-top:8px}
     <article class="card">
       <span class="glyph" aria-hidden="true">Win</span>
       <h3>Windows</h3>
-      <div class="tags"><span>x86-64</span><span>Vulkan</span><span class="wip">Preview</span></div>
-      <p>Launcher and game in one package. Builds and starts in CI; fights are not yet tested on Windows hardware.</p>
+      <div class="tags"><span>x86-64</span><span>Direct3D 11</span><span class="wip">Preview</span></div>
+      <p>Launcher and game in one package. Draws with Direct3D 11, then Vulkan. A training fight runs at full speed in a Windows 11 virtual machine; not yet tested on a Windows PC.</p>
       <!-- placeholder: Windows release URL -->
       <a class="btn" href="#" data-placeholder="windows">Download for Windows</a>
     </article>
@@ -187,7 +187,7 @@ footer p+p{margin-top:8px}
   <ol class="steps">
     <li><h3>Decompile</h3>Each function of the PS2 executable is rewritten in C until the original compiler turns it back into the same machine code.</li>
     <li><h3>Port</h3>The same C is built for modern machines. Calls the game made to the PS2 hardware go through a small host layer for drawing, sound, files and input.</li>
-    <li><h3>Draw</h3>Graphics go through one renderer that runs on the CPU or the GPU (Metal or Vulkan), at the original 448-line picture or scaled up.</li>
+    <li><h3>Draw</h3>Graphics go through one renderer that runs on the CPU or the GPU (Metal, Vulkan or Direct3D 11), at the original 448-line picture or scaled up.</li>
     <li><h3>Play</h3>The launcher reads your disc image, keeps your saves and settings, and starts the game. No emulator is involved.</li>
   </ol>
   <h3 style="font-size:30px;margin:34px 0 14px">What the native port adds</h3>
