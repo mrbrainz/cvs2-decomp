@@ -1,4 +1,5 @@
-/* SDL3 GPU backend for the renderer HAL (P23): Metal on macOS, Vulkan (SPIR-V) on Linux and Windows.
+/* SDL3 GPU backend for the renderer HAL (P23): Metal on macOS, Vulkan (SPIR-V) on Linux, Direct3D 11
+ * (host_gpu_d3d11.c, under the same calls) on Windows with Vulkan as the second choice.
  *
  * GS maths in the shaders (port_hal_shaders.h): MODULATE/DECAL/HIGHLIGHT(2) on 0..255 values with the GS >> 7,
  * alpha test with AREF/AFAIL. Blending is fixed function: out = (A - B) * C + D is split into a factor on the
@@ -17,7 +18,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "host_gpu_d3d11.h"
 #include "port_hal_shaders.h"
+#ifdef _WIN32
+#include "port_hal_dxbc.h"
+#endif
 #include "port_hal_rtz.h"
 #include <stddef.h>
 
@@ -38,6 +43,8 @@ typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, xblend
 
 static SDL_GPUDevice *dev;
 static SDL_Window *win;
+static SDL_Renderer *cpu_ren;   /* P103: presents CPU frames when there is no device (port_hal_sdl3_cpu_window) */
+static SDL_Texture *cpu_tex;
 static SDL_GPUTexture *rt, *rtc, *depth, *dummy;
 static unsigned long xruns;   /* P171: target copies (render-pass breaks; P197: one per level), PORT_HAL_XBLEND_STATS */
 static SDL_GPUSampler *samp[2][2][2];   /* [linear][clamp_u][clamp_v] */
@@ -47,6 +54,7 @@ static SDL_GPUTransferBuffer *vup, *rdback;
 static SDL_GPUGraphicsPipeline *pipes[MAX_PIPE];
 static PipeKey keys[MAX_PIPE];
 static int npipes;
+static bool s_depth_valid;
 /* alpha: P197 texel alpha bytes seen (bit 0: 0, bit 1: 0x80, bit 2: any other value) */
 /* hi: P199 Scale2x copies (k = 2, 4) made when a draw asks; px: the texels, kept only while a SCALE filter is set */
 /* pk: P198 the texture at its pack's scale, made when a draw asks (pctx, pops: port_hal_sdl3_hires); pused: its last frame */
@@ -88,6 +96,13 @@ static SDL_GPUShader *mk_shader(SDL_GPUShaderStage stage, int samplers, int unif
         ci.code = (const Uint8 *)port_hal_msl;
         ci.code_size = strlen(port_hal_msl);
         ci.entrypoint = stage == SDL_GPU_SHADERSTAGE_VERTEX ? "hal_vs" : "hal_fs";
+#ifdef _WIN32
+    } else if (fmts & SDL_GPU_SHADERFORMAT_DXBC) {
+        ci.format = SDL_GPU_SHADERFORMAT_DXBC;
+        ci.code = (const Uint8 *)(stage == SDL_GPU_SHADERSTAGE_VERTEX ? port_hal_vs_dxbc : port_hal_fs_dxbc);
+        ci.code_size = stage == SDL_GPU_SHADERSTAGE_VERTEX ? sizeof port_hal_vs_dxbc : sizeof port_hal_fs_dxbc;
+        ci.entrypoint = "main";
+#endif
     } else if (fmts & SDL_GPU_SHADERFORMAT_SPIRV) {
 #ifndef __APPLE__
         ci.format = SDL_GPU_SHADERFORMAT_SPIRV;
@@ -135,7 +150,7 @@ static bool open_window(const char *title) {
     if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
     SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
     win = SDL_CreateWindow(title, ww, wh, flags);
-    if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
+    if (!win || (dev ? !SDL_ClaimWindowForGPUDevice(dev, win) : !(cpu_ren = SDL_CreateRenderer(win, NULL)))) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
     vo_win_w = ww; vo_win_h = wh;
     /* As F11 does, from the windowed size: created with SDL_WINDOW_FULLSCREEN, macOS showed a screen-wide window for the
        first 20 frames (SDL 3.4.20), which was saved as the windowed size and came back on leaving fullscreen. */
@@ -150,7 +165,8 @@ static bool open_window(const char *title) {
         else { fprintf(stderr, "[video] fullscreen: %s\n", SDL_GetError()); vo_fs = 0; }
         SDL_SetWindowOpacity(win, 1.0f);
     }
-    if (!vsync) {
+    if (cpu_ren) { if (!SDL_SetRenderVSync(cpu_ren, vsync)) vsync = 0; }
+    else if (!vsync) {
         SDL_GPUPresentMode m = SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
                              : SDL_WindowSupportsGPUPresentMode(dev, win, SDL_GPU_PRESENTMODE_MAILBOX) ? SDL_GPU_PRESENTMODE_MAILBOX
                              : SDL_GPU_PRESENTMODE_VSYNC;
@@ -192,15 +208,52 @@ int port_hal_sdl3_window_state(int *w, int *h, int *fullscreen) {
     return 1;
 }
 
-static bool s_create(const PortHalTargetDesc *d) {
+/* P103: no GPU device: the same window with SDL's 2D renderer (Direct3D 11, OpenGL or software). */
+int port_hal_sdl3_cpu_window(const char *title) {
+    if (dev || win) return 0;
+    if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return 0; }
+    if (!open_window(title)) {
+        if (win) SDL_DestroyWindow(win);
+        win = NULL;
+        return 0;
+    }
+    fprintf(stderr, "[video] CPU frames shown by SDL renderer %s\n", SDL_GetRendererName(cpu_ren));
+    return 1;
+}
+void port_hal_sdl3_cpu_present(const uint32_t *rgba, int w, int h) {
+    int ow = 0, oh = 0, r[4];
+    if (!cpu_ren) return;
+    track_window();
+    if (!cpu_tex || cpu_tex->w != w || cpu_tex->h != h) {
+        if (cpu_tex) SDL_DestroyTexture(cpu_tex);
+        cpu_tex = SDL_CreateTexture(cpu_ren, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (!cpu_tex) { fprintf(stderr, "[hal-sdl3] frame texture: %s\n", SDL_GetError()); return; }
+        SDL_SetTextureBlendMode(cpu_tex, SDL_BLENDMODE_NONE);   /* GS alpha */
+    }
+    SDL_UpdateTexture(cpu_tex, NULL, rgba, w * 4);
+    SDL_GetCurrentRenderOutputSize(cpu_ren, &ow, &oh);
+    port_gfx_fit_rect(ow, oh, w, h, vo_aspect43, vo_integer, r);
+    SDL_SetTextureScaleMode(cpu_tex, vo_linear || r[2] < w ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+    SDL_SetRenderDrawColor(cpu_ren, 0, 0, 0, 255);
+    SDL_RenderClear(cpu_ren);   /* black bars */
+    SDL_RenderTexture(cpu_ren, cpu_tex, NULL, &(SDL_FRect){ (float)r[0], (float)r[1], (float)r[2], (float)r[3] });
+    SDL_RenderPresent(cpu_ren);
+}
+
+static bool create_on(const PortHalTargetDesc *d, int d3d11) {
     vw = d->width; vh = d->height;
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
     scale_y = d->render_scale_y > 0 ? d->render_scale_y : scale;
     tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale_y);
     { const char *e = getenv("CVS2_GS_EXACT"); fast_math = (scale > 1.0f || scale_y > 1.0f) && !(e && *e == '1'); }
     headless = d->headless;
+    (void)d3d11;
     /* the GPU device needs video even with no window */
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
+#ifdef _WIN32
+    if (d3d11) { if (!(dev = port_d3d11_create())) return false; }
+    else
+#endif
     dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("CVS2_HAL_DEBUG") != NULL, NULL);
     if (!dev) { fprintf(stderr, "[hal-sdl3] device: %s\n", SDL_GetError()); return false; }
     if (!headless && !open_window(d->window_title ? d->window_title : "CVS2")) return false;
@@ -236,6 +289,20 @@ static bool s_create(const PortHalTargetDesc *d) {
     return vbuf && vup && rdback;
 }
 
+static void s_destroy(void);
+/* P103: on Windows Direct3D 11, then Vulkan. SDL_GPU_DRIVER=direct3d11 or vulkan takes only that one. */
+static bool s_create(const PortHalTargetDesc *d) {
+#ifdef _WIN32
+    const char *want = SDL_GetHint(SDL_HINT_GPU_DRIVER);
+    if (!want || !*want || !SDL_strcasecmp(want, "direct3d11")) {
+        if (create_on(d, 1)) return true;
+        s_destroy();
+        if (want && *want) return false;
+    }
+#endif
+    return create_on(d, 0);
+}
+
 static void s_tex_destroy(uint32_t h);
 static void s_destroy(void) {
     if (!dev) return;
@@ -257,6 +324,7 @@ static void s_destroy(void) {
     for (int i = 0; i < 4; i++) { if (store[i]) SDL_ReleaseGPUTexture(dev, store[i]); store[i] = NULL; store_ok[i] = 0; }
     fieldtex[0] = fieldtex[1] = wout = NULL; wpipe = NULL; wvs = wfs = NULL; wsamp = NULL; fpw = fph = 0; field_ok[0] = field_ok[1] = 0;
     SDL_ReleaseGPUBuffer(dev, vbuf); SDL_ReleaseGPUTransferBuffer(dev, vup); SDL_ReleaseGPUTransferBuffer(dev, rdback);
+    rt = depth = dummy = NULL; memset(samp, 0, sizeof samp); vs = fs = NULL; vbuf = NULL; vup = rdback = NULL; s_depth_valid = false;
     if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); SDL_DestroyWindow(win); win = NULL; }
     SDL_DestroyGPUDevice(dev); dev = NULL;
 }
@@ -513,7 +581,7 @@ static void s_begin(bool clear, uint32_t rgba) {
 /* level (P197): the pass the entry draws in; see "Levels" below */
 typedef struct Deferred { SDL_GPUGraphicsPipeline *p; SDL_GPUTexture *hi; PortHalState st; uint32_t first, count, level; int sprite, xblend; } Deferred;
 static Deferred *dq; static uint32_t ndq, capdq;
-static bool s_clear; static uint32_t s_clear_rgba; static bool s_depth_valid;
+static bool s_clear; static uint32_t s_clear_rgba;
 static int xany;           /* P197: a shader-blended draw is queued this frame (levels are tracked from it on) */
 static uint32_t maxlevel;   /* P197: highest level queued this frame */
 

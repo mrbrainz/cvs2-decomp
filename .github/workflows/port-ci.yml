@@ -81,6 +81,7 @@ jobs:
           python3 port/tools/test_guest_image.py
           python3 port/tools/test_release_check.py
           python3 port/tools/hal_spirv.py --check   # P103: SPIR-V made from the current GLSL
+          python3 port/tools/hal_dxbc.py --check    # P103: and the Direct3D 11 bytecode
 
   # P103: the native game itself (docs/native-port.md "Linux and Windows"). No disc and no disc data: the module is
   # compiled from src/ and port/ (P216, P217), and the runs here stop before they would need the disc. The module goes
@@ -123,6 +124,8 @@ jobs:
         run: WASM_TEST_MODULE="$PWD/ci/test" python3 port/tools/test_wasm_native.py
       - name: wasm32 module
         run: make -s -C port bootslice-wasm WASM_BOOT="$PWD/ci/wasm" 2>&1 | grep -v 'prototype-less function'
+      - name: No stub in place of a maths function
+        run: test -s ci/wasm/holes.c && ! grep -wE 'sqrt|sin|cos|atan2' ci/wasm/holes.c
       - name: Game with GCC and Clang
         run: |
           for cc in gcc clang; do
@@ -147,10 +150,16 @@ jobs:
           GAME_BIN="$PWD/ci/gcc/boot_slice" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
           unset LD_LIBRARY_PATH
           P="$PWD/ci/app/CvS2-linux-x86_64"
-          (cd port/launcher && CVS2_GAME_BIN="$P/cvs2-game" cargo test --locked)
+          (cd port/launcher && CVS2_GAME_BIN="$P/game/cvs2-game" cargo test --locked)
           # the window opens and stays open (timeout ends it: 124)
-          rc=0; PORT_SAVE_DIR="$PWD/ci/save" xvfb-run -a timeout 15 "$P/cvs2-launcher" || rc=$?
+          rc=0; PORT_SAVE_DIR="$PWD/ci/save" xvfb-run -a timeout 15 "$P/CvS2" || rc=$?
           test $rc = 124
+      - uses: actions/upload-artifact@v4   # as .tar.gz: artifact zips drop the executable bits
+        with:
+          name: CvS2-linux-x86_64
+          if-no-files-found: error
+          retention-days: 7
+          path: ci/app/CvS2-linux-x86_64.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: module
@@ -202,9 +211,15 @@ jobs:
           (cd port/launcher && npx -y @tauri-apps/cli@2 icon ../../docs/images/app-icon.png >/dev/null)
           GAME_BIN="$PWD/ci/win/boot_slice.exe" APP_OUT="$PWD/ci/app" port/tools/make_package.sh
           P="$PWD/ci/app/CvS2-windows-x86_64"
-          (cd port/launcher && CVS2_GAME_BIN="$(cygpath -m "$P/cvs2-game.exe")" cargo test --locked)
+          (cd port/launcher && CVS2_GAME_BIN="$(cygpath -m "$P/game/cvs2-game.exe")" cargo test --locked)
           # the window opens and stays open
-          PORT_SAVE_DIR="$(cygpath -m "$PWD/ci/save")" "$P/cvs2-launcher.exe" & pid=$!
+          PORT_SAVE_DIR="$(cygpath -m "$PWD/ci/save")" "$P/CvS2.exe" & pid=$!
           sleep 15
           kill -0 $pid
           kill $pid
+      - uses: actions/upload-artifact@v4   # the package that was just tested, to try on a Windows machine
+        with:
+          name: CvS2-windows-x86_64
+          if-no-files-found: error
+          retention-days: 7
+          path: ci/app/CvS2-windows-x86_64/

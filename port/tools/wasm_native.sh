@@ -42,7 +42,7 @@ HAL=("$here/wasm_host_hal.c" "$here/wasm_host_audio.c" "$here/../shims/host_hal_
 HALF=(-I"$here/../include" -I"$here/../shims")
 HALL=()
 if [ "${NATIVE_HAL:-1}" != 0 ] && [ -n "${SDL3_DIR:-}" ]; then   # P103: an unpacked SDL3-devel-*-VC (Windows)
-    HAL+=("$here/../shims/host_gpu_sdl3.c" "$here/../shims/host_fit.c")
+    HAL+=("$here/../shims/host_gpu_sdl3.c" "$here/../shims/host_gpu_d3d11.c" "$here/../shims/host_fit.c")
     HALF+=(-DPORT_HAVE_SDL3_GPU -I"$SDL3_DIR/include")
     HALL=("$SDL3_DIR/lib/x64/SDL3.lib")
     cp "$SDL3_DIR/lib/x64/SDL3.dll" "$OUT/"
