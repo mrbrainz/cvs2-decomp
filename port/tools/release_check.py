@@ -24,7 +24,8 @@ files: a PSP build is MIPS code too, and compilers save and restore registers th
 --allow FILE: accepted places (default port/tools/release_allow.txt, the user's decision of 2026-12-07 for the desktop
 packages), one `PLACE START END comment` line each: PLACE is ELF (START and END are addresses) or a
 disc file's path (offsets), both in hex. A run is accepted when its bytes, less zeros at its ends, lie inside one.
-Add a place only when the user accepts it."""
+Add a place only when the user accepts it. A PLACE with spaces (an unpacked part, 'PS2/AFS02.AFS #260 unpacked') writes
+them as %20. --suggest FILE appends such a line for each run not accepted, for review: copy only the ones the user accepts."""
 import argparse
 import bisect
 import bz2
@@ -284,6 +285,7 @@ def load_allowed(path):
         for line in f:
             if line.strip() and line[0] != '#':
                 place, start, end = line.split()[:3]
+                place = place.replace('%20', ' ')
                 bias = ELF_BIAS if place == 'ELF' else 0
                 out.append(('SLUS_202.46' if place == 'ELF' else place, int(start, 16) - bias, int(end, 16) - bias))
     return out
@@ -349,6 +351,7 @@ def main(argv=None):
     ap.add_argument('--objects', help='wasm build folder, to name the source file of each run')
     ap.add_argument('--names', action='store_true', help='list the shared function and data names')
     ap.add_argument('--allow', default=ALLOW, help='file of accepted places')
+    ap.add_argument('--suggest', help='append an allow line for each run not accepted to this file (review before use)')
     ap.add_argument('--anchors', default=ANCHORS, help=argparse.SUPPRESS)
     o = ap.parse_args(argv)
     if o.min < 2 * CHUNK - 1:
@@ -399,6 +402,13 @@ def main(argv=None):
         if is_allowed(blobs[blob][0], disc_at, run, allowed):
             accepted += 1
             continue
+        if o.suggest:
+            name = blobs[blob][0]
+            lo, hi = disc_at + len(run) - len(run.lstrip(b'\0')), disc_at + len(run.rstrip(b'\0'))
+            bias = ELF_BIAS if name == 'SLUS_202.46' else 0
+            with open(o.suggest, 'a') as f:
+                f.write('%s %X %X  %s: %s\n' % ('ELF' if bias else name.replace(' ', '%20'), lo + bias, hi + bias,
+                        os.path.basename(files[k][0]), disc_place(*blobs[blob], disc_at, names)))
         group = source_of(run, sources) if sources and n < 65536 and b'[boot]' in files[k][1] else ''   # the game, not SDL
         groups[group or files[k][0]].append((n, '%6d  %s+0x%X  = %s  %s' % (
             n, files[k][0], at, disc_place(*blobs[blob], disc_at, names), printable(run))))
