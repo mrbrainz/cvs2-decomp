@@ -147,17 +147,59 @@ s32 SdrSetOutputMode(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSendReq);
+void cb_sifRpc(void);
+M2C_UNK SignalSema(s32);
+M2C_UNK WaitSema(s32);
+s32 sceSifCallRpc(SdrClientData *, s32, s32, void *, s32, void *, s32, void *, void *);
+s32 PollSema(s32);
+extern SdrClientData ClientData;
+extern s32 SmId_send;
+extern u8 sbuff[];
+s32 sending_req(s32 *);
+s32 SdrSendReq(s32 arg0);
+s32 SdrSendReq(s32 arg0) {
+    s32 idx;
+    s32 *p;
+    s32 len;
+
+    if (arg0 != 0) {
+        if (PollSema(SmId_send) < 0) {
+            return -1;
+        }
+    } else {
+        WaitSema(SmId_send);
+    }
+    idx = sque_r_idx[0];
+    while (*(p = (void *)(sndque_tbl + idx * 8)) >= 0) {
+        if (sending_req(p) < 0) {
+            break;
+        }
+        *p = -1;
+        idx++;
+        idx %= 32;
+    }
+    sque_r_idx[0] = idx;
+    if (sbuff_idx[0] != 0) {
+        len = (sbuff_idx[0] + 0x10) & ~0xF;
+        if (arg0 != 0) {
+            arg0 = 1;
+        }
+        if (sceSifCallRpc(&ClientData, 0, arg0, sbuff, len, sbuff, 0, cb_sifRpc, (void *)SmId_send) < 0) {
+            SignalSema(SmId_send);
+            return -1;
+        }
+        sbuff_idx[0] = 0;
+    } else {
+        SignalSema(SmId_send);
+    }
+    return 0;
+}
 
 M2C_UNK iSignalSema();
-void cb_sifRpc(void);
 void cb_sifRpc(void) {
     iSignalSema();
 }
 
-M2C_UNK SignalSema(s32);
-M2C_UNK WaitSema(s32);
-s32 sceSifCallRpc(SdrClientData *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern SdrClientData GetStClientData;
 extern s32 SmId_get;
 extern s32 getbuff[];
@@ -172,7 +214,6 @@ s32 SdrGetStateSend(s32 arg0, s32 arg1) {
     return 0;
 }
 
-s32 PollSema(s32);
 extern s32 SmId_get;
 extern s32 getbuff[];
 s32 SdrGetStateReceive(s32 arg0);
