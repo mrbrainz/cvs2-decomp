@@ -1,0 +1,29 @@
+# newlib-1.8.2 / gcc-2.95.2 functions matched byte-exact (2026-12-09 library swarm), recorded as upstream + our patches.
+# TU FN SRC FORM CC FLAGS. SRC is relative to tools/libmatch/libgcc after fetching upstream (README.md) and applying
+# PATCHES in held.py. FORM: verbatim (upstream file as is), flags (upstream as is, -D defines differ from the defaults),
+# patch (needs fp-bit.sce.patch / newlib.sce.patch), ours (C written from the asm, committed here).
+# Check: tools/libmatch/libgcc/held.py
+pack            __unpack_d           fp-bit.c                       patch    ee-gcc2.9-991111    -O2 -G0 -DUS_SOFTWARE_GOFAST
+fpadd           __unpack_f           sf-bit.c                       patch    ee-gcc2.9-991111    -O2 -G0 -DUS_SOFTWARE_GOFAST
+atan            atan                 newlib/libm/math/s_atan.c      verbatim ee-gcc2.9-991111    -O2 -G0 -fno-builtin
+atanf           atanf                newlib/libm/math/sf_atan.c     verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+ieee754_1102B0  __ieee754_atan2      newlib/libm/math/e_atan2.c     verbatim ee-gcc2.9-991111    -O2 -G0 -fno-builtin
+ieee754_1105E8  __ieee754_rem_pio2   newlib/libm/math/e_rem_pio2.c  verbatim ee-gcc2.9-991111    -O2 -G0 -fno-builtin
+ieee754_110E10  __ieee754_powf       newlib/libm/math/ef_pow.c      verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+ieee754_1116A0  __ieee754_rem_pio2f  newlib/libm/math/ef_rem_pio2.c verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+ieee754_111A80  __ieee754_sqrtf      newlib/libm/math/ef_sqrt.c     verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+kernel_112B48   __kernel_cosf        newlib/libm/math/kf_cos.c      verbatim ee-gcc2.9-991111-01 -O2 -G0
+kernel_112CA0   __kernel_rem_pio2f   newlib/libm/math/kf_rem_pio2.c verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+kernel_1135F0   __kernel_sinf        newlib/libm/math/kf_sin.c      verbatim ee-gcc2.9-991111-01 -O2 -G0
+kernel_1136F8   __kernel_tanf        newlib/libm/math/kf_tan.c      verbatim ee-gcc2.9-991111-01 -O2 -G0 -fno-builtin
+powf            powf                 newlib/libm/math/wf_pow.c      verbatim ee-gcc2.9-991111-01 -O2 -G0
+sqrtf           sqrtf                newlib/libm/math/wf_sqrt.c     verbatim ee-gcc2.9-991111-01 -O2 -G0
+rint            rint                 newlib/libm/common/s_rint.c    patch    ee-gcc2.9-991111    -O2 -G0
+init_11A580     _raise_r             newlib/libc/signal/signal.c    verbatim ee-gcc2.9-991111    -O2 -G0
+malloc_118408   _malloc_r            newlib/libc/stdlib/mallocr.c   flags    ee-gcc2.9-991111    -O2 -G0 -DINTERNAL_NEWLIB -DDEFINE_MALLOC -DMALLOC_ALIGNMENT=16 -DSIZE_T_SMALLER_THAN_LONG
+malloc_118408   malloc_extend_top    newlib/libc/stdlib/mallocr.c   flags    ee-gcc2.9-991111    -O2 -G0 -DINTERNAL_NEWLIB -DDEFINE_MALLOC -DMALLOC_ALIGNMENT=16 -DSIZE_T_SMALLER_THAN_LONG
+vfprintf        _vfprintf_r          newlib/libc/stdio/vfprintf.c   patch    ee-gcc2.9-991111    -O2 -G0
+vfprintf        vfprintf             newlib/libc/stdio/vfprintf.c   patch    ee-gcc2.9-991111    -O2 -G0
+vfiprintf       _vfiprintf_r         newlib/libc/stdio/vfprintf.c   patch    ee-gcc2.9-991111    -O2 -G0 -DINTEGER_ONLY
+vfiprintf       vfiprintf            newlib/libc/stdio/vfprintf.c   patch    ee-gcc2.9-991111    -O2 -G0 -DINTEGER_ONLY
+supplement      supplement_crt0      supplement/supplement_crt0.c   ours     ee-gcc2.9-991111    -O2 -G0

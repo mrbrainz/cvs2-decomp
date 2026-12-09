@@ -1,0 +1,23 @@
+--- newlib/libc/stdio/vfprintf.c.orig
++++ newlib/libc/stdio/vfprintf.c
+@@ -277,4 +277,5 @@
+ 	va_list ap)
+ {
++  CHECK_INIT (fp);	/* SCE: here, not in _VFPRINTF_R */
+   return _VFPRINTF_R (fp->_data, fp, fmt0, ap);
+ }
+@@ -397,5 +398,4 @@
+ #endif
+ 
+-	CHECK_INIT (fp);
+ 
+ 	/* sorry, fprintf(read_only_file, "") returns EOF, not 0 */
+--- newlib/libm/common/s_rint.c.orig
++++ newlib/libm/common/s_rint.c
+@@ -46,5 +46,5 @@
+ 	__uint32_t i,i1;
+ 	double t;
+-	volatile double w;
++	double w;	/* SCE: not volatile */
+ 	EXTRACT_WORDS(i0,i1,x);
+ 	sx = (i0>>31)&1;
