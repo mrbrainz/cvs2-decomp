@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <SDL3/SDL.h>
+#ifdef __APPLE__
+#include <dlfcn.h>
+#endif
 
 /* ---- bindings ------------------------------------------------------------------------------------------ */
 
@@ -327,6 +330,96 @@ int port_pad_sdl_read(unsigned buttons[2], unsigned char axes[2][4]) {
     return 0;
 }
 
+/* ---- the launcher's gamepad page (--pads) ---------------------------------------------------------------- */
+
+enum { N_IN = SDL_GAMEPAD_BUTTON_COUNT + 2 * SDL_GAMEPAD_AXIS_COUNT };   /* buttons, then each axis's + and - */
+static struct Watched { SDL_JoystickID id; SDL_Gamepad *pad; char on[N_IN]; } watched[MAX_DEV];
+
+static int input_on(SDL_Gamepad *c, int i) {
+    int v;
+    if (i < SDL_GAMEPAD_BUTTON_COUNT) return SDL_GetGamepadButton(c, (SDL_GamepadButton)i);
+    i -= SDL_GAMEPAD_BUTTON_COUNT;
+    v = SDL_GetGamepadAxis(c, (SDL_GamepadAxis)(i / 2));
+    return i & 1 ? v < -AXIS_ON : v > AXIS_ON;
+}
+
+static void input_name(int i, char *out, size_t n) {
+    int a = (i - SDL_GAMEPAD_BUTTON_COUNT) / 2, trigger = a == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || a == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+    if (i < SDL_GAMEPAD_BUTTON_COUNT) snprintf(out, n, "press\t%s", str(SDL_GetGamepadStringForButton((SDL_GamepadButton)i)));
+    else snprintf(out, n, "press\t%s%s", str(SDL_GetGamepadStringForAxis((SDL_GamepadAxis)a)), trigger ? "" : (i - SDL_GAMEPAD_BUTTON_COUNT) & 1 ? "-" : "+");
+}
+
+int port_pad_sdl_watch(char *out, size_t n) {
+    static SDL_JoystickID seen[MAX_DEV];
+    static int seen_n = -1;
+    SDL_JoystickID *ids;
+    int count = 0, i, k, d;
+    sdl_init();
+    SDL_PumpEvents();
+    SDL_UpdateGamepads();
+    ids = SDL_GetJoysticks(&count);
+    if (count > MAX_DEV) count = MAX_DEV;
+    if (count != seen_n || (count && memcmp(ids, seen, (size_t)count * sizeof *ids))) {
+        size_t len = (size_t)snprintf(out, n, "pads");
+        for (d = 0; d < MAX_DEV; d++) {
+            for (i = 0; i < count && ids[i] != watched[d].id; i++) {}
+            if (watched[d].pad && i == count) { SDL_CloseGamepad(watched[d].pad); memset(&watched[d], 0, sizeof watched[d]); }
+        }
+        for (i = 0; i < count; i++) {
+            int known = SDL_IsGamepad(ids[i]);
+            if (len < n) len += (size_t)snprintf(out + len, n - len, "\t%s%s", known ? "" : "?", str(known ? SDL_GetGamepadNameForID(ids[i]) : SDL_GetJoystickNameForID(ids[i])));
+            for (d = 0; d < MAX_DEV && watched[d].id != ids[i]; d++) {}
+            if (!known || d < MAX_DEV) continue;
+            for (d = 0; d < MAX_DEV && watched[d].pad; d++) {}
+            if (d == MAX_DEV || !(watched[d].pad = SDL_OpenGamepad(ids[i]))) continue;
+            watched[d].id = ids[i];
+            for (k = 0; k < N_IN; k++) watched[d].on[k] = (char)input_on(watched[d].pad, k);   /* held already: not a press */
+        }
+        if (count) memcpy(seen, ids, (size_t)count * sizeof *ids);
+        seen_n = count;
+        SDL_free(ids);
+        return 1;
+    }
+    SDL_free(ids);
+    for (d = 0; d < MAX_DEV; d++)
+        for (k = 0; k < N_IN && watched[d].pad; k++) {
+            int on = input_on(watched[d].pad, k), was = watched[d].on[k];
+            watched[d].on[k] = (char)on;
+            if (on && !was) { input_name(k, out, n); return 1; }
+        }
+    return 0;
+}
+
+static int SDLCALL stdin_closed(void *unused) {
+    (void)unused;
+    while (getchar() != EOF) {}
+    _Exit(0);
+}
+
+void port_pad_sdl_watch_run(void) {
+    char line[1024];
+#ifdef __APPLE__
+    /* Apple's gamepad framework needs the app event loop. The launcher's bundle would make this process a second app in
+       the Dock: [[NSApplication sharedApplication] setActivationPolicy: accessory] (libobjc and AppKit come with SDL). */
+    void *(*cls)(const char *) = (void *(*)(const char *))dlsym(RTLD_DEFAULT, "objc_getClass");
+    void *(*sel)(const char *) = (void *(*)(const char *))dlsym(RTLD_DEFAULT, "sel_registerName");
+    void *send = dlsym(RTLD_DEFAULT, "objc_msgSend"), *app = cls && sel ? cls("NSApplication") : NULL;
+    if (app && send) {
+        app = ((void *(*)(void *, void *))send)(app, sel("sharedApplication"));
+        ((signed char (*)(void *, void *, long))send)(app, sel("setActivationPolicy:"), 1);
+    }
+#endif
+    SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");   /* the launcher has the focus */
+    SDL_InitSubSystem(SDL_INIT_VIDEO);   /* for its event loop; gamepads mostly work without */
+    SDL_DetachThread(SDL_CreateThread(stdin_closed, "stdin", NULL));
+    for (;;) {
+        while (port_pad_sdl_watch(line, sizeof line)) { puts(line); fflush(stdout); }
+        SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
+        SDL_Delay(8);
+    }
+}
+
 int port_pad_sdl_quit(void) {
     return SDL_HasEvent(SDL_EVENT_QUIT) || SDL_HasEvent(SDL_EVENT_WINDOW_CLOSE_REQUESTED) ||
            SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
@@ -347,6 +440,8 @@ int port_pad_sdl_read(unsigned buttons[2], unsigned char axes[2][4]) {
     return -1;
 }
 int port_pad_sdl_set(const char *key, const char *value, char *err, size_t n) { (void)key; (void)value; (void)err; (void)n; return 0; }
+int port_pad_sdl_watch(char *out, size_t n) { (void)out; (void)n; return 0; }
+void port_pad_sdl_watch_run(void) {}
 int port_pad_sdl_quit(void) { return 0; }
 void port_pad_sdl_rumble(int port, int small, int large) { (void)port; (void)small; (void)large; }
 #endif

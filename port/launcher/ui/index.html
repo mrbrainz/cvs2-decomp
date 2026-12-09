@@ -13,9 +13,16 @@
   body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg);
          color: var(--fg); -webkit-user-select: none; user-select: none; }
   main { max-width: 760px; margin: 0 auto; padding: 22px 24px 28px; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-  header h1 { font-size: 22px; margin: 0; flex: 1; }
-  .play { font-size: 17px; font-weight: 600; padding: 10px 30px; border-radius: 10px; border: 0; cursor: pointer;
+  header { margin-bottom: 18px; }
+  header h1 { font-size: 22px; margin: 0 0 12px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .tabs button { font: inherit; font-size: 15px; font-weight: 600; padding: 8px 16px; border: 0; border-bottom: 3px solid transparent;
+                 margin-bottom: -1px; background: none; color: var(--dim); cursor: pointer; }
+  .tabs button[aria-selected=true] { color: var(--fg); border-color: var(--accent); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; padding: 5px 16px; border: 0; background: none; color: var(--fg); cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .play { display: block; width: 100%; margin-bottom: 14px; font-size: 19px; font-weight: 600; padding: 14px 30px; border-radius: 10px; border: 0; cursor: pointer;
           background: var(--accent); color: #fff; }
   .play:disabled { opacity: .45; cursor: default; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
@@ -45,13 +52,20 @@
   #drop progress:not([hidden]) { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
   body.busy.dragging #drop { border-color: var(--line); color: var(--dim); }
   [inert] { opacity: .45; }
-  .keys { width: 100%; border-collapse: collapse; }
-  .keys th { text-align: left; font-size: 12px; font-weight: 600; color: var(--dim); padding: 0 8px 4px 0; }
-  .keys td { padding: 3px 8px 3px 0; }
-  .keys td + td, .keys th + th { width: 36%; }
-  .keys .s { min-width: 120px; }
-  .keys .s.wait { border-color: var(--accent); color: var(--accent); }
-  .keys .x { border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 2px 6px; }
+  .binds { width: 100%; border-collapse: collapse; }
+  .binds th { text-align: left; font-size: 12px; font-weight: 600; color: var(--dim); padding: 0 8px 4px 0; }
+  .binds td { padding: 3px 8px 3px 0; }
+  .binds td:first-child { font-weight: 600; white-space: nowrap; }
+  .binds td:nth-child(2) { color: var(--dim); font-size: 13px; }
+  .binds td:nth-child(n+3) { width: 168px; white-space: nowrap; }
+  .binds .s { width: 130px; overflow: hidden; text-overflow: ellipsis; }
+  .binds .s.wait { border-color: var(--accent); color: var(--accent); }
+  .binds .x { border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 2px 6px; }
+  #resetbinds { margin-left: auto; }
+  .small { font-size: 13px; }
+  .gap { margin-top: 10px; }   /* classes, not style="": Tauri's CSP drops those */
+  .sym { display: inline-block; width: 20px; font-weight: 400; }
+  #bindmsg { font-size: 13px; margin: 10px 0; min-height: 20px; }
   .confirm { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: var(--accent); }
   footer { font-size: 12px; color: var(--dim); margin-top: 6px; }
   #banner:empty { display: none; }
@@ -62,39 +76,50 @@
 <main>
   <header>
     <h1>Capcom vs. SNK 2</h1>
-    <button class="play" id="play" disabled>Play</button>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-play" aria-controls="page-play">Play</button>
+      <button role="tab" id="tab-plugins" aria-controls="page-plugins">Plugins</button>
+      <button role="tab" id="tab-controls" aria-controls="page-controls">Controls</button>
+    </div>
   </header>
   <div id="banner"></div>
 
-  <section>
-    <h2><span>Disc</span></h2>
-    <div class="path" id="disc">…</div>
-    <div class="msg" id="discmsg"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="s" id="pickiso">Choose disc image…</button>
-      <button class="s" id="pickdir">Choose disc folder…</button>
-    </div>
-  </section>
+  <div role="tabpanel" id="page-play" aria-labelledby="tab-play">
+    <button class="play" id="play" disabled>Play</button>
+    <section>
+      <h2><span>Disc</span></h2>
+      <div class="path" id="disc">…</div>
+      <div class="msg" id="discmsg"></div>
+      <div class="row gap">
+        <button class="s" id="pickiso">Choose disc image…</button>
+        <button class="s" id="pickdir">Choose disc folder…</button>
+      </div>
+    </section>
+    <section>
+      <h2><span>Saves and settings</span><button class="s" id="savedir">Show folder</button></h2>
+      <div class="path" id="save">…</div>
+    </section>
+    <footer>Built on this computer from your own disc. It contains code derived from the disc: keep it to yourself, don't share or upload it.</footer>
+  </div>
 
-  <section>
-    <h2><span>Mods</span><div id="adds"><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></div></h2>
-    <div id="staged"></div>
-    <div id="plugins"></div>
-    <div id="drop"><div id="droptext" role="status"></div><progress id="bar" max="100" hidden></progress></div>
-  </section>
+  <div role="tabpanel" id="page-plugins" aria-labelledby="tab-plugins" hidden>
+    <section>
+      <h2><span>Plugins</span><div id="adds"><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></div></h2>
+      <div id="staged"></div>
+      <div id="plugins"></div>
+      <div id="drop"><div id="droptext" role="status"></div><progress id="bar" max="100" hidden></progress></div>
+    </section>
+  </div>
 
-  <section>
-    <h2><span>Keyboard controls</span><button class="s" id="resetkeys">Reset to defaults</button></h2>
-    <div class="dim" style="font-size:13px;padding-bottom:10px" id="keymsg" role="status"></div>
-    <table class="keys"><thead><tr><th>Control</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody id="keys"></tbody></table>
-  </section>
-
-  <section>
-    <h2><span>Saves and settings</span><button class="s" id="savedir">Show folder</button></h2>
-    <div class="path" id="save">…</div>
-  </section>
-
-  <footer>Built on this computer from your own disc. It contains code derived from the disc: keep it to yourself, don't share or upload it.</footer>
+  <div role="tabpanel" id="page-controls" aria-labelledby="tab-controls" hidden>
+    <section>
+      <div class="row"><div class="seg" role="group" aria-label="Device"><button id="dev-key">Keyboard</button><button id="dev-pad">Gamepad</button></div><button class="s" id="resetbinds">Reset to defaults</button></div>
+      <div class="dim small gap" id="padlist"></div>
+      <div id="bindmsg" role="status"></div>
+      <table class="binds"><thead><tr><th>PS2 button</th><th>Default in game</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody id="binds"></tbody></table>
+      <div class="dim small gap">To change which move a PS2 button does, use Button Config in the game's options.</div>
+    </section>
+  </div>
 </main>
 <script>
 const T = window.__TAURI__;
@@ -105,7 +130,7 @@ let st = null, staged = null, busy = false;
 const DROP = "Drop a .cvs2plugin, .zip or plugin folder here to import it";
 $("droptext").textContent = DROP;
 
-// One change to the mods at a time: until `work` settles, the mod controls, Play and drops are off.
+// One change to the plugins at a time: until `work` settles, the plugin controls, Play and drops are off.
 function setBusy(on) {
   busy = on;
   document.body.classList.toggle("busy", on);
@@ -140,14 +165,14 @@ async function refresh() {
                                          : '<span class="ok">✓ Capcom vs. SNK 2 (SLUS-20246)</span>';
   $("save").textContent = st.save_dir;
   // only when they changed: the click that brings the window to the front refreshes too, and must find its button
-  const keys = s => s && JSON.stringify([s.keys, s.keyboard_off]);
-  if (keys(old) !== keys(st)) showKeys();
+  const binds = s => s && JSON.stringify([s.keys, s.pads, s.input]);
+  if (binds(old) !== binds(st)) showBinds();
   setPlay();
   $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
   if (!st.game) banner("The game is missing from this app: rebuild it with make -C port app.");
   const list = $("plugins");
   if (st.plugins_error) { list.innerHTML = `<div class="bad">${esc(st.plugins_error)}</div>`; return; }
-  if (!st.plugins.length) { list.innerHTML = '<div class="dim">No mods installed.</div>'; return; }
+  if (!st.plugins.length) { list.innerHTML = '<div class="dim">No plugins installed.</div>'; return; }
   list.innerHTML = st.plugins.map((p, i) => `
     <div class="plugin">
       <label class="switch"><input type="checkbox" data-i="${i}" ${p.enabled ? "checked" : ""} ${p.refused && !p.enabled ? "disabled" : ""}><i></i></label>
@@ -168,11 +193,28 @@ async function refresh() {
   });
 }
 
-// ---- keyboard controls: a KeyboardEvent.code is a key's place on the keyboard, as SDL's key names are (US names) ----
-const CONTROLS = {up: "Up", down: "Down", left: "Left", right: "Right", lp: "Light punch", mp: "Medium punch", hp: "Heavy punch",
-  lk: "Light kick", mk: "Medium kick", hk: "Heavy kick", ppp: "All punches", kkk: "All kicks", lplk: "Light punch + kick",
-  mpmk: "Medium punch + kick", hphk: "Heavy punch + kick", start: "Start", select: "Select"};
-const KEYHINT = "Click a control, then press its key. The game's own Button Config still applies in fights.";
+// ---- pages ----
+let page = "play", device = "key";
+function showPage(name) {
+  page = name;
+  for (const p of ["play", "plugins", "controls"]) {
+    $("page-" + p).hidden = p !== name;
+    $("tab-" + p).setAttribute("aria-selected", p === name);
+  }
+  stopWaiting();
+  watchPads();
+}
+for (const p of ["play", "plugins", "controls"]) $("tab-" + p).onclick = () => showPage(p);
+
+// ---- controls: each row is a PS2 button; its move is the one of the game's default Button Config ----
+const BUTTONS = [["up", "↑", "D-pad up", "Jump"], ["down", "↓", "D-pad down", "Crouch"], ["left", "←", "D-pad left", "Move left"],
+  ["right", "→", "D-pad right", "Move right"], ["lp", "□", "Square", "Light punch"], ["mp", "△", "Triangle", "Medium punch"],
+  ["lk", "✕", "Cross", "Light kick"], ["mk", "○", "Circle", "Medium kick"], ["hp", "", "R1", "Heavy punch"], ["hk", "", "R2", "Heavy kick"],
+  ["ppp", "", "L1", "All three punches"], ["kkk", "", "L2", "All three kicks"], ["start", "", "Start", "Start, pause"], ["select", "", "Select", "–"],
+  ["lplk", "", "□ + ✕", "Light punch + light kick"], ["mpmk", "", "△ + ○", "Medium punch + medium kick"],
+  ["hphk", "", "R1 + R2", "Heavy punch + heavy kick"]];
+const BUTTON = Object.fromEntries(BUTTONS.map(([a, , name]) => [a, name]));
+// A KeyboardEvent.code is a key's place on the keyboard, as SDL's key names are (US names).
 const SDLKEY = {ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "Return", Space: "Space", Tab: "Tab",
   Backspace: "Backspace", Delete: "Delete", Insert: "Insert", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
   ShiftLeft: "Left Shift", ShiftRight: "Right Shift", ControlLeft: "Left Ctrl", ControlRight: "Right Ctrl", AltLeft: "Left Alt",
@@ -185,54 +227,94 @@ function sdlKey(code) {
   if (/^F([1-9]|10|12)$/.test(code)) return code;   // F11 is the game's fullscreen key
   return SDLKEY[code];
 }
-let waiting = null;   // the control waiting for its key: {player, action}
-const sameKey = (a, b) => a.toLowerCase() === b.toLowerCase();
+// SDL's gamepad inputs go by place (a is the bottom button): Xbox name / PlayStation name
+const PADNAME = {a: "A / ✕", b: "B / ○", x: "X / □", y: "Y / △", leftshoulder: "LB / L1", rightshoulder: "RB / R1", lefttrigger: "LT / L2",
+  righttrigger: "RT / R2", back: "Back / Select", start: "Start", guide: "Home", leftstick: "LS / L3", rightstick: "RS / R3",
+  dpup: "D-pad up", dpdown: "D-pad down", dpleft: "D-pad left", dpright: "D-pad right", touchpad: "Touchpad",
+  "leftx-": "Left stick ←", "leftx+": "Left stick →", "lefty-": "Left stick ↑", "lefty+": "Left stick ↓",
+  "rightx-": "Right stick ←", "rightx+": "Right stick →", "righty-": "Right stick ↑", "righty+": "Right stick ↓"};
+const label = i => device === "key" ? i.replace(/^(up|down|left|right)$/i, w => "Arrow " + w.toLowerCase()) : PADNAME[i.toLowerCase()] || i.replace(/^(paddle|misc)(\d)$/i, (_, w, n) => (w[0].toUpperCase() + w.slice(1).toLowerCase()) + " " + n);
+const rows = () => device === "key" ? st.keys : st.pads;
+const sameInput = (a, b) => a.toLowerCase() === b.toLowerCase();
+let waiting = null;   // the control waiting for its key or button: {player, action}
 
-function showKeys(msg) {
-  const focus = document.activeElement?.dataset?.key;
-  $("keys").innerHTML = st.keys.map(r => `<tr><td>${esc(CONTROLS[r.action])}</td>` + r.keys.map((k, p) => {
-    const on = waiting && waiting.player === p && waiting.action === r.action, what = `Player ${p + 1} ${CONTROLS[r.action]}`;
-    return `<td><button class="s${on ? " wait" : ""}" data-key="${p}:${r.action}" aria-label="${esc(what)}: ${esc(k.join(" or ") || "no key")}">`
-      + `${on ? "Press a key…" : esc(k.join(" or ")) || "–"}</button>`
-      + (k.length ? `<button class="x" data-clear="${p}:${r.action}" title="Remove this key" aria-label="Remove the key of ${esc(what)}">×</button>` : "") + "</td>";
+function say(text, cls) { $("bindmsg").textContent = text; $("bindmsg").className = cls || "dim"; }
+function showBinds(msg) {
+  if (!st) return;
+  const focus = document.activeElement?.dataset?.bind, at = Object.fromEntries(rows().map(r => [r.action, r.inputs]));
+  for (const d of ["key", "pad"]) $("dev-" + d).setAttribute("aria-pressed", d === device);
+  $("padlist").hidden = device !== "pad";
+  $("binds").innerHTML = BUTTONS.map(([action, sym, name, move]) => `<tr><td>${sym ? `<span class="sym">${sym}</span>` : ""}${name}</td><td>${move}</td>` + at[action].map((v, p) => {
+    const on = waiting && waiting.player === p && waiting.action === action, text = v.map(label).join(" or "), id = `${p}:${action}`;
+    return `<td><button class="s${on ? " wait" : ""}" data-bind="${id}" title="${esc(text)}" aria-label="Player ${p + 1} ${name}: ${esc(text || "not set")}">`
+      + `${on ? (device === "key" ? "Press a key…" : "Press a button…") : esc(text) || "–"}</button>`
+      + (v.length ? `<button class="x" data-clear="${id}" title="Remove" aria-label="Remove Player ${p + 1} ${name}">×</button>` : "") + "</td>";
   }).join("") + "</tr>").join("");
-  $("keymsg").textContent = msg || (waiting ? "Press a key, or Escape to cancel." : st.keyboard_off
-    ? "The keyboard is off: game.ini has input=gamepad. Remove that line to play with these keys." : KEYHINT);
-  const at = (el, name) => { const [p, action] = el.dataset[name].split(":"); return {player: +p, action}; };
-  $("keys").querySelectorAll("[data-key]").forEach(el => {
-    el.onclick = () => { waiting = at(el, "key"); showKeys(); };
-    if (el.dataset.key === focus) el.focus();
+  const off = device === "key" ? st.input === "gamepad" : st.input === "keyboard";
+  if (msg) say(msg);
+  else if (waiting) say(`Press a ${device === "key" ? "key" : "gamepad button"} for Player ${waiting.player + 1} ${BUTTON[waiting.action]}, or Escape to cancel.`);
+  else if (off) say(`These are off: game.ini has input=${st.input}. Remove that line to use them.`, "warn");
+  else say(device === "key" ? "Click a box, then press the key for that PS2 button." : "Click a box, then press the gamepad button for that PS2 button. The left stick also works as the D-pad.");
+  const of = id => { const [p, action] = id.split(":"); return {player: +p, action}; };
+  $("binds").querySelectorAll("[data-bind]").forEach(el => {
+    el.onclick = () => { waiting = of(el.dataset.bind); showBinds(); };
+    if (el.dataset.bind === focus) el.focus();
   });
-  $("keys").querySelectorAll("[data-clear]").forEach(el => el.onclick = () => { waiting = null; saveKey(at(el, "clear"), null); });
+  $("binds").querySelectorAll("[data-clear]").forEach(el => el.onclick = () => { waiting = null; bindTo(of(el.dataset.clear), null); });
 }
-async function saveKey({player, action}, key) {
+function stopWaiting() { if (waiting) { waiting = null; showBinds(); } }
+async function bindTo({player, action}, input) {
   const from = [];
-  if (key) for (const r of st.keys) r.keys.forEach((k, p) => {
-    if ((p !== player || r.action !== action) && k.some(o => sameKey(o, key))) from.push(`Player ${p + 1} ${CONTROLS[r.action]}`);
+  if (input) for (const r of rows()) r.inputs.forEach((v, p) => {
+    const clash = device === "key" || p === player;   // the players share the keyboard, not a gamepad
+    if (clash && (p !== player || r.action !== action) && v.some(o => sameInput(o, input))) from.push(`Player ${p + 1} ${BUTTON[r.action]}`);
   });
   try {
-    await call("set_key", {player, action, key});
+    await call("set_binding", {device, player, action, input});
     await refresh();
-    showKeys(from.length ? `${key} was moved from ${from.join(", ")}.` : "");
-  } catch (e) { fail(e); showKeys(); }
+    showBinds(from.length ? `${label(input)} was moved from ${from.join(", ")}.` : "");
+  } catch (e) { fail(e); showBinds(); }
 }
+// Space or Enter taken as a binding must not click the focused button when it comes up
+let swallow = null;
 window.addEventListener("keydown", e => {
   if (!waiting) return;
   e.preventDefault();
   e.stopPropagation();
+  swallow = e.code;
   if (e.repeat) return;
-  if (e.code === "Escape") { waiting = null; showKeys(); return; }
+  if (e.code === "Escape") return stopWaiting();
+  if (device === "pad") return;
   const key = sdlKey(e.code), w = waiting;
-  if (!key) { $("keymsg").textContent = "That key can't be used. Press another, or Escape to cancel."; return; }
+  if (!key) return say("That key can't be used. Press another, or Escape to cancel.", "warn");
   waiting = null;
-  saveKey(w, key);
+  bindTo(w, key);
 }, true);
-// the keyup of Space or Enter would click the focused button again
-let swallow = null;
-window.addEventListener("keydown", e => { if (e.defaultPrevented) swallow = e.code; }, true);
 window.addEventListener("keyup", e => { if (e.code === swallow) { e.preventDefault(); swallow = null; } }, true);
-window.addEventListener("pointerdown", e => { if (waiting && !e.target.closest(".keys")) { waiting = null; showKeys(); } });
-$("resetkeys").onclick = () => call("reset_keys").then(refresh).then(() => showKeys("Both players have the default keys."), fail);
+window.addEventListener("pointerdown", e => { if (!e.target.closest(".binds")) stopWaiting(); });
+
+// the game reads the gamepads for this page (cvs2-game --pads), only while it shows
+function watchPads() {
+  const on = page === "controls" && device === "pad";
+  if (on) $("padlist").textContent = "Looking for gamepads…";
+  call("watch_pads", {on}).catch(fail);
+}
+T.event.listen("pad", ({payload: [what, ...v]}) => {
+  if (what === "pads") {
+    const ok = v.filter(n => n[0] !== "?"), unknown = v.filter(n => n[0] === "?").map(n => n.slice(1));
+    $("padlist").textContent = (ok.length ? `Connected: ${ok.join(", ")}.` : "No gamepad connected. Plug one in or pair it.")
+      + (unknown.length ? ` Not recognised as a gamepad: ${unknown.join(", ")}.` : "");
+  }
+  if (what !== "press" || device !== "pad" || page !== "controls") return;
+  if (!waiting) return say(`You pressed ${label(v[0])}.`);
+  if (/^left[xy]/.test(v[0])) return say("The left stick already works as the D-pad. Press a button, or Escape to cancel.", "warn");
+  const w = waiting;
+  waiting = null;
+  bindTo(w, v[0]);
+});
+for (const d of ["key", "pad"]) $("dev-" + d).onclick = () => { waiting = null; device = d; showBinds(); watchPads(); };
+$("resetbinds").onclick = () => call("reset_bindings", {device}).then(refresh)
+  .then(() => showBinds(`Both players have the default ${device === "key" ? "keys" : "gamepad buttons"}.`), fail);
 
 function showStaged(s) {
   if (staged) call("discard_plugin", {staging: staged.staging});
@@ -240,29 +322,30 @@ function showStaged(s) {
   if (!s) { $("staged").innerHTML = ""; return; }
   $("staged").innerHTML = `<section class="confirm">
       <div><b>${esc(s.name)}</b> ${esc(s.version)} <span class="tag">${esc(s.kind)}</span></div>
-      <div class="dim">${s.replaces != null ? `Replaces the installed version ${esc(s.replaces)}.` : "New mod."}</div>
-      <div class="row" style="margin-top:8px"><button class="s" id="inst">Install and turn on</button>
+      <div class="dim">${s.replaces != null ? `Replaces the installed version ${esc(s.replaces)}.` : "New plugin."}</div>
+      <div class="row gap"><button class="s" id="inst">Install and turn on</button>
       <button class="s" id="inst0">Install</button><button class="s" id="cancel">Cancel</button></div></section>`;
   const go = enable => exclusive(() => call("install_plugin", {staging: s.staging, enable}).then(() => { staged = null; showStaged(null); banner(""); return refresh(); }));
   $("inst").onclick = () => go(true);
   $("inst0").onclick = () => go(false);
   $("cancel").onclick = () => showStaged(null);
 }
-const importMod = (cmd, args) => exclusive(() => call(cmd, args).then(s => { if (s) { banner(""); showStaged(s); } }));
+const importPlugin = (cmd, args) => busy || showPage("plugins") || exclusive(() => call(cmd, args).then(s => { if (s) { banner(""); showStaged(s); } }));
 
 $("pickiso").onclick = () => call("pick_disc", {folder: false}).then(() => { banner(""); refresh(); }, fail);
 $("pickdir").onclick = () => call("pick_disc", {folder: true}).then(() => { banner(""); refresh(); }, fail);
-$("addzip").onclick = () => importMod("pick_plugin", {folder: false});
-$("adddir").onclick = () => importMod("pick_plugin", {folder: true});
+$("addzip").onclick = () => importPlugin("pick_plugin", {folder: false});
+$("adddir").onclick = () => importPlugin("pick_plugin", {folder: true});
 $("savedir").onclick = () => call("reveal", {which: "save"}).catch(fail);
 $("play").onclick = () => { banner(""); call("play").then(refresh, fail); };
 
-T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) importMod("stage_plugin", {path: e.payload[0]}); });
+T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) importPlugin("stage_plugin", {path: e.payload[0]}); });
 T.event.listen("import-progress", e => showProgress(e.payload));
 T.event.listen("tauri://drag-enter", () => document.body.classList.add("dragging"));
 T.event.listen("tauri://drag-leave", () => document.body.classList.remove("dragging"));
-T.event.listen("game-exit", e => { banner(e.payload.message, e.payload.report); refresh(); });
+T.event.listen("game-exit", e => { banner(e.payload.message, e.payload.report); refresh(); watchPads(); });
 window.addEventListener("focus", () => refresh().catch(fail));
+showPage("play");
 refresh().catch(fail);
 </script>
 </body>

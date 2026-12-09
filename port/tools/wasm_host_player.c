@@ -219,6 +219,7 @@ static void usage(void) {
          "  --render-scale auto|1-5|fit   render scale for this run only (the game keeps it under Options, VIDEO)\n"
          "Input (saved in game.ini; buttons and keys are its p1_* and p2_* lines, docs/native-port.md):\n"
          "  --input both|keyboard|gamepad|split   devices that play; split: keyboard P1, first gamepad P2 (default both)\n"
+         "  --pads        print connected gamepads and presses until stdin closes (the launcher uses it)\n"
          "Settings: game.ini in the per-user folder (or ./save with ./save or ./portable.txt, or PORT_SAVE_DIR).");
 }
 
@@ -381,9 +382,15 @@ void nh_video_store(const int v[4]) {
     fprintf(stderr, "[host] saved render_scale=%s texture_filter=%s widescreen=%s\n", scale, filter, v[3] ? "on" : "off");
 }
 
+static void gamepad_db(void) {
+    char db[1100];
+    snprintf(db, sizeof db, "%s/gamecontrollerdb.txt", ini_dir);
+    if (is_file(db)) setenv("PORT_GAMEPAD_DB", db, 0);
+}
+
 /* P100: the p1_* and p2_* lines; from the last up, so the first of two equal keys wins, as in ini_get */
 static void apply_input(void) {
-    char db[1100], err[128];
+    char err[128];
     int i, n = 0;
     for (i = ini_count - 1; i >= 0; i--) {
         char tmp[2048], *l, *eq, *v;
@@ -398,8 +405,7 @@ static void apply_input(void) {
         n += rc > 0;
     }
     if (n) fprintf(stderr, "[host] %d input settings from game.ini\n", n);
-    snprintf(db, sizeof db, "%s/gamecontrollerdb.txt", ini_dir);
-    if (is_file(db)) setenv("PORT_GAMEPAD_DB", db, 0);
+    gamepad_db();
 }
 
 /* on exit: the windowed size and fullscreen state, as the recomp player kept them; other lines stay */
@@ -507,6 +513,12 @@ void nh_player_init(int *argc, char **argv) {
     int i, out = 1, play = 0;
     for (i = 1; i < *argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); exit(0); }
+        if (!strcmp(argv[i], "--pads")) {   /* the launcher's gamepad page: presses on stdout, no game */
+            find_ini_dir();
+            gamepad_db();
+            port_pad_sdl_watch_run();
+            exit(0);
+        }
         if (!strcmp(argv[i], "--play")) { play = 1; continue; }
         if (!strcmp(argv[i], "--disc") || !strcmp(argv[i], "--save")) {
             if (i + 1 >= *argc) { fprintf(stderr, "[host] %s needs a value\n", argv[i]); exit(2); }

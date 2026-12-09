@@ -8,9 +8,11 @@
 
 use cvs2_launcher as core;
 use serde::Serialize;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
@@ -27,7 +29,7 @@ struct Progress {
 /// Stages one plugin at a time, telling the window how far it is.
 fn import(app: &AppHandle, src: &Path) -> Result<core::Staged, String> {
     if IMPORTING.swap(true, Ordering::SeqCst) {
-        return Err("Another mod is still being imported.".into());
+        return Err("Another plugin is still being imported.".into());
     }
     struct Done;
     impl Drop for Done {
@@ -61,8 +63,9 @@ struct State {
     plugins_error: String,
     game: Option<String>,
     running: bool,
-    keys: Vec<core::KeyRow>,
-    keyboard_off: bool,
+    keys: Vec<core::Binding>,
+    pads: Vec<core::Binding>,
+    input: String,
 }
 
 fn game_bin() -> Option<PathBuf> {
@@ -93,8 +96,9 @@ fn state() -> State {
     };
     let settings = core::Ini::load(&ini);
     State {
-        keys: core::get_keys(&settings),
-        keyboard_off: settings.get("input").as_deref() == Some("gamepad"),
+        keys: core::get_bindings(&settings, core::Device::Key),
+        pads: core::get_bindings(&settings, core::Device::Pad),
+        input: settings.get("input").unwrap_or_default(),
         ini_dir: ini.to_string_lossy().into(),
         save_dir: save.to_string_lossy().into(),
         disc,
@@ -174,17 +178,49 @@ fn not_running() -> Result<(), String> {
     if RUNNING.load(Ordering::SeqCst) { Err("Close the game before changing its controls.".into()) } else { Ok(()) }
 }
 
-/// `player` 0 or 1; `key` an SDL key name, None for no key.
+/// `player` 0 or 1; `input` an SDL key or gamepad input name, None for none.
 #[tauri::command]
-fn set_key(player: usize, action: String, key: Option<String>) -> Result<(), String> {
+fn set_binding(device: core::Device, player: usize, action: String, input: Option<String>) -> Result<(), String> {
     not_running()?;
-    core::set_key(&core::ini_dir(), player, &action, key.as_deref())
+    core::set_binding(&core::ini_dir(), device, player, &action, input.as_deref())
 }
 
 #[tauri::command]
-fn reset_keys() -> Result<(), String> {
+fn reset_bindings(device: core::Device) -> Result<(), String> {
     not_running()?;
-    core::reset_keys(&core::ini_dir())
+    core::reset_bindings(&core::ini_dir(), device)
+}
+
+/// The running `cvs2-game --pads`; it ends by itself if the launcher dies, as its stdin closes.
+static PADS: Mutex<Option<Child>> = Mutex::new(None);
+
+fn stop_pads() {
+    if let Some(mut c) = PADS.lock().unwrap().take() {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+}
+
+/// Reads the gamepads while the gamepad page shows: each line goes to the window as a `pad` event. The game reads them
+/// rather than the page, so every input has the name the game gives it, on every system and for every gamepad.
+#[tauri::command]
+fn watch_pads(app: AppHandle, on: bool) -> Result<(), String> {
+    stop_pads();
+    if !on || RUNNING.load(Ordering::SeqCst) {
+        return Ok(());
+    }
+    let bin = game_bin().ok_or("The game is missing: cvs2-game must be next to the launcher")?;
+    let ini = core::ini_dir();
+    std::fs::create_dir_all(&ini).map_err(|e| e.to_string())?;
+    let mut child = core::pads_command(&bin, &ini).spawn().map_err(|e| format!("cannot read gamepads: {e}"))?;
+    let out = child.stdout.take().unwrap();
+    *PADS.lock().unwrap() = Some(child);
+    std::thread::spawn(move || {
+        for line in BufReader::new(out).lines().map_while(Result::ok) {
+            let _ = app.emit("pad", line.split('\t').map(str::to_string).collect::<Vec<_>>());
+        }
+    });
+    Ok(())
 }
 
 /// Shows a folder in Finder (Explorer, the file manager): "save" or "report" (the newest report).
@@ -226,6 +262,7 @@ fn play(app: AppHandle) -> Result<(), String> {
     if RUNNING.swap(true, Ordering::SeqCst) {
         return Err("The game is already running.".into());
     }
+    stop_pads();
     std::fs::create_dir_all(&save).map_err(|e| e.to_string())?;
     let log = save.join("last-run.log");
     let mut cmd = core::game_command(&bin, &ini, &log)?;
@@ -291,8 +328,9 @@ fn main() {
             discard_plugin,
             set_enabled,
             remove_plugin,
-            set_key,
-            reset_keys,
+            set_binding,
+            reset_bindings,
+            watch_pads,
             reveal,
             play
         ])

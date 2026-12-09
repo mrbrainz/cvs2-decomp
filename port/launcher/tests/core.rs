@@ -333,50 +333,68 @@ fn starts_the_game() {
     assert!(text.contains("No disc found") && text.contains("gone.iso"), "{text}");
 }
 
-/// KEY_ACTIONS is the game's own table (port/shims/host_pad_sdl.c).
+/// ACTIONS is the game's own table (port/shims/host_pad_sdl.c).
 #[test]
-fn keys_match_the_game() {
+fn bindings_match_the_game() {
     let c = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../shims/host_pad_sdl.c")).unwrap();
     let start = c.find("act[N_ACT] = {").unwrap();
     let table = &c[start..start + c[start..].find("};").unwrap()];
-    let game: Vec<(&str, [&str; 2])> = table
+    let game: Vec<(&str, &str, [&str; 2])> = table
         .lines()
         .filter(|l| l.starts_with("    { "))
         .map(|l| l.split('"').skip(1).step_by(2).collect::<Vec<_>>())
-        .map(|q| (q[0], [q[2], q[3]]))
+        .map(|q| (q[0], q[1], [q[2], q[3]]))
         .filter(|a| !["l3", "r3"].contains(&a.0))
         .collect();
-    assert_eq!(game, KEY_ACTIONS);
+    assert_eq!(game, ACTIONS);
 }
 
 #[test]
 fn keys_set_move_and_reset() {
     let d = tmp("keys");
     let text = || fs::read_to_string(d.join("game.ini")).unwrap();
-    let keys = |p: usize, a: &str| get_keys(&Ini::load(&d)).into_iter().find(|r| r.action == a).unwrap().keys[p].join("|");
+    let keys = |p: usize, a: &str| get_bindings(&Ini::load(&d), Device::Key).into_iter().find(|r| r.action == a).unwrap().inputs[p].join("|");
     fs::write(d.join("game.ini"), "# mine\ndisc=/a.iso\n").unwrap();
     assert_eq!((keys(0, "lp"), keys(1, "lp"), keys(0, "lplk")), ("U".into(), "Keypad 4".into(), "".into()));
     // only what differs from the defaults is written; a key moves from the other player too
-    set_key(&d, 0, "lplk", Some("V")).unwrap();
+    set_binding(&d, Device::Key, 0, "lplk", Some("V")).unwrap();
     assert_eq!(text(), "# mine\ndisc=/a.iso\np1_key_lplk=V\n");
-    set_key(&d, 1, "up", Some("w")).unwrap();
+    set_binding(&d, Device::Key, 1, "up", Some("w")).unwrap();
     assert_eq!((keys(0, "up"), keys(1, "up")), ("".into(), "w".into()));
-    set_key(&d, 0, "up", Some("W")).unwrap();
+    set_binding(&d, Device::Key, 0, "up", Some("W")).unwrap();
     assert_eq!((keys(0, "up"), keys(1, "up")), ("W".into(), "".into()));
-    set_key(&d, 1, "up", Some("Up")).unwrap();
-    set_key(&d, 0, "lplk", None).unwrap();
+    set_binding(&d, Device::Key, 1, "up", Some("Up")).unwrap();
+    set_binding(&d, Device::Key, 0, "lplk", None).unwrap();
     assert_eq!(text(), "# mine\ndisc=/a.iso\n");
     // a key whose name is the separator of game.ini lines
-    set_key(&d, 0, "lp", Some("=")).unwrap();
+    set_binding(&d, Device::Key, 0, "lp", Some("=")).unwrap();
     assert_eq!(keys(0, "lp"), "=");
     // written by hand: a list, one key on two actions, a line the game ignores, a default that gave way
     fs::write(d.join("game.ini"), "p1_key_lp=U | Space\np1_key_lk=u\np1_key_mp=\np2_key_hk=O\np1_key_l3=B\n").unwrap();
     assert_eq!((keys(0, "lp"), keys(0, "lk"), keys(0, "mp"), keys(0, "hp")), ("U|Space".into(), "u".into(), "I".into(), "".into()));
-    set_key(&d, 0, "start", Some("B")).unwrap();
+    set_binding(&d, Device::Key, 0, "start", Some("B")).unwrap();
     assert_eq!((keys(0, "lp"), keys(0, "lk"), keys(0, "start")), ("U|Space".into(), "u".into(), "B".into()));
     assert!(!text().contains("_l3"));
-    assert!(set_key(&d, 2, "lp", None).is_err() && set_key(&d, 0, "l3", None).is_err() && set_key(&d, 0, "lp", Some("a|b")).is_err());
+    assert!(set_binding(&d, Device::Key, 2, "lp", None).is_err() && set_binding(&d, Device::Key, 0, "l3", None).is_err() && set_binding(&d, Device::Key, 0, "lp", Some("a|b")).is_err());
     fs::write(d.join("game.ini"), text() + "p1_pad_lp=y\n").unwrap();
-    reset_keys(&d).unwrap();
+    reset_bindings(&d, Device::Key).unwrap();
     assert_eq!(text(), "p1_pad_lp=y\n");
+}
+
+/// Each player has a gamepad, so an input moves only within its player.
+#[test]
+fn gamepad_bindings() {
+    let d = tmp("pads");
+    let text = || fs::read_to_string(d.join("game.ini")).unwrap();
+    let pad = |p: usize, a: &str| get_bindings(&Ini::load(&d), Device::Pad).into_iter().find(|r| r.action == a).unwrap().inputs[p].join("|");
+    fs::write(d.join("game.ini"), "p1_key_lp=Z\n").unwrap();
+    assert_eq!((pad(0, "lp"), pad(1, "lp")), ("x".into(), "x".into()));
+    set_binding(&d, Device::Pad, 1, "lp", Some("a")).unwrap();
+    assert_eq!((pad(0, "lk"), pad(1, "lk"), pad(0, "lp"), pad(1, "lp")), ("a".into(), "".into(), "x".into(), "a".into()));
+    assert_eq!(text(), "p1_key_lp=Z\np2_pad_lp=a\np2_pad_lk=none\n");
+    set_binding(&d, Device::Pad, 0, "lp", Some("rightx+")).unwrap();
+    set_binding(&d, Device::Pad, 0, "lplk", Some("x")).unwrap();
+    assert_eq!((pad(0, "lp"), pad(0, "lplk"), pad(1, "lplk")), ("rightx+".into(), "x".into(), "".into()));
+    reset_bindings(&d, Device::Pad).unwrap();
+    assert_eq!(text(), "p1_key_lp=Z\n");
 }
