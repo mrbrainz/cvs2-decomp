@@ -45,7 +45,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
-| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
+| Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | opus-5.5/swarm-lib1 2026-12-09 | claimed |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
@@ -58,7 +58,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
-| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
+| Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | opus-5.5/swarm-lib1 2026-12-09 | claimed |
 
 Tests (`tools/test_*`) belong to their tool's row. **Matching / automatch** = changing src/ (`matching.py run` refuses while someone else holds it; a swarm orchestrator claims it for its run). **Matching tools** = editing those tools.
 Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit -m "CONTEXT: claim ..." -- CONTEXT.md`); release in your commit. Row taken → stop only work needing it. index.lock → wait 15 s, retry, never delete. Read-only work needs no claim.
