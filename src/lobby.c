@@ -595,7 +595,56 @@ void lobby_act_27_01(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27_02);
+static void Send_GameParamater();
+void draw_dm23();
+extern s32 USER_GAME_PARAM[];
+extern u8 net_char_change;
+extern u8 net_draw_skip;
+void lobby_act_27_02(void);
+void lobby_act_27_02(void);
+void lobby_act_27_02(void) {
+    Scrap_RecvData();
+    switch (COM_R_No_3) {
+    case 0:
+        COM_R_No_3 += 1;
+        set_net_vsconf((u8 *) USER_GAME_PARAM);
+        Send_GameParamater();
+        memory_card_move_init();
+        dcon_tk_w[0x4] = 0x14;
+        screen_fade_set(-1, 0x14, 1);
+        break;
+    case 1:
+        dcon_tk_w[0x4] -= 1;
+        if (dcon_tk_w[0x4] < 0) {
+            COM_R_No_3 += 1;
+        }
+        break;
+    case 2:
+        net_char_change = 1;
+        if (memory_card_move(1) != 0) {
+            COM_R_No_3 += 1;
+            Dcon_Work_Init();
+            nwReload_LobbyChar(1);
+            memset((s32) (void *)network_work, 0, 0x34);
+            network_work[8] = lobby_cursor[1];
+            nwSetMenu_DataBase((void *)network_work);
+            dcon_tk_w[0x4] = 0x14;
+            screen_fade_set(-1, 0x14, 0);
+        } else {
+            net_draw_skip = 1;
+            GameTransSet((s32 *) draw_dm23);
+        }
+        break;
+    case 3:
+        dcon_tk_w[0x4] -= 1;
+        if (dcon_tk_w[0x4] < 0) {
+            COM_R_No_1 = 0x18;
+            COM_R_No_2 = 1;
+            COM_R_No_3 = 0;
+        }
+        break;
+    }
+}
 
 M2C_UNK nwSetMenu_Invitation(u8 *);
 extern M2C_UNK invitation_button;
@@ -2648,7 +2697,7 @@ void To_TournamentExit(void) {
 
 M2C_UNK DispTourLobbyString();
 M2C_UNK DispTourLobbyString2();
-M2C_UNK DispGalleryString();
+void DispGalleryString(void);
 void lobby_act_17_05(void);
 void lobby_act_17_05(void) {
     u16 sp1E;
@@ -3013,7 +3062,13 @@ static void To_TournamentExit2(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_07);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", DispGalleryString);
+extern char anon_2904[];
+void DispGalleryString(void) {
+    nfSetScale(1.0f, 1.0f);
+    nfSetColor(1);
+    nfDisp((f32)392, 37.0f, 1245.0f, anon_2904);
+    nfSetScale(1.0f, 1.0f);
+}
 
 static void To_TournamentGallery(void) {
     COM_R_No_1 = 0x14;
@@ -3529,7 +3584,15 @@ void *GetRecvDataOption(void *arg0, void *arg1, u16 arg2) {
     return (u8 *)arg1 + len;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption2);
+s32 GetRecvDataOption2(s32 *arg0, s32 *arg1);
+s32 GetRecvDataOption2(s32 *arg0, s32 *arg1) {
+    s32 len;
+    u8 *p = (u8 *)arg1;
+
+    len = (u16)(((p[0] << 8) & 0xFFFF) | p[1]);
+    memcpy(arg0, p + 2, len);
+    return (s32)(p + ((u16)len + 2));
+}
 
 static s32 Check_RequestResult(void) {
     return recv_header[8];
@@ -3830,7 +3893,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserHandle);
 
 extern M2C_UNK USER_ID;
 extern u8 recv_work[];
-M2C_UNK GetRecvDataOption2(M2C_UNK *, M2C_UNK *);
+s32 GetRecvDataOption2(s32 *arg0, s32 *arg1);
 static void Acc_UserRegistResult(void) {
     GetRecvDataOption2((M2C_UNK *)&USER_ID, (M2C_UNK *)&recv_work[0]);
 }
@@ -4111,7 +4174,6 @@ static void Send_Req_KDDICharges(void) {
 }
 
 extern s32 USER_GAME_PARAM[];
-static void Send_GameParamater();
 static void Send_GameParamater(void) {
     SetSendCommand((s32 *) send_work, 0x6143);
     SetSendCategory((s32 *) send_work, 1);
@@ -4498,7 +4560,7 @@ static void Acc_PlayerSide(void) {
     GetRecvData8((u8 *)&USER_PL_ID, recv_work);
 }
 
-M2C_UNK GetRecvDataOption2(M2C_UNK *, M2C_UNK *);
+s32 GetRecvDataOption2(s32 *arg0, s32 *arg1);
 extern u16 VS_USER_DRAW;
 extern u16 VS_USER_INVALID;
 extern u16 VS_USER_LOSE;
@@ -5343,7 +5405,42 @@ void Acc_TrEntryListAuto(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Split_TagCode);
+extern char anon_4770[];
+extern s8 html_end_flag;
+extern s8 *html_string_ptr;
+extern volatile u8 tag_buffer[];
+void Split_TagCode(void);
+void Split_TagCode(void);
+void Split_TagCode(void) {
+    s8 *p;
+    u16 n;
+    u8 c;
+    s32 is_zen;
+
+    p = (s8 *) tag_buffer;
+    memset((s32) (void *)tag_buffer, 0, 0x1E);
+    n = 0;
+    while (1) {
+        if ((*p = *html_string_ptr) == '>') {
+            break;
+        }
+        p++;
+        html_string_ptr++;
+        n++;
+        if (n < 0x19) {
+            c = *html_string_ptr;
+            is_zen = (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+            if (is_zen == 0) {
+                continue;
+            }
+        }
+        memset((s32) (void *)tag_buffer, 0, 0x1E);
+        strcpy((void *)tag_buffer, anon_4770);
+        html_end_flag = 2;
+        return;
+    }
+    html_string_ptr++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Analysis_TagCode);
 

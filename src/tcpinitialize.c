@@ -153,8 +153,62 @@ s32 PppInitialize(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tcpinitialize", PppGetDns);
+typedef struct {
+    u8 unk_00[4];
+    u8 unk_04[4];
+    u8 unk_08[0xC];
+    u8 unk_14[0x1C];
+} PPP_STATUS;
+s64 PppGetDns(u8 *arg0);
+s64 PppGetDns(u8 *arg0) {
+    PPP_STATUS st;
+    s64 ret;
+    u8 *p;
 
-INCLUDE_ASM("asm/nonmatchings/tcpinitialize", PppGetATScript);
+    ret = (s16)Ave_PppStatus(&st);
+    if (AveSifRPCResult == -2) {
+        return -2;
+    }
+    p = st.unk_14;
+    plMemcpy(arg0, st.unk_04, 4);
+    plMemcpy(arg0 + 4, st.unk_00, 4);
+    plMemcpy(arg0 + 8, p + 0x10, 4);
+    plMemcpy(arg0 + 0xC, p + 0x14, 4);
+    plMemcpy(arg0 + 0x10, p + 8, 4);
+    plMemcpy(arg0 + 0x14, p + 0xC, 4);
+    return ret;
+}
+
+extern char ppp_at_script_ps2_0[];
+extern char ppp_at_script_ps2_1[];
+extern char anon_228_003E1C50[];
+extern char anon_229_003E1D20[];
+extern char anon_230_003E1DB0[];
+extern char anon_231_003E1E60[];
+s32 PppGetATScript(s32 arg0, char **arg1);
+s32 PppGetATScript(s32 arg0, char **arg1) {
+    switch (arg0) {
+    case 2:
+        sprintf(ppp_at_script_ps2_0, anon_228_003E1C50);
+        ppp_at_script_ps2_1[0] = 0;
+        break;
+    case 3:
+    case 4:
+        sprintf(ppp_at_script_ps2_0, anon_229_003E1D20);
+        ppp_at_script_ps2_1[0] = 0;
+        break;
+    case 5:
+        sprintf(ppp_at_script_ps2_0, anon_230_003E1DB0);
+        ppp_at_script_ps2_1[0] = 0;
+        break;
+    default:
+        sprintf(ppp_at_script_ps2_0, anon_231_003E1E60);
+        ppp_at_script_ps2_1[0] = 0;
+        break;
+    }
+    arg1[0] = ppp_at_script_ps2_0;
+    arg1[1] = ppp_at_script_ps2_1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tcpinitialize", PppStart);

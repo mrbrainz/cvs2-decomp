@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-s32 GetFileHeadAHI(s32 arg0);
+static s32 GetFileHeadAHI(s32 arg0);
 s32 plAHIGetModelNum(s32 arg0);
 s32 plAHIGetModelNum(s32 arg0) {
     s32 *head;
@@ -16,7 +16,7 @@ s32 plAHIGetModelNum(s32 arg0) {
     return num;
 }
 
-void *GetDataHeadAHI(s32, s32);
+void *GetDataHeadAHI(s32 arg0, s32 arg1);
 s32 plAHIGetTreeNum(s32 arg0);
 s32 plAHIGetTreeNum(s32 arg0) {
     void *temp_v0;
@@ -50,31 +50,55 @@ s32 plAHIGetTreeModelNum(s32 arg0) {
     return plAHIGetTreeModelNum2(arg0, plAHIGetTreeRootModel());
 }
 
-M2C_UNK GetTreeModelNum();
+M2C_UNK GetTreeModelNum(s32 arg0, s32 arg1);
 extern s32 tree_model_num;
-s32 plAHIGetTreeModelNum2(void);
-s32 plAHIGetTreeModelNum2(void) {
+s32 plAHIGetTreeModelNum2(s32 arg0, s32 arg1);
+s32 plAHIGetTreeModelNum2(s32 arg0, s32 arg1) {
     tree_model_num = 0;
-    GetTreeModelNum();
+    GetTreeModelNum(arg0, arg1);
     return tree_model_num;
 }
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", GetTreeModelNum);
+s32 GetModelDataAHI(s32 arg0, s32 arg1);
+M2C_UNK GetTreeModelNum(s32 arg0, s32 arg1) {
+    s32 *model;
 
-s32 GetFileHeadAHI(s32 arg0) {
+    tree_model_num += 1;
+    model = (s32 *)GetModelDataAHI(arg0, arg1);
+    if (model[2] != -1) {
+        GetTreeModelNum(arg0, model[2]);
+    }
+    if (model[3] != -1) {
+        GetTreeModelNum(arg0, model[3]);
+    }
+}
+
+static s32 GetFileHeadAHI(s32 arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", GetDataHeadAHI);
+void *GetDataHeadAHI(s32 arg0, s32 arg1) {
+    u32 i;
+    u32 *head;
+
+    head = (u32 *)GetFileHeadAHI(arg0);
+    arg0 += 0xC;
+    for (i = 0; i < head[1]; i++) {
+        if (*(u8 *)arg0 == arg1) {
+            return (void *)arg0;
+        }
+        arg0 += ((s32 *)arg0)[2];
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", GetModelDataHeadAHI);
 
 s32 GetModelDataHeadAHI();
-s32 GetModelDataAHI(void);
-s32 GetModelDataAHI(void) {
+s32 GetModelDataAHI(s32 arg0, s32 arg1) {
     s32 temp_v0;
 
-    temp_v0 = GetModelDataHeadAHI();
+    temp_v0 = GetModelDataHeadAHI(arg0, arg1);
     if (temp_v0 != 0) {
         return temp_v0 + 0xC;
     }

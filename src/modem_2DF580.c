@@ -2,11 +2,84 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", searchSifCallRpc);
-
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", setModemDeviceNo);
-
 extern s32 (*modem_module_initialize_jmp[])(void);
+typedef struct {
+    u8 pad[0x24];
+    void *serve;
+} SifClientData_01;
+extern SifClientData_01 SearchSif;
+extern u8 SifRPCBuffer[];
+s32 sceSifCallRpc(SifClientData_01 *, s32, s32, void *, s32, void *, s32, void *, void *);
+s32 searchSifCallRpc(s32 arg0, s32 arg1, s32 arg2);
+s32 searchSifCallRpc(s32 arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+
+    ret = sceSifCallRpc(&SearchSif, arg0, 0, SifRPCBuffer, (16 - (arg1 % 16)) + arg1, SifRPCBuffer, (16 - (arg2 % 16)) + arg2, 0, 0);
+    if (ret < 0) {
+        return -2;
+    }
+    return ret;
+}
+
+typedef struct {
+    s32 vendor;
+    s32 product;
+} ModemDeviceId;
+extern ModemDeviceId DeviceIdTable[];
+extern u8 modem_device_no;
+s32 setModemDeviceNo(s32 arg0, s32 arg1);
+s32 setModemDeviceNo(s32 arg0, s32 arg1) {
+    s32 i;
+    ModemDeviceId *p;
+
+    for (i = 0, p = DeviceIdTable; p->vendor != 0; p++, i++) {
+        if (arg0 == p->vendor && arg1 == p->product) {
+            break;
+        }
+    }
+    if (DeviceIdTable[i].vendor == 0) {
+        return -1;
+    }
+    switch (arg0) {
+    case 0x5DB:
+        switch (arg1) {
+        case 6:
+            modem_device_no = 5;
+            break;
+        default:
+            return -1;
+        }
+        break;
+    case 0x590:
+        switch (arg1) {
+        case 0xE:
+            return -1;
+        case 0xB:
+            return -1;
+        case 0x1A:
+            return -1;
+        case 0x1D:
+            return -1;
+        default:
+            return -1;
+        }
+        break;
+    case 0x572:
+        switch (arg1) {
+        case 0x1272:
+        case 0x1232:
+            modem_device_no = 2;
+            break;
+        default:
+            return -1;
+        }
+        break;
+    default:
+        return -1;
+    }
+    return 0;
+}
+
 s32 modem_module_initialize(void);
 s32 modem_module_initialize(void) {
     return modem_module_initialize_jmp[Sys->unk_000[0x6]]();
@@ -53,11 +126,6 @@ s32 modem_module_initialize_00(void) {
 }
 
 s32 sceSifBindRpc(void *, s32, s32);
-typedef struct {
-    u8 pad[0x24];
-    void *serve;
-} SifClientData_01;
-extern SifClientData_01 SearchSif;
 s32 modem_module_initialize_01(void);
 s32 modem_module_initialize_01(void) {
     if (0 < M2C_FIELD(Sys, s16 *, 8)--) {
@@ -82,7 +150,7 @@ s32 modem_module_initialize_01(void) {
     return 0;
 }
 
-M2C_UNK searchSifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 searchSifCallRpc(s32 arg0, s32 arg1, s32 arg2);
 s32 modem_module_initialize_02(void);
 s32 modem_module_initialize_02(void) {
     searchSifCallRpc(0, 0, 0);
@@ -102,7 +170,42 @@ s32 modem_module_initialize_03(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_04);
+extern u8 SifRPCBuffer[];
+s32 setModemDeviceNo(s32 arg0, s32 arg1);
+s32 modem_module_initialize_04(void);
+s32 modem_module_initialize_04(void) {
+    searchSifCallRpc(1, 0, 0);
+    searchSifCallRpc(2, 0, 4);
+    switch (((s32 *)SifRPCBuffer)[0]) {
+    case 1:
+        searchSifCallRpc(3, 0, 8);
+        if (modem_device_no != 0) {
+            Sys->unk_000[6] = 0xE;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        } else {
+            FoundDeviceId[0] = ((s32 *)SifRPCBuffer)[0];
+            FoundDeviceId[1] = ((s32 *)SifRPCBuffer)[1];
+            if (setModemDeviceNo(FoundDeviceId[0], FoundDeviceId[1]) == 0) {
+                Sys->unk_000[6] = 6;
+                M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            } else {
+                Sys->unk_000[6] = 5;
+                M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            }
+        }
+        break;
+    default:
+        if (modem_device_no != 0) {
+            Sys->unk_000[6] = 0xC;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        } else {
+            Sys->unk_000[6] = 5;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        }
+        break;
+    }
+    return 6;
+}
 
 s32 modem_module_initialize_05(void);
 s32 modem_module_initialize_05(void) {
