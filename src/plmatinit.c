@@ -369,7 +369,7 @@ s32 plTIM2SetPaletteContextFromImage(PL_TIM2_CTX *ctx, s32 arg1) {
     return 1;
 }
 
-s32 GetTim2PictureData(s32, M2C_UNK, M2C_UNK);
+s32 GetTim2PictureData(s32 arg0, s32 arg1, s32 arg2);
 s32 plTIM2GetPixelAddressFromImage(s32 arg0);
 s32 plTIM2GetPixelAddressFromImage(s32 arg0) {
     if (CheckTIM2FileHeader(arg0) == 0) {
@@ -378,7 +378,7 @@ s32 plTIM2GetPixelAddressFromImage(s32 arg0) {
     return GetTim2PictureData(arg0, 0, 0);
 }
 
-s32 GetTim2ClutData(s32, M2C_UNK);
+s32 GetTim2ClutData(s32 arg0, s32 arg1);
 s32 plTIM2GetPaletteAddressFromImage(s32 arg0);
 s32 plTIM2GetPaletteAddressFromImage(s32 arg0) {
     if (CheckTIM2FileHeader(arg0) == 0) {
@@ -440,6 +440,70 @@ static TIM2_PICTUREHEADER *GetTim2PictureHead(s32 arg0, s32 arg1) {
     return pic;
 }
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", GetTim2PictureData);
+typedef struct {
+    u32 miptbp1[2];
+    u32 miptbp2[2];
+    s32 image_size[1];
+} TIM2_MIPMAPHEADER;
+s32 GetTim2PictureData(s32 arg0, s32 arg1, s32 arg2) {
+    s32 *mip[7];
+    s32 p;
+    s32 size;
+    TIM2_PICTUREHEADER *pic;
+    s32 n;
+    s32 i;
+    s32 offset;
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", GetTim2ClutData);
+    p = (s32)GetTim2PictureHead(arg0, 0);
+    pic = (TIM2_PICTUREHEADER *)p;
+    size = InputTim2AlignRegulation((u8 *)arg0, 0x30);
+    p += size;
+    if (pic->mip_map_textures > 1) {
+        for (i = 0; i < pic->mip_map_textures; i++) {
+            mip[i] = (s32 *)(p + i * sizeof(u32) + 0x10);
+        }
+        n = InputTim2AlignRegulation((u8 *)arg0, pic->mip_map_textures < 5 ? 0x20 : 0x30);
+        p += n;
+        size += n;
+    }
+    if (size < pic->header_size) {
+        p += InputTim2AlignRegulation((u8 *)arg0, 0x10);
+    }
+    if (pic->mip_map_textures > 1) {
+        offset = 0;
+        for (i = 0; i < arg2; i++) {
+            offset += *mip[i];
+        }
+        p += offset;
+    }
+    return p;
+}
+
+s32 GetTim2ClutData(s32 arg0, s32 arg1) {
+    s32 *mip[7];
+    s32 size;
+    s32 p;
+    TIM2_PICTUREHEADER *pic;
+    s32 n;
+    s32 i;
+
+    p = (s32)GetTim2PictureHead(arg0, 0);
+    pic = (TIM2_PICTUREHEADER *)p;
+    size = InputTim2AlignRegulation((u8 *)arg0, 0x30);
+    p += size;
+    if (pic->mip_map_textures > 1) {
+        for (i = 0; i < pic->mip_map_textures; i++) {
+            mip[i] = &((TIM2_MIPMAPHEADER *)p)->image_size[i];
+        }
+        n = InputTim2AlignRegulation((u8 *)arg0, pic->mip_map_textures < 5 ? 0x20 : 0x30);
+        p += n;
+        size += n;
+    }
+    if (size < pic->header_size) {
+        p += InputTim2AlignRegulation((u8 *)arg0, 0x10);
+    }
+    if (pic->clut_size != 0) {
+        return p + pic->image_size;
+    }
+    return 0;
+}

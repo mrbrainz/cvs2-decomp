@@ -50,6 +50,7 @@ class GccScore(unittest.TestCase):
         import gccscore
         self.assertEqual(gccscore.flags_of("/* a/b ee-gcc2.9-991111 -O2 -Wa,-mips4 */\nint x;"),
                          ("ee-gcc2.9-991111", "-O2 -Wa,-mips4"))
+        self.assertEqual(gccscore.flags_of("/* a/b ee-gcc2.9-991111+as2.96 -O2 -G0 */")[0], "ee-gcc2.9-991111+as2.96")
         self.assertEqual(gccscore.flags_of("int x;"), gccscore.DEFAULT)
 
 

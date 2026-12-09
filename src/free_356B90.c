@@ -108,12 +108,6 @@ void free_klmemlist(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", bs_prefer);
-
-INCLUDE_ASM("asm/nonmatchings/free_356B90", calc_point);
-
-INCLUDE_ASM("asm/nonmatchings/free_356B90", bs_point);
-
 typedef struct BUNSETU {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ u8 unk_02;
@@ -123,11 +117,90 @@ typedef struct BUNSETU {
     /* 0x0A */ u16 unk_0A;
     /* 0x0C */ struct BUNSETU *unk_0C;
 } BUNSETU;
+s32 bs_point(BUNSETU *bs, s32 pos, s32 end);
+void bs_ctd(BUNSETU *bs, s32 pos, s32 end);
 typedef struct HCHAR {
     /* 0x00 */ s32 unk_00[2];
     /* 0x08 */ BUNSETU *unk_08;
     /* 0x0C */ s32 unk_0C[4];
 } HCHAR;
+extern HCHAR hchar[];
+s32 bs_prefer(s32 pos, s32 end, s32 len);
+s32 bs_prefer(s32 pos, s32 end, s32 len) {
+    BUNSETU *bs;
+    BUNSETU *best;
+    HCHAR *hc;
+
+    hc = &hchar[pos];
+    for (bs = hc->unk_08; bs != 0; bs = bs->unk_0C) {
+        if (len < 0 || bs->unk_00 == len) {
+            if (bs_point(bs, pos, end) == -1) {
+                return -1;
+            }
+        }
+    }
+    best = hc->unk_08;
+    for (bs = best->unk_0C; bs != 0; bs = bs->unk_0C) {
+        if (bs->unk_08 > best->unk_08) {
+            best = bs;
+        }
+    }
+    bs_ctd(best, pos, end);
+    return best->unk_00;
+}
+
+s32 setu_point(BUNSETU *, BUNSETU *);
+s32 calc_point(s32 pos, BUNSETU *bs, BUNSETU *next);
+s32 calc_point(s32 pos, BUNSETU *bs, BUNSETU *next) {
+    s32 len1;
+    s32 len2;
+    s32 last;
+
+    if (next == 0) {
+        len1 = 0;
+        len2 = bs->unk_00;
+        last = 1;
+    } else {
+        len1 = bs->unk_00;
+        len2 = next->unk_00;
+        last = 0;
+    }
+    return bs->unk_0A + (len1 * 16 + len2 * 17) + setu_point(bs, next) + last * 50;
+}
+
+s32 ignore_syn(void *arg0);
+extern HCHAR hchar[];
+s32 calc_point(s32 pos, BUNSETU *bs, BUNSETU *next);
+extern s32 henkan_mode;
+s32 bs_point(BUNSETU *bs, s32 pos, s32 end) {
+    s32 len;
+    u16 point;
+    BUNSETU *next;
+    u16 max;
+
+    if (ignore_syn(bs) != 0) {
+        bs->unk_08 = 0;
+        return 0;
+    }
+    len = bs->unk_00;
+    if (bs->unk_02 == 0xFF || pos + len >= end) {
+        max = calc_point(pos, bs, 0);
+    } else {
+        next = hchar[pos + len].unk_08;
+        if (next == 0 && henkan_mode >= 3) {
+            return -1;
+        }
+        for (max = 0; next != 0; next = next->unk_0C) {
+            point = calc_point(pos, bs, next);
+            if (point > max) {
+                max = point;
+            }
+        }
+    }
+    bs->unk_08 = max;
+    return 0;
+}
+
 extern HCHAR hchar[];
 void bs_prefix(s32 pos);
 void bs_prefix(s32 pos) {
@@ -143,10 +216,7 @@ void bs_prefix(s32 pos) {
     }
 }
 
-s32 ignore_syn(void *arg0);
 extern HCHAR hchar[];
-s32 setu_point(BUNSETU *, BUNSETU *);
-void bs_ctd(BUNSETU *bs, s32 pos, s32 end);
 void bs_ctd(BUNSETU *bs, s32 pos, s32 end) {
     BUNSETU *next;
     s32 point;
@@ -191,7 +261,28 @@ block_5:
 
 INCLUDE_ASM("asm/nonmatchings/free_356B90", setu_point);
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", ktu_match);
+s32 ktu_match(u8 kind, u8 ktu, u8 syn, s32 point);
+s32 ktu_match(u8 kind, u8 ktu, u8 syn, s32 point) {
+    if (kind == 0xD && ktu == 0) {
+        if (syn > 0 && syn < 0x18) {
+            return point + 3;
+        }
+    } else if (ktu >= 4 && ktu < 7 && syn > 0 && syn < 0x18) {
+        if (kind == 0x8D || (kind == 0x8E && ktu == 6)) {
+            return point + 10;
+        }
+        if (kind < 0x8D) {
+            return point + 3;
+        }
+    } else if (ktu == 8 && syn >= 0x14 && syn < 0x19) {
+        if ((kind >= 0x80 && kind <= 0x8E) || kind == 0x92 || kind == 0x94 || kind == 0xA0 || kind == 0xA2 ||
+            (u32)(kind - 0xAE) <= 1 || kind == 0xB1 || kind == 1 || (kind >= 0xA && kind <= 0xC)) {
+            return point + 15;
+        }
+        return point + 3;
+    }
+    return point;
+}
 
 s32 syn_match(u8 a, u8 b, s32 point);
 s32 syn_match(u8 a, u8 b, s32 point) {
@@ -219,6 +310,116 @@ s32 syn_match(u8 a, u8 b, s32 point) {
     return point;
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", josi_match);
+s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point);
+s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point) {
+    s32 n;
+    HINSI *hinsi;
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", setu_match);
+    n = 0;
+    hinsi = bs->unk_04;
+    if (hinsi != 0 && ((hinsi->unk_02 >= 0x14 && hinsi->unk_02 <= 0x19) || hinsi->unk_02 == 0x32)) {
+        n++;
+        if (hinsi->unk_00 + 1 == bs->unk_00) {
+            n++;
+        }
+    }
+    if (kind == 0xC7) {
+        return (syn > 0 && syn <= 0xD) ? point + 30 : point + 25;
+    }
+    if (kind == 0xC8) {
+        if (syn == 0) {
+            return point;
+        }
+        return (n == 2) ? point + 20 : point + 5;
+    }
+    if (kind == 0xC1 || kind == 0xE1) {
+        return (n == 2) ? point + 5 : point;
+    }
+    if ((u32)(kind - 0xC4) <= 1 || (kind >= 0xCE && kind <= 0xD1)) {
+        if ((syn > 0 && syn <= 0xD) || (syn >= 0x16 && syn <= 0x17)) {
+            return point + 5;
+        }
+        return point;
+    }
+    if (kind == 0xC2) {
+        if (syn == 0) {
+            return point;
+        }
+        if (n == 2) {
+            point += 3;
+        }
+        return point;
+    }
+    if (kind >= 0xFC && kind <= 0xFD && syn > 0 && syn <= 0x17) {
+        return point + 18;
+    }
+    if ((kind == 0xFA || kind == 0xFE) && syn >= 0x14 && syn <= 0x18) {
+        return point + 18;
+    }
+    return point;
+}
+
+s32 setu_match(u8 setu, u8 syn, u8 ktu, s32 point, s32 add);
+s32 setu_match(u8 setu, u8 syn, u8 ktu, s32 point, s32 add) {
+    s32 n;
+
+    n = 0;
+    switch (setu) {
+    case 0:
+        if ((syn >= 0x14 && syn <= 0x19) || syn == 0x32) {
+            n = 15;
+        }
+        break;
+    case 1:
+        if (syn == 0x1A) {
+            n = 15;
+        }
+        break;
+    case 2:
+        if (syn == 0x1B || syn == 0x1C) {
+            n = 20;
+        }
+        break;
+    case 3:
+        if (syn == 0x1F || syn == 0x38) {
+            n = 20;
+        }
+        break;
+    case 4:
+        if (syn == 0x16) {
+            n = 20;
+        }
+        break;
+    case 5:
+        if (ktu == 0xFF) {
+            if (syn > 0 && syn <= 0xD) {
+                n = 15;
+            }
+        } else if ((syn >= 0x80 && syn <= 0x8B && ktu == 4) || (syn == 0xD && ktu == 0)) {
+            n = 15;
+        }
+        break;
+    case 6:
+        if (syn >= 0x14 && syn <= 0x19) {
+            n = 15;
+        } else if (syn == 0x1F || syn == 0x38) {
+            n = 20;
+        }
+        break;
+    case 7:
+        if (syn == 0x1D) {
+            n = 15;
+        }
+        break;
+    case 8:
+        if ((syn >= 0x14 && syn <= 0x19) || (syn > 0 && syn <= 0xD)) {
+            n = 20;
+        }
+        break;
+    }
+    if (n == 0) {
+        return point;
+    }
+    point = point + n + add;
+    return point;
+}
