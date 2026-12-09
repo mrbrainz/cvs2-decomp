@@ -49,7 +49,19 @@ s64 TcpRead(s16 arg0, void *arg1, s32 arg2) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tcpinitialize", TcpWrite);
+s16 Ave_TcpSend(s32, void *, s32);
+s64 TcpWrite(s16 arg0, void *arg1, s32 arg2);
+s64 TcpWrite(s16 arg0, void *arg1, s32 arg2) {
+    s64 var_v0;
+
+    var_v0 = (s16)Ave_TcpSend(arg0, arg1, arg2);
+    if (AveSifRPCResult == -2) {
+        var_v0 = -2;
+    } else if (var_v0 == 0) {
+        var_v0 = (s16)arg2;
+    }
+    return var_v0;
+}
 
 s64 TcpClose(s16 arg0);
 s64 TcpClose(s16 arg0) {

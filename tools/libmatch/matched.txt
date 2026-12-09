@@ -1,5 +1,5 @@
 # Library functions matched with ee-gcc 2.9 (instruction diff 0, relocation symbols equal), kept asm in the build.
-# One per line: TRACK NAME. Read by tools/readme_progress.mjs. ADXT_SetOutVol/ADXT_Stop excluded (wrong callee).
+# One per line: TRACK NAME. Read by tools/readme_progress.mjs. Check: gccscore.py --installed.
 adx ADXAMP_Destroy
 adx ADXAMP_ExecHndl
 adx ADXAMP_ExecServer
@@ -697,5 +697,11 @@ libgcc strstr
 libgcc strupr
 libgcc tanf
 libgcc vsprintf
-libgcc __sbprintf_0011C688
-libgcc __sprint_0011C640
+adx ADXB_SetAhxDecSmpl
+adx ADXT_Stop
+adx cvFsGetMaxByteRate
+adx cvFsSetDefDev
+adx getDefDev
+sdk sceUsbKbSetReadMode
+sdk SetResult_GetLocation
+adx ADXT_SetOutVol
