@@ -13,10 +13,12 @@
         "label": "main",
         "title": "Capcom vs. SNK 2",
         "width": 720,
-        "height": 640,
-        "minWidth": 560,
+        "height": 700,
+        "minWidth": 680,
         "minHeight": 480,
-        "dragDropEnabled": true
+        "dragDropEnabled": true,
+        "theme": "Dark",
+        "backgroundColor": "#0d0a14"
       }
     ],
     "security": {
