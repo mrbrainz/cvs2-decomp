@@ -69,6 +69,26 @@
   ],
   "activities": [
    {
+    "id": "P232",
+    "order": 99,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P219"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/make_package.sh",
+     "docs/native-port.md",
+     "port/launcher/"
+    ],
+    "title": "Steam Deck install: one step to a game in the Steam library",
+    "description": "On a Steam Deck today the player switches to Desktop Mode, unpacks the Linux package, starts game/cvs2-game --disc from Konsole (the launcher needs WebKitGTK 4.1, which SteamOS lacks and its read-only system makes hard to add) and adds the game to Steam as a non-Steam game by hand. Launched from Konsole, Steam's desktop layout sends keys instead of a gamepad (B and Menu = Escape, d-pad = player 2's arrow keys); added to Steam with the Gamepad layout, controls, EXIT GAME and widescreen work (user, 2026-12-09, P231). Wanted: an install that ends with the game in the Steam library and plays from Game Mode with the gamepad, choosing the ISO without the WebKitGTK launcher.",
+    "done_when": "On a Steam Deck a player goes from the downloaded package to the game in the Steam library, playable from Game Mode with the Deck's controls as a gamepad and their own ISO, without a terminal command or installing system packages; the steps are written in the player guide (P214).",
+    "origin": "User 2026-12-09, after the first Steam Deck run: adding the game as a non-Steam game fixed the controls; 'not an ideal install workflow but it will do for now'. File it, don't work on it yet."
+   },
+   {
     "id": "P100",
     "order": 7,
     "phase": "Q9",
