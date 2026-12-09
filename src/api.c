@@ -351,7 +351,11 @@ s32 syn_2to3(s32 arg0) {
     return tab_2to3[arg0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", apis_dicname);
+s32 apis_dicname(s8 **arg0);
+s32 apis_dicname(s8 **arg0) {
+    strcpy((char *)dic_name, (char *)*arg0);
+    return 0;
+}
 
 M2C_UNK free_hchar(s32, s32, M2C_UNK);
 M2C_UNK save_fst_bslen(s32);

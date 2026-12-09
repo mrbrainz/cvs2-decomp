@@ -55,7 +55,57 @@ s32 sdr_initDev(SdrClientData *cd, s32 id) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrInit);
+typedef struct {
+    s32 count;
+    s32 maxCount;
+    s32 initCount;
+    s32 waitThreads;
+    u32 attr;
+    u32 option;
+} SdrSemaParam;
+s32 CreateSema(SdrSemaParam *);
+extern SdrClientData ClientData;
+extern SdrClientData GetStClientData;
+extern s32 SmId_get;
+extern s32 SmId_send;
+extern s32 flag_1st__57;
+extern char anon_74_003E0690[];
+s32 SdrInit(void);
+s32 SdrInit(void) {
+    SdrSemaParam sp;
+    s32 id;
+
+    if (flag_1st__57 != 0) {
+        return 0;
+    }
+    sdr_initQue();
+    if (sdr_initDev(&ClientData, 0) < 0) {
+        return -1;
+    }
+    if (sdr_initDev(&GetStClientData, 1) < 0) {
+        return -1;
+    }
+    sp.initCount = 1;
+    sp.maxCount = 1;
+    sp.option = 0;
+    if (SmId_send < 0) {
+        id = CreateSema(&sp);
+        if (id <= 0) {
+            return -1;
+        }
+        SmId_send = id;
+    }
+    if (SmId_get < 0) {
+        id = CreateSema(&sp);
+        if (id <= 0) {
+            return -1;
+        }
+        SmId_get = id;
+    }
+    flag_1st__57 = 1;
+    printf(anon_74_003E0690, 1, 7);
+    return 0;
+}
 
 s32 SdrSeReq(u32 arg0, s8 arg1, s8 arg2, s16 arg3);
 s32 SdrSeReq(u32 arg0, s8 arg1, s8 arg2, s16 arg3) {
@@ -264,7 +314,50 @@ s32 SdrGetState(s32 arg0, s32 arg1) {
     return SdrGetStateReceive(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_tq);
+s32 makebuff_tq(u32 arg0, u8 arg1, u8 arg2, u16 arg3);
+s32 makebuff_tq(u32 arg0, u8 arg1, u8 arg2, u16 arg3);
+s32 makebuff_tq(u32 arg0, u8 arg1, u8 arg2, u16 arg3) {
+    u32 idx;
+    s32 len;
+    u8 *p;
+    u32 flags;
+
+    flags = arg0 >> 24;
+    len = 4;
+    if (flags & 1) {
+        len++;
+    }
+    if (flags & 2) {
+        len++;
+    }
+    if (flags & 4) {
+        len += 2;
+    }
+    idx = sbuff_idx[0];
+    if ((s32)(idx + len) >= 0x200) {
+        return -1;
+    }
+    p = &sbuff[idx];
+    p[0] = flags;
+    p[1] = arg0 >> 16;
+    p[2] = arg0 >> 8;
+    p[3] = arg0;
+    p += 4;
+    if (flags & 1) {
+        *p++ = arg1;
+    }
+    if (flags & 2) {
+        *p++ = arg2;
+    }
+    if (flags & 4) {
+        p[0] = (u16)arg3 >> 8;
+        p[1] = (u16)arg3;
+        p += 2;
+    }
+    sbuff_idx[0] += len;
+    *p = 0xFF;
+    return 0;
+}
 
 extern u8 sbuff[];
 s32 makebuff_vmix(u32 *arg0);
