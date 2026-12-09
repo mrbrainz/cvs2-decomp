@@ -5,7 +5,64 @@ s32 get_kouholist(void *arg0);
 s32 init_kouho(s32 arg0, s32 arg1);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 
-INCLUDE_ASM("asm/nonmatchings/api", api_Rstrconv);
+extern u8 wdsbuf[];
+extern u8 mem[];
+u16 ask_jis2sjis(u16);
+s32 to_roman(u16 *, s32, u16 *, s32 *);
+s32 api_Rstrconv(void *arg0);
+s32 api_Rstrconv(void *arg0) {
+    u8 *dst;
+    u16 *q;
+    s32 n;
+    u16 *p;
+    u16 out[2];
+    s32 cnt;
+    u8 *src;
+    u16 *w;
+    u16 mask;
+    u16 c;
+    u8 ch;
+    s32 r;
+
+    src = M2C_FIELD(arg0, u8 **, 0);
+    dst = M2C_FIELD(arg0, u8 **, 4);
+    if (M2C_FIELD(arg0, s32 *, -4) == 0xF) {
+        mask = 0x4100;
+    } else {
+        mask = 0x4000;
+    }
+    w = (u16 *)wdsbuf;
+    n = 0;
+    while (*src && w < (u16 *)mem) {
+        ch = *src++;
+        *w++ = ch | mask;
+        n++;
+    }
+    p = (u16 *)wdsbuf;
+    while (n > 0) {
+        r = to_roman(p, n, out, &cnt);
+        if (r <= 0) {
+            if (r != -1) {
+                return (p - (u16 *)wdsbuf) + 1;
+            }
+            r = 1;
+        }
+        p += r;
+        n -= r;
+        q = out;
+        while (cnt-- != 0) {
+            c = ask_jis2sjis(*q++);
+            if (c == 0x82F2) {
+                c = 0x8394;
+            }
+            dst[0] = c >> 8;
+            dst[1] = c;
+            dst += 2;
+        }
+    }
+    *dst = 0;
+    return 0;
+}
 
 void get_kouhostr(s8 *arg0, s8 *arg1);
 M2C_UNK init_edit0();

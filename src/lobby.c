@@ -1200,7 +1200,30 @@ void lobby_act_24_00(void) {
     nwSetMenu_DataBase((void *)network_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24_01);
+void lobby_act_24_01(void);
+void lobby_act_24_01(void);
+void lobby_act_24_01(void) {
+    if (Check_CallSign() == 0) {
+        Scrap_RecvData();
+        switch (nwSetMenu_DataBase((void *)network_work)) {
+        case -1:
+            break;
+        case 0:
+        case 1:
+        case 2:
+            lobby_cursor[1] = network_work[8];
+            COM_R_No_2 += 1;
+            COM_R_No_3 = 0;
+            break;
+        case -2:
+        case 3:
+            COM_R_No_1 = 0x15;
+            COM_R_No_2 = 0;
+            COM_R_No_3 = 0;
+            break;
+        }
+    }
+}
 
 void lobby_act_24_02(void);
 void lobby_act_24_02(void) {

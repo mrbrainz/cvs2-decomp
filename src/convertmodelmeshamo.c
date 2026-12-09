@@ -330,8 +330,8 @@ static void *GetMeshAttrHeadAMOModelMesh(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 GetPrimitiveNumAMOModelMesh(u8 *arg0);
-s32 GetPrimitiveNumAMOModelMesh(u8 *arg0) {
+static s32 GetPrimitiveNumAMOModelMesh(u8 *arg0);
+static s32 GetPrimitiveNumAMOModelMesh(u8 *arg0) {
     void *temp_v0;
 
     temp_v0 = GetMeshAttrHeadAMOModelMesh(arg0, 0x100);
@@ -772,4 +772,18 @@ s32 ConvertModelMeshAMO_NormalModel(PL_CLAY *clay, u32 *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", ConvertModelMeshAMO_WeightModel);
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", CheckMaterialChangeAMO);
+s32 CheckMaterialChangeAMO(void *arg0) {
+    s32 i;
+    s32 num;
+    s32 mat;
+    u8 *mesh = arg0;
+
+    num = GetPrimitiveNumAMOModelMesh(mesh);
+    mat = GetMaterialIndexAMOModelMesh(mesh, 0);
+    for (i = 1; i < num; i++) {
+        if (mat != GetMaterialIndexAMOModelMesh(mesh, i)) {
+            return 1;
+        }
+    }
+    return 0;
+}

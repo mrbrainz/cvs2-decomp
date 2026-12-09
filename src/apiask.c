@@ -123,10 +123,97 @@ PWORD *srch_pword(u8 *str, s32 len, s32 *maxlen) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", pword_list);
+s32 not_bhead(u8 c);
+s32 is_kuten(u8 arg0);
+typedef struct PWLIST {
+    s16 len;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 unk5;
+    struct PWLIST *next;
+} PWLIST;
+extern u8 kana_ustr[];
+s32 goku_connect(s32, s32, s32);
+s32 setu_end(s32, s32);
+void *alloc_mem(void);
+void free_pwmemlist(void *);
+PWLIST *pword_list(s32 pos, s32 end, s32 a, s32 b);
+PWLIST *pword_list(s32 pos, s32 end, s32 a, s32 b) {
+    PWORD *pw;
+    PWLIST *list;
+    s32 len;
+    PWLIST *n;
+    PWLIST *sub;
+    PWORD **hp;
+
+    list = 0;
+    if (pos >= end) {
+        return (henkan_mode < 3) ? 0 : (PWLIST *)-1;
+    }
+    hp = (PWORD **)(hchar + pos * 0x1C);
+    pw = *hp;
+    if (pw == (PWORD *)-1) {
+        return (PWLIST *)-1;
+    }
+    if (pw == 0 && is_kuten(kana_ustr[pos]) && ((a & 0xFF) == 0 || setu_end(a, b))) {
+        n = alloc_mem();
+        n->len = 1;
+        n->unk2 = n->unk4 = 0xFF;
+        n->unk3 = n->unk5 = 0;
+        n->next = 0;
+        return n;
+    }
+    while (pw != 0) {
+        if (setu_end(pw->unk0, pw->unk1) && ((a & 0xFF) == 0 || goku_connect(a, b, pw->unk0))) {
+            len = pluswd[pw->plus];
+            if (pos + len >= end || !not_bhead((&kana_ustr[pos])[len])) {
+                n = alloc_mem();
+                n->len = len;
+                n->unk2 = n->unk4 = pw->unk0;
+                n->unk3 = n->unk5 = pw->unk1;
+                n->next = list;
+                list = n;
+            }
+        }
+        if ((s8)pw->unk3 == 0) {
+            break;
+        }
+        pw -= (s8)pw->unk3;
+    }
+    pw = *hp;
+    while (pw != 0) {
+        if ((a & 0xFF) == 0 || goku_connect(a, b, pw->unk0)) {
+            len = pluswd[pw->plus];
+            sub = pword_list(pos + len, end, pw->unk0, pw->unk1);
+            if (sub == (PWLIST *)-1) {
+                free_pwmemlist(list);
+                return (PWLIST *)-1;
+            }
+            if (sub != 0) {
+                n = sub;
+                for (;;) {
+                    n->len += len;
+                    n->unk2 = pw->unk0;
+                    n->unk3 = pw->unk1;
+                    if (n->next == 0) {
+                        break;
+                    }
+                    n = n->next;
+                }
+                n->next = list;
+                list = sub;
+            }
+        }
+        if ((s8)pw->unk3 == 0) {
+            break;
+        }
+        pw -= (s8)pw->unk3;
+    }
+    return list;
+}
 
 extern s32 henkan_mode;
-s32 not_bhead(u8 c);
 s32 not_bhead(u8 c) {
     if ((u32)(henkan_mode - 1) < 2) {
         return 0;
@@ -152,7 +239,6 @@ s32 not_bhead(u8 c) {
     return 0;
 }
 
-s32 is_kuten(u8 arg0);
 s32 is_kuten(u8 arg0) {
     if (arg0 >= 0xA0) {
         return 0;
@@ -357,7 +443,61 @@ void into_editing(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", roman_makedisp);
+typedef struct {
+    u16 ch;
+    u8 pad[6];
+} KANA;
+s32 setmean(u16 *, u16, u16);
+u16 to_zenkaku(s32);
+s32 roman_makedisp(s32 pos, s32 len, u16 *out, s32 cur);
+s32 roman_makedisp(s32 pos, s32 len, u16 *out, s32 cur) {
+    KANA *p;
+    u16 *o;
+    KANA *end;
+    u16 *q;
+    s32 f;
+    u16 c;
+    s32 n;
+
+    o = out;
+    f = 0;
+    p = (KANA *)kana_buf + pos;
+    end = (KANA *)kana_buf + (pos + len);
+    for (o = out; p < end; p++) {
+        if (p == pkana_buf) {
+            for (q = qinpc_buf; q < (u16 *)pinpc_buf; q++) {
+                if (*q & 0x4000) {
+                    c = to_zenkaku(*q);
+                } else {
+                    c = *q & 0xFF;
+                }
+                if (cur && q == cinpc_buf) {
+                    n = setmean(o, c, 8);
+                    cur = 0;
+                } else {
+                    n = setmean(o, c, 4);
+                }
+                o += n;
+            }
+            f = 1;
+        }
+        if (p >= (KANA *)ekana_buf) {
+            break;
+        }
+        if (cur && f) {
+            n = setmean(o, p->ch, 8);
+            cur = 0;
+        } else {
+            n = setmean(o, p->ch, 4);
+        }
+        o += n;
+        f = 0;
+    }
+    if (cur) {
+        o += setmean(o, 0x20, 8);
+    }
+    return o - out;
+}
 
 typedef struct {
     s64 size;
