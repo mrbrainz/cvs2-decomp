@@ -293,8 +293,8 @@ void modem_connect_10(void) {
 extern s8 COM_RET;
 extern u8 COM_R_No_6;
 extern s8 at_retry_ctr;
-void atcom_reopen_check(void);
-void atcom_reopen_check(void) {
+static void atcom_reopen_check(void);
+static void atcom_reopen_check(void) {
     s8 temp_v1;
     u8 var_v1;
 
@@ -311,10 +311,106 @@ void atcom_reopen_check(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_20);
-
 s32 ComWrite(s32, char *, s32);
 s32 get_modem_one(void);
+extern s8 DialType;
+extern u8 CCType;
+extern s8 YouTelNo[];
+extern s8 echoback_buffer[];
+extern char anon_276_003CC3D8[];
+extern char anon_277_003CC3E0[];
+extern char anon_278_003CC3E8[];
+extern char anon_279_003CC3F0[];
+extern char anon_280_003CC3F8[];
+extern char anon_281_003CC400[];
+extern char anon_282_003CC408[];
+void modem_connect_20(void);
+void modem_connect_20(void);
+void modem_connect_20(void) {
+    char buf[0x40];
+    s32 len;
+    char *p;
+    s32 n;
+    s32 i;
+
+    if (COM_R_No_1 == 0) {
+        if (strncmp(at_command, anon_276_003CC3D8, 2) == 0) {
+            at_command += 2;
+            i = 0;
+            while (*at_command != '\n') {
+                buf[i] = *at_command;
+                at_command++;
+                i++;
+            }
+            at_command++;
+            buf[i] = 0;
+            strcpy(echoback_buffer, buf);
+            strcat(buf, anon_277_003CC3E0);
+            len = strlen(buf);
+            p = buf;
+            n = 0;
+            while (n != len) {
+                n = ComWrite(modemhandle, p, len);
+                if ((u32)(n + 2) < 2U) {
+                    atcom_reopen_check();
+                    return;
+                }
+                len -= n;
+                p += n;
+            }
+            COM_R_No_1 = 1;
+            timeout_ctr = 300;
+        } else if (strncmp(at_command, anon_278_003CC3E8, 2) == 0) {
+            if (SEL_PLAYER == 1) {
+                if (DialType != 0) {
+                    strcpy(buf, anon_279_003CC3F0);
+                } else {
+                    strcpy(buf, anon_280_003CC3F8);
+                }
+                if (outline_flag != 0 && GAISENTelNo[0] != 0 && CCType == 0) {
+                    strcat(buf, GAISENTelNo);
+                    strcat(buf, anon_281_003CC400);
+                }
+                strcat(buf, (char *)YouTelNo);
+                strcat(buf, anon_277_003CC3E0);
+                len = strlen(buf);
+                p = buf;
+                n = 0;
+                while (n != len) {
+                    n = ComWrite(modemhandle, p, len);
+                    if ((u32)(n + 2) < 2U) {
+                        atcom_reopen_check();
+                        return;
+                    }
+                    len -= n;
+                    p += n;
+                }
+            }
+            COM_R_No_0 += 1;
+            timeout_ctr = 3600;
+            COM_R_No_1 = 0;
+            inputbuffer_ctr = 0;
+        } else {
+            COM_R_No_1 = 1;
+            timeout_ctr = 300;
+        }
+    } else {
+        if (--timeout_ctr <= 0) {
+            atcom_reopen_check();
+            return;
+        }
+        if (get_modem_one() == 1) {
+            inputbuffer_ctr = 0;
+            if (strncmp(inputbuffer, anon_282_003CC408, 2) == 0) {
+                COM_R_No_1 = 0;
+            } else if (strncmp(inputbuffer, echoback_buffer, strlen(inputbuffer)) != 0) {
+                atcom_reopen_check();
+                return;
+            }
+        }
+    }
+}
+
 extern u8 receive_bytes;
 extern char anon_318_003CC410[];
 extern char anon_319_003CC420[];
