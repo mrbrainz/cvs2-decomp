@@ -93,7 +93,166 @@ void free_hchar_one(void *arg0, s32 arg1) {
     ((struct { s8 p[0x15]; s8 v; } *)arg0)->v = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", henkan);
+s32 concat_bslen(s32 arg0, s32 arg1);
+s32 concat_bslen(s32 arg0, s32 arg1);
+s32 ch_check(s32 start, s32 end);
+s32 ch_check(s32 start, s32 end);
+void *alloc_mem(void);
+s32 bs_check(s32 arg0, s32 arg1);
+s32 bs_check(s32 arg0, s32 arg1);
+typedef struct BSMEM_HK {
+    s16 unk_00;
+    u8 unk_02;
+    u8 unk_03;
+    s32 unk_04;
+    s16 unk_08;
+    s16 unk_0A;
+    struct BSMEM_HK *next;
+} BSMEM_HK;
+typedef struct {
+    s32 unk_00;
+    s32 chmem;
+    BSMEM_HK *bsmem;
+    s32 khmem;
+    s32 unk_10;
+    s8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    s8 unk_17;
+    s8 unk_18;
+    s8 unk_19;
+} HCHAR_HK;
+extern s32 henkan_mode;
+extern s32 ikkatsu_mode;
+void fl_check(s32 arg0, s32 arg1);
+s32 bs_prefer(s32 pos, s32 end, s32 len);
+void bs_prefix(s32 pos);
+void unify_bsmem(s32 arg0, s32 arg1);
+void first_kouho(s32 pos, s32 len);
+void henkan(s32 start, s32 end, s32 mode, s32 len);
+void henkan(s32 start, s32 end, s32 mode, s32 len);
+void henkan(s32 start, s32 end, s32 mode, s32 len) {
+    s32 pos;
+    s32 next;
+    s32 n;
+    BSMEM_HK *bs;
+    HCHAR_HK *nhc;
+    HCHAR_HK *top;
+    s32 cur;
+    HCHAR_HK *head;
+    HCHAR_HK *hc;
+    s32 cut;
+    BSMEM_HK *nb;
+
+    henkan_mode = mode;
+    fl_check(start, end);
+    if (henkan_mode == 3 && ikkatsu_mode != 0) {
+        return;
+    }
+    for (pos = start; pos < end;) {
+        top = (HCHAR_HK *)(hchar + pos * 0x1C);
+        if (top->unk_15 > 0) {
+            pos += top->unk_15;
+            continue;
+        }
+        if (top->chmem == 0 && ch_check(pos, end) == 0) {
+            break;
+        }
+        if (top->bsmem == 0 && bs_check(pos, end) == 0) {
+            break;
+        }
+        for (bs = top->bsmem; bs != 0; bs = bs->next) {
+            next = pos + bs->unk_00;
+            if (next >= end) {
+                if (henkan_mode >= 3) {
+                    if (bs->unk_02 != 0xFF) {
+                        break;
+                    }
+                    henkan_mode = 0;
+                }
+            } else {
+                nhc = (HCHAR_HK *)(hchar + next * 0x1C);
+                if (nhc->chmem == 0 && ch_check(next, end) == 0) {
+                    break;
+                }
+                if (nhc->bsmem == 0 && bs_check(next, end) == 0) {
+                    break;
+                }
+            }
+        }
+        if (pos == start) {
+            if (henkan_mode == 1) {
+                bs_prefer(pos, end, len);
+                ((HCHAR_HK *)(hchar + start * 0x1C))->unk_14 = 1;
+                n = len;
+                goto decided;
+            } else if (henkan_mode == 2) {
+                ((HCHAR_HK *)(hchar + start * 0x1C))->unk_14 = 1;
+                n = len;
+                goto decided;
+            }
+        } else if (pos == start + len && henkan_mode == 2) {
+            bs_prefix(pos);
+        }
+        if ((n = bs_prefer(pos, end, -1)) == -1) {
+            break;
+        }
+decided:
+        unify_bsmem(pos, n);
+        first_kouho(pos, n);
+        top->unk_15 = n;
+        pos += n;
+    }
+    for (; start < end; start += cut) {
+        hc = head = (HCHAR_HK *)(hchar + start * 0x1C);
+        cur = head->unk_15;
+        if (head->unk_14 != 0) {
+            cut = cur;
+            continue;
+        }
+        if ((cut = concat_bslen(start, end)) < 0) {
+            return;
+        }
+        if (cut == 0) {
+            cut = cur;
+        }
+        if (cut == cur) {
+            hc->unk_14 = 1;
+            continue;
+        }
+        while (cur < cut) {
+            if (hc->bsmem != (BSMEM_HK *)-1) {
+                free_bsmemlist((s32) hc->bsmem);
+            }
+            hc->bsmem = 0;
+            hc->unk_15 = 0;
+            free_khmemlist(hc->khmem);
+            hc->khmem = 0;
+            hc = (HCHAR_HK *)(hchar + (start + cur) * 0x1C);
+            cur += hc->unk_15;
+        }
+        if (hc->bsmem != (BSMEM_HK *)-1) {
+            free_bsmemlist((s32) hc->bsmem);
+        }
+        hc->bsmem = 0;
+        hc->unk_15 = 0;
+        free_khmemlist(hc->khmem);
+        hc->khmem = 0;
+        head->unk_15 = cut;
+        if ((nb = alloc_mem()) != 0) {
+            nb->unk_00 = cut;
+            nb->unk_02 = 0x28;
+            nb->unk_03 = 0;
+            nb->unk_04 = 0;
+            nb->unk_08 = 0;
+            nb->unk_0A = 0;
+            nb->next = 0;
+            head->bsmem = nb;
+            head->unk_14 = 1;
+            first_kouho(start, cut);
+        }
+    }
+}
 
 typedef struct {
     u8 unk_00;
@@ -113,8 +272,6 @@ typedef struct {
     s8 unk_18;
     s8 unk_19;
 } HCHAR_BS;
-s32 concat_bslen(s32 arg0, s32 arg1);
-s32 concat_bslen(s32 arg0, s32 arg1);
 s32 concat_bslen(s32 arg0, s32 arg1) {
     s32 total;
     HCHAR_BS *hc;
@@ -141,23 +298,6 @@ s32 concat_bslen(s32 arg0, s32 arg1) {
 
 extern u8 kana_ustr[];
 s32 not_bhead(u8);
-s32 muhenkan(s32 arg0, s32 arg1);
-s32 muhenkan(s32 arg0, s32 arg1) {
-    s32 i;
-
-    for (i = arg0 + 1; i < arg1; i++) {
-        if (not_bhead(kana_ustr[i]) == 0) {
-            break;
-        }
-    }
-    return i - arg0;
-}
-
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", fl_check);
-
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", ch_check);
-
-void *alloc_mem(void);
 typedef struct {
     u8 unk_00;
     u8 unk_01;
@@ -173,6 +313,192 @@ typedef struct {
     s16 unk_14;
     ENTSYN syn[1];
 } ENTBUF;
+s32 muhenkan(s32 arg0, s32 arg1);
+s32 muhenkan(s32 arg0, s32 arg1) {
+    s32 i;
+
+    for (i = arg0 + 1; i < arg1; i++) {
+        if (not_bhead(kana_ustr[i]) == 0) {
+            break;
+        }
+    }
+    return i - arg0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/free_34CE70", fl_check);
+
+void *make_chmem(s32 arg0, ENTBUF *ent);
+void *make_chmem(s32 arg0, ENTBUF *ent);
+void hchar_addchmem(s32 arg0, void *arg1);
+void hchar_addchmem(s32 arg0, void *arg1);
+void add_dummy_chmem(s32 arg0, s32 arg1, u8 arg2);
+typedef struct {
+    u16 code;
+    u16 unk_02;
+    u16 unk_04;
+    u16 unk_06;
+} KANABUF_CH;
+typedef struct {
+    s32 unk_00;
+    s32 chmem;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    s8 unk_17;
+    s8 unk_18;
+    s8 unk_19;
+} HCHAR_CH;
+extern KANABUF_CH kana_buf[];
+extern ENTBUF entbuf;
+extern s32 henkan_mode;
+s32 dic_snssyn(s8 *, s16, ENTBUF *);
+s32 dic_getsyn(s8 *, s16, ENTBUF *);
+void dic_freeentid(u64);
+s32 ch_check(s32 start, s32 end) {
+    HCHAR_CH *hc;
+    s32 i;
+    u32 n;
+    s8 *str;
+    u8 type;
+    u32 cnt;
+    u32 len;
+    s8 *p;
+    u8 kind;
+
+    n = end - start;
+    if (n == 0) {
+        return 0;
+    }
+    str = (s8 *)&kana_ustr[start];
+    hc = (HCHAR_CH *)(hchar + start * 0x1C);
+    type = 0;
+    if (is_num((u8) *str) != 0) {
+        type = 0x1F;
+        for (len = 1; len < n; len++) {
+            if (is_num((u8) str[len]) == 0) {
+                break;
+            }
+        }
+        if (henkan_mode >= 3 && len >= n) {
+            return 0;
+        }
+    } else if (is_alpha((u8) *str) != 0) {
+        type = 0x19;
+        for (len = 1; len < n; len++) {
+            if (is_alphanum((u8) str[len]) == 0) {
+                break;
+            }
+        }
+        if (henkan_mode >= 3 && len >= n) {
+            return 0;
+        }
+    } else if (is_paren((u8) *str) != 0) {
+        if (henkan_mode >= 3 && n < 2) {
+            return 0;
+        }
+        len = cnt = 1;
+        type = 0x19;
+        goto add;
+    } else if (*str && *(u8 *)str < 0xA0) {
+        if (henkan_mode >= 3 && n < 2) {
+            return 0;
+        }
+        len = cnt = 1;
+        type = 0x29;
+        goto add;
+    } else if (*str == 0 && (kana_buf[start].code & 0xFF00) == 0) {
+        for (i = start + 1; i < end; i++) {
+            if ((kana_buf[i].code & 0xFF00) != 0) {
+                break;
+            }
+        }
+        kind = 0x19;
+        goto dummy;
+    } else if (*str == 0 && is_kata(kana_buf[start].code, 0) != 0) {
+        for (i = start + 1; i < end; i++) {
+            if (is_kata(kana_buf[i].code, 1) == 0) {
+                break;
+            }
+        }
+        kind = 0x19;
+dummy:
+        if (henkan_mode >= 3 && i == end) {
+            return 0;
+        }
+        add_dummy_chmem(start, i - start, kind);
+        return 1;
+    } else if (*str == 0) {
+        str++;
+        for (i = start + 1; i < end; i++, str++) {
+            if (*str != 0) {
+                break;
+            }
+        }
+        if (is_jisknj(kana_buf[i - 1].code) != 0) {
+            kind = 0x28;
+        } else if (is_jiskig(kana_buf[i - 1].code) != 0) {
+            kind = 0x29;
+        } else {
+            kind = 0x19;
+        }
+        goto dummy;
+    } else {
+        len = 1;
+    }
+    p = str;
+    for (cnt = 0; cnt < n; cnt++) {
+        if (*p++ == 0) {
+            break;
+        }
+    }
+    switch (dic_snssyn(str, cnt, &entbuf)) {
+    case 2:
+        if (henkan_mode >= 3) {
+            return 0;
+        }
+        break;
+    case 1:
+        if (type && entbuf.unk_00 <= (s32) len) {
+            dic_freeentid(entbuf.unk_08);
+            hc->unk_17 = entbuf.unk_10;
+            cnt = len;
+        } else {
+            hchar_addchmem(start, make_chmem(start, &entbuf));
+            hc->unk_17 = entbuf.unk_10;
+            cnt = entbuf.unk_00 - 1;
+        }
+        break;
+    case 0:
+    case -1:
+    case -2:
+    case -3:
+    default:
+        if (type) {
+            cnt = len;
+        } else {
+            hc->chmem = -1;
+            return -1;
+        }
+        break;
+    }
+add:
+    for (; cnt >= len; cnt--) {
+        if (type && cnt == len) {
+            add_dummy_chmem(start, len, type);
+        }
+        if (dic_getsyn(str, cnt, &entbuf) == 1) {
+            if (hc->unk_17 == -1) {
+                hc->unk_17 = entbuf.unk_10;
+            }
+            hchar_addchmem(start, make_chmem(start, &entbuf));
+        }
+    }
+    return 1;
+}
+
 typedef struct CHMEM_MK {
     s16 unk_00;
     u8 unk_02;
@@ -182,8 +508,6 @@ typedef struct CHMEM_MK {
     u16 unk_10;
     struct CHMEM_MK *next;
 } CHMEM_MK;
-void *make_chmem(s32 arg0, ENTBUF *ent);
-void *make_chmem(s32 arg0, ENTBUF *ent);
 void *make_chmem(s32 arg0, ENTBUF *ent) {
     s32 len;
     s64 id;
@@ -225,8 +549,6 @@ typedef struct CHMEM_NODE {
     u8 pad[0x14];
     struct CHMEM_NODE *next;
 } CHMEM_NODE;
-void hchar_addchmem(s32 arg0, void *arg1);
-void hchar_addchmem(s32 arg0, void *arg1);
 void hchar_addchmem(s32 arg0, void *arg1) {
     CHMEM_NODE **pp;
 
@@ -245,8 +567,7 @@ typedef struct {
     s16 unk_12;
     s32 unk_14;
 } CHMEM_DM;
-void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2);
-void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2) {
+void add_dummy_chmem(s32 arg0, s32 arg1, u8 arg2) {
     CHMEM_DM *p;
 
     if ((p = (CHMEM_DM *)alloc_mem()) != 0) {
@@ -285,8 +606,6 @@ typedef struct {
 } HCHAR_CK;
 extern u8 null_chmem[];
 BSMEM_CK *make_bsmem(s32, s32, CHMEM_NODE *);
-s32 bs_check(s32 arg0, s32 arg1);
-s32 bs_check(s32 arg0, s32 arg1);
 s32 bs_check(s32 arg0, s32 arg1) {
     HCHAR_CK *hc;
     CHMEM_NODE *ch;
