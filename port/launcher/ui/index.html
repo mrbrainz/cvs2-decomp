@@ -4,123 +4,214 @@
 <meta charset="utf-8">
 <title>Capcom vs. SNK 2</title>
 <style>
-  :root { color-scheme: light dark; --bg: #f5f5f7; --card: #fff; --fg: #1d1d1f; --dim: #6e6e73; --line: #d2d2d7;
-          --accent: #c8202a; --ok: #1a7f37; --warn: #b35900; --bad: #c8202a; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #1c1c1e; --card: #2c2c2e; --fg: #f5f5f7; --dim: #a1a1a6; --line: #3a3a3c; --accent: #ff5a4d;
-            --ok: #3fb950; --warn: #f0a030; --bad: #ff6a5d; } }
+  /* Arcade fighter look in plain CSS and hand-drawn SVG: no game art, logos or characters here. System fonts only.
+     Classes, not style="": Tauri's CSP drops those. */
+  :root { color-scheme: dark; --bg: #0d0a14; --panel: #1a1426; --line: #3b2f52; --fg: #fff; --dim: #bdb3cf; --gold: #ffc814; --ink: #14060a;
+          --red: #e3172d; --blue: #1c5fe0; --p1: #ff6b7a; --p2: #7aa8ff; --ok: #5fe08a; --warn: #ffb84d; --bad: #ff8590;
+          --hit: Impact, Haettenschweiler, Anton, "League Gothic", "Arial Narrow Bold", "Roboto Condensed", "DejaVu Sans Condensed", sans-serif;
+          --slant: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg);
-         color: var(--fg); -webkit-user-select: none; user-select: none; }
-  main { max-width: 760px; margin: 0 auto; padding: 22px 24px 28px; }
-  header { margin-bottom: 18px; }
-  header h1 { font-size: 22px; margin: 0 0 12px; }
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
-  .tabs button { font: inherit; font-size: 15px; font-weight: 600; padding: 8px 16px; border: 0; border-bottom: 3px solid transparent;
-                 margin-bottom: -1px; background: none; color: var(--dim); cursor: pointer; }
-  .tabs button[aria-selected=true] { color: var(--fg); border-color: var(--accent); }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { font: inherit; font-size: 13px; padding: 5px 16px; border: 0; background: none; color: var(--fg); cursor: pointer; }
-  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
-  .play { display: block; width: 100%; margin-bottom: 14px; font-size: 19px; font-weight: 600; padding: 14px 30px; border-radius: 10px; border: 0; cursor: pointer;
-          background: var(--accent); color: #fff; }
-  .play:disabled { opacity: .45; cursor: default; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
-  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 10px; display: flex; align-items: center; }
-  section h2 span { flex: 1; }
-  .path { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; -webkit-user-select: text; user-select: text; }
+  html { background: var(--bg); }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg);
+         overflow-x: hidden; -webkit-user-select: none; user-select: none; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, .tabs button, .play, .coin, .hud, .seg button, .binds th { font-family: var(--hit); font-weight: 400; font-style: italic;
+         text-transform: uppercase; letter-spacing: .03em; }
+  h1, h2 { margin: 0; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; gap: 2px; background: #000; padding: 8px 20px 0; border-bottom: 4px solid var(--gold); }
+  .tabs button { font-size: 21px; line-height: 1; padding: 9px 30px 8px; border: 0; background: none; color: var(--dim); cursor: pointer;
+                 clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+  .tabs button:hover { color: #fff; }
+  .tabs button[aria-selected=true] { background: var(--gold); color: var(--ink); }
+  .tabs button:focus-visible { outline-offset: -4px; }
+
+  /* the split red and blue screen: whole on Play, a strip behind the other pages' titles */
+  .stage { position: relative; overflow: hidden; border-bottom: 4px solid var(--gold);
+           background: linear-gradient(105deg, #7d0b1a 0 49.6%, var(--gold) 49.6% 50.4%, #0d318a 50.4%); }
+  .stage::before { content: ""; position: absolute; inset: 0;
+           background: repeating-conic-gradient(from 3deg at 50% 46%, #ffffff1f 0 1.6deg, transparent 1.6deg 7deg, #ffffff12 7deg 9deg, transparent 9deg 13deg);
+           -webkit-mask: radial-gradient(ellipse at 50% 46%, transparent 22%, #000 75%); mask: radial-gradient(ellipse at 50% 46%, transparent 22%, #000 75%); }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 4px); }
+  .stage > * { position: relative; z-index: 1; }
+  .head h1 { padding: 12px 0 10px; text-align: center; font-size: 40px; line-height: 1; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+
+  .vs { height: 372px; }
+  .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; padding-top: 14px; font-size: 17px; line-height: 1.4; }
+  .bar { height: 20px; border: 3px solid #fff; background: #500; transform: skewX(-20deg); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(#fff39a, var(--gold) 45%, #ff8a00); transform-origin: right; animation: fill .9s .1s both ease-out; }
+  .hud > :last-child { text-align: right; }
+  .hud > :last-child .bar { transform: skewX(20deg); }
+  .hud > :last-child .bar i { transform-origin: left; }
+  .clock { font-size: 44px; line-height: .9; color: var(--gold); padding: 0 8px; -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+  .title { text-align: center; text-transform: none; font-size: 124px; line-height: .95; color: var(--gold); letter-spacing: 0; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill;
+           filter: drop-shadow(5px 6px 0 var(--red)); animation: slam .35s both cubic-bezier(.2, .9, .3, 1); }
+  .title span { color: #fff; }
+  .stage .sticks { position: absolute; inset: auto 0 0; z-index: 0; display: flex; justify-content: space-between; max-width: 1100px; margin: 0 auto; }
+  .sticks svg { width: 236px; height: 190px; }
+  .sticks > :first-child { color: var(--red); animation: inl .5s both cubic-bezier(.2, .9, .3, 1); }
+  .sticks > :last-child { color: var(--blue); animation: inr .5s both cubic-bezier(.2, .9, .3, 1); }
+  .start { width: 230px; margin: 14px auto 0; text-align: center; }
+  .coin { height: 30px; font-size: 20px; text-shadow: 0 2px 0 #000, 0 0 4px #000; animation: blink 1.2s steps(1) infinite; }
+  .play { width: 100%; font-size: 40px; line-height: 1; padding: 12px 0; border: 0; cursor: pointer; background: var(--gold); color: var(--ink);
+          clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); transition: background .12s; }
+  .play:hover { background: #fff; }
+  .play:focus-visible { outline-color: var(--ink); outline-offset: -6px; }
+  .play:disabled { background: #6d6480; color: #1d1728; cursor: default; }
+
+  .page { padding-top: 18px; padding-bottom: 24px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  section { background: var(--panel); border: 2px solid var(--line); border-top: 4px solid var(--gold); padding: 12px 16px 16px; margin-bottom: 14px; }
+  .two section:first-child { border-top-color: var(--red); }
+  .two section:last-child { border-top-color: var(--blue); }
+  section h2 { font-size: 22px; line-height: 1.2; margin-bottom: 8px; }
+  .path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; -webkit-user-select: text; user-select: text; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  button.s { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 7px; border: 1px solid var(--line);
-             background: transparent; color: var(--fg); cursor: pointer; }
-  button.s:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  button.s { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 16px; border: 0; background: var(--line); color: #fff; cursor: pointer; clip-path: var(--slant); }
+  button.s:hover { background: var(--gold); color: var(--ink); }
+  button.s:focus-visible, .seg button:focus-visible { outline-offset: -3px; }
   .msg { margin-top: 8px; font-size: 13px; }
   .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .dim { color: var(--dim); }
-  .plugin { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
-  .plugin:first-child { border-top: 0; }
-  .plugin .info { flex: 1; min-width: 0; }
-  .plugin .name { font-weight: 600; }
-  .tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin-left: 6px; }
-  .switch { position: relative; width: 38px; height: 22px; flex: none; margin-top: 2px; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: .15s; cursor: pointer; }
-  .switch i::after { content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%; background: #fff; transition: .15s; }
-  .switch input:checked + i { background: var(--ok); }
-  .switch input:checked + i::after { left: 18px; }
-  .switch input:disabled + i { opacity: .4; cursor: default; }
-  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; text-align: center; color: var(--dim); margin-top: 10px; font-size: 13px; }
-  body.dragging #drop { border-color: var(--accent); color: var(--fg); }
-  #drop progress:not([hidden]) { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
-  body.busy.dragging #drop { border-color: var(--line); color: var(--dim); }
-  [inert] { opacity: .45; }
-  .binds { width: 100%; border-collapse: collapse; }
-  .binds th { text-align: left; font-size: 12px; font-weight: 600; color: var(--dim); padding: 0 8px 4px 0; }
-  .binds td { padding: 3px 8px 3px 0; }
-  .binds td:first-child { font-weight: 600; white-space: nowrap; }
-  .binds td:nth-child(2) { color: var(--dim); font-size: 13px; }
-  .binds td:nth-child(n+3) { width: 168px; white-space: nowrap; }
-  .binds .s { width: 130px; overflow: hidden; text-overflow: ellipsis; }
-  .binds .s.wait { border-color: var(--accent); color: var(--accent); }
-  .binds .x { border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 2px 6px; }
-  #resetbinds { margin-left: auto; }
   .small { font-size: 13px; }
-  .gap { margin-top: 10px; }   /* classes, not style="": Tauri's CSP drops those */
-  .sym { display: inline-block; width: 20px; font-weight: 400; }
+  .gap { margin-top: 10px; }
+  .push { margin-left: auto; }
+
+  .plugin { display: flex; gap: 14px; align-items: flex-start; padding: 12px; margin-top: 8px; background: #0006; border-left: 5px solid var(--line); }
+  .plugin:has(input:checked) { border-left-color: var(--gold); }
+  .plugin .info { flex: 1; min-width: 0; }
+  .plugin .name { font-size: 16px; font-weight: 700; }
+  .tag { font-size: 11px; padding: 2px 8px; background: #000; color: #fff; margin-left: 6px; }
+  .switch { position: relative; width: 46px; height: 22px; flex: none; margin-top: 2px; transform: skewX(-14deg); }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch i { position: absolute; inset: 0; background: #000; border: 2px solid var(--dim); transition: .15s; cursor: pointer; }
+  .switch i::after { content: ""; position: absolute; width: 16px; height: 14px; left: 2px; top: 2px; background: var(--dim); transition: .15s; }
+  .switch input:checked + i { background: var(--gold); border-color: #fff; }
+  .switch input:checked + i::after { left: 24px; background: var(--ink); }
+  .switch input:disabled + i { opacity: .4; cursor: default; }
+  .switch input:focus-visible + i { outline: 3px solid #fff; outline-offset: 2px; }
+  #drop { border: 3px dashed var(--line); padding: 18px 12px; text-align: center; color: var(--dim); margin-top: 12px; }
+  body.dragging #drop { border-color: var(--gold); color: #fff; background: #ffc8141a; }
+  body.busy.dragging #drop { border-color: var(--line); color: var(--dim); background: none; }
+  #drop progress { display: block; width: 100%; height: 20px; margin-top: 10px; -webkit-appearance: none; appearance: none; border: 3px solid #fff; background: #500; transform: skewX(-20deg); }
+  progress::-webkit-progress-bar { background: #500; }
+  progress::-webkit-progress-value { background: linear-gradient(#fff39a, var(--gold) 45%, #ff8a00); }
+  #drop progress:indeterminate { animation: blink 1s steps(1) infinite; }
+  [inert] { opacity: .45; }
+  section.confirm { background: #2b1d10; border-color: var(--gold); }
+
+  .seg { display: inline-flex; gap: 2px; }
+  .seg button { font-size: 18px; line-height: 1; padding: 8px 22px; border: 0; background: #000; color: var(--dim); cursor: pointer; clip-path: var(--slant); }
+  .seg button:hover { color: #fff; }
+  .seg button[aria-pressed=true] { background: var(--gold); color: var(--ink); }
   #bindmsg { font-size: 13px; margin: 10px 0; min-height: 20px; }
-  .confirm { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: var(--accent); }
-  footer { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .binds { width: 100%; border-collapse: collapse; }
+  .binds th { text-align: left; font-size: 17px; padding: 0 8px 5px; border-bottom: 3px solid var(--line); }
+  .binds th:nth-child(3) { color: var(--p1); border-color: var(--red); }
+  .binds th:nth-child(4) { color: var(--p2); border-color: var(--blue); }
+  .binds td { padding: 4px 8px; }
+  .binds tbody tr:nth-child(even) { background: #0004; }
+  .binds tbody tr:hover { background: #ffffff12; }
+  .binds td:first-child { font-weight: 700; white-space: nowrap; }
+  .binds td:nth-child(2) { color: var(--dim); font-size: 13px; }
+  .binds td:nth-child(n+3) { width: 176px; white-space: nowrap; }
+  .binds .s { width: 128px; overflow: hidden; text-overflow: ellipsis; }
+  .binds td:nth-child(3) .s { background: #7d0b1a; }
+  .binds td:nth-child(4) .s { background: #0d318a; }
+  .binds td .s:hover, .binds td .s.wait { background: var(--gold); color: var(--ink); }
+  .binds .s.wait { animation: pulse .5s steps(1) infinite; }
+  .binds .x { border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 16px; line-height: 1; padding: 4px 6px; }
+  .binds .x:hover { color: #fff; }
+  .sym { display: inline-block; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; background: #000; text-align: center; font-size: 12px; line-height: 22px; vertical-align: middle; }
+  .sym:empty { background: none; }
+
+  footer { font-size: 12px; color: var(--dim); }
   #banner:empty { display: none; }
-  #banner { border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; background: color-mix(in srgb, var(--bad) 12%, var(--card)); border: 1px solid var(--bad); }
+  #banner { padding: 10px 14px; margin-top: 14px; background: #4a0a15; border-left: 6px solid var(--red); white-space: pre-line; }
+
+  @keyframes fill { from { transform: scaleX(0); } }
+  @keyframes slam { from { transform: scale(1.8); opacity: 0; } }
+  @keyframes inl { from { transform: translateX(-70%); } }
+  @keyframes inr { from { transform: translateX(70%); } }
+  @keyframes blink { 60% { opacity: .15; } }
+  @keyframes pulse { 50% { background: #fff; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Capcom vs. SNK 2</h1>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="tab-play" aria-controls="page-play">Play</button>
-      <button role="tab" id="tab-plugins" aria-controls="page-plugins">Plugins</button>
-      <button role="tab" id="tab-controls" aria-controls="page-controls">Controls</button>
-    </div>
-  </header>
-  <div id="banner"></div>
+<svg width="0" height="0" aria-hidden="true" hidden><symbol id="stick" viewBox="0 0 236 190">
+  <path d="M14 112 H222 L236 190 H0 Z" fill="#14060a"/><path d="M22 118 H214 L225 182 H11 Z" fill="currentColor"/>
+  <path d="M22 118 H214 L215.500 127 H20.500 Z" fill="#fff" opacity=".35"/>
+  <ellipse cx="62" cy="150" rx="31" ry="14" fill="#14060a"/><ellipse cx="62" cy="148" rx="20" ry="8" fill="#4b4458"/>
+  <path d="M56 148 L68 66 L78 68 L69 149 Z" fill="#d9d4e2" stroke="#14060a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="75" cy="49" r="25" fill="currentColor" stroke="#14060a" stroke-width="6"/><ellipse cx="67" cy="40" rx="8" ry="6" fill="#fff" opacity=".75"/>
+  <g stroke="#14060a" stroke-width="4"><g fill="#a87f00"><ellipse cx="121" cy="144" rx="14" ry="7"/><ellipse cx="156" cy="138" rx="14" ry="7"/><ellipse cx="191" cy="140" rx="14" ry="7"/>
+    <ellipse cx="120" cy="169" rx="15" ry="8"/><ellipse cx="158" cy="163" rx="15" ry="8"/><ellipse cx="196" cy="165" rx="15" ry="8"/></g>
+  <g fill="#ffc814"><ellipse cx="121" cy="140" rx="14" ry="7"/><ellipse cx="156" cy="134" rx="14" ry="7"/><ellipse cx="191" cy="136" rx="14" ry="7"/></g>
+  <g fill="#fff"><ellipse cx="120" cy="165" rx="15" ry="8"/><ellipse cx="158" cy="159" rx="15" ry="8"/><ellipse cx="196" cy="161" rx="15" ry="8"/></g></g>
+</symbol></svg>
+<nav class="tabs" role="tablist" aria-label="Pages">
+  <button role="tab" id="tab-play" aria-controls="page-play">Play</button>
+  <button role="tab" id="tab-plugins" aria-controls="page-plugins">Plugins</button>
+  <button role="tab" id="tab-controls" aria-controls="page-controls">Controls</button>
+</nav>
+<div class="wrap"><div id="banner" role="alert"></div></div>
 
-  <div role="tabpanel" id="page-play" aria-labelledby="tab-play">
-    <button class="play" id="play" disabled>Play</button>
-    <section>
-      <h2><span>Disc</span></h2>
-      <div class="path" id="disc">…</div>
-      <div class="msg" id="discmsg"></div>
-      <div class="row gap">
-        <button class="s" id="pickiso">Choose disc image…</button>
-        <button class="s" id="pickdir">Choose disc folder…</button>
-      </div>
-    </section>
-    <section>
-      <h2><span>Saves and settings</span><button class="s" id="savedir">Show folder</button></h2>
-      <div class="path" id="save">…</div>
-    </section>
+<div role="tabpanel" id="page-play" aria-labelledby="tab-play">
+  <div class="stage vs">
+    <div class="sticks" aria-hidden="true"><svg><use href="#stick"/></svg><svg><use href="#stick"/></svg></div>
+    <div class="wrap">
+      <div class="hud" aria-hidden="true"><div><div class="bar"><i></i></div>1P</div><div class="clock">99</div><div><div class="bar"><i></i></div>2P</div></div>
+      <h1 class="title">C<span>v</span>S2</h1>
+      <div class="start"><div class="coin" id="coin"></div><button class="play" id="play" disabled>Play</button></div>
+    </div>
+  </div>
+  <div class="wrap page">
+    <div class="two">
+      <section>
+        <h2>Disc</h2>
+        <div class="path" id="disc">…</div>
+        <div class="msg" id="discmsg"></div>
+        <div class="row gap">
+          <button class="s" id="pickiso">Choose image…</button>
+          <button class="s" id="pickdir">Choose folder…</button>
+        </div>
+      </section>
+      <section>
+        <h2>Saves and settings</h2>
+        <div class="path" id="save">…</div>
+        <div class="row gap"><button class="s" id="savedir">Show folder</button></div>
+      </section>
+    </div>
     <footer>Built on this computer from your own disc. It contains code derived from the disc: keep it to yourself, don't share or upload it.</footer>
   </div>
+</div>
 
-  <div role="tabpanel" id="page-plugins" aria-labelledby="tab-plugins" hidden>
+<div role="tabpanel" id="page-plugins" aria-labelledby="tab-plugins" hidden>
+  <div class="stage head"><h1>Plugins</h1></div>
+  <div class="wrap page">
     <section>
-      <h2><span>Plugins</span><div id="adds"><button class="s" id="addzip">Import…</button>&nbsp;<button class="s" id="adddir">Import folder…</button></div></h2>
-      <div id="staged"></div>
+      <div class="row" id="adds"><button class="s" id="addzip">Import…</button><button class="s" id="adddir">Import folder…</button></div>
+      <div id="staged" class="gap"></div>
       <div id="plugins"></div>
       <div id="drop"><div id="droptext" role="status"></div><progress id="bar" max="100" hidden></progress></div>
     </section>
   </div>
+</div>
 
-  <div role="tabpanel" id="page-controls" aria-labelledby="tab-controls" hidden>
+<div role="tabpanel" id="page-controls" aria-labelledby="tab-controls" hidden>
+  <div class="stage head"><h1>Controls</h1></div>
+  <div class="wrap page">
     <section>
-      <div class="row"><div class="seg" role="group" aria-label="Device"><button id="dev-key">Keyboard</button><button id="dev-pad">Gamepad</button></div><button class="s" id="resetbinds">Reset to defaults</button></div>
+      <div class="row"><div class="seg" role="group" aria-label="Device"><button id="dev-key">Keyboard</button><button id="dev-pad">Gamepad</button></div><button class="s push" id="resetbinds">Reset to defaults</button></div>
       <div class="dim small gap" id="padlist"></div>
       <div id="bindmsg" role="status"></div>
       <table class="binds"><thead><tr><th>PS2 button</th><th>Default in game</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody id="binds"></tbody></table>
       <div class="dim small gap">To change which move a PS2 button does, use Button Config in the game's options.</div>
     </section>
   </div>
-</main>
+</div>
 <script>
 const T = window.__TAURI__;
 const call = (cmd, args) => T.core.invoke(cmd, args);
@@ -149,7 +240,10 @@ function showProgress({name, percent}) {
   $("bar").hidden = false;
   if (percent == null) $("bar").removeAttribute("value"); else $("bar").value = percent;
 }
-function setPlay() { $("play").disabled = busy || !st || !!st.disc_error || !st.game || st.running; }
+function setPlay() {
+  $("play").disabled = busy || !st || !!st.disc_error || !st.game || st.running;
+  $("coin").textContent = st && st.disc_error ? "Insert disc" : $("play").disabled ? "" : "Press start";
+}
 
 function banner(text, report) {
   $("banner").innerHTML = text ? esc(text) + (report ? ' <button class="s" id="rep">Show report</button>' : "") : "";
@@ -157,7 +251,7 @@ function banner(text, report) {
 }
 function fail(e) { banner(String(e)); }
 
-async function refresh() {
+async function refresh(redraw) {
   const old = st;
   st = await call("state");
   $("disc").textContent = st.disc || "None";
@@ -170,7 +264,9 @@ async function refresh() {
   setPlay();
   $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
   if (!st.game) banner("The game is missing from this app: rebuild it with make -C port app.");
-  const list = $("plugins");
+  const list = $("plugins"), shown = JSON.stringify([st.plugins, st.plugins_error]);
+  if (shown === list.shown && redraw !== true) return;   // as for the controls: a click must find its switch
+  list.shown = shown;
   if (st.plugins_error) { list.innerHTML = `<div class="bad">${esc(st.plugins_error)}</div>`; return; }
   if (!st.plugins.length) { list.innerHTML = '<div class="dim">No plugins installed.</div>'; return; }
   list.innerHTML = st.plugins.map((p, i) => `
@@ -186,10 +282,10 @@ async function refresh() {
       <button class="s" data-rm="${i}">Remove</button>
     </div>`).join("");
   list.querySelectorAll("input[data-i]").forEach(el => el.onchange = () =>
-    exclusive(() => call("set_enabled", {id: st.plugins[el.dataset.i].folder, on: el.checked}).then(refresh, e => { fail(e); return refresh(); })));
+    exclusive(() => call("set_enabled", {id: st.plugins[el.dataset.i].folder, on: el.checked}).catch(fail).then(() => refresh(true))));
   list.querySelectorAll("button[data-rm]").forEach(el => el.onclick = () => {
     const p = st.plugins[el.dataset.rm];
-    exclusive(() => call("remove_plugin", {id: p.folder, name: p.name}).then(refresh));
+    exclusive(() => call("remove_plugin", {id: p.folder, name: p.name}).then(() => refresh()));
   });
 }
 
@@ -201,6 +297,7 @@ function showPage(name) {
     $("page-" + p).hidden = p !== name;
     $("tab-" + p).setAttribute("aria-selected", p === name);
   }
+  window.scrollTo(0, 0);
   stopWaiting();
   watchPads();
 }
@@ -244,7 +341,7 @@ function showBinds(msg) {
   const focus = document.activeElement?.dataset?.bind, at = Object.fromEntries(rows().map(r => [r.action, r.inputs]));
   for (const d of ["key", "pad"]) $("dev-" + d).setAttribute("aria-pressed", d === device);
   $("padlist").hidden = device !== "pad";
-  $("binds").innerHTML = BUTTONS.map(([action, sym, name, move]) => `<tr><td>${sym ? `<span class="sym">${sym}</span>` : ""}${name}</td><td>${move}</td>` + at[action].map((v, p) => {
+  $("binds").innerHTML = BUTTONS.map(([action, sym, name, move]) => `<tr><td><span class="sym">${sym}</span>${name}</td><td>${move}</td>` + at[action].map((v, p) => {
     const on = waiting && waiting.player === p && waiting.action === action, text = v.map(label).join(" or "), id = `${p}:${action}`;
     return `<td><button class="s${on ? " wait" : ""}" data-bind="${id}" title="${esc(text)}" aria-label="Player ${p + 1} ${name}: ${esc(text || "not set")}">`
       + `${on ? (device === "key" ? "Press a key…" : "Press a button…") : esc(text) || "–"}</button>`
@@ -313,7 +410,7 @@ T.event.listen("pad", ({payload: [what, ...v]}) => {
   bindTo(w, v[0]);
 });
 for (const d of ["key", "pad"]) $("dev-" + d).onclick = () => { waiting = null; device = d; showBinds(); watchPads(); };
-$("resetbinds").onclick = () => call("reset_bindings", {device}).then(refresh)
+$("resetbinds").onclick = () => call("reset_bindings", {device}).then(() => refresh())
   .then(() => showBinds(`Both players have the default ${device === "key" ? "keys" : "gamepad buttons"}.`), fail);
 
 function showStaged(s) {
@@ -337,7 +434,7 @@ $("pickdir").onclick = () => call("pick_disc", {folder: true}).then(() => { bann
 $("addzip").onclick = () => importPlugin("pick_plugin", {folder: false});
 $("adddir").onclick = () => importPlugin("pick_plugin", {folder: true});
 $("savedir").onclick = () => call("reveal", {which: "save"}).catch(fail);
-$("play").onclick = () => { banner(""); call("play").then(refresh, fail); };
+$("play").onclick = () => { banner(""); call("play").then(() => refresh(), fail); };
 
 T.event.listen("dropped", e => { document.body.classList.remove("dragging"); if (e.payload[0]) importPlugin("stage_plugin", {path: e.payload[0]}); });
 T.event.listen("import-progress", e => showProgress(e.payload));

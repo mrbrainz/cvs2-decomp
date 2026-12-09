@@ -1035,6 +1035,7 @@ buttons are set in the launcher (Controls tab, below), or in game.ini while the 
   presses with game.ini's names, gamecontrollerdb.txt included, while the gamepad page shows; it ends when its stdin
   closes. `ACTIONS` in port/launcher/src/lib.rs repeats the defaults; `make -C port launchertest` compares the two.
   Tauri's CSP drops `style=""` attributes: use classes in ui/index.html.
+  The arcade look is plain CSS and hand-drawn SVG with system fonts: no game art, logos or characters (user 2026-12-09).
 - **Opposite directions** held together cancel (left + right, up + down), for keys and gamepad buttons.
 - **Bindings.** `p1_pad_<name>=` and `p2_pad_<name>=` (the gamepad on that port), `p1_key_<name>=` and
   `p2_key_<name>=`; up to four inputs separated by `|`, or `none`. Example: `p1_pad_hk=b | rightx+`,
