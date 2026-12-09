@@ -2,7 +2,18 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plInitPostureHierarchy);
+s32 plInitPostureHierarchy(u8 *arg0, u8 *arg1);
+s32 plInitPostureHierarchy(u8 *arg0, u8 *arg1) {
+    plmatMul(arg0 + 0xA0, arg0 + 0x60, arg1);
+    plmatInvert(arg0 + 0xE0, arg0 + 0xA0);
+    if (*(u8 **)(arg0 + 0x14) != 0) {
+        plInitPostureHierarchy(*(u8 **)(arg0 + 0x14), arg0 + 0xA0);
+    }
+    if (*(u8 **)(arg0 + 0x10) != 0) {
+        plInitPostureHierarchy(*(u8 **)(arg0 + 0x10), arg1);
+    }
+    return 1;
+}
 
 s32 plAHIGetTreeModelNum(s32, s32);
 s32 plGetInitMotionSetSizeFromAHI(s32 arg0, s32 arg1);

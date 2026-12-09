@@ -1421,11 +1421,81 @@ block_15:
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_06);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_00);
-
-extern u16 wait_join;
 static void To_ReadyBattle();
 static void To_VsUserLost();
+static void To_VsUserLost();
+static void To_VsUserLost();
+static void To_VsUserLost();
+static void To_ReadyBattle();
+static void Acc_WaitJoin();
+static void Send_Req_MatchingEntryCancel();
+M2C_UNK edit_chat_msg();
+s32 kb_input_ck();
+void lobby_act_03_00(void);
+void lobby_act_03_00(void) {
+    u16 sp1E;
+
+    chat_msg_disp();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {
+        case 0x6702:
+            Acc_ChatMessage();
+            break;
+        case 0x7006:
+            Acc_TournamentStatus();
+            break;
+        case 0x6403:
+            Acc_RoomJoin();
+            break;
+        case 0x6506:
+            Acc_WaitJoin();
+            break;
+        case 0x6901:
+            To_ReadyBattle();
+            return;
+        case 0x6504:
+            if (Check_RequestResult() != 0) {
+                COM_R_No_1 = 0xB;
+                COM_R_No_3 = 0;
+                COM_R_No_2 = 2;
+            }
+            break;
+        case 0x6505:
+            Acc_RoomRemove();
+            COM_R_No_3 = 0;
+            COM_R_No_2 = 2;
+            return;
+        default:
+            if (VS_USER_FAIL != 0) {
+                To_VsUserLost();
+                return;
+            }
+            recv_data_lost(&sp1E);
+            break;
+        }
+    }
+    if (COM_R_No_4 != 0) {
+        edit_chat_msg();
+    } else if ((tk_sw_on_ck(0x20) != 0) && (Cursor_ptr1 == 2)) {
+        Send_Req_MatchingEntryCancel();
+        COM_R_No_2 += 1;
+        PS_shot_flag = 1;
+        Sound_Heart_SYSTEM(0, 0x92);
+    } else if (kb_input_ck() != 0) {
+        COM_R_No_4 += 1;
+        COM_R_No_5 = 0;
+    } else if (tk_sw_on_ck(4) != 0) {
+        if (Cursor_ptr1 == 2) {
+            Cursor_ptr1 = 0;
+            Sound_Heart_SYSTEM(0, 0x90);
+        }
+    } else if (((tk_sw_on_ck(8) != 0) || (tk_sw_on_ck(0x10) != 0)) && (Cursor_ptr1 == 0)) {
+        Cursor_ptr1 = 2;
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+}
+
+extern u16 wait_join;
 extern u8 COM_R_No_1;
 extern u8 COM_R_No_3;
 extern u8 COM_R_No_2;
@@ -1605,9 +1675,6 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_01);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_02);
 
-static void To_VsUserLost();
-static void To_VsUserLost();
-static void To_VsUserLost();
 void lobby_act_04_03(void);
 void lobby_act_04_03(void) {
     u16 sp1E;
@@ -1687,7 +1754,6 @@ extern s32 BATTLE_SCORE;
 extern s16 DRAW_CNT;
 extern s16 LOSE_CNT;
 extern u16 WIN_CNT;
-static void To_ReadyBattle();
 static void To_ReadyBattle(void) {
     COM_R_No_2 = 0;
     COM_R_No_3 = 0;
@@ -3858,7 +3924,6 @@ static void Acc_RoomRemove(void) {
 }
 
 extern u16 wait_join;
-static void Acc_WaitJoin();
 static void Acc_WaitJoin(void) {
     GetRecvData16((M2C_UNK *)(&wait_join),(u8 *)(recv_work));
 }
@@ -3881,7 +3946,6 @@ static void Send_Req_MatchingEntry(void) {
     Write_Socket((s32 *) send_work);
 }
 
-static void Send_Req_MatchingEntryCancel();
 static void Send_Req_MatchingEntryCancel(void) {
     SetSendCommand((s32 *) send_work, 0x6504);
     SetSendCategory((s32 *) send_work, 1);
