@@ -5,7 +5,8 @@ Usage: gccscore.py TU FN DRAFT.c [-v]            score one draft
        gccscore.py --installed [--list FILE]     re-verify tools/libmatch/{adx,sdk}/*.c
 Flags come from the draft's first line, `/* TU/FN ee-gcc2.9-991111 -O2 -G0 */`; default `-O2 -G0`.
 Symbol addresses come from build/SLUS_202.46.elf (or $GCCSCORE_ELF, a copy that a running ninja cannot replace). References to the draft's own data sections (string literals,
-jump tables, file statics) have no known address: only those fields are masked, and the score says how many."""
+jump tables, file statics) have no known address: those fields are masked and counted, and read-only data is compared
+with the ELF's bytes at the address the target uses."""
 import os, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -81,9 +82,19 @@ class Elf:
                     yield off, info & 255, info >> 8
 
 
+    def at(self, addr, n):
+        """n bytes of memory image at addr (None outside loaded data)."""
+        for h in self.sh:
+            if h[2] & 2 and h[1] != 8 and h[3] <= addr and addr + n <= h[3] + h[5]:
+                return self.d[h[4] + addr - h[3]:h[4] + addr - h[3] + n]
+        return None
+
+
 def symbols(elf):
-    out = {}
-    for name, value, _, shndx in Elf(elf).syms:
+    """{name: {addresses}}; the ELF itself is kept under the key '' for the literal check."""
+    image = Elf(elf)
+    out = {'': image}
+    for name, value, _, shndx in image.syms:
         if name and shndx:
             out.setdefault(name, set()).add(value)
     return out
@@ -103,12 +114,12 @@ def linked(obj, fn, addr, syms):
     data = e.data(sec)
     end = min([s[1] for s in e.syms if s[3] == sec and s[2] == 2 and s[1] > base] or [len(data)])
     words = list(struct.unpack(f'<{(end - base) // 4}I', data[base:end - (end - base) % 4]))
-    masks, unknown, hi = [0xFFFFFFFF] * len(words), [], []
+    masks, unknown, hi, local = [0xFFFFFFFF] * len(words), [], [], []
     for off, t, y in e.relocs(sec):
         i = (off - base) // 4
         if not 0 <= i < len(words):
             continue
-        name, _, typ, shndx = e.syms[y]
+        name, value, typ, shndx = e.syms[y]
         issec = typ == 3
         if issec and shndx == sec:
             cand = [addr - base]
@@ -130,6 +141,7 @@ def linked(obj, fn, addr, syms):
                     words[h] = words[h] & 0xFFFF0000 | ((v + 0x8000) >> 16) & 0xFFFF
                 else:
                     masks[h] = 0xFFFF0000
+                    local.append((h, i, shndx, value + ((words[h] & 0xFFFF) << 16) + lo))
             if cand:
                 words[i] = words[i] & 0xFFFF0000 | (cand[0] + lo) & 0xFFFF
             else:
@@ -152,7 +164,37 @@ def linked(obj, fn, addr, syms):
         unknown.append(f'unpaired HI16 at {h * 4:#x}')
     while words and words[-1] == 0:
         words.pop()
+    linked.local = (e, sec, addr - base, local)
     return words, masks[:len(words)], unknown
+
+
+def literal_errors(want, syms):
+    """Read-only data of the last linked() draft (strings, jump tables, constants) that differs from the ELF's bytes at
+    the address the target code uses. File statics in .data/.bss are not compared."""
+    e, text, delta, local = linked.local
+    bad = []
+    for h, i, sec, off in local:
+        if not e.names[sec].startswith(('.rodata', '.rdata', '.lit')):
+            continue
+        at = ((want[h] & 0xFFFF) << 16) + sx(want[i])
+        data, rel = e.data(sec), {o: y for o, t, y in e.relocs(sec) if t == 2}
+        if off in rel:
+            mine = b''
+            while off + len(mine) in rel and (not mine or len(mine) < 4096):
+                o = off + len(mine)
+                v, = struct.unpack_from('<I', data, o)
+                mine += struct.pack('<I', (v + delta + e.syms[rel[o]][1]) & 0xFFFFFFFF if e.syms[rel[o]][3] == text else 0)
+            n = len(mine)
+            real = syms[''].at(at, n) or b''
+            k = next((j for j in range(0, n, 4) if mine[j:j + 4] != real[j:j + 4]), n)
+            if k < n:
+                bad.append(f'jump table entry {k // 4} at {at + k:#x}')
+            continue
+        op = want[i] >> 26
+        n = {0x37: 8, 0x35: 8, 0x31: 4, 0x23: 4}.get(op) or data.find(b'\0', off) + 1 - off
+        if n > 0 and data[off:off + n] != syms[''].at(at, n):
+            bad.append(f'literal {data[off:off + min(n, 40)]!r}, target {at:#x} has {(syms[""].at(at, max(n, 40)) or b"")[:60]!r}')
+    return bad
 
 
 def compare(want, got, masks):
@@ -172,6 +214,8 @@ def score(asm, text, fn, syms, verbose=False):
         return False, f'UNRESOLVED {unknown}' if got is None else 'UNRESOLVED ' + ' '.join(map(str, unknown)) + \
             f' (insn diff={gcccmp.diff_count(gcccmp.target(str(asm)), gcccmp.objdump_fns(str(o)).get(fn, []))[0]})'
     bad = compare(want, got, masks)
+    if not bad and (lit := literal_errors(want, syms)):
+        return False, 'diff=1 LITERAL MISMATCH ' + '; '.join(lit[:4])
     if not bad:
         m = sum(x != 0xFFFFFFFF for x in masks)
         return True, 'MATCH' + (f' ({m} local-data fields masked)' if m else '')
