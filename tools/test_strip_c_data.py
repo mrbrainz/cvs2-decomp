@@ -21,7 +21,7 @@ class StripDataTest(unittest.TestCase):
             subprocess.run([sys.executable, str(SCRIPT), 'names', 'asm'], cwd=root, check=True)
             text = asm.read_text()
             self.assertIn('.Lafter_table:', text)
-            self.assertIn('.space (-((. - .Lafter_table) + 4100)) & 15', text)
+            self.assertIn('.space 12', text)
             self.assertNotIn('.align', text)
             before = text
             subprocess.run([sys.executable, str(SCRIPT), 'names', 'asm'], cwd=root, check=True)
