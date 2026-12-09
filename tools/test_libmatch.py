@@ -69,6 +69,38 @@ class Layout(unittest.TestCase):
             self.assertNotIn(os.path.basename(p), {"fp-bit.c", "libgcc2.c", "longlong.h"}, p)
         shim = [p for p in out if "/libgcc/shim/" in p]
         self.assertTrue(all(p.endswith("/float.h") for p in shim), shim)
+        self.assertFalse([p for p in out if "/libgcc/newlib/" in p])
+
+
+class Held(unittest.TestCase):
+    """libgcc/held.txt: upstream newlib/fp-bit functions recorded as patches + flags (checked by held.py)."""
+
+    def rows(self):
+        sys.path.insert(0, os.path.join(LIB, "libgcc"))
+        import held
+        return held, held.recipes()
+
+    def test_rows_parse_and_are_listed_in_matched_txt(self):
+        held, rows = self.rows()
+        self.assertTrue(rows)
+        names = {l.split()[1] for l in open(os.path.join(LIB, "matched.txt")) if l.strip() and not l.startswith("#")}
+        for tu, fn, src, form, cc, flags in rows:
+            self.assertIn(form, {"verbatim", "flags", "patch", "ours"}, fn)
+            self.assertTrue(cc.startswith("ee-gcc"), fn)
+            self.assertIn(fn, names)
+            if form == "ours":
+                path = os.path.join(LIB, "libgcc", src)
+                self.assertTrue(os.path.isfile(path), src)
+                self.assertTrue(any(src.startswith(d + "/") for d in held.OURS), src)
+            else:
+                self.assertTrue(src == "sf-bit.c" or any(src == u or src.startswith(u + "/") for u in held.UPSTREAM), src)
+
+    def test_patches_are_small_and_exist(self):
+        held, _ = self.rows()
+        for p in held.PATCHES:
+            lines = open(os.path.join(LIB, "libgcc", p)).read().splitlines()
+            self.assertTrue(lines[0].startswith("--- "), p)
+            self.assertLess(len(lines), 120, p)  # our changes plus context, never a copy of upstream
 
 
 if __name__ == "__main__":

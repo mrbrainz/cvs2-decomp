@@ -2,7 +2,7 @@ __fpcmp_parts_d          __fpcmp_parts_d          MATCH (69 insns)   <- fp-bit.c
 __make_dp                __make_dp                MATCH (11 insns)   <- fp-bit.c
 __negdf2                 __negdf2                 MATCH (14 insns)   <- fp-bit.c
 __pack_d                 __pack_d                 MATCH (75 insns)   <- fp-bit.c
-__unpack_d               __unpack_d               1 diff (39 insns)   <- fp-bit.c
+__unpack_d               __unpack_d               MATCH (39 insns)   <- fp-bit.c
 _fpadd_parts             _fpadd_parts             MATCH (144 insns)   <- fp-bit.c
 dpadd                    dpadd                    MATCH (22 insns)   <- fp-bit.c
 dpcmp                    dpcmp                    MATCH (19 insns)   <- fp-bit.c
@@ -14,7 +14,7 @@ dptoli                   dptoli                   MATCH (37 insns)   <- fp-bit.c
 dptoul                   dptoul                   MATCH (40 insns)   <- fp-bit.c
 litodp                   litodp                   MATCH (46 insns)   <- fp-bit.c
 __pack_f                 __pack_f                 MATCH (66 insns)   <- sf-bit.c
-__unpack_f               __unpack_f               12 diff (36 insns)   <- sf-bit.c
+__unpack_f               __unpack_f               MATCH (36 insns)   <- sf-bit.c
 _fpadd_parts_00120B28    _fpadd_parts             MATCH (141 insns)   <- sf-bit.c
 fpadd                    fpadd                    MATCH (22 insns)   <- sf-bit.c
 __fpcmp_parts_f          __fpcmp_parts_f          MATCH (69 insns)   <- sf-bit.c
