@@ -409,23 +409,31 @@ int port_pad_sdl_watch(char *out, size_t n) {
     return 0;
 }
 
-/* The launcher's lines: "rumble <percent>" shakes every gamepad for half a second at that strength (its Test button,
-   P230). The launcher closing stdin ends the process. */
+/* The launcher's lines: "rumble <player> <percent>" (its Test buttons, P230) asks the main loop (below) to shake that
+   player's gamepad for half a second. The launcher closing stdin ends the process. */
+static SDL_AtomicInt test_req[2];   /* per player: percent + 1, 0 = none */
 static int SDLCALL stdin_closed(void *unused) {
-    char line[64];
-    int d, n;
+    char line[64], *end;
+    long p;
+    int n;
     (void)unused;
     while (fgets(line, sizeof line, stdin)) {
         line[strcspn(line, "\r\n")] = 0;
-        if (strncmp(line, "rumble ", 7) || (n = percent(line + 7)) < 0) continue;
-        SDL_LockJoysticks();   /* the main thread opens and closes them: look each up by id under the lock */
-        for (d = 0; d < MAX_DEV; d++) {
-            SDL_Gamepad *g = watched[d].id ? SDL_GetGamepadFromID(watched[d].id) : NULL;
-            if (g) SDL_RumbleGamepad(g, (Uint16)(0xFFFF * n / 100), (Uint16)(0xFFFF * n / 100), 500);
-        }
-        SDL_UnlockJoysticks();
+        if (strncmp(line, "rumble ", 7)) continue;
+        p = strtol(line + 7, &end, 10);
+        if ((p != 1 && p != 2) || *end != ' ' || (n = percent(end + 1)) < 0) continue;
+        SDL_SetAtomicInt(&test_req[p - 1], n + 1);
     }
     _Exit(0);
+}
+
+/* Shakes the gamepad on port p as the game would seat it (rescan: first gamepad P1, p1_gamepad / p2_gamepad, split),
+   and says which: "rumbled<TAB>player<TAB>percent<TAB>name", an empty name when the port has none. */
+static void test_rumble(int p, int k, char *out, size_t n) {
+    int d = port[p].dev;
+    Uint16 v = (Uint16)(0xFFFF * k / 100);
+    if (d >= 0) SDL_RumbleGamepad(dev[d].pad, v, v, 500);
+    snprintf(out, n, "rumbled\t%d\t%d\t%s", p + 1, k, d >= 0 ? str(SDL_GetGamepadName(dev[d].pad)) : "");
 }
 
 void port_pad_sdl_watch_run(void) {
@@ -446,7 +454,11 @@ void port_pad_sdl_watch_run(void) {
     SDL_InitSubSystem(SDL_INIT_VIDEO);   /* for its event loop; gamepads mostly work without */
     SDL_DetachThread(SDL_CreateThread(stdin_closed, "stdin", NULL));
     for (;;) {
+        int req, p;
         while (port_pad_sdl_watch(line, sizeof line)) { puts(line); fflush(stdout); }
+        if (SDL_SetAtomicInt(&changed, 0)) rescan();   /* the ports as the game would give them, for Test */
+        for (p = 0; p < 2; p++)
+            if ((req = SDL_SetAtomicInt(&test_req[p], 0))) { test_rumble(p, req - 1, line, sizeof line); puts(line); fflush(stdout); }
         SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
         SDL_Delay(8);
     }

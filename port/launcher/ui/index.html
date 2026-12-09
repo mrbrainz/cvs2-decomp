@@ -106,12 +106,14 @@
   .seg button:hover { color: #fff; }
   .seg button[aria-pressed=true] { background: var(--gold); color: var(--ink); }
   #bindmsg { font-size: 13px; margin: 10px 0; min-height: 20px; }
-  .rumble { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+  .rumble { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px 18px; align-items: center; margin: 4px 0 10px; }
   .rumble > b { font-family: var(--hit); font-weight: 400; font-style: italic; font-size: 17px; }
-  .rumble label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
-  .rumble input[type=range] { width: 150px; }
-  .rumble label.p1 input { accent-color: var(--red); } .rumble label.p2 input { accent-color: var(--blue); }
-  .rumble output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  .rumble .pl { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .rumble label { font-family: var(--hit); font-style: italic; font-size: 17px; white-space: nowrap; }
+  .rumble .p1 label { color: var(--p1); } .rumble .p2 label { color: var(--p2); }
+  .rumble input[type=range] { flex: 1; min-width: 60px; }
+  .rumble .p1 input { accent-color: var(--red); } .rumble .p2 input { accent-color: var(--blue); }
+  .rumble output { width: 2.8em; text-align: right; font-variant-numeric: tabular-nums; }
   .binds { width: 100%; border-collapse: collapse; }
   .binds th { text-align: left; font-size: 17px; padding: 0 8px 5px; border-bottom: 3px solid var(--line); }
   .binds th:nth-child(3) { color: var(--p1); border-color: var(--red); }
@@ -214,8 +216,8 @@
       <div class="dim small gap" id="padlist"></div>
       <div id="rumblebox" hidden>
         <div class="rumble"><b>Rumble</b>
-          <label class="p1">Player 1 <input type="range" min="0" max="100" step="5" data-rumble="0" aria-label="Player 1 rumble strength"><output id="rumble0"></output></label><button class="s" data-rumbletest="0">Test</button>
-          <label class="p2">Player 2 <input type="range" min="0" max="100" step="5" data-rumble="1" aria-label="Player 2 rumble strength"><output id="rumble1"></output></label><button class="s" data-rumbletest="1">Test</button>
+          <div class="pl p1"><label for="rumbler0" title="Player 1">P1</label><input id="rumbler0" type="range" min="0" max="100" step="5" data-rumble="0" aria-label="Player 1 rumble strength"><output id="rumble0"></output><button class="s" data-rumbletest="0" aria-label="Test Player 1 rumble">Test</button></div>
+          <div class="pl p2"><label for="rumbler1" title="Player 2">P2</label><input id="rumbler1" type="range" min="0" max="100" step="5" data-rumble="1" aria-label="Player 2 rumble strength"><output id="rumble1"></output><button class="s" data-rumbletest="1" aria-label="Test Player 2 rumble">Test</button></div>
         </div>
         <div class="dim small">0% is off. VIBRATE in the game's Controller Settings also turns each player's rumble on or off (on by default).</div>
       </div>
@@ -420,6 +422,11 @@ T.event.listen("pad", ({payload: [what, ...v]}) => {
     $("padlist").textContent = (ok.length ? `Connected: ${ok.join(", ")}.` : "No gamepad connected. Plug one in or pair it.")
       + (unknown.length ? ` Not recognised as a gamepad: ${unknown.join(", ")}.` : "");
   }
+  if (what === "rumbled") {   // [player, percent, gamepad name or ""]: the game seats gamepads in the order they connect
+    const [p, pct, name] = v;
+    return say(!name ? `Player ${p} has no gamepad. The first gamepad connected is Player 1, the second Player 2.`
+      : +pct ? `Player ${p}'s gamepad (${name}) shook at ${pct}%.` : `Player ${p}'s rumble is off at 0%.`, name ? "dim" : "warn");
+  }
   if (what !== "press" || device !== "pad" || page !== "controls") return;
   if (!waiting) return say(`You pressed ${label(v[0])}.`);
   if (/^left[xy]/.test(v[0])) return say("The left stick already works as the D-pad. Press a button, or Escape to cancel.", "warn");
@@ -438,8 +445,8 @@ document.querySelectorAll("[data-rumble]").forEach(el => {
     .catch(e => { fail(e); showBinds(); });
 });
 document.querySelectorAll("[data-rumbletest]").forEach(el => el.onclick = () => {
-  const v = +document.querySelector(`[data-rumble="${el.dataset.rumbletest}"]`).value;
-  call("test_rumble", {percent: v}).then(() => say(v ? `Every connected gamepad should shake for half a second at ${v}%.` : "Rumble is off at 0%."), fail);
+  const player = +el.dataset.rumbletest, percent = +document.querySelector(`[data-rumble="${player}"]`).value;
+  call("test_rumble", {player, percent}).catch(fail);   // answered by a "rumbled" pad event
 });
 
 function showStaged(s) {
