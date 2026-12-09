@@ -8,7 +8,7 @@
 
 use cvs2_launcher as core;
 use serde::Serialize;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -66,6 +66,7 @@ struct State {
     keys: Vec<core::Binding>,
     pads: Vec<core::Binding>,
     input: String,
+    rumble: [u32; 2],
 }
 
 fn game_bin() -> Option<PathBuf> {
@@ -99,6 +100,7 @@ fn state() -> State {
         keys: core::get_bindings(&settings, core::Device::Key),
         pads: core::get_bindings(&settings, core::Device::Pad),
         input: settings.get("input").unwrap_or_default(),
+        rumble: core::get_rumble(&settings),
         ini_dir: ini.to_string_lossy().into(),
         save_dir: save.to_string_lossy().into(),
         disc,
@@ -189,6 +191,22 @@ fn set_binding(device: core::Device, player: usize, action: String, input: Optio
 fn reset_bindings(device: core::Device) -> Result<(), String> {
     not_running()?;
     core::reset_bindings(&core::ini_dir(), device)
+}
+
+/// `player` 0 or 1; `percent` 0..100 (P230).
+#[tauri::command]
+fn set_rumble(player: usize, percent: u32) -> Result<(), String> {
+    not_running()?;
+    core::set_rumble(&core::ini_dir(), player, percent)
+}
+
+/// Shakes every connected gamepad for half a second at `percent` (the gamepad page's Test button), through the
+/// running `cvs2-game --pads`.
+#[tauri::command]
+fn test_rumble(percent: u32) -> Result<(), String> {
+    let mut pads = PADS.lock().unwrap();
+    let stdin = pads.as_mut().and_then(|c| c.stdin.as_mut()).ok_or("The gamepads are not being read: open the Gamepad page")?;
+    writeln!(stdin, "rumble {}", percent.min(100)).and_then(|_| stdin.flush()).map_err(|e| format!("cannot reach the gamepads: {e}"))
 }
 
 /// The running `cvs2-game --pads`; it ends by itself if the launcher dies, as its stdin closes.
@@ -330,6 +348,8 @@ fn main() {
             remove_plugin,
             set_binding,
             reset_bindings,
+            set_rumble,
+            test_rumble,
             watch_pads,
             reveal,
             play

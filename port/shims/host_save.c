@@ -33,7 +33,7 @@ const char *port_save_dir(void);   /* host_file.c */
 
 /* game globals (src/vms.c, src/mc.c, include/plw.h) */
 extern unsigned char *Sys;                 /* SYS *: unk_000 at 0x000, unk_03B at 0x03B */
-extern signed char CS_Option_Work[0x80];   /* [6] auto save */
+extern signed char CS_Option_Work[0x80];   /* [6] auto save, [7] vibration bits */
 extern unsigned char *RAM_FREE_WORK_START; /* save image buffer */
 extern int mc_data_size[];                 /* bytes per kind */
 extern unsigned char ReplayInfo[];         /* 10 x 0x14 */
@@ -403,6 +403,9 @@ void auto_load(void) {
     SYS8(ST_PORT) = 0;
     vms_routine = 0;
     CS_Option_Work[6] = 1;                                     /* auto save is always on */
+#ifndef __PSP__
+    CS_Option_Work[7] |= 3;   /* P230: VIBRATE ON for both players by default (bit 0 P1, bit 1 P2: src/bt.c); a save keeps its own */
+#endif
     make_savedata(0);                                          /* the boot defaults, for RESET SAVE DATA */
     memcpy(default_image, RAM_FREE_WORK_START, sizeof default_image);
     have_default = 1;

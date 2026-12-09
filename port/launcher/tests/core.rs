@@ -398,3 +398,21 @@ fn gamepad_bindings() {
     reset_bindings(&d, Device::Pad).unwrap();
     assert_eq!(text(), "p1_key_lp=Z\n");
 }
+
+#[test]
+fn rumble_strength() {
+    // P230: p1_rumble / p2_rumble as port/shims/host_pad_sdl.c reads them; 100 leaves no line
+    let d = tmp("rumble");
+    let text = || fs::read_to_string(d.join("game.ini")).unwrap();
+    fs::write(d.join("game.ini"), "# mine\np2_rumble=40%\n").unwrap();
+    assert_eq!(get_rumble(&Ini::load(&d)), [100, 40]);
+    set_rumble(&d, 0, 25).unwrap();
+    set_rumble(&d, 1, 100).unwrap();
+    assert_eq!(text(), "# mine\np1_rumble=25\n");
+    assert_eq!(get_rumble(&Ini::load(&d)), [25, 100]);
+    assert!(set_rumble(&d, 0, 101).is_err() && set_rumble(&d, 2, 50).is_err());
+    for (v, want) in [("off", 0), ("ON", 100), ("0", 0), ("101", 100), ("x", 100), ("-5", 100)] {
+        fs::write(d.join("game.ini"), format!("p1_rumble={v}\n")).unwrap();
+        assert_eq!(get_rumble(&Ini::load(&d))[0], want, "{v}");
+    }
+}

@@ -240,8 +240,35 @@ static void case_db(void) {
     remove("build/test_pad_db.txt");
 }
 
+/* P230: p<n>_rumble scales both motors of the game's rumble (port_pad_sdl_rumble). */
+static Uint16 got_lo, got_hi;
+static int got_n;
+static bool SDLCALL on_rumble(void *u, Uint16 lo, Uint16 hi) { (void)u; got_lo = lo; got_hi = hi; got_n++; return true; }
+static void case_rumble(void) {
+    SDL_VirtualJoystickDesc d;
+    SDL_JoystickID id;
+    SDL_INIT_INTERFACE(&d);
+    d.type = SDL_JOYSTICK_TYPE_GAMEPAD; d.vendor_id = 0x1234; d.product_id = 7; d.name = "Shaker";
+    d.naxes = SDL_GAMEPAD_AXIS_COUNT; d.nbuttons = 15; d.button_mask = 0x7FFF; d.axis_mask = 0x3F;
+    d.Rumble = on_rumble;
+    id = SDL_AttachVirtualJoystick(&d);
+    CHECK(id != 0);
+    CHECK(set("p1_rumble", "101") == -1 && set("p1_rumble", "x") == -1 && set("p1_rumble", "-1") == -1);
+    CHECK(set("p2_rumble", "75%") == 1 && set("p2_rumble", "on") == 1);
+    rd();   /* the gamepad takes port 1 */
+    CHECK(port_pad_sdl_rumble(0, 1, 255) == 1 && got_lo == 0xFFFF && got_hi == 0xFFFF);   /* default 100 */
+    CHECK(set("p1_rumble", "50") == 1);
+    CHECK(port_pad_sdl_rumble(0, 1, 255) == 1 && got_lo == 0x7FFF && got_hi == 0x7FFF);
+    CHECK(port_pad_sdl_rumble(0, 0, 128) == 1 && got_lo == 128 * 257 / 2 && got_hi == 0);
+    CHECK(set("p1_rumble", "off") == 1);
+    got_lo = got_hi = 1;
+    CHECK(port_pad_sdl_rumble(0, 1, 255) == 1 && got_lo == 0 && got_hi == 0);
+    CHECK(port_pad_sdl_rumble(1, 1, 255) == 0);   /* port 2 has no gamepad */
+    CHECK(got_n >= 3);
+}
+
 int main(int argc, char **argv) {
-    static const char *cases[] = { "defaults", "stick", "remap", "hotplug", "named", "watch", "db", "both", "keyboard", "gamepad", "split" };
+    static const char *cases[] = { "defaults", "stick", "remap", "hotplug", "named", "watch", "db", "rumble", "both", "keyboard", "gamepad", "split" };
     unsigned i;
     if (argc < 2) {
         for (i = 0; i < sizeof cases / sizeof *cases; i++) {
@@ -263,6 +290,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[1], "named")) case_named();
     else if (!strcmp(argv[1], "watch")) case_watch();
     else if (!strcmp(argv[1], "db")) case_db();
+    else if (!strcmp(argv[1], "rumble")) case_rumble();
     else { setenv("PORT_INPUT", argv[1], 1); case_input(argv[1]); }
     return fails != 0;
 }

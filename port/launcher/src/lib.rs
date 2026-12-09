@@ -249,6 +249,37 @@ pub fn reset_bindings(ini_dir: &Path, dev: Device) -> Result<(), String> {
     ini.save()
 }
 
+// ---- rumble (P230) ------------------------------------------------------------------------------------------
+
+/// A p<n>_rumble value as port/shims/host_pad_sdl.c reads it: 0..100 with an optional %, or off/on; None if the game
+/// would ignore the line.
+fn parse_percent(v: &str) -> Option<u32> {
+    let v = v.trim();
+    if v.eq_ignore_ascii_case("off") {
+        return Some(0);
+    }
+    if v.eq_ignore_ascii_case("on") {
+        return Some(100);
+    }
+    v.strip_suffix('%').unwrap_or(v).parse::<u32>().ok().filter(|n| *n <= 100)
+}
+
+/// Each player's rumble strength in percent, as the game uses it (100 without a valid line).
+pub fn get_rumble(ini: &Ini) -> [u32; 2] {
+    [0, 1].map(|p| ini.get(&format!("p{}_rumble", p + 1)).and_then(|v| parse_percent(&v)).unwrap_or(100))
+}
+
+/// Sets `player`'s (0, 1) rumble strength; 100, the default, leaves no line.
+pub fn set_rumble(ini_dir: &Path, player: usize, percent: u32) -> Result<(), String> {
+    if player > 1 || percent > 100 {
+        return Err("rumble is a percent, 0 to 100".into());
+    }
+    let mut ini = Ini::load(ini_dir);
+    let key = format!("p{}_rumble", player + 1);
+    if percent == 100 { ini.remove(&key) } else { ini.set(&key, &percent.to_string()) }
+    ini.save()
+}
+
 // ---- disc ---------------------------------------------------------------------------------------------------
 
 /// SHA-256 of SLUS_202.46 on the retail SLUS-20246 disc (port/shims/host_disc_check.c, from the recomp's P97 check).
