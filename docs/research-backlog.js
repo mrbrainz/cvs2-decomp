@@ -83,6 +83,24 @@
     "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
     "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D84",
+    "order": 3,
+    "phase": "T5",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/scratch/swarm_lib1/STATE.md (if still present)",
+     "tools/libmatch/README.md",
+     "docs/matching-swarm.md (Runs, 2026-12-09 library swarm)"
+    ],
+    "title": "Library code: the last compiled-C near misses after the 2026-12-09 swarm",
+    "description": "The overnight library swarm (2026-12-09) left these compiled-C library functions unmatched (best TU-context diff in brackets). MWCC (src/): free_34CE70/fl_check [4: loaded value and -1 swapped v1/a0], lobby/DispTourLobbyString [4: nfDisp float-argument order, D30; rewrite the victim function, not the spliced one], apiask/trans_roman [4 with TU sub `u16 to_zenkaku(s32);=>u16 to_zenkaku(u16);`: `ori 0xFF00` + register `and`], makebuff/SdrDmaLoadReq [6], modem_19ADC0/match_IO_read_out [12], makebuff/SdrSeChg [19], flps2setmaterialdata/flPS2ConvClayData [20: 0.5f load order around u32->float], makebuff/sdr_dmaadr_set [24], flps2setmaterialdata/flPS2ClayMakeTextureList [142], makebuff/sending_req [177], fpcmp/flTransSS [374, 880 insns, spill layout]. ee-gcc (tools/libmatch/): scefs/sceFsInit [6: address formed after sceSifInitRpc whatever the source], scefs/_sceFs_Rcv_Intr [10: `long sema` copy, bne operand order], adx_2EDA88/ADX_DecodeSteFloatAsMono [18] and ADX_DecodeSteFloatAsSte [22: dly_l[0]/dly_r[0] lh/sll order]. scefs/sceIoctl matches only with an always-true `int wait = 1; if (wait) WaitSema(sema);` (the target keeps a constant 1 in s5 from the prologue): held as a possible fake match for the user to judge. Not compiled C and left as asm by the user's decision (2026-12-09): 212 hand-asm functions (syscall/mfc0/ei/sync/VU0 lqc2 macro/MMI str* code) plus flSqrt, sceVu0CopyVector/Matrix, sceVpu0Reset, sceGsSyncPath, sceGsResetPath, the nop wait loops (flPS2DmaWait, flPS2IopModuleLoad, flFlip, flInitialize, flPS2GIFSetDma, flReloadTexture, ps2McSync), the `sync; ei` endings (flps2vraminit/interrupt, flPS2DmaInterrupt, makebuff/wait_alarm), fpcmp/calc_vertex (needs VU0 apply_mat), and memcpy/memmove (compiled C, but by a compiler build we lack).",
+    "done_when": "Each listed compiled-C function is matched (MWCC in src/, ee-gcc in tools/libmatch/ with gccscore byte-exact) or recorded with its cause in tools/libmatch/README.md or docs/; the user has ruled on sceIoctl.",
+    "origin": "Overnight library swarm, user 2026-12-08: finish matching all library code not yet matched (GCC matches stay in tools/libmatch; hand asm stays asm, listed)."
    }
   ],
   "completed_ids": [
