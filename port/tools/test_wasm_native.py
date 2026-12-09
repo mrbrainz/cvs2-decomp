@@ -33,6 +33,8 @@ GUEST = r'''
 void port_host_sleep(double ms); /* include/port_os.h */
 __attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const short *pcm, unsigned frames);
 __attribute__((import_module("env"), import_name("port_pad_host_read"))) int port_pad_host_read(void *out16);
+__attribute__((import_module("env"), import_name("port_hal_host_create"))) int port_hal_host_create(int w, int h, float sx, float sy, int headless);
+__attribute__((import_module("env"), import_name("port_host_present"))) void port_host_present(const void *rgba, int w, int h);
 static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
 
 int main(int argc, char **argv) {
@@ -59,6 +61,13 @@ int main(int argc, char **argv) {
         printf("pad %d", i);
         for (fd = 0; fd < 16; fd++) printf(" %02x", w[fd]);
         printf("\n");
+        return 0;
+    }
+    if (argc > 1 && !strcmp(argv[1], "window")) {   /* P103: no GPU, so the window shows the CPU frames */
+        static unsigned px[64 * 48];
+        printf("gpu %d\n", port_hal_host_create(64, 48, 1, 1, 0));
+        for (i = 0; i < 3; i++) port_host_present(px, 64, 48);
+        printf("shown\n");
         return 0;
     }
     for (i = 0; i < 64; i++) { char *p = malloc(1 << 20); if (!p) return 2; p[0] = (char)i; } /* heap growth */
@@ -213,6 +222,19 @@ class Native(unittest.TestCase):
                 self.assertEqual(line[1], '0', r.stderr)
                 self.assertNotIn('ee', line[2:])
                 self.assertEqual(line[6:10] + line[14:18], ['80'] * 8)   # keyboard only: both pads' sticks centred
+
+    def test_window_without_a_gpu(self):
+        # P103: an unknown SDL_GPU_DRIVER stands for a machine without Vulkan; the dummy video driver needs no display
+        sdl = bool(os.environ.get('SDL3_DIR')) or subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0
+        if not sdl:
+            self.skipTest('needs SDL3')
+        for t in tools():
+            with self.subTest(t):
+                r = self.run_guest([str(self.dir / t / EXE)], 'window', PORT_HEADLESS='0', PORT_NO_DIALOG='1',
+                                   SDL_GPU_DRIVER='none', SDL_VIDEO_DRIVER='dummy')
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn('gpu 0\nshown\n', r.stdout)
+                self.assertIn('[video] CPU frames shown by SDL renderer', r.stderr)
 
     def test_bad_indirect_call_traps(self):
         for t in tools():

@@ -176,7 +176,7 @@ runs `check`, which compares it with the matching build where there is one and s
 in config/symbol_addrs.txt, for example). `hole_report.py` gets TU addresses from config/cvs2.yaml, and `live_args.py`
 reads include/plw.h: it used to read the copy in `port/build/hostinc`, and without that folder `dm` and `pl15` were
 rewritten differently. The relinked ELF is temporary; no build output holds it. The module still depends on the host:
-`hole_stubs.py` asks the host's libc which names exist.
+`hole_stubs.py` asks the host's libc and libm which names exist.
 
 Costs: the module grew from 0.27 MB
 to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). With every game TU
@@ -881,9 +881,10 @@ signature is silent undefined behaviour instead of an adapter or a trap, and it 
   paths UTF-8. Frame waits use a high-resolution timer, since `Sleep` wakes on the 15.6 ms tick. wabt's fault handler
   is off there: it turns every access violation in the process into a trap, also those a graphics driver handles
   itself. Ours (`wasm_host_wasm2c.c`) takes only the main thread's accesses to guest memory.
-- **GPU**: Vulkan on both, with SPIR-V made from the GLSL in `port_hal_shaders.h` (`port/tools/hal_spirv.py`; tracked,
+- **GPU**: Direct3D 11 on Windows (below), then Vulkan; Vulkan on Linux, with SPIR-V made from the GLSL in `port_hal_shaders.h` (`port/tools/hal_spirv.py`; tracked,
   so a build needs no shader compiler; CI checks it is current). There is no DXIL, so D3D12 is not used. Without
-  Vulkan the game falls back to the CPU raster.
+  a usable GPU the game falls back to the CPU raster, shown in the same window by SDL's 2D renderer (`port_hal_sdl3_cpu_window`),
+  and says so in a dialog the first time (game.ini `no_gpu_notice=shown`). `SDL_GPU_DRIVER=none` tries this path anywhere.
 
 | P68 script, 2,600 flips, against macOS arm64 | State hashes | Sound PCM | Title frame, 3 fight frames |
 |---|---|---|---|
@@ -903,9 +904,33 @@ UNVERIFIED). Above 1X the shaders use plain float maths, not the exact path (P14
 `test_wasm_native.py` passes (one test skipped there: no `resource` module), and the full game builds for the MSVC
 target, starts and reports a missing disc.
 
-**Not verified**: no fight has run on Windows (P68 hashes, sound, pads, window, Vulkan picture). On Linux x86-64 a live
+**Direct3D 11 on Windows (P103, 2026-12-08).** Vulkan comes with a GPU vendor's driver, and virtual machines have none;
+Direct3D 11 comes with Windows. SDL's GPU API has no Direct3D 11 driver, so `port/shims/host_gpu_d3d11.c` implements the
+45 SDL GPU calls `host_gpu_sdl3.c` makes, and `host_gpu_d3d11.h` sends them there: levels, filters and texture packs are the
+same code. Feature level 10_0 or above, d3d11.dll loaded at run time. Order: Direct3D 11, Vulkan, CPU raster;
+`SDL_GPU_DRIVER=direct3d11` or `vulkan` takes only that one. Shaders: `port/tools/hal_dxbc.py` turns `port_hal_spirv.h` into
+the tracked `port_hal_dxbc.h` (Windows, SPIRV-Cross); run it after `hal_spirv.py`. CI checks that it is current.
+
+Measured in a Windows 11 ARM VM (VMware Fusion, 2 cores, VMware SVGA 3D, feature level 11_0, x64 emulation; a local
+llvm-mingw build, module of CI run 48058616576):
+
+| Run | Result |
+|---|---|
+| Title frames 70-300 (5), against the CPU raster | equal |
+| Title frames 400, 550, 700 and character select 1000 | 25-90 pixels differ, at most 2 of 255 levels (GPU division rounding, UNVERIFIED) |
+| 3X against lavapipe, native filter, frames 200 and 400 | equal; at most 4 levels |
+| 3X with SCALE2X sprites against lavapipe | glyph and logo edges differ: 3X samples a doubled texture exactly on texel borders |
+| Training fight in a window (modes/training.pad, desktop saves), flips 2000-2999 | 16.7 ms a frame, work 7.4 ms median |
+| Arcade desert stage in a window, flips 2400-3423 | 23.3 ms a frame: work 19.9 ms, of it under 2 ms in the GPU backend |
+| The same training fight on lavapipe or the CPU raster | not run to the end; the title took 82 ms a frame on lavapipe |
+
+Resize, minimise, maximise, fullscreen and vsync off ran without errors. A lost device (driver update while playing) stops
+the picture; the game has to be restarted. lavapipe's generated code uses instructions that Windows' x64 emulation lacks
+(crash 0xC000001D) unless `GALLIUM_OVERRIDE_CPU_CAPS=sse4.1` is set; only for tests.
+
+**Not verified on Windows**: the P68 hashes against macOS, sound by ear, pads, an x86-64 PC with its own GPU. On Linux x86-64 a live
 fight ran from the launcher with sound and keyboard (P146); a gamepad has not been tried. The user has only ARM machines
-and accepts x86-64 results from emulation (2026-12-07); a Windows 11 ARM VM could run the Windows build. Open on P103.
+and accepts x86-64 results from emulation (2026-12-07). Open on P103.
 
 ### Native sound (P155, 2026-12-04)
 
@@ -1237,8 +1262,8 @@ generated fixtures. The player test (port/tools/player_test.sh) passes on the bu
 Texture packs: docs/plugins.md "Texture packs" (P198).
 
 **Windows and Linux (P146, 2026-12-08).** `port/tools/make_package.sh` (`make -C port app` off macOS) puts
-`cvs2-launcher`, `cvs2-game` and SDL3 in `build/app/CvS2-<os>-<arch>/`, with a .tar.gz or .zip, and runs
-`release_check.py --no-disc` on it.
+`CvS2` (the launcher, the one program in sight) and `game/` (`cvs2-game` and SDL3) in `build/app/CvS2-<os>-<arch>/`,
+with a .tar.gz or .zip, and runs `release_check.py --no-disc` on it.
 - Linux ships the SDL3 that `port/tools/sdl3_linux.sh` builds from source: Debian's links about 40 system libraries.
   The launcher needs the system's WebKitGTK 4.1, and the glibc of the build system (Debian 13) or newer.
 - Windows needs the WebView2 runtime (part of Windows 11). The launcher starts the game without a console window and
