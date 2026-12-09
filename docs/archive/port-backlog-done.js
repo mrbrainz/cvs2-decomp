@@ -4327,5 +4327,28 @@
   "done_when": "In the player a fight with a rumble-capable gamepad rumbles on hits with VIBRATE ON (the default for a new save) and stays still with OFF; p1_rumble/p2_rumble and the launcher slider change its strength; the import is tested; headless and scripted runs unchanged (paritytest).",
   "note": "2026-12-09: built. Import port_pad_host_rumble (shims/host_pad.c, live pads only) -> nh_pad_rumble (wasm_host_pad.c, wasm2c + w2c2; nothing headless/replay/stand-in; stop on exit; one stderr line for a port without motors); SDL rumble lasts up to 3 s (was 1 s; the longest game rumble is 80 frames). test_wasm_native test_pad_rumble OK; test_host_pad OK; parityfight equal to the baseline (not allowed 0); a PS4 controller took SDL rumble on P1. Left: the user feels it in a live fight with VIBRATE ON and still with OFF. test_pad_sdl 'defaults' fails line 98 with or without this change (pre-existing, a real PS4 pad was connected). docs/native-port.md 'Controller rumble'. 2026-12-09 (user): rumble strength p1_rumble/p2_rumble 0..100 in game.ini (host_pad_sdl.c scales both motors) and on the launcher's Controls > Gamepad page (slider per player, Test button through cvs2-game --pads stdin); VIBRATE ON by default for a new or reset save (host_save.c auto_load, desktop only). test_pad_sdl OK (new case rumble; 'defaults' passes again), launcher core.rs rumble_strength OK. 2026-12-09: Test per player (8bc530eb): --pads seats the gamepads as the game does and shakes only that player's (PS4 on P1, Xbox One on P2 checked); rumble row on one line. Done 2026-12-09: the user played with rumble working in the app. A fresh save starts with VIBRATE ON (options byte 7 = 03); a save made before keeps its own setting (the user's did: OFF).",
   "origin": "User 2026-12-09, asked how easy rumble would be, then to file and build it."
+ },
+ {
+  "id": "P231",
+  "order": 98,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P190"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/wasm_host_hal.c",
+   "port/tools/wasm_host_player.c",
+   "port/shims/host_options.c",
+   "port/shims/host_pad_sdl.c",
+   "src/cs_151DB0.c"
+  ],
+  "title": "Quitting: Escape asks first, F12 quits at once, EXIT GAME on the mode select",
+  "description": "Escape quit the native game at once, and on a Steam Deck in Desktop Mode Steam's desktop layout sends Escape for B and Menu, so those buttons ended the game. Escape should ask first, F12 quit at once, and the mode select should offer a way out that works with a gamepad.",
+  "done_when": "Escape opens a confirmation and the game waits (no freeze report); F12 and window close quit at once; Escape, F11 and F12 cannot be bound in game.ini or the launcher; SELECT on the mode select opens an EXIT GAME? YES/NO panel whose YES quits and NO returns to the menu; P68 trace unchanged.",
+  "note": "2026-12-09: built (1a2c8b83). Escape: SDL message box \"Quit the game?\" (Keep playing / Quit) in wasm_host_hal.c pump_events, freeze watchdog held while open (nh_hold_watchdog); F12 -> nh_quit. Mode select: cs_main_menu03 override in host_options.c (desktop only), SELECT (Psw 0x4000) opens the panel in the menu's own nfDisp/yes_no_disp_yu style, hint 'SELECT: EXIT GAME' right of the title bar (user asked for top right), YES fades 20 frames then port_hal_host_video op 4. Checks: make -C port test, playertest on this build, launchertest, paritytest, P68 trace equal on 2600 flips, scripted headless YES and NO runs with frames. Not yet tried on the Deck by the user. Doc: docs/native-port.md 'Quitting (P231)'.",
+  "origin": "User 2026-12-09, after the first Steam Deck run: B and Menu quit the game; asked for a confirmation on Escape, an exit option on the mode select and F12 as the instant quit."
  }
 ];
