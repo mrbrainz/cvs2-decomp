@@ -1079,8 +1079,10 @@ menu is open; which modes those are is UNVERIFIED.
   motors says so once on stderr.
 - **Strength.** game.ini `p1_rumble` / `p2_rumble`: a percent, 0 to 100 (an optional `%`, or off/on; default 100,
   no line), scaling both motors (host_pad_sdl.c `port_pad_sdl_rumble`). The launcher's Controls page, Gamepad, has a
-  slider per player and a Test button: it writes `rumble <percent>` to the running `cvs2-game --pads`, which shakes
-  every connected gamepad for half a second.
+  slider and a Test button per player on one row: Test writes `rumble <player> <percent>` to the running
+  `cvs2-game --pads`, which reads game.ini (`input`, `p1_gamepad`, `p2_gamepad`), seats the gamepads as the game does
+  at its start (rescan: first connected P1, second P2), shakes only that player's gamepad for half a second and
+  answers `rumbled<TAB>player<TAB>percent<TAB>name` (no name: the port has no gamepad), which the page shows.
 - **Default ON.** The desktop save flow (host_save.c auto_load, not the PSP or memory-card path) sets both VIBRATE
   bits before it builds the boot defaults, so a first run and RESET SAVE DATA start with VIBRATE ON. A save that
   exists keeps its own setting.

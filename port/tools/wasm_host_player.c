@@ -515,8 +515,12 @@ void nh_player_init(int *argc, char **argv) {
     for (i = 1; i < *argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); exit(0); }
         if (!strcmp(argv[i], "--pads")) {   /* the launcher's gamepad page: presses on stdout, no game */
+            const char *in;
             find_ini_dir();
-            gamepad_db();
+            ini_load();
+            /* P230: the ports as the game seats them (input=split, p1_gamepad, p2_gamepad), for the Test buttons */
+            if ((in = ini_get("input")) && *in && !getenv("PORT_INPUT")) setenv("PORT_INPUT", in, 1);
+            apply_input();   /* also gamepad_db */
             port_pad_sdl_watch_run();
             exit(0);
         }

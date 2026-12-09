@@ -200,13 +200,16 @@ fn set_rumble(player: usize, percent: u32) -> Result<(), String> {
     core::set_rumble(&core::ini_dir(), player, percent)
 }
 
-/// Shakes every connected gamepad for half a second at `percent` (the gamepad page's Test button), through the
-/// running `cvs2-game --pads`.
+/// Shakes `player`'s (0, 1) gamepad for half a second at `percent` (the gamepad page's Test buttons), through the
+/// running `cvs2-game --pads`, which seats the gamepads as the game does and answers with a `rumbled` pad event.
 #[tauri::command]
-fn test_rumble(percent: u32) -> Result<(), String> {
+fn test_rumble(player: usize, percent: u32) -> Result<(), String> {
+    if player > 1 {
+        return Err("no such player".into());
+    }
     let mut pads = PADS.lock().unwrap();
     let stdin = pads.as_mut().and_then(|c| c.stdin.as_mut()).ok_or("The gamepads are not being read: open the Gamepad page")?;
-    writeln!(stdin, "rumble {}", percent.min(100)).and_then(|_| stdin.flush()).map_err(|e| format!("cannot reach the gamepads: {e}"))
+    writeln!(stdin, "rumble {} {}", player + 1, percent.min(100)).and_then(|_| stdin.flush()).map_err(|e| format!("cannot reach the gamepads: {e}"))
 }
 
 /// The running `cvs2-game --pads`; it ends by itself if the launcher dies, as its stdin closes.
