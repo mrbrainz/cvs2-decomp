@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 main_getsyn();
 s32 set_num(s32 num, s32 len, s32 arg2, s32 mode);
 s32 main_snssyn();
 s32 getallwd(u8 *top, s32 hinsi, s32 arg2, s32 *num, s32 *size, u8 *buf, s32 flag);
@@ -290,7 +291,41 @@ s32 dic_getsyn(char *yomi, s32 len, DIC_SYN *syn) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", main_getsyn);
+s32 main_getsyn(char *yomi, s32 len, SYN_WORK *work) {
+    s32 page;
+    u8 *top;
+    u8 *p;
+    s32 ret;
+    s16 n;
+
+    if ((s16)len < 3 && chk_entry2(yomi, len) != 0) {
+        work->ofs = -1;
+        return 0;
+    }
+    page = srch_page(yomi);
+    p = top = load_page(page);
+    while ((u16)(p[0] + (p[1] << 8)) != 0) {
+        n = p[2];
+        ret = ask_strncmp(p + 3, yomi, n);
+        if (ret == 0) {
+            if (n == (s16)len) {
+                break;
+            }
+        } else if (ret > 0) {
+            work->ofs = -1;
+            return 0;
+        }
+        p += (u16)(p[0] + (p[1] << 8));
+    }
+    if ((u16)(p[0] + (p[1] << 8)) == 0) {
+        work->ofs = -1;
+        return 0;
+    }
+    work->page = page;
+    work->ofs = p - top;
+    work->rec = p;
+    return 1;
+}
 
 u8 *load_temp(s32 no);
 s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3);

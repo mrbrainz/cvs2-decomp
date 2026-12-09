@@ -8,7 +8,25 @@ s32 flPS2GetPaletteInfoFromContext(s32 *arg0, s32 arg1, s32 arg2);
 s32 flPS2CreatePaletteHandle(s32 arg0, s32 arg1);
 
 extern u8 flTexture[];
-M2C_UNK flPS2ConvertTextureFromContext(s32 *, void *, M2C_UNK);
+typedef struct {
+    s32 len;
+    s32 shift;
+    s32 mask;
+} FLPixelField;
+typedef struct {
+    s32 desc;
+    s32 w;
+    s32 h;
+    s32 pitch;
+    void *ptr;
+    s32 bytes;
+    FLPixelField r;
+    FLPixelField g;
+    FLPixelField b;
+    FLPixelField a;
+} FLContext;
+typedef struct FLPalTex FLPalTex;
+M2C_UNK flPS2ConvertTextureFromContext(s32 *arg0, FLPalTex *tex, M2C_UNK clut);
 M2C_UNK flPS2GetVramFreeArea(s32 *, M2C_UNK);
 s32 flCreateTextureHandle(s32 *arg0, s32 arg1);
 s32 flCreateTextureHandle(s32 *arg0, s32 arg1) {
@@ -248,7 +266,7 @@ s32 flPS2GetPaletteInfoFromContext(s32 *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-typedef struct {
+struct FLPalTex {
     s32 unk_00;
     s32 unk_04;
     s32 size;
@@ -269,7 +287,7 @@ typedef struct {
     s32 unk_34;
     s32 unk_38;
     s32 unk_3C;
-} FLPalTex;
+};
 extern u8 flPs2VIF1Control[];
 s32 flPS2CreatePaletteHandle(s32 arg0, s32 arg1) {
     FLPalTex *tex;
@@ -532,28 +550,109 @@ static s16 flPS2GetPaletteVramBlock(void *tex) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertTextureFromContext);
+s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
+s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
+s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode);
+extern u8 anon_501[];
+void flMemcpy(void *, s32 , u32 );
+void *mflTemporaryUse(s32);
+M2C_UNK flPS2ConvertTextureFromContext(s32 *arg0, FLPalTex *tex, M2C_UNK clut) {
+    FLContext dst;
+    void *buf;
 
-typedef struct {
-    s32 len;
-    s32 shift;
-    s32 mask;
-} FLPixelField;
-typedef struct {
-    s32 desc;
-    s32 w;
-    s32 h;
-    s32 pitch;
-    void *ptr;
-    s32 bytes;
-    FLPixelField r;
-    FLPixelField g;
-    FLPixelField b;
-    FLPixelField a;
-} FLContext;
+    tex->mem = flPS2GetSystemMemoryHandle(tex->size, 2);
+    dst.w = arg0[1];
+    dst.h = arg0[2];
+    dst.bytes = arg0[5];
+    dst.desc = arg0[0];
+    dst.pitch = dst.w * dst.bytes;
+    switch (tex->fmt) {
+    default:
+        flLogOut((void *)anon_501);
+        break;
+    case 0x14:
+        if (tex->unk_20 == 0) {
+            dst.ptr = flPS2GetSystemBuffAdrs(tex->mem);
+            flMemcpy(dst.ptr, arg0[4], tex->size);
+        } else {
+            buf = flPS2GetSystemBuffAdrs(tex->mem);
+            dst.ptr = mflTemporaryUse(tex->size);
+            flMemcpy(dst.ptr, arg0[4], tex->size);
+            flPS2Conv4_8_32(tex->w, tex->h, dst.ptr, buf, 0);
+        }
+        break;
+    case 0x13:
+        if (tex->unk_20 == 0) {
+            dst.ptr = flPS2GetSystemBuffAdrs(tex->mem);
+            flMemcpy(dst.ptr, arg0[4], tex->size);
+        } else {
+            buf = flPS2GetSystemBuffAdrs(tex->mem);
+            dst.ptr = mflTemporaryUse(tex->size);
+            flMemcpy(dst.ptr, arg0[4], tex->size);
+            flPS2Conv4_8_32(tex->w, tex->h, dst.ptr, buf, 1);
+        }
+        break;
+    case 2:
+        dst.ptr = flPS2GetSystemBuffAdrs(tex->mem);
+        dst.r.len = 5;
+        dst.r.shift = 10;
+        dst.r.mask = 0x1F;
+        dst.g.len = 5;
+        dst.g.shift = 5;
+        dst.g.mask = 0x1F;
+        dst.b.len = 5;
+        dst.b.shift = 0;
+        dst.b.mask = 0x1F;
+        dst.a.len = 1;
+        dst.a.shift = 15;
+        dst.a.mask = 1;
+        dst.r.shift = 0;
+        dst.b.shift = 10;
+        dst.g.len = 5;
+        dst.g.mask = 0x1F;
+        flPS2ConvertContext((FLContext *)arg0, &dst, 0, clut);
+        break;
+    case 1:
+        dst.ptr = flPS2GetSystemBuffAdrs(tex->mem);
+        dst.r.len = 8;
+        dst.r.shift = 16;
+        dst.r.mask = 0xFF;
+        dst.g.len = 8;
+        dst.g.shift = 8;
+        dst.g.mask = 0xFF;
+        dst.b.len = 8;
+        dst.b.shift = 0;
+        dst.b.mask = 0xFF;
+        dst.a.len = 0;
+        dst.a.shift = 0;
+        dst.a.mask = 0;
+        dst.r.shift = 0;
+        dst.b.shift = 16;
+        flPS2ConvertContext((FLContext *)arg0, &dst, 0, clut);
+        break;
+    case 0:
+        dst.ptr = flPS2GetSystemBuffAdrs(tex->mem);
+        dst.r.len = 8;
+        dst.r.shift = 16;
+        dst.r.mask = 0xFF;
+        dst.g.len = 8;
+        dst.g.shift = 8;
+        dst.g.mask = 0xFF;
+        dst.b.len = 8;
+        dst.b.shift = 0;
+        dst.b.mask = 0xFF;
+        dst.a.len = 8;
+        dst.a.shift = 24;
+        dst.a.mask = 0xFF;
+        dst.r.shift = 0;
+        dst.b.shift = 16;
+        flPS2ConvertContext((FLContext *)arg0, &dst, 0, clut);
+        break;
+    }
+    return 1;
+}
+
 extern u8 clut_tbl__505[0x20];
-s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
-s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut);
 s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut) {
     u32 col;
     s32 x;
@@ -633,7 +732,6 @@ s32 flPS2ConvertContext(FLContext *src, FLContext *dst, s32 dir, s32 clut) {
 
 void Conv4to32(s32 w, s32 h, void *src, void *dst);
 void Conv8to32(s32 w, s32 h, void *src, void *dst);
-s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode);
 s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode) {
     switch (mode) {
     case 0:
