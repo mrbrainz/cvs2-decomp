@@ -1035,3 +1035,9 @@ adx SJRBF_Init
 adx SJRBF_IsGetChunk
 adx SJRBF_PutChunk
 adx SJRBF_UngetChunk
+adx ADXB_ExecOneSpsd
+sdk ps2rna_sndcbf
+sdk SetResult_GetInfo
+sdk SetResult_Read
+sdk clear_repbuf
+sdk sceUsbKbCnvRawCode

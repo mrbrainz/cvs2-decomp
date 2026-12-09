@@ -6,17 +6,17 @@
  },
  "library": {
   "functions": 2481,
-  "matched": 809,
-  "include_asm": 1672
+  "matched": 814,
+  "include_asm": 1667
  },
  "library_gcc": {
-  "matched": 1035
+  "matched": 1041
  },
  "total": {
   "functions": 13909,
-  "matched": 12233,
-  "include_asm": 1676
+  "matched": 12238,
+  "include_asm": 1671
  },
- "revision": "196d6e6",
+ "revision": "c383445",
  "date": "2026-12-09"
 }

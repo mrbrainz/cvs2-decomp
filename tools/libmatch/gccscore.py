@@ -129,7 +129,7 @@ def linked(obj, fn, addr, syms):
         issec = typ == 3
         if issec and shndx == sec:
             cand = [addr - base]
-        elif name in syms and not issec:
+        elif name in syms and not issec and not name.startswith('@'):  # @N: MWCC's own switch tables and literals
             cand = sorted(syms[name])
         else:
             cand = []
