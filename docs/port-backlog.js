@@ -404,30 +404,6 @@
     "note": "2026-12-08 (6dd097fb): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
-   },
-   {
-    "id": "P230",
-    "order": 97,
-    "phase": "Q11",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P190"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "src/vib.c",
-     "port/shims/host_pad.c",
-     "port/shims/host_pad_sdl.c",
-     "port/tools/wasm_host_pad.c",
-     "port/tools/wasm_host_wasm2c.c",
-     "port/tools/wasm_host_w2c2.c"
-    ],
-    "title": "Controller rumble in the native player (wasm host)",
-    "description": "The game drives vibration itself (src/vib.c Vib_execute -> scePadSetActDirect: small motor on/off, large motor 0..255). host_pad.c turns that into SDL_RumbleGamepad only in PORT_HAVE_SDL builds; the player runs the wasm32 module, where the call does nothing. Add a module import port_pad_host_rumble(port, small, large) beside port_pad_host_read (P190), its host side in both wasm hosts calling port_pad_sdl_rumble (nothing headless, nothing for a pad script or replay), and stop the motors on exit. Also touches port/shims/host_pad.c (Port / Render/draw row). Check the game sees a vibration-capable pad (vib_connect_ck reads flpad byte 6).",
-    "done_when": "In the player a fight with a rumble-capable gamepad rumbles on hits with VIBRATE ON (the default for a new save) and stays still with OFF; p1_rumble/p2_rumble and the launcher slider change its strength; the import is tested; headless and scripted runs unchanged (paritytest).",
-    "note": "2026-12-09: built. Import port_pad_host_rumble (shims/host_pad.c, live pads only) -> nh_pad_rumble (wasm_host_pad.c, wasm2c + w2c2; nothing headless/replay/stand-in; stop on exit; one stderr line for a port without motors); SDL rumble lasts up to 3 s (was 1 s; the longest game rumble is 80 frames). test_wasm_native test_pad_rumble OK; test_host_pad OK; parityfight equal to the baseline (not allowed 0); a PS4 controller took SDL rumble on P1. Left: the user feels it in a live fight with VIBRATE ON and still with OFF. test_pad_sdl 'defaults' fails line 98 with or without this change (pre-existing, a real PS4 pad was connected). docs/native-port.md 'Controller rumble'. 2026-12-09 (user): rumble strength p1_rumble/p2_rumble 0..100 in game.ini (host_pad_sdl.c scales both motors) and on the launcher's Controls > Gamepad page (slider per player, Test button through cvs2-game --pads stdin); VIBRATE ON by default for a new or reset save (host_save.c auto_load, desktop only). test_pad_sdl OK (new case rumble; 'defaults' passes again), launcher core.rs rumble_strength OK.",
-    "origin": "User 2026-12-09, asked how easy rumble would be, then to file and build it."
    }
   ],
   "completed_ids": [
@@ -555,6 +531,7 @@
    "P225",
    "P228",
    "P23",
+   "P230",
    "P24",
    "P25",
    "P26",
