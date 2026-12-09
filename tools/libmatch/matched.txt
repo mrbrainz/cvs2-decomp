@@ -1041,3 +1041,5 @@ sdk SetResult_GetInfo
 sdk SetResult_Read
 sdk clear_repbuf
 sdk sceUsbKbCnvRawCode
+adx ADXAMP_Create
+sdk cnv_keypad
