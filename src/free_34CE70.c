@@ -2,9 +2,32 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", init_hchar);
-
 void clear_hchar(void *arg0);
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    s8 unk_17;
+    s8 unk_18;
+    s8 unk_19;
+} HCHAR_IN;
+extern u8 hchar[0x8C0];
+void init_hchar(void);
+void init_hchar(void) {
+    HCHAR_IN *p;
+
+    p = (HCHAR_IN *)hchar;
+    do {
+        clear_hchar(p);
+        p++;
+    } while (p < (HCHAR_IN *)(hchar + sizeof(hchar)));
+}
+
 void clear_hchar(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0) = -1;
     M2C_FIELD(arg0, s32 *, 4) = 0;
@@ -72,7 +95,49 @@ void free_hchar_one(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", henkan);
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", concat_bslen);
+typedef struct {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+} BSMEM_BS;
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    BSMEM_BS *bsmem;
+    s32 unk_0C;
+    s32 unk_10;
+    s8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    s8 unk_17;
+    s8 unk_18;
+    s8 unk_19;
+} HCHAR_BS;
+s32 concat_bslen(s32 arg0, s32 arg1);
+s32 concat_bslen(s32 arg0, s32 arg1);
+s32 concat_bslen(s32 arg0, s32 arg1) {
+    s32 total;
+    HCHAR_BS *hc;
+    s32 bslen;
+    BSMEM_BS *bs;
+
+    hc = (HCHAR_BS *)(hchar + arg0 * 0x1C);
+    total = 0;
+    for (; arg0 < arg1; total += bslen, arg0 += bslen, hc += bslen) {
+        bslen = hc->unk_15;
+        if (bslen == 0) {
+            return -1;
+        }
+        bs = hc->bsmem;
+        if (bs != 0 && bs != (BSMEM_BS *)-1 && bs->unk_02 != 0x28) {
+            break;
+        }
+    }
+    if (total == 0 || arg0 >= arg1) {
+        return total;
+    }
+    return total + bslen;
+}
 
 extern u8 kana_ustr[];
 s32 not_bhead(u8);
@@ -92,7 +157,69 @@ INCLUDE_ASM("asm/nonmatchings/free_34CE70", fl_check);
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", ch_check);
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", make_chmem);
+void *alloc_mem(void);
+typedef struct {
+    u8 unk_00;
+    u8 unk_01;
+    u16 unk_02;
+    u16 unk_04;
+} ENTSYN;
+typedef struct {
+    s16 unk_00;
+    u8 pad_02[6];
+    s64 unk_08;
+    s8 unk_10;
+    u8 pad_11[3];
+    s16 unk_14;
+    ENTSYN syn[1];
+} ENTBUF;
+typedef struct CHMEM_MK {
+    s16 unk_00;
+    u8 unk_02;
+    u8 unk_03;
+    s32 unk_04;
+    s64 unk_08;
+    u16 unk_10;
+    struct CHMEM_MK *next;
+} CHMEM_MK;
+void *make_chmem(s32 arg0, ENTBUF *ent);
+void *make_chmem(s32 arg0, ENTBUF *ent);
+void *make_chmem(s32 arg0, ENTBUF *ent) {
+    s32 len;
+    s64 id;
+    s32 n;
+    ENTSYN *syn;
+    CHMEM_MK *top;
+    CHMEM_MK *prev;
+    CHMEM_MK *p;
+
+    n = ent->unk_14;
+    len = ent->unk_00;
+    id = ent->unk_08;
+    syn = ent->syn;
+    top = 0;
+    prev = 0;
+    while (n-- != 0) {
+        if ((p = alloc_mem()) == 0) {
+            break;
+        }
+        if (top == 0) {
+            top = p;
+        }
+        p->unk_00 = len;
+        p->unk_02 = syn->unk_00;
+        p->unk_03 = syn->unk_01;
+        p->unk_08 = id;
+        p->unk_10 = syn->unk_04;
+        p->next = 0;
+        if (prev != 0) {
+            prev->next = p;
+        }
+        prev = p;
+        syn++;
+    }
+    return top;
+}
 
 typedef struct CHMEM_NODE {
     u8 pad[0x14];
@@ -118,7 +245,6 @@ typedef struct {
     s16 unk_12;
     s32 unk_14;
 } CHMEM_DM;
-void *alloc_mem(void);
 void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2);
 void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2) {
     CHMEM_DM *p;
@@ -135,4 +261,78 @@ void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", bs_check);
+typedef struct BSMEM_CK {
+    s16 unk_00;
+    u8 unk_02;
+    u8 unk_03;
+    s32 unk_04;
+    s16 unk_08;
+    s16 unk_0A;
+    struct BSMEM_CK *next;
+} BSMEM_CK;
+typedef struct {
+    s32 unk_00;
+    CHMEM_NODE *chmem;
+    BSMEM_CK *bsmem;
+    s32 unk_0C;
+    s32 unk_10;
+    s8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    s8 unk_17;
+    s8 unk_18;
+    s8 unk_19;
+} HCHAR_CK;
+extern u8 null_chmem[];
+BSMEM_CK *make_bsmem(s32, s32, CHMEM_NODE *);
+s32 bs_check(s32 arg0, s32 arg1);
+s32 bs_check(s32 arg0, s32 arg1);
+s32 bs_check(s32 arg0, s32 arg1) {
+    HCHAR_CK *hc;
+    CHMEM_NODE *ch;
+    BSMEM_CK *bs;
+
+    hc = (HCHAR_CK *)(hchar + arg0 * 0x1C);
+    ch = hc->chmem;
+    if (ch != (CHMEM_NODE *)-1) {
+        for (; ch != 0; ch = ch->next) {
+            bs = make_bsmem(arg0, arg1, ch);
+            if (bs == (BSMEM_CK *)-1) {
+                if (hc->bsmem != 0) {
+                    free_bsmemlist((s32) hc->bsmem);
+                    hc->bsmem = 0;
+                }
+                return 0;
+            }
+            if (bs != 0) {
+                hchar_addbsmem(arg0, bs);
+            }
+        }
+    }
+    bs = make_bsmem(arg0, arg1, (CHMEM_NODE *)null_chmem);
+    if (bs == (BSMEM_CK *)-1) {
+        if (hc->bsmem != 0) {
+            free_bsmemlist((s32) hc->bsmem);
+            hc->bsmem = 0;
+        }
+        return 0;
+    }
+    if (bs != 0) {
+        hchar_addbsmem(arg0, bs);
+    }
+    if (hc->bsmem == 0) {
+        if ((bs = alloc_mem()) == 0) {
+            return -1;
+        }
+        bs->unk_00 = muhenkan(arg0, arg1);
+        bs->unk_02 = 0x28;
+        bs->unk_03 = 0;
+        bs->unk_04 = 0;
+        bs->unk_08 = 0;
+        bs->unk_0A = 0;
+        bs->next = 0;
+        hc->bsmem = bs;
+        return 1;
+    }
+    return 1;
+}

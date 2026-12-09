@@ -56,11 +56,101 @@ void save_fst_bslen(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", srch_pword);
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 plus;
+    u8 unk3;
+} PWORD;
+extern s32 henkan_mode;
+extern u8 pluswd[];
+extern PWORD pword[];
+extern s16 pwordmap[];
+PWORD *srch_pword(u8 *str, s32 len, s32 *maxlen);
+PWORD *srch_pword(u8 *str, s32 len, s32 *maxlen) {
+    PWORD *p;
+    u8 *s;
+    s32 n;
+    s32 rem;
+    PWORD *top;
+    s32 cnt;
+    u8 *w;
+    s32 max;
+    u8 c;
+
+    max = 1;
+    if (*str < 0xA0) {
+        *maxlen = max;
+        return 0;
+    }
+    c = *str - 0xA0;
+    p = &pword[pwordmap[c + 1]] - 1;
+    top = &pword[pwordmap[c]];
+    for (; p >= top; p--) {
+        w = &pluswd[p->plus];
+        s = str + 1;
+        rem = len - 1;
+        cnt = 1;
+        n = *w++ - 1;
+        for (;;) {
+            if (n == 0) {
+                if (max < cnt) {
+                    max = cnt;
+                }
+                *maxlen = max;
+                return p;
+            }
+            if (rem == 0) {
+                if (henkan_mode >= 3) {
+                    return (PWORD *)-1;
+                }
+                break;
+            }
+            cnt++;
+            if (*w != *s) {
+                if (max < cnt) {
+                    max = cnt;
+                }
+                break;
+            }
+            s++;
+            w++;
+            rem--;
+            n--;
+        }
+    }
+    *maxlen = max;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/apiask", pword_list);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", not_bhead);
+extern s32 henkan_mode;
+s32 not_bhead(u8 c);
+s32 not_bhead(u8 c) {
+    if ((u32)(henkan_mode - 1) < 2) {
+        return 0;
+    }
+    switch (c) {
+    case 0x9D:
+    case 0xA1:
+    case 0xA3:
+    case 0xA5:
+    case 0xA7:
+    case 0xA9:
+    case 0xC3:
+    case 0xE3:
+    case 0xE5:
+    case 0xE7:
+    case 0xEE:
+    case 0xF2:
+    case 0xF3:
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 s32 is_kuten(u8 arg0);
 s32 is_kuten(u8 arg0) {
@@ -269,15 +359,79 @@ void into_editing(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/apiask", roman_makedisp);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Open);
+typedef struct {
+    s64 size;
+    u8 *ptr;
+} ASKROM;
+extern ASKROM gAskRom;
+extern u8 *RAM_FREE_WORK_START;
+s32 FAskRom_Open(void);
+s32 FAskRom_Open(void) {
+    gAskRom.size = 0x94C00;
+    gAskRom.ptr = RAM_FREE_WORK_START + 0x470000;
+    return 1;
+}
 
 s32 FAskRom_Close(void);
 s32 FAskRom_Close(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Read);
+s32 FAskRom_Read(s32 fd, void *buf, s32 len);
+s32 FAskRom_Read(s32 fd, void *buf, s32 len) {
+    s32 n;
 
-INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Write);
+    n = gAskRom.size;
+    if (n >= len) {
+        n = len;
+    }
+    memcpy((u8 *)buf, (void *)gAskRom.ptr, n);
+    gAskRom.size -= n;
+    gAskRom.ptr += n;
+    return n;
+}
 
-INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Seek);
+s32 FAskRom_Write(s32 fd, void *buf, s32 len);
+s32 FAskRom_Write(s32 fd, void *buf, s32 len) {
+    s32 n;
+
+    n = gAskRom.size;
+    if (len < n) {
+        n = len;
+    }
+    memcpy(gAskRom.ptr, buf, len);
+    gAskRom.size -= n;
+    gAskRom.ptr += n;
+    return n;
+}
+
+s64 FAskRom_Seek(s32 fd, s64 off, s32 whence);
+s64 FAskRom_Seek(s32 fd, s64 off, s32 whence) {
+    s64 t;
+
+    switch (whence) {
+    case 0:
+        if (off < 0) {
+            return -1;
+        }
+        gAskRom.size = 0x94C00 - off;
+        gAskRom.ptr = (u8 *)(RAM_FREE_WORK_START + 0x470000) + (s32)off;
+        break;
+    case 1:
+        t = gAskRom.size - off;
+        if (t < 0 || t > 0x94C00) {
+            return -1;
+        }
+        gAskRom.size = t;
+        gAskRom.ptr += (s32)off;
+        break;
+    case 2:
+        if (off > 0) {
+            return -1;
+        }
+        gAskRom.size = 0 - off;
+        gAskRom.ptr = (u8 *)(RAM_FREE_WORK_START + 0x470000) + (s32)off + 0x94BFF;
+        break;
+    }
+    return gAskRom.ptr - (u8 *)(RAM_FREE_WORK_START + 0x470000);
+}
