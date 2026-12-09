@@ -3061,7 +3061,7 @@ extern u8 Tournament_status;
 extern s8 Tour_exit_flag;
 extern s8 Tr_matching_chat;
 extern s8 Tour_start_flag;
-extern s8 EntryDispCount;
+extern u8 EntryDispCount;
 extern s8 EntryPageNo;
 extern u8 FirstEntryNo;
 void tk_tournament_entrance();
@@ -3253,7 +3253,7 @@ extern u8 RoomErrorFlag;
 static void Send_Req_LobbyEntry(s32 arg0);
 M2C_UNK tk_tournament_lobby();
 extern s8 Cursor_ptr;
-extern s8 EntryDispCount;
+extern u8 EntryDispCount;
 extern u8 EntryInfo[];
 extern s8 EntryPageNo;
 extern s8 Tr_matching_chat;
@@ -3292,13 +3292,55 @@ void lobby_act_18_02(void) {
     Send_Req_TrEntryList(FirstEntryNo);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_03);
-
 static void To_TournamentStart();
-M2C_UNK Ck_key_tour_chat();
-M2C_UNK Ck_key_tour_schedule();
 void Acc_TrEntryListAuto(s32 arg0);
 static void Acc_TrStartSignal();
+extern u8 ENTRY_MAX;
+void lobby_act_18_03(void);
+static void Acc_TrEntryList(s32 arg0);
+void lobby_act_18_03(void);
+void lobby_act_18_03(void) {
+    u16 sp1E;
+
+    DispTourLobbyString();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {
+        case 0x7008:
+            Acc_TrEntryList(0);
+            FirstEntryNo += 1;
+            EntryDispCount += 1;
+            if (FirstEntryNo > ENTRY_MAX || EntryDispCount > 7) {
+                COM_R_No_2 += 1;
+            } else {
+                COM_R_No_2 -= 1;
+            }
+            break;
+        case 0x7013:
+            Acc_TrEntryListAuto(0);
+            return;
+        case 0x7006:
+            Acc_TournamentStatus();
+            if (Tournament_status == 0) {
+                To_TournamentFailure();
+            }
+            break;
+        case 0x7011:
+            Acc_TrStartSignal();
+            To_TournamentStart();
+            break;
+        case 0x6702:
+            Acc_ChatMessage();
+            break;
+        default:
+            recv_data_lost(&sp1E);
+            break;
+        }
+        return;
+    }
+}
+
+M2C_UNK Ck_key_tour_chat();
+M2C_UNK Ck_key_tour_schedule();
 void lobby_act_18_04(void);
 void lobby_act_18_04(void) {
     u16 sp1E;
@@ -6192,9 +6234,9 @@ void Acc_TourEntryJoin(void) {
 #include "plw.h"
 extern u8 recv_work[];
 extern u8 FirstEntryNo;
-extern s8 EntryDispCount;
+extern u8 EntryDispCount;
 extern u8 EntryInfo[];
-static void Acc_TrEntryList(void) {
+static void Acc_TrEntryList(s32 arg0) {
     u8 sp1F;
     s32 *temp_a1;
     s32 temp_a0;

@@ -24,7 +24,86 @@ s32 plGetInitMotionSetSizeFromAHI(s32 arg0, s32 arg1) {
     return (plAHIGetTreeModelNum(arg0, arg1) << 6) + 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", plCreateInitMotionSetFromAHI);
+typedef struct {
+    s16 unk_00;
+    s16 model_num;
+    s32 data_ofs;
+    void *image;
+    s32 size;
+} PL_MOTION_SET;
+typedef struct {
+    s16 id;
+    s16 unk_02;
+    s16 unk_04;
+    s16 child;
+    s16 sibling;
+    s16 unk_0A;
+    s32 unk_0C;
+    f32 unk_10[4];
+    f32 unk_20[4];
+    f32 unk_30[4];
+} PL_MOTION_MODEL;
+typedef struct {
+    u32 id;
+    u32 unk_04;
+    u32 child;
+    u32 sibling;
+    f32 unk_10[12];
+    u32 unk_40;
+    u32 unk_44;
+} AHI_MODEL;
+AHI_MODEL *GetModelDataAHI(s32, s32);
+s32 plAHIGetTreeRootModel(s32, s32);
+s32 plCreateInitMotionSetFromAHI(PL_MOTION_SET *arg0, PL_MOTION_SET *arg1, s32 arg2, s32 arg3);
+s32 plCreateInitMotionSetFromAHI(PL_MOTION_SET *arg0, PL_MOTION_SET *arg1, s32 arg2, s32 arg3) {
+    s32 num;
+    s32 root;
+    PL_MOTION_MODEL *dst;
+    s32 i;
+    AHI_MODEL *src;
+    s32 j;
+
+    if (arg3 >= plAHIGetTreeNum(arg2)) {
+        return 0;
+    }
+    arg1->size = plGetInitMotionSetSizeFromAHI(arg2, arg3);
+    num = plAHIGetTreeModelNum(arg2, arg3);
+    arg1->model_num = num;
+    arg1->data_ofs = 0x10;
+    arg1->image = 0;
+    dst = (PL_MOTION_MODEL *)(arg1 + 1);
+    for (i = 0; i < num; i++) {
+        for (j = 0; j < 4; j++) {
+            dst[i].unk_10[j] = 0.0f;
+            dst[i].unk_20[j] = 0.0f;
+            dst[i].unk_30[j] = 0.0f;
+        }
+    }
+    root = plAHIGetTreeRootModel(arg2, arg3);
+    for (i = 0; i < num; i++) {
+        src = GetModelDataAHI(arg2, i + root);
+        dst->id = src->id;
+        dst->unk_02 = src->unk_44;
+        dst->child = src->child;
+        dst->sibling = src->sibling;
+        if (dst->child != -1) {
+            dst->child -= root;
+        }
+        if (dst->sibling != -1) {
+            dst->sibling -= root;
+        }
+        dst->unk_0A = src->unk_40;
+        for (j = 0; j < 4; j++) {
+            dst->unk_10[j] = *(f32 *)((s32)src + (j * 4 + 0x10));
+            dst->unk_20[j] = *(f32 *)((s32)src + (j * 4 + 0x20));
+            dst->unk_30[j] = *(f32 *)((s32)src + (j * 4 + 0x30));
+        }
+        dst++;
+    }
+    *arg0 = *arg1;
+    arg0->image = arg1;
+    return 1;
+}
 
 static s32 GetFileHeadAMO(s32 arg0);
 void *GetDataHeadAMO(s32 arg0, s32 arg1);
@@ -273,11 +352,55 @@ s32 GetVertexNumAMOModelMesh(u8 *arg0) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetMaterialIndexAMOModelMesh);
+s32 GetMaterialIndexAMOModelMesh(u8 *arg0, s32 arg1);
+s32 GetMaterialIndexAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *p;
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetPrimVertexNumAMOModelMesh);
+    p = GetMeshAttrHeadAMOModelMesh(arg0, 0x400);
+    if (p == 0) {
+        return -1;
+    }
+    p += 0xC;
+    return ((s32 *)p)[arg1];
+}
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetPrimCullTypeAMOModelMesh);
+s32 GetPrimVertexNumAMOModelMesh(u8 *arg0, s32 arg1);
+s32 GetPrimVertexNumAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *head;
+    u8 *p;
+    u32 num;
+    s32 i;
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x100);
+    if (head != 0) {
+        p = head + 0xC;
+        for (i = 0; i <= arg1; i++) {
+            num = *(u32 *)p & 0x7FFFFFFF;
+            p += num * 4 + 4;
+        }
+        return num;
+    }
+    return -1;
+}
+
+s32 GetPrimCullTypeAMOModelMesh(u8 *arg0, s32 arg1);
+s32 GetPrimCullTypeAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *head;
+    u8 *p;
+    u32 cull;
+    s32 i;
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x100);
+    if (head != 0) {
+        p = head + 0xC;
+        for (i = 0; i <= arg1; i++) {
+            cull = *(u32 *)p & 0x80000000;
+            p += (*(u32 *)p & 0x7FFFFFFF) * 4 + 4;
+        }
+        return cull != 0;
+    }
+    return -1;
+}
 
 s32 GetPrimVertexIndexAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2);
 s32 GetPrimVertexIndexAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
@@ -302,15 +425,76 @@ s32 GetPrimVertexIndexAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetVertexAMOModelMesh);
+void *GetVertexAMOModelMesh(u8 *arg0, s32 arg1);
+void *GetVertexAMOModelMesh(u8 *arg0, s32 arg1) {
+    void *head;
+    f32 (*vtx)[3];
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetNormalAMOModelMesh);
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x800);
+    if (head == 0) {
+        return 0;
+    }
+    vtx = (f32 (*)[3])((u8 *)head + 0xC);
+    return vtx[arg1];
+}
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetStAMOModelMesh);
+void *GetNormalAMOModelMesh(u8 *arg0, s32 arg1);
+void *GetNormalAMOModelMesh(u8 *arg0, s32 arg1) {
+    void *head;
+    f32 (*nrm)[3];
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetVertexColorAMOModelMesh);
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x1000);
+    if (head == 0) {
+        return 0;
+    }
+    nrm = (f32 (*)[3])((u8 *)head + 0xC);
+    return nrm[arg1];
+}
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetWeightNumAMOModelMesh);
+void *GetStAMOModelMesh(u8 *arg0, s32 arg1);
+void *GetStAMOModelMesh(u8 *arg0, s32 arg1) {
+    void *head;
+    f32 (*st)[2];
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x4000);
+    if (head == 0) {
+        return 0;
+    }
+    st = (f32 (*)[2])((u8 *)head + 0xC);
+    return st[arg1];
+}
+
+void *GetVertexColorAMOModelMesh(u8 *arg0, s32 arg1);
+void *GetVertexColorAMOModelMesh(u8 *arg0, s32 arg1) {
+    void *head;
+    f32 (*col)[4];
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x8000);
+    if (head == 0) {
+        return 0;
+    }
+    col = (f32 (*)[4])((u8 *)head + 0xC);
+    return col[arg1];
+}
+
+s32 GetWeightNumAMOModelMesh(u8 *arg0, s32 arg1);
+s32 GetWeightNumAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *head;
+    s32 *p;
+    s32 num;
+    s32 i;
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x10000);
+    if (head == 0) {
+        return -1;
+    }
+    p = (s32 *)(head + 0xC);
+    for (i = 0; i < arg1; i++) {
+        num = *p++;
+        p += num * 2;
+    }
+    return *p;
+}
 
 void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2);
 void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
@@ -336,7 +520,24 @@ void *GetWeightAMOModelMesh(u8 *arg0, s32 arg1, s32 arg2) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/convertmodelmeshamo", GetMatrixIndexNumAMOModelMesh);
+s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1);
+s32 GetMatrixIndexNumAMOModelMesh(u8 *arg0, s32 arg1) {
+    u8 *head;
+    s32 *p;
+    s32 num;
+    s32 i;
+
+    head = GetMeshAttrHeadAMOModelMesh(arg0, 0x20000);
+    if (head == 0) {
+        return 0;
+    }
+    p = (s32 *)(head + 0xC);
+    for (i = 0; i <= arg1; i++) {
+        num = *p++;
+        p += num;
+    }
+    return num;
+}
 
 s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2);
 s32 GetMatrixIndexAMOModelMesh(u8 *arg0, s32 arg1, u32 arg2) {

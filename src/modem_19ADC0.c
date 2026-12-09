@@ -79,7 +79,91 @@ s32 modem_finish(void) {
     return COMconnect;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_init);
+typedef struct {
+    u16 psw;
+    u16 csw;
+    u8 pad_type;
+    u8 load_flag;
+    u16 no;
+} SW_QUEUE;
+typedef struct {
+    s16 now;
+    s16 old;
+    s16 on;
+    s16 off;
+    s16 unk_08[4];
+    s16 unk_10;
+    s16 unk_12;
+} NET_SW;
+extern SW_QUEUE switch_queue[][0x40];
+extern NET_SW NetPsw[];
+extern u8 COM_R_No_1;
+extern u8 COM_R_No_2;
+extern u8 COM_R_No_3;
+extern u8 COM_R_No_4;
+extern s8 COM_RET;
+extern s8 SYN_RET;
+extern s16 COM_Disable_Timer;
+extern s16 COM_ShutDown_Timer;
+extern u8 VSYNC_CALLBACK_EN;
+extern u8 com_rd_ctr;
+extern u8 read_wait;
+extern u8 com_read_init;
+extern u16 sw_queue_rp;
+extern u16 sw_queue_wp[2];
+extern u16 com_rd_work[];
+extern u16 com_wr_work[];
+extern u8 com_load_flag[2];
+extern u16 *editcol_rx_ptr;
+extern u16 *editcol_tx_ptr;
+extern u8 editcol_tx_left;
+s32 modem_connect_init(void);
+s32 modem_connect_init(void) {
+    s32 i;
+    s32 j;
+
+    COM_R_No_0 = 0;
+    COM_R_No_1 = 0;
+    COM_R_No_2 = 0;
+    COM_R_No_3 = 0;
+    COM_R_No_4 = 0;
+    COM_R_No_7 = 0;
+    COM_R_No_5 = 0;
+    COM_RET = 0;
+    SYN_RET = 0;
+    COM_Disable_Timer = 0;
+    COM_ShutDown_Timer = 0;
+    VSYNC_CALLBACK_EN = 0;
+    sw_queue_wp[0] = 1;
+    com_read_init = 1;
+    sw_queue_rp = 1;
+    sw_queue_wp[1] = 1;
+    com_rd_ctr = 0;
+    read_wait = 0;
+    COMconnect = 0;
+    COMdmconnect = 0;
+    for (i = 0; i < 8; i++) {
+        com_rd_work[i] = 0;
+        com_wr_work[i] = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        NetPsw[i].off = 0;
+        NetPsw[i].on = 0;
+        NetPsw[i].now = 0;
+        NetPsw[i].old = 0;
+        NetPsw[i].unk_12 = 0;
+        NetPsw[i].unk_10 = 0;
+        com_load_flag[i] = 0;
+        for (j = 0; j < 0x40; j++) {
+            switch_queue[i][j].psw = 0xFFFF;
+            switch_queue[i][j].csw = 0xFFFF;
+        }
+    }
+    editcol_rx_ptr = 0;
+    editcol_tx_ptr = 0;
+    editcol_tx_left = 0;
+    return 0;
+}
 
 extern u8 COM_R_No_0;
 void dummy_00(void);
@@ -342,7 +426,44 @@ s32 match_IO_read(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_get);
+extern SW_QUEUE switch_queue[][0x40];
+extern NET_SW NetPsw[];
+extern NET_SW NetCsw[];
+extern PLW player_work[];
+extern u8 com_pad_type[2];
+extern u8 com_load_flag[2];
+void match_IO_get(void);
+void match_IO_get(void) {
+    s32 i;
+    SW_QUEUE *q;
+    u16 psw;
+    u16 csw;
+
+    for (i = 0; i < 2; i++) {
+        q = &switch_queue[i][sw_queue_rp];
+        psw = q->psw;
+        csw = q->csw;
+        NetPsw[i].old = *(u16 *)&NetPsw[i].now;
+        NetPsw[i].now = psw;
+        NetPsw[i].on = ~NetPsw[i].old & NetPsw[i].now;
+        NetPsw[i].off = NetPsw[i].old & ~NetPsw[i].now;
+        NetCsw[i].old = *(u16 *)&NetCsw[i].now;
+        NetCsw[i].now = csw;
+        NetCsw[i].on = ~NetCsw[i].old & NetCsw[i].now;
+        NetCsw[i].off = NetCsw[i].old & ~NetCsw[i].now;
+        com_pad_type[i] = q->pad_type;
+        CS_key_repeat(&NetPsw[i]);
+        if (i == VS_PL_ID) {
+            com_load_flag[i] = q->load_flag;
+        }
+    }
+    sw_queue_rp++;
+    sw_queue_rp &= 0x3F;
+    player_work[0].psw_src = (u16 *)&NetPsw[0];
+    player_work[1].psw_src = (u16 *)&NetPsw[1];
+    player_work[0].lever_src = (u16 *)&NetCsw[0];
+    player_work[1].lever_src = (u16 *)&NetCsw[1];
+}
 
 extern s8 *CS_net_rule;
 extern u16 BATTLE_CNT;
@@ -496,15 +617,6 @@ s32 rebattle_button_ck(u16 sw, u8 type) {
     return ret;
 }
 
-typedef struct {
-    s16 now;
-    s16 old;
-    s16 on;
-    s16 off;
-    s16 unk_08[4];
-    s16 unk_10;
-    s16 unk_12;
-} NET_SW;
 extern NET_SW NetPsw[];
 extern u8 com_pad_type[2];
 extern s16 Vs_Cnt_0;
@@ -617,4 +729,50 @@ s32 rebattle_check(void) {
     return (s32) rebattle_flag;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", get_modem_one);
+s32 ComRead(s32, s8 *, s32);
+extern s8 inputbuffer[];
+extern s8 inputsubbuffer[];
+extern s8 inputsubbuffer_ctr;
+s32 get_modem_one(void);
+s32 get_modem_one(void) {
+    s32 n;
+    s32 i;
+    s32 found;
+    s32 len;
+    s32 j;
+
+    n = 0x40 - inputsubbuffer_ctr;
+    if (n == 0) {
+        return -1;
+    }
+    n = ComRead(modemhandle, &inputsubbuffer[inputsubbuffer_ctr], n);
+    if ((u32)(n + 2) < 2U) {
+        COM_RET = -0x12;
+        COM_R_No_0 = 0x15;
+        return 0;
+    }
+    inputsubbuffer_ctr += n;
+    for (i = 0, found = 0; i < inputsubbuffer_ctr; i++) {
+        if (inputsubbuffer[i] == '\n' || inputsubbuffer[i] == '\r') {
+            found = 1;
+            len = i;
+            break;
+        }
+    }
+    if (found != 0) {
+        for (i = 0; i < len; i++) {
+            inputbuffer[i] = inputsubbuffer[i];
+            inputbuffer_ctr++;
+        }
+        inputbuffer[i] = 0;
+        do {
+            len++;
+        } while (inputsubbuffer[len] == '\n' || inputsubbuffer[len] == '\r');
+        for (j = 0; j < inputsubbuffer_ctr; j++) {
+            inputsubbuffer[j] = inputsubbuffer[len + j];
+        }
+        inputsubbuffer_ctr -= len;
+        return inputbuffer_ctr != 0;
+    }
+    return 0;
+}

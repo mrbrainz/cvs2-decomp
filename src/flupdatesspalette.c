@@ -4,13 +4,68 @@
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flUpdateSSPalette);
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaAddCntTag);
+typedef unsigned __int128 u128;
+void *flPS2DmaAddCntTag(void *tag, s32 qwc, s32 irq, s32 spr);
+void *flPS2DmaAddCntTag(void *tag, s32 qwc, s32 irq, s32 spr);
+void *flPS2DmaAddCntTag(void *tag, s32 qwc, s32 irq, s32 spr) {
+    *(u128 *)tag = 0;
+    ((u32 *)tag)[0] = qwc + 0x10000000;
+    if (irq == 1) {
+        ((u32 *)tag)[0] |= 0x80000000;
+    }
+    return (u8 *)tag + 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaAddNextTag);
+void *flPS2DmaAddNextTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
+void *flPS2DmaAddNextTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
+void *flPS2DmaAddNextTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4) {
+    u32 phys;
+    u32 spr;
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaAddRefTag);
+    phys = adr & 0x0FFFFFFF;
+    spr = 0;
+    if ((adr & 0x70000000) == 0x70000000) {
+        spr = 0x80000000;
+    }
+    *(u128 *)tag = 0;
+    ((u32 *)tag)[0] = qwc + 0x20000000;
+    ((u32 *)tag)[1] = phys | spr;
+    if (irq == 1) {
+        ((u32 *)tag)[0] |= 0x80000000;
+    }
+    return (u8 *)tag + 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaAddEndTag);
+void *flPS2DmaAddRefTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
+void *flPS2DmaAddRefTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
+void *flPS2DmaAddRefTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4) {
+    u32 phys;
+    u32 spr;
+
+    phys = adr & 0x0FFFFFFF;
+    spr = 0;
+    if ((adr & 0x70000000) == 0x70000000) {
+        spr = 0x80000000;
+    }
+    *(u128 *)tag = 0;
+    ((u32 *)tag)[0] = qwc + 0x30000000;
+    ((u32 *)tag)[1] = phys | spr;
+    if (irq == 1) {
+        ((u32 *)tag)[0] |= 0x80000000;
+    }
+    return (u8 *)tag + 0x10;
+}
+
+void *flPS2DmaAddEndTag(void *tag, s32 qwc, s32 irq, s32 spr);
+void *flPS2DmaAddEndTag(void *tag, s32 qwc, s32 irq, s32 spr);
+void *flPS2DmaAddEndTag(void *tag, s32 qwc, s32 irq, s32 spr) {
+    *(u128 *)tag = 0;
+    ((u32 *)tag)[0] = qwc + 0x70000000;
+    if (irq == 1) {
+        ((u32 *)tag)[0] |= 0x80000000;
+    }
+    return (u8 *)tag + 0x10;
+}
 
 void *flPS2VIF1CodeAddMscalf(void *arg0, s32 arg1);
 void *flPS2VIF1CodeAddMscalf(void *arg0, s32 arg1) {
@@ -77,7 +132,7 @@ s32 flPS2VIF1CalcEndLoadImageSize(void) {
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2VIF1MakeLoadImage);
 
-void flPS2DmaAddEndTag(void *, s32, s32, s32);
+void *flPS2DmaAddEndTag(void *tag, s32 qwc, s32 irq, s32 spr);
 void flPS2VIF1MakeEndLoadImage(u64 *arg0, s32 arg1);
 void flPS2VIF1MakeEndLoadImage(u64 *arg0, s32 arg1) {
     flPS2DmaAddEndTag(arg0, 3, arg1, 0);
@@ -88,7 +143,23 @@ void flPS2VIF1MakeEndLoadImage(u64 *arg0, s32 arg1) {
     arg0[7] = 0x3F;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2StoreImage);
+void flPS2DmaWait(void);
+void FlushCache(s32);
+s32 sceGsSyncPath(s32, u16);
+s32 sceGsSetDefStoreImage(void *, s16, s16, s16, s16, s16, s16, s16);
+s32 sceGsExecStoreImage(void *, void *);
+void flPS2StoreImage(void *buf, s32 size, s16 sbp, s16 sbw, s16 spsm, s16 x, s16 y, s16 w, s16 h);
+void flPS2StoreImage(void *buf, s32 size, s16 sbp, s16 sbw, s16 spsm, s16 x, s16 y, s16 w, s16 h);
+void flPS2StoreImage(void *buf, s32 size, s16 sbp, s16 sbw, s16 spsm, s16 x, s16 y, s16 w, s16 h) {
+    u64 image[14];
+
+    flPS2DmaWait();
+    sceGsSyncPath(0, 0);
+    sceGsSetDefStoreImage(image, sbp, sbw, spsm, x, y, w, h);
+    FlushCache(0);
+    sceGsExecStoreImage(image, buf);
+    sceGsSyncPath(0, 0);
+}
 
 s32 AddDmacHandler(s32, M2C_UNK, M2C_UNK);
 M2C_UNK EnableDmac(s32);
@@ -112,6 +183,38 @@ void flPS2DmaInitControl(void *arg0, s32 arg1, M2C_UNK arg2) {
     EnableDmac(M2C_FIELD(arg0, s32 *, 0));
 }
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaAddQueue);
+typedef struct FLPS2VIF1CONTROL {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04[2];
+    /* 0x0C */ s32 unk_0C[2];
+    /* 0x14 */ s32 unk_14[2];
+    /* 0x1C */ s32 unk_1C[2];
+    /* 0x24 */ s32 unk_24[2];
+    /* 0x2C */ u32 unk_2C;
+} FLPS2VIF1CONTROL;
+extern s32 flPs2State[];
+u32 *flPS2GetSystemBuffAdrs(s32);
+s32 flPS2DmaAddQueue(u32 tag, FLPS2VIF1CONTROL *ctrl);
+s32 flPS2DmaAddQueue(u32 tag, FLPS2VIF1CONTROL *ctrl);
+s32 flPS2DmaAddQueue(u32 tag, FLPS2VIF1CONTROL *ctrl) {
+    s32 ret;
+    s32 bank;
+    u32 *buf;
+
+    ret = -1;
+    DIntr();
+    bank = flPs2State[246];
+    if ((u32)ctrl->unk_14[bank] <= ctrl->unk_04[0] - 1) {
+        ret = 0;
+        buf = flPS2GetSystemBuffAdrs(ctrl->unk_0C[bank]);
+        ctrl->unk_14[bank]++;
+        buf[ctrl->unk_1C[bank]++] = tag;
+        if (ctrl->unk_1C[bank] == ctrl->unk_04[0]) {
+            ctrl->unk_1C[bank] = 0;
+        }
+    }
+    EIntr();
+    return ret;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2DmaInterrupt);

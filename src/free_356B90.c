@@ -17,7 +17,12 @@ void *alloc_mem(void) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", free_mem);
+void free_mem(s32 mem);
+void free_mem(s32 mem) {
+    *(void ***)mem = free_univ;
+    free_univ = (void **)mem;
+    mem_count++;
+}
 
 void free_pwmemlist(void *arg0);
 void free_pwmemlist(void *arg0) {
@@ -58,7 +63,7 @@ void free_chmemlist(HINSI *list) {
             }
         }
         id = list->unk_08;
-        free_mem(list);
+        free_mem((s32) list);
         list = next;
     }
 }
@@ -149,7 +154,7 @@ s32 bs_prefer(s32 pos, s32 end, s32 len) {
     return best->unk_00;
 }
 
-s32 setu_point(BUNSETU *, BUNSETU *);
+s32 setu_point(BUNSETU *bs, BUNSETU *next);
 s32 calc_point(s32 pos, BUNSETU *bs, BUNSETU *next);
 s32 calc_point(s32 pos, BUNSETU *bs, BUNSETU *next) {
     s32 len1;
@@ -259,9 +264,66 @@ block_5:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_356B90", setu_point);
-
 s32 ktu_match(u8 kind, u8 ktu, u8 syn, s32 point);
+s32 syn_match(u8 a, u8 b, s32 point);
+s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point);
+s32 setu_match(u8 setu, u8 syn, u8 ktu, s32 point, s32 add);
+s32 setu_point(BUNSETU *bs, BUNSETU *next) {
+    u8 kind;
+    s32 point;
+    u8 syn;
+    u8 ktu;
+    HINSI *hinsi;
+    u8 setu;
+
+    point = 0;
+    ktu = setu = 0;
+    if ((kind = bs->unk_02) >= 0x2D && kind <= 0x38) {
+        setu = bs->unk_03;
+    } else {
+        ktu = bs->unk_03;
+    }
+    if (next == 0) {
+        syn = 0;
+    } else if ((hinsi = next->unk_04) == 0) {
+        syn = 0;
+    } else {
+        if ((syn = hinsi->unk_02) == 0x28) {
+            return 0;
+        }
+        if (syn == 0x29 || (syn == 0x19 && hinsi->unk_00 > 0) || (syn == 0x1F && hinsi->unk_08 == 0xFFFFFFFFFFFFFFFFULL)) {
+            point += 20;
+        }
+    }
+    if ((hinsi = bs->unk_04) != 0) {
+        if (hinsi->unk_02 == 0x19 && hinsi->unk_00 == 0) {
+            point += 10;
+        } else if ((u32)(hinsi->unk_02 - 0x1B) < 2) {
+            point += 3;
+        } else if (hinsi->unk_02 == 0x1A) {
+            point += 2;
+        } else if (hinsi->unk_02 <= 0x19 || hinsi->unk_02 >= 0x1F) {
+            point += 1;
+        }
+    }
+    if (ktu != 0 || kind == 0xD) {
+        return ktu_match(kind, ktu, syn, point);
+    }
+    if (kind == 0x2D) {
+        return setu_match(setu, syn, 0xFF, point, 0);
+    }
+    if (syn >= 0x32 && syn <= 0x38) {
+        return setu_match(next->unk_04 ? next->unk_04->unk_03 : (u8)0, kind, ktu, point, 2);
+    }
+    if (kind >= 0x14 && kind < 0xC0) {
+        return syn_match(kind, syn, point);
+    }
+    if (kind >= 0xC0) {
+        return josi_match(bs, kind, syn, point);
+    }
+    return point;
+}
+
 s32 ktu_match(u8 kind, u8 ktu, u8 syn, s32 point) {
     if (kind == 0xD && ktu == 0) {
         if (syn > 0 && syn < 0x18) {
@@ -284,7 +346,6 @@ s32 ktu_match(u8 kind, u8 ktu, u8 syn, s32 point) {
     return point;
 }
 
-s32 syn_match(u8 a, u8 b, s32 point);
 s32 syn_match(u8 a, u8 b, s32 point) {
     if (a >= 0x14 && a < 0x19) {
         if (b >= 0x14 && b < 0x19) {
@@ -310,7 +371,6 @@ s32 syn_match(u8 a, u8 b, s32 point) {
     return point;
 }
 
-s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point);
 s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point) {
     s32 n;
     HINSI *hinsi;
@@ -359,7 +419,6 @@ s32 josi_match(BUNSETU *bs, u8 kind, u8 syn, s32 point) {
     return point;
 }
 
-s32 setu_match(u8 setu, u8 syn, u8 ktu, s32 point, s32 add);
 s32 setu_match(u8 setu, u8 syn, u8 ktu, s32 point, s32 add) {
     s32 n;
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 get_kouholist(void *arg0);
 s32 init_kouho(s32 arg0, s32 arg1);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 
@@ -215,10 +216,76 @@ s32 api_dicclose(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", api_touroku);
+s32 syn_2to3(s32 arg0);
+extern s32 im_state;
+extern u8 yomi_buf[];
+s32 api_touroku(void *arg0);
+s32 api_touroku(void *arg0) {
+    struct { u8 *yomi; s16 len; u8 unk6; u8 hinsi; u8 unk8; s32 word; } req;
+    s32 cmd;
+    s32 hinsi;
+    u8 *str;
+    s32 word;
+    u8 *p;
+    s32 n;
+    u16 c;
+    u8 u;
+    u8 ch;
+    s32 mode;
+    s32 r;
+
+    if (im_state >= 2 || func_mode >= 2) {
+        return 4;
+    }
+    mode = M2C_FIELD(arg0, s32 *, 0);
+    cmd = M2C_FIELD(arg0, s32 *, -4);
+    if (mode != 1 && mode != 0) {
+        return 1;
+    }
+    str = M2C_FIELD(arg0, u8 **, 4);
+    word = M2C_FIELD(arg0, s32 *, 8);
+    if ((hinsi = syn_2to3(M2C_FIELD(arg0, s32 *, 0xC))) < 0) {
+        return 2;
+    }
+    p = yomi_buf;
+    n = 0;
+    while ((ch = *str) != 0) {
+        c = (ch << 8) | str[1];
+        if (is_shift(c) == 0) {
+            return 3;
+        }
+        u = to_ucode(ask_sjis2jis(c) & 0xFFFF);
+        if (u == 0) {
+            return 3;
+        }
+        *p++ = u;
+        n++;
+        str += 2;
+    }
+    *p = 0;
+    req.yomi = yomi_buf;
+    req.len = n;
+    req.unk6 = 0;
+    req.hinsi = hinsi;
+    req.unk8 = 0;
+    req.word = word;
+    if (cmd == 0x1E) {
+        if (dic_touroku(&req) == 3) {
+            return 0;
+        }
+    } else if (cmd == 0x1F) {
+        r = dic_delete(&req);
+        if (r == 3) {
+            return 0;
+        }
+        if (r == 0) {
+            return -1;
+        }
+    }
+    return 4;
+}
 
 extern u8 tab_2to3[];
-s32 syn_2to3(s32 arg0);
 s32 syn_2to3(s32 arg0) {
     arg0 -= 1;
     if (arg0 < 0 || arg0 >= 0x1E) {
@@ -364,7 +431,66 @@ s32 api_none(void)
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", first_kouho);
+extern u8 kana_ustr[];
+extern u8 wdsbuf[];
+s32 dic_get1num(u8 *, s32, u8 *);
+s32 dic_get1wd(u64, u8, u8, u8 *);
+void first_kouho(s32 pos, s32 len);
+void first_kouho(s32 pos, s32 len) {
+    struct hc { s32 f0; s32 f1; struct kh *f2; s32 f3; } *h;
+    struct kh { s16 len; s16 unk2; struct wd *wd; s32 unk8; struct kh *next; } *kh;
+    struct wd { s16 len; u8 unk2; u8 unk3; s32 unk4; u64 unk8; u16 unk10; } *wd;
+    struct kh *best;
+    u16 bestpri;
+    u16 pri;
+    s32 first;
+    s32 last;
+    s32 l;
+
+    h = (struct hc *)&hchar[pos];
+    best = 0;
+    bestpri = 0;
+    if (h->f3 != 0) {
+        return;
+    }
+    kh = h->f2;
+    if (kh == (struct kh *)-1) {
+null:
+        h->f3 = null_kouho(len);
+        return;
+    }
+    for (; kh != 0; kh = kh->next) {
+        if (kh->len == len) {
+            if (kh->wd == 0) {
+                pri = 0;
+            } else {
+                pri = kh_priority(kh, kh->wd->unk10);
+            }
+            if (pri > bestpri || best == 0) {
+                bestpri = pri;
+                best = kh;
+            }
+        }
+    }
+    if (best == 0) {
+        goto null;
+    }
+    wd = best->wd;
+    if (wd == 0 || (l = wd->len) == 0) {
+        goto null;
+    }
+    if (wd->unk8 == 0xFFFFFFFFFFFFFFFF) {
+        if (wd->unk2 == 0x1F && dic_get1num(kana_ustr + pos, l, wdsbuf) > 0) {
+            goto ok;
+        }
+        goto null;
+    }
+    if (dic_get1wd(wd->unk8, wd->unk2, wd->unk3, wdsbuf) <= 0) {
+        goto null;
+    }
+ok:
+    h->f3 = create_kouho(wdsbuf, wd, wd->len, &first, &last);
+}
 
 void all_kouho(void);
 extern s32 kwin_len;
@@ -443,4 +569,55 @@ void all_kouho(void) {
     free_klmemlist(head);
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", get_kouholist);
+s32 dic_getallwd(u64, u8, u8, u8 *, s32 *);
+s32 dic_getallnum(u8 *, s32, u8 *, s32 *);
+s32 get_kouholist(void *arg0) {
+    struct wd { s16 len; u8 unk2; u8 unk3; s32 unk4; u64 unk8; } *wd;
+    struct kh { s16 len; s16 unk2; struct wd *wd; } *kh = arg0;
+    struct km { u8 pad[0x10]; struct km *next; } *tail;
+    u8 *p;
+    struct km *head;
+    s32 n;
+    struct km *first;
+    struct km *last;
+    s32 len;
+
+    wd = kh->wd;
+    if (wd == 0 || (len = wd->len) == 0) {
+null:
+        return null_kouho(kh->len);
+    }
+    if (wd->unk8 == 0xFFFFFFFFFFFFFFFF) {
+        if (wd->unk2 == 0x1F && dic_getallnum(kana_ustr + cur_pos, len, wdsbuf, &n) > 0) {
+            goto ok;
+        }
+        goto null;
+    }
+    if (dic_getallwd(wd->unk8, wd->unk2, wd->unk3, wdsbuf, &n) <= 0) {
+        goto null;
+    }
+ok:
+    p = wdsbuf;
+    tail = 0;
+    head = 0;
+    for (; n > 0; n--) {
+        if (create_kouho(p, wd, wd->len, &first, &last) == 0) {
+            free_khmemlist(head);
+            return 0;
+        }
+        if (head == 0) {
+            head = first;
+            tail = last;
+        } else {
+            tail->next = first;
+            tail = last;
+        }
+        p += 5;
+        while (*p++ != 0) {
+        }
+        if ((s32)p & 1) {
+            p++;
+        }
+    }
+    return (s32)head;
+}
