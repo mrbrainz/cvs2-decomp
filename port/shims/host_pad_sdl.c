@@ -471,11 +471,11 @@ int port_pad_sdl_quit(void) {
            SDL_GetKeyboardState(NULL)[SDL_SCANCODE_F12];
 }
 
-/* small: on/off; large: 0..255 (scePadSetActDirect data[0], data[1]); both scaled by the port's p<n>_rumble. */
-int port_pad_sdl_rumble(int p, int small, int large) {
+/* small_on: the small motor on/off; large: 0..255 (scePadSetActDirect data[0], data[1]); both scaled by the port's p<n>_rumble. */
+int port_pad_sdl_rumble(int p, int small_on, int large) {
     int d = port[p & 1].dev, k = strength[p & 1];
     if (d >= 0) {
-        Uint16 lo = (Uint16)(large * 257 * k / 100), hi = (Uint16)(small ? 0xFFFF * k / 100 : 0);
+        Uint16 lo = (Uint16)(large * 257 * k / 100), hi = (Uint16)(small_on ? 0xFFFF * k / 100 : 0);
         /* The game sends the off itself (src/vib.c Vib_execute); its longest rumble is 80 frames, so the duration
            is only a backstop for a run that stops sending (P230). */
         return SDL_RumbleGamepad(dev[d].pad, lo, hi, (lo || hi) ? 3000 : 0) ? 1 : 0;
@@ -492,5 +492,5 @@ int port_pad_sdl_set(const char *key, const char *value, char *err, size_t n) { 
 int port_pad_sdl_watch(char *out, size_t n) { (void)out; (void)n; return 0; }
 void port_pad_sdl_watch_run(void) {}
 int port_pad_sdl_quit(void) { return 0; }
-int port_pad_sdl_rumble(int port, int small, int large) { (void)port; (void)small; (void)large; return 0; }
+int port_pad_sdl_rumble(int port, int small_on, int large) { (void)port; (void)small_on; (void)large; return 0; }
 #endif
