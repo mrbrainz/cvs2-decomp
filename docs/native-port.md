@@ -1002,8 +1002,8 @@ player would refuse.
 
 ### Controllers and keyboard (P100, 2026-12-07)
 
-port/shims/host_pad_sdl.c turns SDL3 gamepads and the keyboard into the two pads' words. Keyboard keys are set in the
-launcher ("Keyboard controls", below); everything, gamepads included, can be set in game.ini while the game is closed.
+port/shims/host_pad_sdl.c turns SDL3 gamepads and the keyboard into the two pads' words. Keys and gamepad
+buttons are set in the launcher (Controls tab, below), or in game.ini while the game is closed.
 
 | Name | PS2 button (bit) | Gamepad default (SDL name) | P1 key | P2 key |
 |---|---|---|---|---|
@@ -1025,11 +1025,16 @@ launcher ("Keyboard controls", below); everything, gamepads included, can be set
   button i of `init_key_tbl` (0x38AEF0) to `key_data_tbl`[config i] (0x38AF00): LP MP HP LK MK HK PPP KKK. The names
   above hold while that config is the default: the game's Options button config applies after these bindings, in fights
   only (`sw_set`); menus read the pad word as it is, so the host cannot simply undo the config.
-- **Launcher.** "Keyboard controls" (2026-12-08) sets one key per action for P1 and P2. A key already in use moves from
-  its old action, of either player. Only actions that differ from the defaults get a game.ini line; "Reset to defaults"
-  removes the `key_` lines. Keys go by place on the keyboard and are shown with their US names. Not offered: Command and
-  Windows keys, Caps Lock, and the two keys SDL swaps on ISO Mac keyboards (`` ` `` and the one beside left Shift).
-  `KEY_ACTIONS` in port/launcher/src/lib.rs repeats the default keys; `make -C port launchertest` compares the two.
+- **Launcher.** Tabs: Play (disc, saves), Plugins, Controls. Controls (2026-12-09) lists the PS2 buttons, each with the
+  move it has in the game's default Button Config, and sets one key or gamepad button per player. An input already in
+  use moves from its old button: a key from either player, a gamepad input within its player. Only what differs from
+  the defaults gets a game.ini line; "Reset to defaults" removes the lines of the device shown. Keys go by place on the
+  keyboard and are shown with their US names. Not offered: Command and Windows keys, Caps Lock, the two keys SDL swaps
+  on ISO Mac keyboards (`` ` `` and the one beside left Shift), and left stick directions (the stick is the lever already).
+  Gamepad presses come from the game itself: `cvs2-game --pads` (`port_pad_sdl_watch_run`) prints connected gamepads and
+  presses with game.ini's names, gamecontrollerdb.txt included, while the gamepad page shows; it ends when its stdin
+  closes. `ACTIONS` in port/launcher/src/lib.rs repeats the defaults; `make -C port launchertest` compares the two.
+  Tauri's CSP drops `style=""` attributes: use classes in ui/index.html.
 - **Opposite directions** held together cancel (left + right, up + down), for keys and gamepad buttons.
 - **Bindings.** `p1_pad_<name>=` and `p2_pad_<name>=` (the gamepad on that port), `p1_key_<name>=` and
   `p2_key_<name>=`; up to four inputs separated by `|`, or `none`. Example: `p1_pad_hk=b | rightx+`,

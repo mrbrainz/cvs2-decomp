@@ -112,117 +112,138 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     })
 }
 
-// ---- keyboard keys (P100) -------------------------------------------------------------------------------------
+// ---- controls (P100) ------------------------------------------------------------------------------------------
 
-/// The actions of the Controls page with P1's and P2's default keys (SDL key names): the table of
-/// port/shims/host_pad_sdl.c without l3 and r3, which the game ignores. tests/core.rs compares the two.
-pub const KEY_ACTIONS: [(&str, [&str; 2]); 17] = [
-    ("up", ["W", "Up"]),
-    ("down", ["S", "Down"]),
-    ("left", ["A", "Left"]),
-    ("right", ["D", "Right"]),
-    ("lp", ["U", "Keypad 4"]),
-    ("mp", ["I", "Keypad 5"]),
-    ("hp", ["O", "Keypad 6"]),
-    ("lk", ["J", "Keypad 1"]),
-    ("mk", ["K", "Keypad 2"]),
-    ("hk", ["L", "Keypad 3"]),
-    ("ppp", ["P", "Keypad +"]),
-    ("kkk", [";", "Keypad Enter"]),
-    ("lplk", ["none", "none"]),
-    ("mpmk", ["none", "none"]),
-    ("hphk", ["none", "none"]),
-    ("start", ["Return", "Keypad 0"]),
-    ("select", ["Right Shift", "Keypad ."]),
+/// What can be bound: game.ini name, default gamepad input (both players), P1's and P2's default keys, in SDL's names.
+/// The table of port/shims/host_pad_sdl.c without l3 and r3, which the game ignores; tests/core.rs compares the two.
+/// Each is a PS2 button (lp is Square, named after its move in the game's default Button Config).
+pub const ACTIONS: [(&str, &str, [&str; 2]); 17] = [
+    ("up", "dpup", ["W", "Up"]),
+    ("down", "dpdown", ["S", "Down"]),
+    ("left", "dpleft", ["A", "Left"]),
+    ("right", "dpright", ["D", "Right"]),
+    ("lp", "x", ["U", "Keypad 4"]),
+    ("mp", "y", ["I", "Keypad 5"]),
+    ("hp", "rightshoulder", ["O", "Keypad 6"]),
+    ("lk", "a", ["J", "Keypad 1"]),
+    ("mk", "b", ["K", "Keypad 2"]),
+    ("hk", "righttrigger", ["L", "Keypad 3"]),
+    ("ppp", "leftshoulder", ["P", "Keypad +"]),
+    ("kkk", "lefttrigger", [";", "Keypad Enter"]),
+    ("lplk", "none", ["none", "none"]),
+    ("mpmk", "none", ["none", "none"]),
+    ("hphk", "none", ["none", "none"]),
+    ("start", "start", ["Return", "Keypad 0"]),
+    ("select", "back", ["Right Shift", "Keypad ."]),
 ];
+const IGNORED: [&str; 2] = ["l3", "r3"];
 
-/// One action's keys in effect, P1 then P2 (none: empty).
-#[derive(Serialize, Clone, Debug, PartialEq)]
-pub struct KeyRow {
-    pub action: &'static str,
-    pub keys: [Vec<String>; 2],
+#[derive(Clone, Copy, PartialEq, Debug, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Device {
+    Key,
+    Pad,
 }
 
-/// A game.ini key list ("U | Keypad 4", "none"); None when the game would ignore the line for its shape.
-fn parse_keys(value: &str) -> Option<Vec<String>> {
+impl Device {
+    fn ini_key(self, player: usize, action: &str) -> String {
+        format!("p{}_{}_{action}", player + 1, if self == Device::Key { "key" } else { "pad" })
+    }
+    fn default(self, player: usize, row: usize) -> &'static str {
+        if self == Device::Key { ACTIONS[row].2[player] } else { ACTIONS[row].1 }
+    }
+    /// Does an input of player `p` clash with the same one of player `q`? The players share the keyboard only.
+    fn shared(self, p: usize, q: usize) -> bool {
+        self == Device::Key || p == q
+    }
+}
+
+/// One action's inputs in effect, P1 then P2 (none: empty).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Binding {
+    pub action: &'static str,
+    pub inputs: [Vec<String>; 2],
+}
+
+/// A game.ini input list ("U | Keypad 4", "none"); None when the game would ignore the line for its shape.
+fn parse_inputs(value: &str) -> Option<Vec<String>> {
     if value.eq_ignore_ascii_case("none") {
         return Some(vec![]);
     }
-    let keys: Vec<String> = value.split('|').map(|k| k.trim().to_string()).collect();
-    (keys.len() <= 4 && keys.iter().all(|k| !k.is_empty())).then_some(keys)
+    let v: Vec<String> = value.split('|').map(|k| k.trim().to_string()).collect();
+    (v.len() <= 4 && v.iter().all(|k| !k.is_empty())).then_some(v)
 }
 
-fn has_key(keys: &[String], key: &str) -> bool {
-    keys.iter().any(|k| k.eq_ignore_ascii_case(key))
+fn has_input(inputs: &[String], input: &str) -> bool {
+    inputs.iter().any(|k| k.eq_ignore_ascii_case(input))
 }
 
-fn ini_key(player: usize, action: &str) -> String {
-    format!("p{}_key_{action}", player + 1)
-}
-
-/// The keys as the game resolves them: a game.ini line, else the default unless a line gives that key to another action.
-pub fn get_keys(ini: &Ini) -> Vec<KeyRow> {
-    let chosen = |p: usize, a: &str| ini.get(&ini_key(p, a)).and_then(|v| parse_keys(&v));
-    let mut taken = vec![];
-    for p in 0..2 {
-        for a in KEY_ACTIONS.iter().map(|a| a.0).chain(["l3", "r3"]) {
-            taken.extend(chosen(p, a).unwrap_or_default());
-        }
-    }
-    let keys = |p: usize, a: &str, default: &str| {
-        chosen(p, a).unwrap_or_else(|| parse_keys(default).unwrap().into_iter().filter(|k| !has_key(&taken, k)).collect())
+/// The bindings as the game resolves them: a game.ini line, else the default unless a line gives it to another action.
+pub fn get_bindings(ini: &Ini, dev: Device) -> Vec<Binding> {
+    let chosen = |p: usize, a: &str| ini.get(&dev.ini_key(p, a)).and_then(|v| parse_inputs(&v));
+    let taken = |p: usize, input: &str| {
+        (0..2).filter(|q| dev.shared(p, *q)).any(|q| {
+            ACTIONS.iter().map(|a| a.0).chain(IGNORED).any(|a| chosen(q, a).is_some_and(|v| has_input(&v, input)))
+        })
     };
-    KEY_ACTIONS.iter().map(|(a, d)| KeyRow { action: a, keys: [keys(0, a, d[0]), keys(1, a, d[1])] }).collect()
+    let inputs = |p: usize, row: usize| {
+        chosen(p, ACTIONS[row].0)
+            .unwrap_or_else(|| parse_inputs(dev.default(p, row)).unwrap().into_iter().filter(|k| !taken(p, k)).collect())
+    };
+    (0..ACTIONS.len()).map(|i| Binding { action: ACTIONS[i].0, inputs: [inputs(0, i), inputs(1, i)] }).collect()
 }
 
-/// Gives `action` of `player` (0, 1) the one key `key`, or none. The key leaves every other action of both players.
-/// game.ini then holds only the actions that differ from the defaults.
-pub fn set_key(ini_dir: &Path, player: usize, action: &str, key: Option<&str>) -> Result<(), String> {
-    if player > 1 || !KEY_ACTIONS.iter().any(|a| a.0 == action) {
+/// Gives `action` of `player` (0, 1) the one input `input`, or none. The input leaves that player's other actions and,
+/// for a key, the other player's. game.ini then holds only the actions that differ from the defaults.
+pub fn set_binding(ini_dir: &Path, dev: Device, player: usize, action: &str, input: Option<&str>) -> Result<(), String> {
+    if player > 1 || !ACTIONS.iter().any(|a| a.0 == action) {
         return Err("no such control".into());
     }
-    if key.is_some_and(|k| k.trim().is_empty() || k.contains(['|', '\n', '\r'])) {
-        return Err("no such key".into());
+    if input.is_some_and(|k| k.trim().is_empty() || k.contains(['|', '\n', '\r'])) {
+        return Err("no such input".into());
     }
     let mut ini = Ini::load(ini_dir);
-    let mut rows = get_keys(&ini);
-    for r in &mut rows {
-        for p in 0..2 {
+    let mut rows = get_bindings(&ini, dev);
+    for p in 0..2 {
+        for r in &mut rows {
             if p == player && r.action == action {
-                r.keys[p] = key.iter().map(|k| k.to_string()).collect();
-            } else if let Some(k) = key {
-                r.keys[p].retain(|o| !o.eq_ignore_ascii_case(k));
+                r.inputs[p] = input.iter().map(|k| k.to_string()).collect();
+            } else if let Some(k) = input.filter(|_| dev.shared(p, player)) {
+                r.inputs[p].retain(|o| !o.eq_ignore_ascii_case(k));
+            }
+        }
+        if let Some(k) = input.filter(|_| dev.shared(p, player)) {
+            for name in IGNORED.map(|a| dev.ini_key(p, a)) {
+                if ini.get(&name).and_then(|v| parse_inputs(&v)).is_some_and(|v| has_input(&v, k)) {
+                    ini.remove(&name);
+                }
             }
         }
     }
-    if let Some(k) = key {
-        for name in (0..2).flat_map(|p| ["l3", "r3"].map(|a| ini_key(p, a))) {
-            if ini.get(&name).and_then(|v| parse_keys(&v)).is_some_and(|keys| has_key(&keys, k)) {
-                ini.remove(&name);
-            }
-        }
-    }
-    for (r, (_, default)) in rows.iter().zip(KEY_ACTIONS) {
+    for (i, r) in rows.iter().enumerate() {
         for p in 0..2 {
             // A default another action also holds (both written by hand) needs its line, or the game drops it.
-            let shared = rows.iter().any(|o| (0..2).any(|q| (o.action, q) != (r.action, p) && r.keys[p].iter().any(|k| has_key(&o.keys[q], k))));
-            let value = if r.keys[p].is_empty() { "none".to_string() } else { r.keys[p].join(" | ") };
-            if value.eq_ignore_ascii_case(default[p]) && !shared {
-                ini.remove(&ini_key(p, r.action));
+            let elsewhere = |o: &Binding, q: usize| {
+                dev.shared(p, q) && (o.action, q) != (r.action, p) && r.inputs[p].iter().any(|k| has_input(&o.inputs[q], k))
+            };
+            let twice = rows.iter().any(|o| (0..2).any(|q| elsewhere(o, q)));
+            let value = if r.inputs[p].is_empty() { "none".to_string() } else { r.inputs[p].join(" | ") };
+            if value.eq_ignore_ascii_case(dev.default(p, i)) && !twice {
+                ini.remove(&dev.ini_key(p, r.action));
             } else {
-                ini.set(&ini_key(p, r.action), &value);
+                ini.set(&dev.ini_key(p, r.action), &value);
             }
         }
     }
     ini.save()
 }
 
-/// Both players back to the default keys.
-pub fn reset_keys(ini_dir: &Path) -> Result<(), String> {
+/// Both players back to the default keys, or gamepad buttons.
+pub fn reset_bindings(ini_dir: &Path, dev: Device) -> Result<(), String> {
     let mut ini = Ini::load(ini_dir);
     for p in 0..2 {
-        for a in KEY_ACTIONS.iter().map(|a| a.0).chain(["l3", "r3"]) {
-            ini.remove(&ini_key(p, a));
+        for a in ACTIONS.iter().map(|a| a.0).chain(IGNORED) {
+            ini.remove(&dev.ini_key(p, a));
         }
     }
     ini.save()
@@ -790,17 +811,29 @@ pub fn game_name() -> String {
 pub fn game_command(bin: &Path, ini_dir: &Path, log: &Path) -> Result<Command, String> {
     let err = |e: std::io::Error| format!("cannot write {}: {e}", log.display());
     let out = fs::File::create(log).map_err(err)?;
+    let mut cmd = host_command(bin, ini_dir, "--play");
+    cmd.stdin(Stdio::null()).stdout(out.try_clone().map_err(err)?).stderr(out).env("PORT_NO_DIALOG", "1");
+    Ok(cmd)
+}
+
+/// The command that prints gamepads and their presses (port_pad_sdl_watch_run) until its stdin closes.
+pub fn pads_command(bin: &Path, ini_dir: &Path) -> Command {
+    let mut cmd = host_command(bin, ini_dir, "--pads");
+    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd
+}
+
+fn host_command(bin: &Path, ini_dir: &Path, mode: &str) -> Command {
     let mut cmd = Command::new(bin);
-    cmd.arg("--play").current_dir(ini_dir).stdin(Stdio::null()).stdout(out.try_clone().map_err(err)?).stderr(out);
+    cmd.arg(mode).current_dir(ini_dir);
     for (k, _) in std::env::vars_os() {
         if k.to_str().is_some_and(|k| k.starts_with("PORT_") && k != "PORT_SAVE_DIR") {
             cmd.env_remove(k);
         }
     }
-    cmd.env("PORT_NO_DIALOG", "1");
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW
-    Ok(cmd)
+    cmd
 }
 
 // ---- reports ------------------------------------------------------------------------------------------------

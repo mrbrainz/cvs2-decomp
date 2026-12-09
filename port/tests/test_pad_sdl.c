@@ -198,6 +198,26 @@ static void case_input(const char *mode) {
     if (!strcmp(mode, "split")) { CHECK(is(0x2000, 0x4000)); unplug(&x); CHECK(is(0x2000, 0)); x = plug("X", 1); SOUTH(x, 1); CHECK(is(0x2000, 0x4000)); }
 }
 
+/* The launcher's gamepad page: connected gamepads and each press, once, with the names game.ini takes. */
+static int says(const char *want) {
+    char s[256] = "";
+    port_pad_sdl_watch(s, sizeof s);
+    if (strcmp(s, want)) printf("  got \"%s\", want \"%s\"\n", s, want);
+    return !strcmp(s, want);
+}
+static void case_watch(void) {
+    Pad x, y;
+    CHECK(says("pads") && says(""));
+    x = plug("X", 1); CHECK(says("pads\tX") && says(""));
+    SOUTH(x, 1); CHECK(says("press\ta") && says("")); SOUTH(x, 0); CHECK(says(""));
+    y = plug("Y", 2); CHECK(says("pads\tX\tY") && says(""));
+    axis(y, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 32767); CHECK(says("press\trighttrigger") && says(""));
+    axis(y, SDL_GAMEPAD_AXIS_RIGHTX, -32768); CHECK(says("press\trightx-") && says(""));
+    axis(x, SDL_GAMEPAD_AXIS_LEFTY, 32767); CHECK(says("press\tlefty+") && says(""));
+    unplug(&x); CHECK(says("pads\tY") && says(""));
+    press(y, SDL_GAMEPAD_BUTTON_DPAD_UP, 1); CHECK(says("press\tdpup") && says(""));
+}
+
 /* A joystick SDL has no mapping for plays with a line from gamecontrollerdb.txt (PORT_GAMEPAD_DB). */
 static void case_db(void) {
     SDL_VirtualJoystickDesc d;
@@ -221,7 +241,7 @@ static void case_db(void) {
 }
 
 int main(int argc, char **argv) {
-    static const char *cases[] = { "defaults", "stick", "remap", "hotplug", "named", "db", "both", "keyboard", "gamepad", "split" };
+    static const char *cases[] = { "defaults", "stick", "remap", "hotplug", "named", "watch", "db", "both", "keyboard", "gamepad", "split" };
     unsigned i;
     if (argc < 2) {
         for (i = 0; i < sizeof cases / sizeof *cases; i++) {
@@ -241,6 +261,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[1], "remap")) case_remap();
     else if (!strcmp(argv[1], "hotplug")) case_hotplug();
     else if (!strcmp(argv[1], "named")) case_named();
+    else if (!strcmp(argv[1], "watch")) case_watch();
     else if (!strcmp(argv[1], "db")) case_db();
     else { setenv("PORT_INPUT", argv[1], 1); case_input(argv[1]); }
     return fails != 0;
