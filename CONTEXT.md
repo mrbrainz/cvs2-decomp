@@ -3,7 +3,7 @@
 Loaded into every session: keep it short (rules and current state only; target under 12 KB). History: docs/HISTORY.md (older: docs/archive/history-*.md, read only when relevant). Findings: NOTES.md / docs/.
 
 ## Start
-Dashboard: `Matching Dashboard.command` (native app; Python: `python3 tools/match_dashboard.py`; docs/matching-dashboard.md). Matching: docs/parallel-matching.md; scratch: docs/scratch-lifecycle.md. Matching state: `try/matching/matching.db`.
+Dashboard: open `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app` (Python: `python3 tools/match_dashboard.py`; docs/matching-dashboard.md). Matching: docs/parallel-matching.md; scratch: docs/scratch-lifecycle.md. Matching state: `try/matching/matching.db`.
 1. Read only the area doc you need: NOTES.md (build/compiler/splat/automatch), docs/mechanics.md, docs/chardata.md, docs/assets.md, port/README.md + FLIB.md, docs/TECH_DEBT.md.
 2. Claim an **Ownership** row before editing. 3. Pass **Verify**. 4. Append a **Handoff** to docs/HISTORY.md; update Status in place.
 
@@ -42,9 +42,9 @@ Board: docs/backlogs.html. Pick the lowest-order `Ready` item whose depends are 
 Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (Owner, Status): keep 5 columns.
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | opus-5.5 drop .command launcher 2026-12-09 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | opus-5.5 drop .command launcher 2026-12-09 | claimed |
-| Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | opus-5.5 drop .command launcher 2026-12-09 | claimed |
+| Docs | Operating manual | AGENTS/CONTEXT/NOTES.md, docs/README.md, HISTORY, parallel-matching, TECH_DEBT, scratch-lifecycle, ownership.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/*backlog*.js, matching-roadmap.js, tech-debt.js, archive/*-done.js, tools/backlog.mjs, README progress, .githooks/ | – | free |
+| Match | Live dashboard | tools/match_dashboard*.py, dashboard-tauri/, hand_matches, match_progress, match_runs, STATUS.md, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, find_files, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
@@ -56,7 +56,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |
 | Port | Disc, files and plugins | docs/plugins.md, host_iso/host_disc_check/host_file, host_plugin/host_gameplay/host_rules/host_wasm, pro-rules.md | – | free |
 | Port | PSP | port/psp/, port/cmake/psp-clang.cmake | – | free |
-| Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | opus-5.5 drop .command launcher 2026-12-09 | claimed |
+| Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
 
@@ -65,7 +65,7 @@ Claim: Owner `model/session + date`, Status `claimed`; commit alone (`git commit
 **Docs and Backlog**: claim only immediately before editing; hold through edit, verify, commit; release in that commit. An idle claim (no WIP in its files) can be replaced (commit the new claim first); never overwrite others' WIP: defer that row and continue.
 
 ## Layout rules
-- **Root**: only README/CONTEXT/AGENTS/CLAUDE/NOTES/STATUS/LICENSE, configure.py, requirements.txt, dotfiles, `Matching Dashboard.command`, dirs `config include src tools port docs` (+ gitignored). `tools/check_commit.sh` rejects new root files.
+- **Root**: only README/CONTEXT/AGENTS/CLAUDE/NOTES/STATUS/LICENSE, configure.py, requirements.txt, dotfiles, dirs `config include src tools port docs` (+ gitignored). `tools/check_commit.sh` rejects new root files.
 - **Docs**: prose in docs/ (matching write-ups docs/matching/, images docs/images/); new doc → one line in docs/README.md. Tool-read data stays where its tool expects.
 - **Scratch/logs/one-offs**: `try/scratch/<topic>/` only; `try/` top level is tool-managed state (docs/scratch-lifecycle.md). A script used twice → `tools/` + test + docs/ownership.md entry (tools/README.md).
 - **Third-party**: gitignored local installs or submodules; never copy upstream source into tracked paths.

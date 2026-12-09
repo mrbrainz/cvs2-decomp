@@ -110,7 +110,7 @@ pub fn action(root: &Path, body: &[u8]) -> (u16, Value) {
         _ => return bad("local must be true or false"),
     };
     if !crate::control::controller(root).enabled {
-        return (403, json!({"error": "run control is off: start the dashboard with --allow-local-run (Matching Dashboard.command does)"}));
+        return (403, json!({"error": "run control is off: open the dashboard app from its build folder, or start the Python dashboard with --allow-local-run"}));
     }
     let started = with(|s| {
         if s.action["state"] == "running" {

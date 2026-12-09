@@ -433,7 +433,6 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             for dependency in ('match_local.py', 'scratch_runs.py', 'atomic_write.py', 'match_db.py', 'xplat.py', 'match_queue_integrate.py'):
                 shutil.copy2(source / 'tools' / dependency, root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
-            shutil.copy2(source / 'Matching Dashboard.command', root)
         def run(root, *args):
             return subprocess.run([sys.executable, str(root / 'tools/match_dashboard.py'), *args],
                                   cwd='/', capture_output=True, text=True, timeout=10)
@@ -586,36 +585,6 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
                     self.assertGreaterEqual((levels[1]+.05)/(levels[0]+.05), 4.5, (selector, foreground, background))
             levels = sorted((luminance(values['--blue']), luminance(values['--on-accent'])))
             self.assertGreaterEqual((levels[1]+.05)/(levels[0]+.05), 4.5)
-
-    def test_launcher(self):
-        """R237: app only (user, 2026-11-04). Without a built app the launcher says how to build it or start the
-        Python dashboard and exits 1; Python-only flags are pointed at tools/match_dashboard.py; it never starts Python."""
-        root = self.root / 'Checkout with spaces'
-        root.mkdir()
-        launcher = root / 'Matching Dashboard.command'
-        shutil.copy2(Path(__file__).resolve().parents[1] / launcher.name, launcher)
-        self.assertTrue(os.access(launcher, os.X_OK))
-        binaries = self.root / 'bin'
-        binaries.mkdir()
-        for tool in ('dirname', 'ls', 'head'):
-            (binaries / tool).symlink_to(shutil.which(tool))
-        python = binaries / 'python3'  # must never run
-        python.write_text('#!/bin/sh\necho PYTHON-STARTED\n')
-        python.chmod(0o755)
-        env = dict(os.environ, PATH=str(binaries))
-        def run(*args, cwd='/'):
-            return subprocess.run([str(launcher), *args], cwd=cwd, env=env,
-                                  text=True, capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
-        for cwd in ('/', str(self.root)):
-            plain = run(cwd=cwd)
-            self.assertEqual(plain.returncode, 1)
-            self.assertIn('No dashboard app is built', plain.stderr)
-            self.assertIn('cargo tauri build --bundles app', plain.stderr)
-            self.assertNotIn('PYTHON-STARTED', plain.stdout + plain.stderr)
-        flagged = run('--port', '0')
-        self.assertEqual(flagged.returncode, 1)
-        self.assertIn('python3 tools/match_dashboard.py --port 0', flagged.stderr)
-        self.assertNotIn('PYTHON-STARTED', flagged.stdout + flagged.stderr)
 
 
 class PlainLanguageTest(unittest.TestCase):

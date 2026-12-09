@@ -460,7 +460,7 @@ function renderProcs(){const st=$("#pstrip");st.replaceChildren();const b=docume
   w.append(chip(`<span class="dot ${run?"ok":s_==="unreachable"?"bad":""}"></span>${PNAME[k]}: ${esc(s_==="foreign"?"running (started elsewhere)":s_)}${esc(extra)}`,run?"ok":s_==="unreachable"?"warn":"off",
    pid?`pid ${pid}`:k==="coord"?`port ${p.port}, LAN ${p.lan_host||"?"}`:k==="mini"&&p.mini.state==="unreachable"?"SSH to the Mini fails from the app (macOS Local Network privacy, or the Mini is off): state from the coordinator's last contact":""));
   if(k!=="mini"||p.mini.configured){const btn=document.createElement("button");btn.className=run?"stop":"go";btn.textContent=run?"stop":"start";
-   btn.disabled=busy||!en||(s_==="foreign"&&run);btn.title=!en?"start the dashboard with --allow-local-run (Matching Dashboard.command does)":s_==="foreign"?"answering on the port but not started by hd_pipeline.sh: stop it in its own window":run?`hd_pipeline.sh stop ${k}`:`hd_pipeline.sh start ${k} --background (no window; see its log)`;
+   btn.disabled=busy||!en||(s_==="foreign"&&run);btn.title=!en?"open the dashboard app from its build folder (or start the Python dashboard with --allow-local-run)":s_==="foreign"?"answering on the port but not started by hd_pipeline.sh: stop it in its own window":run?`hd_pipeline.sh stop ${k}`:`hd_pipeline.sh start ${k} --background (no window; see its log)`;
    btn.onclick=()=>procCall(run?"stop":"start",k);w.append(btn)}
   const lg=document.createElement("button");lg.className="lg"+(logName===k?" on":"");lg.textContent="log";lg.title=`the end of ${k}.log`;lg.onclick=()=>toggleLog(k);w.append(lg);
   st.append(w)}

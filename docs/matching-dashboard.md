@@ -15,24 +15,22 @@ text of this guide: [archive](archive/matching-dashboard-2026-11-04.md) (view-by
 
 ## Start it
 
-**Double-click `Matching Dashboard.command`.** It opens the built app
-(`tools/dashboard-tauri/target/release/bundle/macos/*.app`), rebuilding it first when app sources are newer. It is app only
-(user, 2026-11-04): with no built app it prints how to build one and exits; it never starts Python.
-An app that is already open notices the same thing (R158): the build records a content hash of each app source and
+**Open the app** (Finder, Dock, `open`): `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app`
+(drag it to the Dock to keep it there; build it once, below). Opening it again focuses the running window. Opened from its
+build folder, the app:
+- finds the checkout above its own bundle;
+- takes the login shell's PATH, plus `/opt/homebrew/bin`, `/usr/local/bin` and `~/.cargo/bin`, so python3, node and cargo are found (a Finder-launched app otherwise gets only the system folders);
+- turns run control (the Pipeline tab's buttons) on, because it is the checkout's own build;
+- when its sources changed, runs `cargo tauri build --bundles app` in the background (log: `try/dashboard-build.log`) and quits and reopens itself when the build is done. A failed build keeps the running app and says so in the Pipeline tab. `CVS2_DASHBOARD_NO_BUILD=1` turns this off.
+
+An app that is already open notices source changes too (R158): the build records a content hash of each app source and
 `docs/matching-dashboard.html` (`core/src/fingerprint.rs`), and while any differ on disk the Pipeline tab shows
-**Rebuild needed** and Run pipeline stays disabled (starts and integrations are refused) until the app is reopened through the launcher.
-Run control (the Pipeline tab's buttons) is enabled by the launcher (`--allow-local-run`). Launching again focuses the running
-window.
+**Rebuild needed** and Run pipeline stays disabled (starts and integrations are refused) until the app is quit and opened again.
 
-**Or open the app itself** (Finder, Dock, `open`): `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app`
-(drag it to the Dock to keep it there). Opened directly, the app does what the launcher does:
-- it finds the checkout above its own bundle;
-- it takes the login shell's PATH, plus `/opt/homebrew/bin`, `/usr/local/bin` and `~/.cargo/bin`, so python3, node and cargo are found (a Finder-launched app otherwise gets only the system folders);
-- run control is on, because the app is the checkout's own build;
-- when its sources changed (the same fingerprint as **Rebuild needed**), it runs `cargo tauri build --bundles app` in the background (log: `try/dashboard-build.log`) and quits and reopens itself when the build is done. A failed build keeps the running app and says so in the Pipeline tab. `CVS2_DASHBOARD_NO_BUILD=1` turns this off.
-
-A copy of the .app outside the checkout's build folder does neither: run control stays off unless `--allow-local-run`. Checked 2026-11-26: opened with `open` and no arguments, run control was on and the Pipeline tab loaded. After a source edit, a direct open rebuilt (about 10 s, incremental), quit and reopened the new build, and the new build did not rebuild again. The Python server is started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
-`--stop`, `--status`, `--snapshot`, `--contract`, `--port N` (the launcher refuses these flags and prints that command).
+A copy of the .app outside the checkout's build folder does neither: run control stays off unless `--allow-local-run`.
+The `Matching Dashboard.command` launcher was removed on 2026-12-09 (user): open the app directly. The Python server is
+started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
+`--stop`, `--status`, `--snapshot`, `--contract`, `--port N`.
 
 Build the app once (and after changing `tools/dashboard-tauri/`):
 
@@ -49,7 +47,7 @@ Run without bundling: `cargo run -p cvs2-dashboard-app` (window) or
 **Flags** (app, `cvs2-dashboard` binary): `--root DIR` (checkout; default: the one above the working directory or the
 executable), `--project-json FILE` (a standalone Contract 1.0 project, no checkout or Python needed, read-only),
 `--allow-local-run`, `--no-local-run` (run control off even for the checkout's own build), `--local-row-owner NAME` (the
-Matching-row owner the launcher acts for). Environment equivalents: `CVS2_ROOT`, `CVS2_ALLOW_LOCAL_RUN=1` (`=0` = off),
+Matching-row owner the app acts for). Environment equivalents: `CVS2_ROOT`, `CVS2_ALLOW_LOCAL_RUN=1` (`=0` = off),
 `CVS2_LOCAL_ROW_OWNER`, `CVS2_DASHBOARD_NO_BUILD=1` (no rebuild on open). The app keeps its first `--root` / `--project-json` until quit and
 remembers window size and position.
 
@@ -122,8 +120,8 @@ function and step), local Qwen and integration. The ladder works on one function
   changes it). Same-origin `Origin` and a JSON body of 1–1,000,000 bytes are required.
 - *Spend confirmation*: CLI-model modes need `confirm: "spend"` (the page asks, naming backend, model, count and call cap).
   Free pass and local Qwen start directly. Call cap 1–100 per run; loops 1–720 minutes, 1–1000 total calls.
-- *Row ownership*: nothing starts while someone else holds the **Matching / automatch** row in `CONTEXT.md` (the launcher's
-  `--local-row-owner` is the one owner it may act for), while another run is active, or while integration runs.
+- *Row ownership*: nothing starts while someone else holds the **Matching / automatch** row in `CONTEXT.md` (`--local-row-owner`
+  is the one owner it may act for), while another run is active, or while integration runs.
 - *Local Qwen* also needs Ollama on `127.0.0.1:11434` with `qwen2.5-coder:14b`, and the OS lock `try/matching/pipeline.lock`
   (held by the daemon, so it outlives the dashboard). Stop sends SIGINT to the run's process group (Windows: `taskkill /T`,
   UNVERIFIED); in-flight work drains. Never `pkill -f wibo`.

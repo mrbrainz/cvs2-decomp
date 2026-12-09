@@ -9,7 +9,7 @@ Two kinds of upscale appear in it:
 
 ## Everyday use
 
-1. Double-click `Matching Dashboard.command` and click **HD art gallery** in the header (next to Backlog board). The link only appears when the checkout has `docs/hd-gallery.html`. The Python dashboard has no gallery.
+1. Open the dashboard app (`tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app`) and click **HD art gallery** in the header (next to Backlog board). The link only appears when the checkout has `docs/hd-gallery.html`. The Python dashboard has no gallery.
 2. The first open of a session scans the exports, which takes a few seconds for about 178,000 images. After you add or change files by hand, press **rescan**.
 3. Pick a group in the sidebar: one AFS02 texture entry, or one character sprite set. The bar under each group shows how much of it has a pack file.
 4. Narrow the cards with the toolbar:

@@ -538,14 +538,14 @@ impl Controller {
             "Rebuild needed: {}{more} changed since this app was built. {}",
             shown.join(", "),
             REBUILD_NOTE.lock().unwrap_or_else(|e| e.into_inner()).clone()
-                .unwrap_or_else(|| "Quit it and open it again (it rebuilds itself when opened from its build folder), or use Matching Dashboard.command.".into())
+                .unwrap_or_else(|| "Quit it and open it again (it rebuilds itself when opened from its build folder).".into())
         ))
     }
 
     /// `ladder_status` reason.
     fn ladder_reason(&self, st: &State) -> Option<String> {
         if !self.enabled {
-            return Some("Start the dashboard with Matching Dashboard.command to enable runs.".into()); // same text as the Python dashboard (parity)
+            return Some("Run control is off: open the dashboard app from its build folder, or start the Python dashboard with --allow-local-run.".into()); // same text as the Python dashboard (parity)
         }
         if let Some(r) = self.rebuild_reason() {
             return Some(r);

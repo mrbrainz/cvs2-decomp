@@ -70,7 +70,7 @@ fn disabled_controller_refuses_everything() {
     let r = handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]);
     let v: Value = serde_json::from_slice(&r.body).unwrap();
     assert_eq!((v["enabled"].clone(), v["token"].clone(), v["active"].clone()), (json!(false), Value::Null, json!(false)));
-    assert!(v["reason"].as_str().unwrap().contains("Matching Dashboard.command"));
+    assert!(v["reason"].as_str().unwrap().contains("build folder"));
 }
 
 #[test]

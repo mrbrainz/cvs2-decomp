@@ -95,8 +95,9 @@ rules and current state: [CONTEXT.md](CONTEXT.md); build and compiler notes: [NO
 
 ## Matching dashboard
 
-Double-click **Matching Dashboard.command**: it opens the native app (`tools/dashboard-tauri`, build once with
-`cargo tauri build --bundles app`) or falls back to the Python server. It shows progress, queue and runs, and its
+Open the native app, `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app` (macOS; build it
+once in `tools/dashboard-tauri/app` with `cargo tauri build --bundles app`, after which it rebuilds itself when its
+sources change). Without it, run `python3 tools/match_dashboard.py --open-browser`. It shows progress, queue and runs, and its
 Pipeline tab starts matching runs and integrates matches. Guide: [docs/matching-dashboard.md](docs/matching-dashboard.md);
 workflow: [docs/parallel-matching.md](docs/parallel-matching.md). All matching state is the local SQLite store
 `try/matching/matching.db`.

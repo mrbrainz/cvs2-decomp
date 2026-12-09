@@ -926,7 +926,7 @@ class Cvs2Adapter:
             active = (self.ladder_child is not None and self.ladder_child.poll() is None) or bool(integration.active_runs(self.root))
             integrating = self.ladder_integration_child is not None and self.ladder_integration_child.poll() is None
             row = self.local_row_owner()
-            reason = ('Start the dashboard with Matching Dashboard.command to enable runs.' if not self.local_enabled
+            reason = ('Run control is off: open the dashboard app from its build folder, or start the Python dashboard with --allow-local-run.' if not self.local_enabled
                       else 'Integrating matches.' if integrating
                       else 'Someone else is matching right now (' + row + ').' if row and row != self.local_row_authority
                       else 'A local Qwen run is in progress.' if self.local_run_active() else None)

@@ -4,7 +4,7 @@
 //! (no HTTP listener).
 //! Flags: `--root DIR`, `--project-json FILE` (standalone Contract 1.0 project, no Python or checkout),
 //! `--allow-local-run`, `--no-local-run`, `--local-row-owner NAME`.
-//! Opened directly (Finder, Dock, `open`), the app does what Matching Dashboard.command does: it finds the checkout
+//! Opened directly (Finder, Dock, `open`; the usual way to start it), the app finds the checkout
 //! above its own bundle, takes the login shell's PATH (python3, node, cargo), turns run control on when it is that
 //! checkout's own build, and rebuilds itself in the background when its sources changed, then reopens.
 //! A copy of the .app outside the checkout's build folder does none of the last two (run control stays off).
@@ -85,7 +85,7 @@ fn set_rebuild_note(note: &str) {
     *cvs2_dashboard_core::control::REBUILD_NOTE.lock().unwrap_or_else(|e| e.into_inner()) = Some(note.to_string());
 }
 
-/// Matching Dashboard.command rebuilds a stale app before opening it. Opened directly, the app does the same in the
+/// A stale app rebuilds itself when opened: in the
 /// background (`cargo tauri build --bundles app`, log in try/dashboard-build.log) and then quits and reopens itself;
 /// a failed build keeps this one running. CVS2_DASHBOARD_NO_BUILD=1 turns it off.
 fn rebuild_when_stale(app: tauri::AppHandle, root: PathBuf, bundle: PathBuf) {
@@ -111,7 +111,7 @@ fn rebuild_when_stale(app: tauri::AppHandle, root: PathBuf, bundle: PathBuf) {
                     set_rebuild_note("Rebuilt: quit the app and open it again.");
                 }
             }
-            _ => set_rebuild_note("The rebuild failed (see try/dashboard-build.log): fix it, or quit and use Matching Dashboard.command."),
+            _ => set_rebuild_note("The rebuild failed (see try/dashboard-build.log): fix it, then quit the app and open it again."),
         }
     });
 }
@@ -131,7 +131,7 @@ fn main() {
     let bundle = own_bundle(&root);
     let mut stale = false;
     if project.is_none() {
-        // Run control: on for the checkout's own build (as Matching Dashboard.command passes --allow-local-run),
+        // Run control: on for the checkout's own build,
         // or with --allow-local-run / CVS2_ALLOW_LOCAL_RUN=1; --no-local-run or CVS2_ALLOW_LOCAL_RUN=0 turn it off.
         let env = std::env::var("CVS2_ALLOW_LOCAL_RUN").ok();
         let allow = !(std::env::args().any(|a| a == "--no-local-run") || env.as_deref() == Some("0"))
