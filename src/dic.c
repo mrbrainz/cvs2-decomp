@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 getallwd(u8 *top, s32 hinsi, s32 arg2, s32 *num, s32 *size, u8 *buf, s32 flag);
+s32 get1wd(u8 *top, s32 hinsi, s32 arg2, s32 *max, void *wds, s32 flag);
 
 extern s32 dic_fd;
 extern s32 dic_rw;
@@ -63,13 +65,103 @@ s32 dic_close(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_snssyn);
+char *strncpy(char *, char *, s16);
+s32 set_synref(u8 *p, u8 *ref, s32 num, s32 *max);
+typedef struct {
+    s16 page;
+    s16 ofs;
+    s16 len;
+    s16 unk_6;
+    s32 unk_8;
+    u8 *rec;
+} SYN_WORK;
+typedef struct {
+    s16 len;
+    u64 entid;
+    s16 unk_10;
+    s16 unk_12;
+    s16 refnum;
+    u8 ref[0xC0];
+} DIC_SYN;
+s32 dic_snssyn(char *yomi, s32 len, DIC_SYN *syn);
+s32 dic_snssyn(char *yomi, s32 len, DIC_SYN *syn) {
+    char buf[0x50];
+    SYN_WORK work;
+    SYN_WORK twork;
+    s32 max;
+    s32 ret;
+    s32 tret;
+    s16 n;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    n = len;
+    strncpy(buf, yomi, n);
+    buf[(s16)len] = 0;
+    if ((ret = main_snssyn(buf, len, &work)) == 2) {
+        return 2;
+    }
+    strncpy(buf, yomi, n);
+    buf[(s16)len] = 0;
+    if ((tret = tmp_snssyn(buf, len, &twork)) == 2) {
+        return 2;
+    }
+    if (ret == 0 && tret == 0) {
+        return 0;
+    }
+    syn->unk_12 = 1;
+    max = 0;
+    syn->unk_10 = (work.unk_6 > twork.unk_6) ? work.unk_6 : twork.unk_6;
+    if (work.len > twork.len) {
+        syn->len = work.len;
+        syn->refnum = set_synref(work.rec, syn->ref, 0, &max);
+        twork.ofs = -1;
+    } else if (work.len < twork.len) {
+        syn->len = twork.len;
+        syn->refnum = set_synref(twork.rec, syn->ref, 0, &max);
+        work.ofs = -1;
+    } else {
+        syn->len = work.len;
+        syn->refnum = set_synref(twork.rec, syn->ref, set_synref(work.rec, syn->ref, 0, &max), &max);
+    }
+    return !((syn->entid = set_entid_tab(work.page, work.ofs, twork.ofs, max)) == (u64)-1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", main_snssyn);
 
-INCLUDE_ASM("asm/nonmatchings/dic", set_synref);
-
 s32 exist_synref(u8 *p, u8 *ref);
+u8 *next_wd(u8 *p, u8 *end);
+u8 *next_wd(u8 *p, u8 *end);
+s32 set_synref(u8 *p, u8 *ref, s32 num, s32 *max) {
+    u8 *top = ref;
+    u8 *end = p + (u16)(p[0] + (p[1] << 8));
+
+    p = p + p[2] + 3;
+    ref += num * 6;
+    while (p < end) {
+        ref[0] = *p++;
+        if ((*(u16 *)(ref + 4) = *p++) > *max) {
+            *max = *(u16 *)(ref + 4);
+        }
+        if (*p < 0xC) {
+            ref[1] = *p++;
+        } else {
+            ref[1] = 0;
+        }
+        ref[2] = 0;
+        if (exist_synref(top, ref) == 0) {
+            num++;
+            ref += 6;
+            if (num >= 0x20) {
+                break;
+            }
+        }
+        p = next_wd(p, end);
+    }
+    return num;
+}
+
 s32 exist_synref(u8 *p, u8 *ref) {
     while (p < ref) {
         if (p[0] == ref[0] && p[1] == ref[1]) {
@@ -83,7 +175,6 @@ s32 exist_synref(u8 *p, u8 *ref) {
     return 0;
 }
 
-u8 *next_wd(u8 *p, u8 *end);
 u8 *next_wd(u8 *p, u8 *end) {
     for (; p < end; p += 2) {
         if (*p <= 0x38) {
@@ -93,7 +184,41 @@ u8 *next_wd(u8 *p, u8 *end) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_getsyn);
+s32 dic_getsyn(char *yomi, s32 len, DIC_SYN *syn);
+s32 dic_getsyn(char *yomi, s32 len, DIC_SYN *syn) {
+    char buf[0x50];
+    SYN_WORK work;
+    SYN_WORK twork;
+    s32 max;
+    s32 ret;
+    s32 tret;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    strncpy(buf, yomi, len);
+    buf[(s16)len] = 0;
+    ret = main_getsyn(buf, len, &work);
+    tret = tmp_getsyn(buf, len, &twork);
+    if (ret == 0 && tret == 0) {
+        return 0;
+    }
+    syn->len = len;
+    syn->unk_10 = len;
+    syn->unk_12 = 1;
+    syn->refnum = 0;
+    max = 0;
+    if (ret == 1) {
+        syn->refnum = set_synref(work.rec, syn->ref, 0, &max);
+    }
+    if (tret == 1) {
+        syn->refnum = set_synref(twork.rec, syn->ref, syn->refnum, &max);
+    }
+    if ((syn->entid = set_entid_tab(work.page, work.ofs, twork.ofs, max)) == (u64)-1) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", main_getsyn);
 
@@ -127,11 +252,39 @@ s32 dic_get1wd(u64 entid, s32 arg1, s32 arg2, void *arg3) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", get1wd);
+void set_wds(void *arg0, u8 *arg1, void *arg2, s32 arg3);
+s32 get1wd(u8 *top, s32 hinsi, s32 arg2, s32 *max, void *wds, s32 flag) {
+    u8 *end = top + (u16)(top[0] + (top[1] << 8));
+    s32 old = *max;
+    u8 *p = top + top[2] + 3;
+    u8 *q;
+    u8 *hit;
+    s32 rtime;
+    s32 c;
+
+    while (p < end) {
+        q = p;
+        rtime = p[1];
+        p += 2;
+        c = *p;
+        if (c < 0xC) {
+            p++;
+        } else {
+            c = 0;
+        }
+        if (hinsi == *q && arg2 == c && *max < rtime) {
+            *max = rtime;
+            hit = q;
+        }
+        p = next_wd(p, end);
+    }
+    if (old < *max) {
+        set_wds(wds, hit, end, flag | (hit - top));
+    }
+}
 
 void getkbuf(void *, void *);
-void set_wds(void *arg0, u8 *arg1, void *arg2, s16 arg3);
-void set_wds(void *arg0, u8 *arg1, void *arg2, s16 arg3) {
+void set_wds(void *arg0, u8 *arg1, void *arg2, s32 arg3) {
     M2C_FIELD(arg0, s16 *, 0) = arg3;
     M2C_FIELD(arg0, s16 *, 2) = arg1[1];
     arg1 += 2;
@@ -142,11 +295,69 @@ void set_wds(void *arg0, u8 *arg1, void *arg2, s16 arg3) {
     getkbuf((u8 *)arg0 + 5, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_getallwd);
+s32 dic_getallwd(u64 entid, s32 arg1, s32 arg2, void *arg3, s32 *num);
+s32 dic_getallwd(u64 entid, s32 arg1, s32 arg2, void *arg3, s32 *num) {
+    s32 ofs;
+    s32 tmp;
+    s32 cnt;
+    s32 size;
+    s32 page;
 
-INCLUDE_ASM("asm/nonmatchings/dic", getallwd);
+    if (dic_fd == -1) {
+        return -3;
+    }
+    page = get_entid_tab(entid, &ofs, &tmp, &cnt);
+    if (page == -1) {
+        return 0;
+    }
+    cnt = 0;
+    size = 0;
+    if (ofs != -1) {
+        getallwd(load_page(page) + ofs, arg1 & 0xFF, arg2 & 0xFF, &cnt, &size, arg3, 0);
+    }
+    if (tmp != -1) {
+        getallwd(load_temp(tmp), arg1 & 0xFF, arg2 & 0xFF, &cnt, &size, arg3, 0x8000);
+    }
+    if ((*num = cnt) == 0) {
+        return 0;
+    }
+    return 1;
+}
 
 u8 *ins_wds(u8 *p, s32 rtime, s32 size, s32 len);
+s32 getallwd(u8 *top, s32 hinsi, s32 arg2, s32 *num, s32 *size, u8 *buf, s32 flag) {
+    u8 *p;
+    u8 *end;
+    u8 *q;
+    s32 rtime;
+    s32 len;
+    s32 c;
+
+    end = top + (u16)(top[0] + (top[1] << 8));
+    p = top + top[2] + 3;
+    while (p < end) {
+        q = p;
+        rtime = p[1];
+        p += 2;
+        c = *p;
+        if (c < 0xC) {
+            p++;
+        } else {
+            c = 0;
+        }
+        if (hinsi == *q && arg2 == c) {
+            len = getkbuflen(p, end) + 6;
+            if (len & 1) {
+                len++;
+            }
+            set_wds(ins_wds(buf, rtime, len, *size), q, end, flag | (q - top));
+            *size += len;
+            *num += 1;
+        }
+        p = next_wd(p, end);
+    }
+}
+
 u8 *ins_wds(u8 *p, s32 rtime, s32 size, s32 len) {
     u8 *end = p + len;
     u8 *q;
@@ -237,7 +448,6 @@ s32 dic_learn(u64 id, u16 pos, u64 *entid, s32 num) {
     return 3;
 }
 
-u8 *next_wd(u8 *p, u8 *end);
 void clear_rtime(u8 *p);
 void clear_rtime(u8 *p) {
     u8 *end = p + (u16)(p[0] + (p[1] << 8));
@@ -295,9 +505,74 @@ s32 max_rtime(u8 *p) {
     return max;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_touroku);
-
 u8 *end_page(u8 *arg0);
+void shiftpage(u8 *top, u8 *end, s32 n);
+typedef struct {
+    char *yomi;
+    s16 len;
+    u8 unk_6;
+    u8 hinsi;
+    s32 unk_8;
+    u8 *kanji;
+} DIC_ENTRY;
+s32 dic_touroku(DIC_ENTRY *wd);
+s32 dic_touroku(DIC_ENTRY *wd) {
+    char yomi[0x50];
+    u8 *top;
+    u8 *p;
+    u8 *end;
+    s32 isnew = 1;
+    s32 ret;
+    s32 size;
+    s16 n;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    if (dic_rw == 0x8000) {
+        return -6;
+    }
+    strncpy(yomi, wd->yomi, wd->len);
+    yomi[wd->len] = 0;
+    top = load_page(srch_page(yomi));
+    end = end_page(top);
+    p = top;
+    while (p < end) {
+        n = p[2];
+        ret = ask_strncmp(p + 3, yomi, n);
+        if (ret == 0) {
+            if (n == wd->len) {
+                isnew = 0;
+                break;
+            }
+        } else if (ret > 0) {
+            break;
+        }
+        p += (u16)(p[0] + (p[1] << 8));
+    }
+    if (isnew) {
+        size = newwdlen(wd);
+    } else {
+        size = updwdlen(wd);
+    }
+    if (end > top + 0x3FE - size) {
+        return -5;
+    }
+    if (isnew) {
+        shiftpage(p, end + 2, size);
+        set_record(p, size, wd, 0);
+        if (wd->len < 3) {
+            set_entry2(yomi, wd->len);
+        }
+    } else {
+        shiftpage(p + (u16)(p[0] + (p[1] << 8)), end + 2, size);
+        upd_record(p, size, wd, max_rtime(p) + 1);
+    }
+    init_entid_tab();
+    update_nowpage();
+    return 3;
+}
+
 u8 *end_page(u8 *arg0) {
     s32 len;
 
@@ -307,7 +582,6 @@ u8 *end_page(u8 *arg0) {
     return arg0;
 }
 
-void shiftpage(u8 *top, u8 *end, s32 n);
 void shiftpage(u8 *top, u8 *end, s32 n) {
     if (n > 0) {
         end--;
@@ -323,11 +597,102 @@ void shiftpage(u8 *top, u8 *end, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_delete);
+s32 delwd(u8 *p, DIC_ENTRY *wd);
+s32 dic_delete(DIC_ENTRY *wd);
+s32 dic_delete(DIC_ENTRY *wd) {
+    char yomi[0x50];
+    u8 *p;
+    u8 *end;
+    s32 isnew = 1;
+    s32 ret;
+    s16 n;
 
-INCLUDE_ASM("asm/nonmatchings/dic", delwd);
+    if (dic_fd == -1) {
+        return -3;
+    }
+    if (dic_rw == 0x8000) {
+        return -6;
+    }
+    strncpy(yomi, wd->yomi, wd->len);
+    yomi[wd->len] = 0;
+    p = load_page(srch_page(yomi));
+    end = end_page(p);
+    while (p < end) {
+        n = p[2];
+        ret = ask_strncmp(p + 3, yomi, n);
+        if (ret == 0) {
+            if (n == wd->len) {
+                isnew = 0;
+                break;
+            }
+        } else if (ret > 0) {
+            break;
+        }
+        p += (u16)(p[0] + (p[1] << 8));
+    }
+    if (isnew) {
+        return 0;
+    }
+    ret = delwd(p, wd);
+    if (ret == 0) {
+        return 0;
+    }
+    if (ret == -1) {
+        ret = (u16)(p[0] + (p[1] << 8));
+        shiftpage(p + ret, end + 2, -ret);
+    } else {
+        shiftpage(p + (u16)(p[0] + (p[1] << 8)) + ret, end + 2, -ret);
+    }
+    init_entid_tab();
+    update_nowpage();
+    return 3;
+}
 
-char *strncpy(char *, char *, s16);
+s32 delwd(u8 *p, DIC_ENTRY *wd) {
+    u8 kbuf[0x80];
+    u8 *top;
+    u8 *end;
+    u8 *k;
+    s32 size;
+    u8 *q;
+    s32 klen;
+    s32 len;
+    s32 n;
+
+    setkbuf(wd->kanji, kbuf);
+    klen = setkbuflen(wd->kanji);
+    kbuf[klen] = 0;
+    top = p;
+    len = (u16)(p[0] + (p[1] << 8));
+    end = p + len;
+    p = p + p[2] + 3;
+    q = p;
+    while (p < end) {
+        p += 2;
+        if (*p < 0xC) {
+            p++;
+        }
+        k = p;
+        p = next_wd(p, end);
+        n = p - k;
+        if (*q == wd->hinsi && n == klen && ask_strncmp(k, kbuf, n) == 0) {
+            break;
+        }
+        q = p;
+    }
+    size = p - q;
+    if (size > 0) {
+        if (q == top + top[2] + 3 && p == end) {
+            return -1;
+        }
+        shiftpage(p, end, -size);
+        len -= size;
+        top[0] = len % 256;
+        top[1] = len / 256;
+    }
+    return size;
+}
+
 typedef struct {
     char *yomi;
     s16 len;

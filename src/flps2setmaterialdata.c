@@ -3,12 +3,36 @@
 #include "m2c.h"
 
 typedef struct {
+    u32 DX : 12;
+    u32 DY : 11;
+    u32 MAGH : 4;
+    u32 MAGV : 2;
+    u32 p0 : 3;
+    u32 DW : 12;
+    u32 DH : 11;
+    u32 p1 : 9;
+} FL_GS_DISPLAY;
+typedef struct {
+    u64 pmode;
+    u64 smode2;
+    u64 dispfb;
+    FL_GS_DISPLAY display;
+    u64 bgcolor;
+} FL_GS_DISPENV;
+typedef struct {
     s32 unk_000;
     s32 pad_004[11];
     f32 z_scale;
-    s32 pad_034[214];
+    s32 pad_034[7];
+    FL_GS_DISPENV disp[2];
+    s32 pad_0A0[187];
     s32 cx;
     s32 cy;
+    s32 unk_394;
+    s32 unk_398;
+    s32 pad_39C[10];
+    s32 unk_3C4;
+    u32 unk_3C8;
 } FlPs2State;
 extern FlPs2State flPs2State;
 f32 flPS2ConvScreenFX(f32 arg0);
@@ -35,22 +59,218 @@ f32 flPS2ConvScreenFZ(f32 arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvColor);
+u32 flPS2ConvColor(u32 color, s32 mode);
+u32 flPS2ConvColor(u32 color, s32 mode);
+u32 flPS2ConvColor(u32 color, s32 mode) {
+    u8 col[4];
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2Set_TEX0_CLAMP_Register);
+    col[0] = color >> 16;
+    col[1] = color >> 8;
+    col[2] = color;
+    col[3] = color >> 24;
+    if (mode == 0) {
+        for (i = 0; i < 4; i++) {
+            if (col[i] == 0xFF) {
+                col[i] = 0x80;
+            } else if (col[i] != 0) {
+                col[i] >>= 1;
+                if (col[i] == 0) {
+                    col[i] = 1;
+                }
+            }
+        }
+    } else {
+        if (col[3] == 0xFF) {
+            col[3] = 0x80;
+        } else if (col[3] != 0) {
+            col[3] >>= 1;
+            if (col[3] == 0) {
+                col[3] = 1;
+            }
+        }
+    }
+    return (col[3] << 24) | (col[0] << 16) | (col[1] << 8) | col[2];
+}
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2SetDispalyXY);
+typedef struct FLTEXWORK {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08[2];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ s16 unk_18;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ u32 unk_1C;
+    /* 0x20 */ s32 unk_20[8];
+} FLTEXWORK;
+extern FLTEXWORK flTexture[];
+extern FLTEXWORK flPalette[];
+s32 flPS2Set_TEX0_CLAMP_Register(s32, s32, s32, s32);
+s32 flPS2Set_TEX0_CLAMP_Register(s32 handle, s32 tex0, s32 clamp, s32 ope);
+s32 flPS2Set_TEX0_CLAMP_Register(s32 handle, s32 tex0, s32 clamp, s32 ope) {
+    FLTEXWORK *tex;
+    FLTEXWORK *pal;
+    s16 tbw;
+    s16 tbp;
+    u32 no;
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flCreateClayHandle);
+    no = handle & 0xFFFF;
+    tex = &flTexture[no - 1];
+    if (no == 0) {
+        return 0;
+    }
+    tbp = tex->unk_12;
+    if (tbp == 0) {
+        return 0;
+    }
+    tbw = tex->unk_18 / 64;
+    if (tbw == 0) {
+        tbw = 1;
+    }
+    if (tex->unk_04 & 4) {
+        pal = &flPalette[((handle & 0xFFFF0000) >> 16) - 1];
+        *(u64 *)tex0 = (u64)tbp | ((u64)tbw << 14) | ((u64)tex->unk_1C << 20) | ((u64)tex->unk_14 << 26) |
+            ((u64)tex->unk_16 << 30) | ((u64)1 << 34) | ((u64)pal->unk_12 << 37) | ((u64)pal->unk_1C << 51) | ((u64)2 << 61);
+    } else {
+        *(u64 *)tex0 = (u64)tbp | ((u64)tbw << 14) | ((u64)tex->unk_1C << 20) | ((u64)tex->unk_14 << 26) |
+            ((u64)tex->unk_16 << 30) | ((u64)1 << 34);
+    }
+    switch (ope & 0x60000) {
+    case 0:
+        *(u64 *)clamp = 0;
+        break;
+    case 0x20000:
+    default:
+        *(u64 *)clamp = 2 | (2 << 2) | ((u64)tex->unk_18 << 14) | ((u64)tex->unk_1A << 34);
+        break;
+    }
+    return 1;
+}
+
+extern s32 flWidth;
+void flPS2SetDispalyXY(s32 x, s32 y);
+void flPS2SetDispalyXY(s32 x, s32 y);
+void flPS2SetDispalyXY(s32 x, s32 y) {
+#pragma divbyzerocheck on
+    FL_GS_DISPENV *disp0;
+    FL_GS_DISPENV *disp1;
+    s32 mag;
+
+    disp0 = &flPs2State.disp[0];
+    disp1 = &flPs2State.disp[1];
+    mag = disp0->display.DW + 1;
+    mag /= flWidth;
+    x = flPs2State.unk_394 + x * mag;
+    y = (flPs2State.unk_398 + y) & ~1;
+    disp0->display.DX = x;
+    disp0->display.DY = y;
+    disp1->display.DX = x;
+    disp1->display.DY = y;
+}
+#pragma divbyzerocheck off
 
 typedef struct {
     u8 pad[0x3C];
     s32 shader;
 } FL_CLAY_SRC;
+s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1);
+void *flPS2GetSystemBuffAdrs(s32);
+typedef struct FLPS2SHADER {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ u32 unk_04;
+    /* 0x08 */ u32 unk_08;
+    /* 0x0C */ u32 unk_0C;
+    /* 0x10 */ s32 (*unk_10)();
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u32 unk_20;
+} FLPS2SHADER;
+typedef struct FLPS2CLAY {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ FLPS2SHADER *unk_40;
+    /* 0x44 */ s32 unk_44[3];
+    /* 0x50 */ u8 unk_50[0x20];
+    /* 0x70 */ s32 unk_70[0x20];
+    /* 0xF0 */ s32 unk_F0[0x20];
+} FLPS2CLAY;
+typedef struct FLMLCLAY {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u16 *unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+} FLMLCLAY;
+extern FLPS2CLAY flPS2Clay[];
+extern s32 flSystemRenderState;
+s32 flPS2GetSystemMemoryHandle(s32, s32);
+void flReleaseClayHandle(u32);
+void flPS2MakeMaterialDmaData(s32 num, s32 type, u8 *dst, u8 *list);
+void flPS2ClayMakeTextureList(FLPS2CLAY *clay, s32 arg1);
+u32 flCreateClayHandle(FLMLCLAY *ml, u32 flag);
+u32 flCreateClayHandle(FLMLCLAY *ml, u32 flag);
+u32 flCreateClayHandle(FLMLCLAY *ml, u32 flag) {
+    u32 i;
+    FLPS2CLAY *clay;
+    u8 *ptr;
+
+    for (i = 0; i < 0x400; i++) {
+        if (flPS2Clay[i].unk_04 == 0) {
+            break;
+        }
+    }
+    clay = &flPS2Clay[i];
+    plMemset(clay, 0, 0x170);
+    clay->unk_04 = ml->unk_00;
+    clay->unk_08 = ml->unk_0C;
+    clay->unk_00 = flag;
+    if (!(flag & 4)) {
+        clay->unk_10 = 0x30;
+        clay->unk_10 += (ml->unk_1C + 0xF) & ~0xF;
+        clay->unk_10 += (ml->unk_18 + 0xF) & ~0xF;
+        clay->unk_14 = flPS2GetSystemMemoryHandle(clay->unk_10, 3);
+        ptr = flPS2GetSystemBuffAdrs(clay->unk_14);
+        flMemcpy(ptr, ml, 0x24);
+        ptr += 0x30;
+        flMemcpy(ptr, ml->unk_08, ml->unk_1C);
+        ptr += (ml->unk_1C + 0xF) & ~0xF;
+        flMemcpy(ptr, ml->unk_10, ml->unk_18);
+    }
+    clay->unk_0C = flSystemRenderState;
+    if (flPS2CreateClay((FL_CLAY_SRC *)clay, (s32)ml) == 0) {
+        flReleaseClayHandle(i + 1);
+        return 0;
+    }
+    flPS2MakeMaterialDmaData(clay->unk_28, clay->unk_40->unk_14, flPS2GetSystemBuffAdrs(clay->unk_20), clay->unk_50);
+    flPS2ClayMakeTextureList(clay, 0);
+    return i + 1;
+}
+
 void flPS2SetShaderParam(void *);
 void flPS2GetClaySize(s32, void *, s32);
 void flPS2ConvClayData(s32, void *);
-s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1);
 s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1) {
     flPS2SetShaderParam(arg0);
     if (arg0->shader != -1) {
@@ -77,7 +297,6 @@ typedef struct {
     s32 unk_0C;
     void *unk_10;
 } MLCLAY_OUT;
-void *flPS2GetSystemBuffAdrs(s32);
 void flPS2GetMLCLAY(MLCLAY_IN *arg0, MLCLAY_OUT *arg1);
 void flPS2GetMLCLAY(MLCLAY_IN *arg0, MLCLAY_OUT *arg1) {
     MLCLAY_BUF *src;
@@ -101,16 +320,70 @@ void flPS2SetMaterialDmaData(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     flMemcpy(arg1, arg2, arg0, arg3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2MakeMaterialDmaData);
+extern u32 material_data_size[];
+void flPS2SetMaterialData(u8 *dst, s32 type, s32 no);
+void flPS2MakeMaterialDmaData(s32 num, s32 type, u8 *dst, u8 *list) {
+    s32 i;
+    s32 size;
+
+    size = material_data_size[type];
+    for (i = 0; i < num; i++) {
+        flPS2SetMaterialData(dst, type, list[i]);
+        dst += size;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2SetMaterialData);
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2RetouchMaterialTexData);
+void flPS2SetMaterialData_sub(s32 a0, s32 a1, s32 a2);
+extern s32 flTextureStage[2];
+void flPS2SetMaterialData_sub_mult(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
+void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex);
+void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex);
+void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex) {
+    s32 i;
+    s32 size;
+
+    size = material_data_size[type];
+    switch (type) {
+    case 0:
+        for (i = 0; i < num; i++) {
+            flPS2SetMaterialData_sub(*tex, dst + 0x40, dst + 0x30);
+            dst += size;
+            tex++;
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+        for (i = 0; i < num; i++) {
+            flPS2SetMaterialData_sub(*tex, dst + 0x40, dst + 0x30);
+            dst += size;
+            tex++;
+        }
+        break;
+    case 3:
+        for (i = 0; i < num; i++) {
+            flPS2SetMaterialData_sub(*tex, dst + 0x40, dst + 0x30);
+            dst += size;
+            tex++;
+        }
+        break;
+    case 4:
+        break;
+    case 5:
+        for (i = 0; i < num; i++) {
+            flPS2SetMaterialData_sub_mult(*tex, dst + 0x40, dst + 0x30, flTextureStage[1], dst + 0x60, dst + 0x50);
+            dst += size;
+            tex++;
+        }
+        break;
+    }
+}
 
 extern s32 a0;
-void flPS2Set_TEX0_CLAMP_Register(s32, s32, s32, s32);
+s32 flPS2Set_TEX0_CLAMP_Register(s32 handle, s32 tex0, s32 clamp, s32 ope);
 extern s32 flSystemRenderOperation;
-void flPS2SetMaterialData_sub(s32 a0, s32 a1, s32 a2);
 void flPS2SetMaterialData_sub(s32 a0, s32 a1, s32 a2) {
     if (a0 != 0) {
         flPS2Set_TEX0_CLAMP_Register(a0, a1, a2, flSystemRenderOperation);
@@ -124,12 +397,152 @@ void flPS2SetMaterialData_sub(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2SetMaterialData_sub_mult);
+void flPS2SetMaterialData_sub_mult(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1) {
+    if (a0 != 0) {
+        flPS2Set_TEX0_CLAMP_Register(a0, a1, a2, flSystemRenderOperation);
+        M2C_FIELD(a2, s64 *, 8) = 8;
+        M2C_FIELD(a1, s64 *, 8) = 6;
+    } else {
+        M2C_FIELD(a2, s64 *, 0) = 0;
+        M2C_FIELD(a2, s64 *, 8) = 8;
+        M2C_FIELD(a1, s64 *, 0) = 0;
+        M2C_FIELD(a1, s64 *, 8) = 6;
+    }
+    if (a3 != 0) {
+        flPS2Set_TEX0_CLAMP_Register(a3, t0, t1, flSystemRenderOperation);
+        M2C_FIELD(a2, s64 *, 8) = 9;
+        M2C_FIELD(a1, s64 *, 8) = 7;
+    } else {
+        M2C_FIELD(t1, s64 *, 0) = 0;
+        M2C_FIELD(t1, s64 *, 8) = 9;
+        M2C_FIELD(t0, s64 *, 0) = 0;
+        M2C_FIELD(t0, s64 *, 8) = 7;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ClayMakeTextureList);
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ClayRetouchMaterialTag);
+void flPS2ClayRetouchMaterialTag_sub(FLPS2CLAY *clay);
+void flPS2ClayRetouchMaterialTag(void);
+void flPS2ClayRetouchMaterialTag(void);
+void flPS2ClayRetouchMaterialTag(void) {
+    s32 i;
+    FLPS2CLAY *clay;
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ClayRetouchMaterialTag_sub);
+    clay = flPS2Clay;
+    for (i = 0; i < 0x400; i++, clay++) {
+        if (clay->unk_04 != 0) {
+            flPS2ClayRetouchMaterialTag_sub(clay);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flExecuteClay);
+extern u32 material_data_size[];
+void *flPS2DmaAddRefTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
+void flPS2ClayRetouchMaterialTag_sub(FLPS2CLAY *clay) {
+    u32 *tag;
+    u32 *next;
+    s32 *list;
+    s32 no;
+    u32 adr;
+    u32 size;
+
+    next = flPS2GetSystemBuffAdrs(clay->unk_1C);
+    list = flPS2GetSystemBuffAdrs(clay->unk_24);
+    for (;;) {
+        tag = next;
+        next += 4;
+        switch (*tag & 0x70000000) {
+        case 0x30000000:
+            no = *list++;
+            adr = (u32)flPS2GetSystemBuffAdrs(clay->unk_20);
+            size = material_data_size[clay->unk_40->unk_14];
+            adr += no * size;
+            flPS2DmaAddRefTag(tag, size >> 4, adr, 0, 0);
+            continue;
+        case 0x70000000:
+            return;
+        }
+            next += (*tag & 0xFFFF) * 4;
+    }
+}
+
+extern u32 material_data_size[];
+extern u8 flPs2VIF1Control[];
+extern s32 flMATRIXFLAG;
+void flPS2DmaTerminate(void);
+void flPS2ReleaseSystemMemory(s32);
+void flCompact(void);
+u32 flPS2GetSystemTmpBuff(s32, s32);
+void flPS2DmaAddQueue(u32, void *);
+void flReloadTexture(s32, s32 *);
+void flPS2RetouchMaterialTexData(s32 num, s32 type, s32 dst, s32 *tex);
+s32 flExecuteClay(u32 handle);
+s32 flExecuteClay(u32 handle);
+s32 flExecuteClay(u32 handle) {
+    FLPS2CLAY *clay;
+    FLMLCLAY ml;
+    s32 *work;
+    u32 mat;
+    s32 vu;
+
+    clay = &flPS2Clay[handle - 1];
+    if (!(clay->unk_00 & 4)) {
+        if (clay->unk_0C != flSystemRenderState) {
+            flPS2DmaTerminate();
+            clay->unk_0C = flSystemRenderState;
+            if (clay->unk_1C != 0) {
+                flPS2ReleaseSystemMemory(clay->unk_1C);
+            }
+            if (clay->unk_20 != 0) {
+                flPS2ReleaseSystemMemory(clay->unk_20);
+            }
+            if (clay->unk_24 != 0) {
+                flPS2ReleaseSystemMemory(clay->unk_24);
+            }
+            flPS2GetMLCLAY((MLCLAY_IN *)clay, (MLCLAY_OUT *)&ml);
+            if (flPS2CreateClay((FL_CLAY_SRC *)clay, (s32)&ml) == 0) {
+                return 0;
+            }
+            flCompact();
+            mat = flPS2GetSystemTmpBuff(clay->unk_28 * material_data_size[clay->unk_40->unk_14], 0x10);
+            flPS2MakeMaterialDmaData(clay->unk_28, clay->unk_40->unk_14, (u8 *)mat, clay->unk_50);
+            flPS2ClayMakeTextureList(clay, 0);
+        } else if (clay->unk_00 & 2) {
+            mat = (u32)flPS2GetSystemBuffAdrs(clay->unk_20);
+        } else {
+            mat = flPS2GetSystemTmpBuff(clay->unk_28 * material_data_size[clay->unk_40->unk_14], 0x10);
+            flPS2MakeMaterialDmaData(clay->unk_28, clay->unk_40->unk_14, (u8 *)mat, clay->unk_50);
+            flPS2ClayMakeTextureList(clay, 0);
+        }
+    } else if (clay->unk_00 & 2) {
+        mat = (u32)flPS2GetSystemBuffAdrs(clay->unk_20);
+    } else {
+        mat = flPS2GetSystemTmpBuff(clay->unk_28 * material_data_size[clay->unk_40->unk_14], 0x10);
+        flPS2MakeMaterialDmaData(clay->unk_28, clay->unk_40->unk_14, (u8 *)mat, clay->unk_50);
+        flPS2ClayMakeTextureList(clay, 0);
+    }
+    if (clay->unk_2C != 0) {
+        flReloadTexture(clay->unk_2C, clay->unk_F0);
+        flPS2RetouchMaterialTexData(clay->unk_28, clay->unk_40->unk_14, mat, clay->unk_70);
+    }
+    flPs2State.unk_3C8 = (clay->unk_40->unk_0C - clay->unk_40->unk_08) >> 3;
+    vu = clay->unk_40->unk_10(clay, (clay->unk_40->unk_04 - clay->unk_40->unk_08) >> 3);
+    flMATRIXFLAG = 0;
+    if (flPs2State.unk_3C4 != clay->unk_3C) {
+        flPs2State.unk_3C4 = clay->unk_3C;
+        flPS2DmaAddQueue(clay->unk_40->unk_00 & 0x0FFFFFFF, flPs2VIF1Control);
+    }
+    work = (s32 *)flPS2GetSystemTmpBuff(0x10, 0x10);
+    work[1] = 0;
+    work[2] = 0;
+    work[3] = 0;
+    work[0] = vu;
+    if (mat != 0) {
+        work[1] = (s32)flPS2GetSystemBuffAdrs(clay->unk_20);
+        work[2] = clay->unk_28 * material_data_size[clay->unk_40->unk_14];
+        work[3] = mat;
+    }
+    flPS2DmaAddQueue(((u32)work & 0x0FFFFFFF) | 0x20000000, flPs2VIF1Control);
+    return 1;
+}
