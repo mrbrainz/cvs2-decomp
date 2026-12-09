@@ -1167,3 +1167,13 @@ sdk sceMcRename
 sdk sceMcSetFileInfo
 sdk sceMcWrite
 sdk scePadPortOpen
+adx ADX_DecodeMonoFloat
+sdk _sceCallCode
+sdk sceDevctl
+sdk sceGetstat
+sdk sceIoctl2
+sdk sceMkdir
+sdk sceReadlink
+sdk sceRename
+sdk sceSymlink
+sdk sceGsSetDefDBuffDc

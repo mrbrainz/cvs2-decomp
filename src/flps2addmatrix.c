@@ -1,14 +1,6 @@
 #include "common.h"
 #include "plw.h"
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0000);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0001);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0002);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0003);
-
 typedef struct { f32 m[4][4]; } FLMAT;
 typedef struct {
     u8 pad0[0x28];
@@ -21,6 +13,102 @@ typedef struct {
     FLAM_MTL *unk40;
 } FLAM_OBJ;
 typedef struct {
+    u32 unk0;
+    f32 unk4[4];
+    f32 unk14[4];
+    f32 unk24[4];
+    f32 unk34[3];
+    u8 pad40[0x1C];
+} FLAM_LIGHT;
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 ldir[3][4];
+    f32 lcol[3][4];
+    f32 lamb[4];
+    u32 mscal[4];
+} FLAM_0000;
+typedef struct { unsigned __int128 q[4]; } FLAM_QMAT;
+extern u32 flAmbient;
+extern FLMAT flMATRIX[];
+extern FLMAT flPS2VIEWPROJ;
+extern FLMAT flPS2CLIPPROJ;
+extern FLAM_LIGHT flLIGHT[];
+void flmatInit(FLMAT *);
+void flmatTranspose(FLMAT *);
+void flmatMul33(FLMAT *, FLMAT *, FLMAT *);
+void flvecNormalize(f32 *);
+void *flPS2AddMatrix_0000(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0000(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0000(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLMAT l;
+    void *p;
+    u32 adr;
+    s32 i;
+    s32 j;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (void *)flPS2GetSystemTmpBuff(0x130, 0x10);
+    flPS2DmaAddNextTag(p, 0x12, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack((u8 *)p + 0x10, 0x10, 0);
+    ((FLAM_0000 *)p)->vif[0] = 0x13000000;
+    ((FLAM_0000 *)p)->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0000 *)p)->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0000 *)p)->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0000 *)p)->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&((FLAM_0000 *)p)->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&((FLAM_0000 *)p)->clipproj, &m, &flPS2CLIPPROJ);
+    flmatInit(&l);
+    for (i = 0; i < 3; i++) {
+        l.m[i][0] = -flLIGHT[i].unk34[0];
+        l.m[i][1] = -flLIGHT[i].unk34[1];
+        l.m[i][2] = -flLIGHT[i].unk34[2];
+        l.m[i][3] = 0.0f;
+    }
+    *(FLAM_QMAT *)&m = *(FLAM_QMAT *)&flMATRIX[0];
+    m.m[3][0] = 0.0f;
+    m.m[3][1] = 0.0f;
+    m.m[3][2] = 0.0f;
+    flmatTranspose(&m);
+    flmatMul33(&l, &l, &m);
+    flvecNormalize(l.m[0]);
+    flvecNormalize(l.m[1]);
+    flvecNormalize(l.m[2]);
+    flmatTranspose(&l);
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++) {
+            ((FLAM_0000 *)p)->ldir[i][j] = l.m[i][j];
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        ((FLAM_0000 *)p)->lcol[i][0] = flLIGHT[i].unk4[0];
+        ((FLAM_0000 *)p)->lcol[i][1] = flLIGHT[i].unk4[1];
+        ((FLAM_0000 *)p)->lcol[i][2] = flLIGHT[i].unk4[2];
+        ((FLAM_0000 *)p)->lcol[i][3] = flLIGHT[i].unk4[3];
+    }
+    ((FLAM_0000 *)p)->lamb[0] = obj->unk40->unk28 * (flLIGHT[0].unk24[0] + flLIGHT[1].unk24[0] + flLIGHT[2].unk24[0]);
+    ((FLAM_0000 *)p)->lamb[1] = obj->unk40->unk28 * (flLIGHT[0].unk24[1] + flLIGHT[1].unk24[1] + flLIGHT[2].unk24[1]);
+    ((FLAM_0000 *)p)->lamb[2] = obj->unk40->unk28 * (flLIGHT[0].unk24[2] + flLIGHT[1].unk24[2] + flLIGHT[2].unk24[2]);
+    ((FLAM_0000 *)p)->lamb[3] = 128.0f;
+    flPS2VIF1CodeAddMscalf(((FLAM_0000 *)p)->mscal, prog);
+    return p;
+}
+
+INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0001);
+
+INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0002);
+
+INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0003);
+
+
+
+
+typedef struct {
     u32 tag[4];
     u32 vif[4];
     f32 col[4];
@@ -28,12 +116,12 @@ typedef struct {
     FLMAT clipproj;
     u32 mscal[4];
 } FLAM_0005;
-void *flPS2GetSystemBuffAdrs(s32);
-u32 flPS2GetSystemTmpBuff(s32, s32);
-void *flPS2DmaAddNextTag(void *tag, s32 qwc, u32 adr, s32 irq, s32 arg4);
-void *flPS2VIF1CodeAddUnpack(void *arg0, s32 arg1, s32 arg2);
-void *flPS2VIF1CodeAddMscalf(void *arg0, s32 arg1);
-void flmatMul(FLMAT *, FLMAT *, FLMAT *);
+
+
+
+
+
+
 extern u32 flAmbient;
 extern FLMAT flMATRIX[];
 extern FLMAT flPS2VIEWPROJ;
@@ -229,24 +317,359 @@ INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_000D);
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_000E);
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_000F);
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    u32 mscal[4];
+} FLAM_000F;
+extern u32 flFadeColor;
+void *flPS2AddMatrix_000F(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_000F(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_000F(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_000F *p;
+    u32 adr;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_000F *)flPS2GetSystemTmpBuff(0xD0, 0x10);
+    flPS2DmaAddNextTag(p, 0xC, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0xA, 0);
+    p->vif[0] = 0x13000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0010);
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0011);
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 fog[4];
+    u32 mscal[4];
+} FLAM_0011;
+void *flPS2AddMatrix_0011(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0011(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0011(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_0011 *p;
+    u32 adr;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_0011 *)flPS2GetSystemTmpBuff(0xE0, 0x10);
+    flPS2DmaAddNextTag(p, 0xD, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0xB, 0);
+    p->vif[0] = 0x13000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    p->fog[0] = flFogEnd;
+    p->fog[1] = 1.0f / (flFogEnd - flFogStart);
+    p->fog[2] = 0.0f;
+    p->fog[3] = 0.0f;
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0012);
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0013);
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 lm[2][4];
+    f32 lv[4];
+    u32 mscal[4];
+} FLAM_0013;
+void *flPS2AddMatrix_0013(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0013(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0013(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_0013 *p;
+    u32 adr;
+    s32 i;
+    s32 j;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_0013 *)flPS2GetSystemTmpBuff(0x100, 0x10);
+    flPS2DmaAddNextTag(p, 0xF, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0xD, 0);
+    p->vif[0] = 0x13000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            p->lm[i][j] = flMATRIX[1].m[i][j];
+        }
+    }
+    for (j = 0; j < 4; j++) {
+        p->lv[j] = flMATRIX[1].m[3][j];
+    }
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0014);
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0015);
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 lm[2][4];
+    f32 lv[4];
+    f32 fog[4];
+    u32 mscal[4];
+} FLAM_0015;
+void *flPS2AddMatrix_0015(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0015(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0015(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_0015 *p;
+    u32 adr;
+    s32 i;
+    s32 j;
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0016);
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_0015 *)flPS2GetSystemTmpBuff(0x110, 0x10);
+    flPS2DmaAddNextTag(p, 0x10, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0xE, 0);
+    p->vif[0] = 0x13000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            p->lm[i][j] = flMATRIX[1].m[i][j];
+        }
+    }
+    for (j = 0; j < 4; j++) {
+        p->lv[j] = flMATRIX[1].m[3][j];
+    }
+    p->fog[0] = flFogEnd;
+    p->fog[1] = 1.0f / (flFogEnd - flFogStart);
+    p->fog[2] = 0.0f;
+    p->fog[3] = 0.0f;
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0017);
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 fog[4];
+    FLMAT viewport;
+    u32 mscal[4];
+} FLAM_0016;
+extern FLMAT flPS2VIEWPORT;
+void *flPS2AddMatrix_0016(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0016(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0016(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_0016 *p;
+    u32 adr;
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0018);
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_0016 *)flPS2GetSystemTmpBuff(0x120, 0x10);
+    flPS2DmaAddNextTag(p, 0x11, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0xF, 0);
+    p->vif[0] = 0x10000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    flmatCopy(&p->viewport, &flPS2VIEWPORT);
+    p->fog[0] = flFogEnd;
+    p->fog[1] = 1.0f / (flFogEnd - flFogStart);
+    p->fog[2] = 0.0f;
+    p->fog[3] = 0.0f;
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
+
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    f32 fade[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 lm[2][4];
+    f32 lv[4];
+    f32 fog[4];
+    FLMAT viewport;
+    u32 mscal[4];
+} FLAM_0017;
+void *flPS2AddMatrix_0017(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0017(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0017(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLAM_0017 *p;
+    u32 adr;
+    s32 i;
+    s32 j;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (FLAM_0017 *)flPS2GetSystemTmpBuff(0x150, 0x10);
+    flPS2DmaAddNextTag(p, 0x14, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack(p->vif, 0x12, 0);
+    p->vif[0] = 0x10000000;
+    p->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    p->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    p->fade[0] = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+    p->fade[1] = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+    p->fade[2] = (f32)(flFadeColor & 0xFF) / 255.0f;
+    p->fade[3] = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&p->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&p->clipproj, &m, &flPS2CLIPPROJ);
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            p->lm[i][j] = flMATRIX[1].m[i][j];
+        }
+    }
+    for (j = 0; j < 4; j++) {
+        p->lv[j] = flMATRIX[1].m[3][j];
+    }
+    flmatCopy(&p->viewport, &flPS2VIEWPORT);
+    p->fog[0] = flFogEnd;
+    p->fog[1] = 1.0f / (flFogEnd - flFogStart);
+    p->fog[2] = 0.0f;
+    p->fog[3] = 0.0f;
+    flPS2VIF1CodeAddMscalf(p->mscal, prog);
+    return p;
+}
+
+typedef struct {
+    u32 tag[4];
+    u32 vif[4];
+    f32 col[4];
+    FLMAT viewproj;
+    FLMAT clipproj;
+    f32 ldir[3][4];
+    f32 lcol[3][4];
+    f32 lamb[4];
+    FLMAT viewport;
+    u32 mscal[4];
+} FLAM_0018;
+void *flPS2AddMatrix_0018(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0018(FLAM_OBJ *obj, s32 prog);
+void *flPS2AddMatrix_0018(FLAM_OBJ *obj, s32 prog) {
+    FLMAT m;
+    FLMAT l;
+    void *p;
+    u32 adr;
+    s32 i;
+    s32 j;
+
+    adr = (u32)flPS2GetSystemBuffAdrs(obj->unk1C);
+    p = (void *)flPS2GetSystemTmpBuff(0x170, 0x10);
+    flPS2DmaAddNextTag(p, 0x16, adr, 0, 0);
+    flPS2VIF1CodeAddUnpack((u8 *)p + 0x10, 0x14, 0);
+    ((FLAM_0018 *)p)->vif[0] = 0x10000000;
+    ((FLAM_0018 *)p)->col[0] = (f32)((flAmbient >> 16) & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0018 *)p)->col[1] = (f32)((flAmbient >> 8) & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0018 *)p)->col[2] = (f32)(flAmbient & 0xFF) / 255.0f * obj->unk40->unk28;
+    ((FLAM_0018 *)p)->col[3] = 0.5f * (f32)((flAmbient >> 24) & 0xFF);
+    flmatMul(&m, &flMATRIX[0], &flMATRIX[33]);
+    flmatMul(&((FLAM_0018 *)p)->viewproj, &m, &flPS2VIEWPROJ);
+    flmatMul(&((FLAM_0018 *)p)->clipproj, &m, &flPS2CLIPPROJ);
+    flmatInit(&l);
+    for (i = 0; i < 3; i++) {
+        l.m[i][0] = -flLIGHT[i].unk34[0];
+        l.m[i][1] = -flLIGHT[i].unk34[1];
+        l.m[i][2] = -flLIGHT[i].unk34[2];
+        l.m[i][3] = 0.0f;
+    }
+    *(FLAM_QMAT *)&m = *(FLAM_QMAT *)&flMATRIX[0];
+    m.m[3][0] = 0.0f;
+    m.m[3][1] = 0.0f;
+    m.m[3][2] = 0.0f;
+    flmatTranspose(&m);
+    flmatMul33(&l, &l, &m);
+    flvecNormalize(l.m[0]);
+    flvecNormalize(l.m[1]);
+    flvecNormalize(l.m[2]);
+    flmatTranspose(&l);
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++) {
+            ((FLAM_0018 *)p)->ldir[i][j] = l.m[i][j];
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        ((FLAM_0018 *)p)->lcol[i][0] = flLIGHT[i].unk4[0];
+        ((FLAM_0018 *)p)->lcol[i][1] = flLIGHT[i].unk4[1];
+        ((FLAM_0018 *)p)->lcol[i][2] = flLIGHT[i].unk4[2];
+        ((FLAM_0018 *)p)->lcol[i][3] = flLIGHT[i].unk4[3];
+    }
+    ((FLAM_0018 *)p)->lamb[0] = obj->unk40->unk28 * (flLIGHT[0].unk24[0] + flLIGHT[1].unk24[0] + flLIGHT[2].unk24[0]);
+    ((FLAM_0018 *)p)->lamb[1] = obj->unk40->unk28 * (flLIGHT[0].unk24[1] + flLIGHT[1].unk24[1] + flLIGHT[2].unk24[1]);
+    ((FLAM_0018 *)p)->lamb[2] = obj->unk40->unk28 * (flLIGHT[0].unk24[2] + flLIGHT[1].unk24[2] + flLIGHT[2].unk24[2]);
+    ((FLAM_0018 *)p)->lamb[3] = 128.0f;
+    flmatCopy(&((FLAM_0018 *)p)->viewport, &flPS2VIEWPORT);
+    flPS2VIF1CodeAddMscalf(((FLAM_0018 *)p)->mscal, prog);
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0019);
