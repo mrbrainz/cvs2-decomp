@@ -2130,7 +2130,7 @@ void lobby_act_01_04(void) {
     }
 }
 
-extern u8 RoomErrorFlag;
+extern s8 RoomErrorFlag;
 extern s8 FirstRoomNo;
 extern s8 RoomDispCount;
 extern s8 RoomPageNo;
@@ -2220,7 +2220,7 @@ static void Send_Req_RoomMax();
 extern u8 COM_R_No_3;
 extern u8 COM_R_No_2;
 extern u8 COM_R_No_4;
-extern u8 RoomErrorFlag;
+extern s8 RoomErrorFlag;
 extern s8 Shot_ptr;
 M2C_UNK net_vs_room_obj();
 extern s8 Cursor_ptr;
@@ -5766,7 +5766,7 @@ void lobby_act_17_10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", DispTourLobbyString);
 
-extern u8 RoomErrorFlag;
+extern s8 RoomErrorFlag;
 static void Send_Req_LobbyEntry(u16 arg0);
 M2C_UNK tk_tournament_lobby();
 extern s8 Cursor_ptr;
@@ -6377,7 +6377,7 @@ void lobby_act_19_02(void) {
         if (dcon_tk_w[4] == 0) {
             COM_R_No_3 += 1;
             dcon_tk_w[4] = 0x14C;
-            tk_disp_dialog(RoomErrorFlag);
+            tk_disp_dialog((u8) RoomErrorFlag);
             DispBlockLevel = GetMaxLevel();
             DispBlockNumber = 1;
             Set_DispEntryPtr();
@@ -6389,7 +6389,7 @@ void lobby_act_19_02(void) {
             Send_Req_TournamentStatus();
             COM_R_No_3 = 0;
             COM_R_No_2 += 1;
-            tk_erase_dialog(RoomErrorFlag);
+            tk_erase_dialog((u8) RoomErrorFlag);
             RoomErrorFlag = 0;
         }
         break;
@@ -6512,10 +6512,69 @@ void lobby_act_19_05(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_06);
+void lobby_act_19_06(void);
+void lobby_act_19_06(void) {
+    u16 sp1E;
+
+    switch ((u8) COM_R_No_3) {
+    case 0:
+        Scrap_RecvData();
+        COM_R_No_3 += 1;
+        Dcon_Work_Init();
+        tk_bg_set();
+        tk_disp_dialog(0x6C);
+        sdStrVolumeSetN(0);
+        dcon_tk_w[4] = 0x140;
+        bgm_play_flag = 0;
+        screen_fade_set(0xFF000000, 0x14, 0);
+        Send_Req_TournamentStatus();
+        Send_Req_TrEntryJoin();
+        break;
+    case 1:
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] < 0) {
+            dcon_tk_w[4] = 0;
+        }
+        if (Check_RecvData(&sp1E) != 0) {
+            switch (sp1E) {
+            case 0x7006:
+                Acc_TournamentStatus();
+                Send_Req_TrInfomation();
+                break;
+            case 0x700C:
+                Acc_TrInfomation();
+                COM_R_No_3 += 1;
+                break;
+            default:
+                recv_data_lost(&sp1E);
+                break;
+            }
+        }
+        break;
+    case 2:
+        Scrap_RecvData();
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] < 0 || (dcon_tk_w[4] < 0xF0 && tk_sw_on_ck(0x30) != 0)) {
+            COM_R_No_3 += 1;
+            dcon_tk_w[4] = 0x20;
+            tk_erase_dialog(0x6C);
+        }
+        break;
+    case 3:
+        Scrap_RecvData();
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] <= 0) {
+            To_JunleTopPage(1);
+            bgm_play_flag = 1;
+            lobby_sound = 0;
+            CpSnd_stream_play(0x1D);
+        }
+        break;
+    }
+}
 
 extern u8 COM_R_No_1;
-extern u8 RoomErrorFlag;
+extern s8 RoomErrorFlag;
 static void To_TournamentExit2();
 static void To_TournamentExit2(void) {
     COM_R_No_1 = 0x13;
@@ -6525,13 +6584,151 @@ static void To_TournamentExit2(void) {
     Send_Req_TournamentStatus();
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_07);
+void lobby_act_19_07(void);
+void lobby_act_19_07(void) {
+    u16 sp2E;
+    u8 result;
+
+    DispTourLobbyString2();
+    if (Check_RecvData(&sp2E) != 0) {
+        switch (sp2E) {
+        case 0x6702:
+            Acc_ChatMessage();
+            break;
+        case 0x6303:
+            Acc_LobbyJoin();
+            break;
+        case 0x700A:
+            Acc_TrBattleInfomation();
+            break;
+        case 0x7005:
+            switch (result = Acc_TrEndSignal()) {
+            case 1:
+            case 2:
+                if (RoomErrorFlag != 3) {
+                    Send_Req_TrBattleInfomation();
+                    if (result == 1) {
+                        RoomErrorFlag = 0x1C;
+                    } else {
+                        RoomErrorFlag = 0x6E;
+                    }
+                    COM_R_No_3 = 5;
+                    dcon_tk_w[4] = 0x20;
+                    tk_erase_dialog(0x71);
+                    return;
+                }
+                break;
+            }
+            break;
+        case 0x7006:
+            Acc_TournamentStatus();
+            if (Tournament_status == 0) {
+                COM_R_No_3 = 6;
+                dcon_tk_w[4] = 0x20;
+                tk_erase_dialog(0x71);
+                return;
+            }
+            break;
+        case 0x7012:
+            COM_R_No_3 = 6;
+            dcon_tk_w[4] = 0x20;
+            tk_erase_dialog(0x71);
+            return;
+        default:
+            recv_data_lost(&sp2E);
+            break;
+        }
+    }
+    switch (COM_R_No_3) {
+    case 0:
+        COM_R_No_3 += 1;
+        Cursor_ptr1 = 1;
+        dcon_tk_w[4] = 0x20;
+        tk_disp_dialog2(0x71, (u8 *) &Cursor_ptr1);
+        break;
+    case 1:
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] <= 0) {
+            COM_R_No_3 += 1;
+        }
+        break;
+    case 2:
+        if (tk_sw_OK_ck() != 0) {
+            dialog_signal = 1;
+            if (Cursor_ptr1 == 0) {
+                COM_R_No_3 += 1;
+            } else {
+                COM_R_No_3 += 2;
+            }
+            dcon_tk_w[4] = 0x20;
+            tk_erase_dialog(0x71);
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_CANCEL_ck() != 0) {
+            if (Cursor_ptr1 == 0) {
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            Cursor_ptr1 = 1;
+        } else if (tk_sw_on_ck(1) != 0 || (u8) kbd[2] == 0x52) {
+            if (Cursor_ptr1 != 0) {
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+            Cursor_ptr1 = 0;
+        } else if (tk_sw_on_ck(2) != 0 || (u8) kbd[2] == 0x51) {
+            if (Cursor_ptr1 == 0) {
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+            Cursor_ptr1 = 1;
+        } else if ((u8) kbd[2] == 0x2B) {
+            Cursor_ptr1 += 1;
+            Cursor_ptr1 &= 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+        }
+        break;
+    case 3:
+        RoomErrorFlag = 0;
+        To_TournamentExit();
+        break;
+    case 4:
+        COM_R_No_1 = 0x13;
+        COM_R_No_2 = RoomErrorFlag;
+        COM_R_No_3 = 0;
+        Shot_ptr = 0;
+        RoomErrorFlag = 0;
+        break;
+    case 5:
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] <= 0) {
+            Tournament_status = 3;
+            COM_R_No_2 = 2;
+            Tr_matching_chat = 0;
+            COM_R_No_3 = 0;
+            COM_R_No_4 = 0;
+            COM_R_No_5 = 0;
+            Cursor_ptr = 0;
+            Shot_ptr = 0;
+            Vs_Cnt_0 = 0;
+            tk_disp_dialog(0x6A);
+        }
+        break;
+    case 6:
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] <= 0) {
+            Shot_ptr = 0;
+            RoomErrorFlag = 0;
+            To_TournamentClose();
+        }
+        break;
+    }
+}
 
 extern char anon_2904[];
 void DispGalleryString(void) {
+    f32 y = 37.0f;
+    f32 x = 392.0f;
+
     nfSetScale(1.0f, 1.0f);
     nfSetColor(1);
-    nfDisp((f32)392, 37.0f, 1245.0f, anon_2904);
+    nfDisp(x, y, 1245.0f, anon_2904);
     nfSetScale(1.0f, 1.0f);
 }
 
@@ -6759,7 +6956,7 @@ void lobby_act_20_04(void) {
         if (dcon_tk_w[4] == 0) {
             COM_R_No_3 += 1;
             dcon_tk_w[4] = 0x14C;
-            tk_disp_dialog(RoomErrorFlag);
+            tk_disp_dialog((u8) RoomErrorFlag);
             DispBlockLevel = GetMaxLevel();
             DispBlockNumber = 1;
             Set_DispEntryPtr();
@@ -6771,7 +6968,7 @@ void lobby_act_20_04(void) {
             Send_Req_TournamentStatus();
             COM_R_No_3 = 0;
             COM_R_No_2 += 1;
-            tk_erase_dialog(RoomErrorFlag);
+            tk_erase_dialog((u8) RoomErrorFlag);
             RoomErrorFlag = 0;
         }
         break;

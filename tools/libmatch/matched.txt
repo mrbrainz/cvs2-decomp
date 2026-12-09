@@ -1210,3 +1210,4 @@ sdk sceDmaPutEnv
 sdk sceCdInit
 sdk sceWrite
 sdk sceGsExecStoreImage
+sdk sceGsSetDefDispEnv
