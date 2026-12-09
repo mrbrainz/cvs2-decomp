@@ -121,6 +121,19 @@ static void fill_defaults(void) {
 }
 
 static char want[2][128];   /* p1_gamepad, p2_gamepad: part of a gamepad's name, none, or empty (any) */
+static int strength[2] = { 100, 100 };   /* p1_rumble, p2_rumble: percent of the game's rumble, 0 = off (P230) */
+
+/* "0".."100", an optional "%", or off/on: the percent, else -1. */
+static int percent(const char *v) {
+    char *end;
+    long n;
+    if (!SDL_strcasecmp(v, "off")) return 0;
+    if (!SDL_strcasecmp(v, "on")) return 100;
+    n = strtol(v, &end, 10);
+    if (end == v) return -1;
+    if (*end == '%') end++;
+    return *end || n < 0 || n > 100 ? -1 : (int)n;
+}
 
 int port_pad_sdl_set(const char *key, const char *value, char *err, size_t n) {
     Bind b[MAX_BIND];
@@ -130,6 +143,12 @@ int port_pad_sdl_set(const char *key, const char *value, char *err, size_t n) {
     key += 3;
     if (!strcmp(key, "gamepad")) {
         snprintf(want[p], sizeof want[p], "%s", SDL_strcasecmp(value, "auto") ? value : "");
+        return 1;
+    }
+    if (!strcmp(key, "rumble")) {
+        int k = percent(value);
+        if (k < 0) { snprintf(err, n, "rumble is a percent, 0 to 100"); return -1; }
+        strength[p] = k;
         return 1;
     }
     c = !strncmp(key, "pad_", 4) ? PAD : !strncmp(key, "key_", 4) ? KEYS : -1;
@@ -390,9 +409,22 @@ int port_pad_sdl_watch(char *out, size_t n) {
     return 0;
 }
 
+/* The launcher's lines: "rumble <percent>" shakes every gamepad for half a second at that strength (its Test button,
+   P230). The launcher closing stdin ends the process. */
 static int SDLCALL stdin_closed(void *unused) {
+    char line[64];
+    int d, n;
     (void)unused;
-    while (getchar() != EOF) {}
+    while (fgets(line, sizeof line, stdin)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (strncmp(line, "rumble ", 7) || (n = percent(line + 7)) < 0) continue;
+        SDL_LockJoysticks();   /* the main thread opens and closes them: look each up by id under the lock */
+        for (d = 0; d < MAX_DEV; d++) {
+            SDL_Gamepad *g = watched[d].id ? SDL_GetGamepadFromID(watched[d].id) : NULL;
+            if (g) SDL_RumbleGamepad(g, (Uint16)(0xFFFF * n / 100), (Uint16)(0xFFFF * n / 100), 500);
+        }
+        SDL_UnlockJoysticks();
+    }
     _Exit(0);
 }
 
@@ -425,11 +457,11 @@ int port_pad_sdl_quit(void) {
            SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
 }
 
-/* small: on/off; large: 0..255 (scePadSetActDirect data[0], data[1]). */
+/* small: on/off; large: 0..255 (scePadSetActDirect data[0], data[1]); both scaled by the port's p<n>_rumble. */
 int port_pad_sdl_rumble(int p, int small, int large) {
-    int d = port[p & 1].dev;
+    int d = port[p & 1].dev, k = strength[p & 1];
     if (d >= 0) {
-        Uint16 lo = (Uint16)(large * 257), hi = small ? 0xFFFF : 0;
+        Uint16 lo = (Uint16)(large * 257 * k / 100), hi = (Uint16)(small ? 0xFFFF * k / 100 : 0);
         /* The game sends the off itself (src/vib.c Vib_execute); its longest rumble is 80 frames, so the duration
            is only a backstop for a run that stops sending (P230). */
         return SDL_RumbleGamepad(dev[d].pad, lo, hi, (lo || hi) ? 3000 : 0) ? 1 : 0;

@@ -1077,7 +1077,15 @@ menu is open; which modes those are is UNVERIFIED.
   nothing with `PORT_HEADLESS=1`, `PORT_PAD_REPLAY` or `PORT_PAD_RECORD_TEST`. Each command lasts at most 3 s (a
   backstop: the game sends the off), and the motors stop on exit. A port with no gamepad (keyboard) or one without
   motors says so once on stderr.
-- **Tests.** port/tools/test_wasm_native.py `test_pad_rumble` (the import links and returns on node, wasm2c and w2c2,
+- **Strength.** game.ini `p1_rumble` / `p2_rumble`: a percent, 0 to 100 (an optional `%`, or off/on; default 100,
+  no line), scaling both motors (host_pad_sdl.c `port_pad_sdl_rumble`). The launcher's Controls page, Gamepad, has a
+  slider per player and a Test button: it writes `rumble <percent>` to the running `cvs2-game --pads`, which shakes
+  every connected gamepad for half a second.
+- **Default ON.** The desktop save flow (host_save.c auto_load, not the PSP or memory-card path) sets both VIBRATE
+  bits before it builds the boot defaults, so a first run and RESET SAVE DATA start with VIBRATE ON. A save that
+  exists keeps its own setting.
+- **Tests.** port/tests/test_pad_sdl.c case `rumble` (a virtual gamepad's motor values at 100, 50 and 0%, bad
+  values refused); port/launcher/tests/core.rs `rumble_strength`; port/tools/test_wasm_native.py `test_pad_rumble` (the import links and returns on node, wasm2c and w2c2,
   headless, live and under a stand-in). A PS4 controller took the command through `port_pad_sdl_rumble`
   (2026-12-09). Feeling it in a fight is the user's check.
 

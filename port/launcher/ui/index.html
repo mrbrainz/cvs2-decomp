@@ -106,6 +106,12 @@
   .seg button:hover { color: #fff; }
   .seg button[aria-pressed=true] { background: var(--gold); color: var(--ink); }
   #bindmsg { font-size: 13px; margin: 10px 0; min-height: 20px; }
+  .rumble { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+  .rumble > b { font-family: var(--hit); font-weight: 400; font-style: italic; font-size: 17px; }
+  .rumble label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .rumble input[type=range] { width: 150px; }
+  .rumble label.p1 input { accent-color: var(--red); } .rumble label.p2 input { accent-color: var(--blue); }
+  .rumble output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
   .binds { width: 100%; border-collapse: collapse; }
   .binds th { text-align: left; font-size: 17px; padding: 0 8px 5px; border-bottom: 3px solid var(--line); }
   .binds th:nth-child(3) { color: var(--p1); border-color: var(--red); }
@@ -206,6 +212,13 @@
     <section>
       <div class="row"><div class="seg" role="group" aria-label="Device"><button id="dev-key">Keyboard</button><button id="dev-pad">Gamepad</button></div><button class="s push" id="resetbinds">Reset to defaults</button></div>
       <div class="dim small gap" id="padlist"></div>
+      <div id="rumblebox" hidden>
+        <div class="rumble"><b>Rumble</b>
+          <label class="p1">Player 1 <input type="range" min="0" max="100" step="5" data-rumble="0" aria-label="Player 1 rumble strength"><output id="rumble0"></output></label><button class="s" data-rumbletest="0">Test</button>
+          <label class="p2">Player 2 <input type="range" min="0" max="100" step="5" data-rumble="1" aria-label="Player 2 rumble strength"><output id="rumble1"></output></label><button class="s" data-rumbletest="1">Test</button>
+        </div>
+        <div class="dim small">0% is off. VIBRATE in the game's Controller Settings also turns each player's rumble on or off (on by default).</div>
+      </div>
       <div id="bindmsg" role="status"></div>
       <table class="binds"><thead><tr><th>PS2 button</th><th>Default in game</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody id="binds"></tbody></table>
       <div class="dim small gap">To change which move a PS2 button does, use Button Config in the game's options.</div>
@@ -259,7 +272,7 @@ async function refresh(redraw) {
                                          : '<span class="ok">✓ Capcom vs. SNK 2 (SLUS-20246)</span>';
   $("save").textContent = st.save_dir;
   // only when they changed: the click that brings the window to the front refreshes too, and must find its button
-  const binds = s => s && JSON.stringify([s.keys, s.pads, s.input]);
+  const binds = s => s && JSON.stringify([s.keys, s.pads, s.input, s.rumble]);
   if (binds(old) !== binds(st)) showBinds();
   setPlay();
   $("play").title = !st.game ? "The game is missing from this app (make -C port app)" : "";
@@ -341,6 +354,11 @@ function showBinds(msg) {
   const focus = document.activeElement?.dataset?.bind, at = Object.fromEntries(rows().map(r => [r.action, r.inputs]));
   for (const d of ["key", "pad"]) $("dev-" + d).setAttribute("aria-pressed", d === device);
   $("padlist").hidden = device !== "pad";
+  $("rumblebox").hidden = device !== "pad";
+  document.querySelectorAll("[data-rumble]").forEach(el => {
+    if (document.activeElement !== el) el.value = st.rumble[+el.dataset.rumble];
+    $("rumble" + el.dataset.rumble).textContent = el.value + "%";
+  });
   $("binds").innerHTML = BUTTONS.map(([action, sym, name, move]) => `<tr><td><span class="sym">${sym}</span>${name}</td><td>${move}</td>` + at[action].map((v, p) => {
     const on = waiting && waiting.player === p && waiting.action === action, text = v.map(label).join(" or "), id = `${p}:${action}`;
     return `<td><button class="s${on ? " wait" : ""}" data-bind="${id}" title="${esc(text)}" aria-label="Player ${p + 1} ${name}: ${esc(text || "not set")}">`
@@ -412,6 +430,17 @@ T.event.listen("pad", ({payload: [what, ...v]}) => {
 for (const d of ["key", "pad"]) $("dev-" + d).onclick = () => { waiting = null; device = d; showBinds(); watchPads(); };
 $("resetbinds").onclick = () => call("reset_bindings", {device}).then(() => refresh())
   .then(() => showBinds(`Both players have the default ${device === "key" ? "keys" : "gamepad buttons"}.`), fail);
+
+// P230: rumble strength (game.ini p1_rumble / p2_rumble) and a half-second test on every connected gamepad
+document.querySelectorAll("[data-rumble]").forEach(el => {
+  el.oninput = () => { $("rumble" + el.dataset.rumble).textContent = el.value + "%"; };
+  el.onchange = () => call("set_rumble", {player: +el.dataset.rumble, percent: +el.value}).then(() => refresh())
+    .catch(e => { fail(e); showBinds(); });
+});
+document.querySelectorAll("[data-rumbletest]").forEach(el => el.onclick = () => {
+  const v = +document.querySelector(`[data-rumble="${el.dataset.rumbletest}"]`).value;
+  call("test_rumble", {percent: v}).then(() => say(v ? `Every connected gamepad should shake for half a second at ${v}%.` : "Rumble is off at 0%."), fail);
+});
 
 function showStaged(s) {
   if (staged) call("discard_plugin", {staging: staged.staging});

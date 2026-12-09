@@ -15,7 +15,8 @@
    hidpi=on|off, each with a command-line override (--window WxH, --fullscreen on, ...) that is written back, and
    passed to the window as PORT_WINDOW_SIZE, PORT_FULLSCREEN, PORT_ASPECT, PORT_SCALE, PORT_FILTER, PORT_VSYNC,
    PORT_HIDPI (port/shims/host_gpu_sdl3.c). Input keys (P100, docs/native-port.md "Controllers and keyboard"):
-   input=both|keyboard|gamepad|split (--input, PORT_INPUT), and p1_* / p2_* bindings and gamepad choice, which go to
+   input=both|keyboard|gamepad|split (--input, PORT_INPUT), and p1_* / p2_* bindings, gamepad choice and rumble strength
+   (p1_rumble=0..100, P230), which go to
    port_pad_sdl_set; a gamecontrollerdb.txt next to game.ini adds SDL gamepad mappings (PORT_GAMEPAD_DB). Other keys
    are kept as they are. --disc and --save are written back too.
    Precedence: environment, command line, game.ini, default (disc: ./disc; save: the game.ini folder).
