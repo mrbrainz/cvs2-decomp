@@ -2,7 +2,8 @@
  * offsets into the module memory; PortHalState / PortHalVertex arrays are read in place (their layout is the same
  * under ILP32 and LP64, asserted here and in the module). Served by the SDL3 GPU backend
  * (port/shims/host_gpu_sdl3.c, compiled in with -DPORT_HAVE_SDL3_GPU); without it create fails and the module keeps
- * its CPU path. A window shows each frame at end_frame; closing it ends the run (exit 0).
+ * its CPU path. A window shows each frame at end_frame; closing it ends the run (exit 0). When the backend finds no
+ * GPU (no Vulkan driver) the window shows the module's CPU frames instead (nh_cpu_present, P103).
  * PORT_HAL_TRACE=N prints the first N textured batches. */
 #include <stddef.h>
 #include <stdio.h>
@@ -94,12 +95,47 @@ int32_t nh_hal_video(int32_t op, int32_t value) {
     return vid[0] | vid_wide << 6 | vid[3] << 7 | vid[1] << 8 | vid[2] << 16 | fit << 24;
 }
 
+#ifdef PORT_HAVE_SDL3_GPU
+static void pump_events(void) {
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+        if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) { fprintf(stderr, "[hal-host] window closed\n"); exit(0); }
+        if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED || e.type == SDL_EVENT_WINDOW_FOCUS_LOST)
+            fprintf(stderr, "[video] keyboard focus %s at %.1f s\n", e.type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "gained" : "lost", SDL_GetTicks() / 1000.0);
+        if (e.type == SDL_EVENT_KEY_DOWN) port_hal_sdl3_key((int)e.key.key, (int)e.key.mod, e.key.repeat);   /* P205 */
+    }
+}
+#endif
+
+/* P103: each frame of the CPU path, when its window is open */
+static int cpu_window;
+void nh_cpu_present(const void *rgba, int w, int h) {
+#ifdef PORT_HAVE_SDL3_GPU
+    if (!cpu_window) return;
+    port_hal_sdl3_cpu_present(rgba, w, h);
+    pump_events();
+#else
+    (void)rgba; (void)w; (void)h;
+#endif
+}
+
 uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t headless) {
     PortHalTargetDesc d = { w, h, scale, scale_y, headless != 0, "Capcom vs. SNK 2 (native)" };
     if (gpu) return 1;
     gpu = port_hal_gpu_sdl3();
     if (!gpu) { fprintf(stderr, "[hal-host] no GPU backend in this executable\n"); return 0; }
-    if (!gpu->create(&d)) { gpu = NULL; return 0; }
+    if (!gpu->create(&d)) {
+        gpu->destroy();   /* what a half-made backend holds, its window too */
+        gpu = NULL;
+#ifdef PORT_HAVE_SDL3_GPU
+        if (!headless && !cpu_window) {
+            nh_no_gpu_notice();
+            windowed = cpu_window = port_hal_sdl3_cpu_window(d.window_title);
+            if (!cpu_window) nh_no_window();
+        }
+#endif
+        return 0;
+    }
     windowed = !headless;
     vid_own = scale == 1.0f && (scale_y == 0.0f || scale_y == 1.0f);
     nh_hal_video(0, 0);
@@ -221,22 +257,14 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
     if (pw) memcpy(at(pw, 4), &w, 4);
     if (ph) memcpy(at(ph, 4), &h, 4);
 #ifdef PORT_HAVE_SDL3_GPU
-    if (windowed) {
-        SDL_Event e;
-        while (SDL_PollEvent(&e)) {
-            if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) { fprintf(stderr, "[hal-host] window closed\n"); exit(0); }
-            if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED || e.type == SDL_EVENT_WINDOW_FOCUS_LOST)
-                fprintf(stderr, "[video] keyboard focus %s at %.1f s\n", e.type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "gained" : "lost", SDL_GetTicks() / 1000.0);
-            if (e.type == SDL_EVENT_KEY_DOWN) port_hal_sdl3_key((int)e.key.key, (int)e.key.mod, e.key.repeat);   /* P205 */
-        }
-    }
+    if (windowed) pump_events();
 #endif
 }
 
 /* P205: the window's size (points, windowed) and fullscreen state for the player to save on exit; 0 = no window. */
 int nh_window_state(int *w, int *h, int *fullscreen) {
 #ifdef PORT_HAVE_SDL3_GPU
-    return gpu && windowed ? port_hal_sdl3_window_state(w, h, fullscreen) : 0;
+    return windowed ? port_hal_sdl3_window_state(w, h, fullscreen) : 0;
 #else
     (void)w; (void)h; (void)fullscreen;
     return 0;

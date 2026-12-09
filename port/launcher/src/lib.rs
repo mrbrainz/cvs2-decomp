@@ -832,9 +832,11 @@ fn unzip(zip_path: &Path, to: &Path, progress: &mut dyn FnMut(u64, u64)) -> Resu
 
 // ---- the game -----------------------------------------------------------------------------------------------
 
-/// The game next to the launcher: `cvs2-game`, `cvs2-game.exe` on Windows.
-pub fn game_name() -> String {
-    format!("cvs2-game{}", std::env::consts::EXE_SUFFIX)
+/// The game of a launcher in `dir`: `game/cvs2-game[.exe]` (the Windows and Linux packages, so the launcher is the one
+/// program in sight), else `cvs2-game` beside the launcher (CvS2.app).
+pub fn find_game(dir: &Path) -> Option<PathBuf> {
+    let name = format!("cvs2-game{}", std::env::consts::EXE_SUFFIX);
+    [dir.join("game").join(&name), dir.join(&name)].into_iter().find(|p| p.is_file())
 }
 
 /// The command that starts the game as the player: `--play` in the game.ini folder, the PORT_* environment cleared

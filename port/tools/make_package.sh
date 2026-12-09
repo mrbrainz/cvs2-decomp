@@ -1,6 +1,6 @@
 #!/bin/bash
 # P146: the launcher (port/launcher, Tauri) and the native game in one folder for Linux or Windows (Git Bash), for the
-# machine it runs on: cvs2-launcher, cvs2-game and SDL3 beside them. macOS has make_app.sh.
+# machine it runs on: CvS2 (the launcher), and game/ with cvs2-game and SDL3. macOS has make_app.sh.
 # Output: <repo>/build/app/CvS2-<linux|windows>-<arch>/ and the same as .tar.gz or .zip (gitignored); a rebuild
 # overwrites the files in place. The game holds no disc data block (P216); release_check.py --no-disc runs on the
 # folder. Publishing is the user's step (P219).
@@ -24,23 +24,25 @@ D=$OUT/$name
 [ -f "$L/icons/icon.icns" ] || say "icons/ not generated: the launcher gets a plain placeholder icon"
 (cd "$L" && cargo build --release --locked --features custom-protocol)
 
-mkdir -p "$D"
-cp "$R/build/launcher/release/cvs2-launcher$exe" "$D/"
-cp "$GAME_BIN" "$D/cvs2-game$exe"
+G=$D/game
+mkdir -p "$G"
+rm -f "$D/cvs2-launcher$exe" "$D/cvs2-game$exe" "$D/SDL3.dll" "$D/libSDL3.so.0"   # the layout before game/
+cp "$R/build/launcher/release/cvs2-launcher$exe" "$D/CvS2$exe"
+cp "$GAME_BIN" "$G/cvs2-game$exe"
 if [ $os = linux ]; then
-    strip --strip-debug "$D/cvs2-game"
+    strip --strip-debug "$G/cvs2-game"
     sdl=$(ldd "$GAME_BIN" | awk '/libSDL3/ {print $3}')
     [ -f "$sdl" ] || { say "$GAME_BIN is not linked with SDL3 (no window, sound or pads)"; exit 1; }
-    cp -L "$sdl" "$D/libSDL3.so.0"
+    cp -L "$sdl" "$G/libSDL3.so.0"
     # SDL3 loads its drivers itself: it must link only the C library
     if ldd "$sdl" | awk '{print $1}' | grep -vE '^(linux-vdso|libc\.|libm\.|/lib)' | grep .; then
         say "SDL3 links the libraries above: use the one port/tools/sdl3_linux.sh builds"; exit 1
     fi
-    env -u LD_LIBRARY_PATH ldd "$D/cvs2-game" | grep -F "$D/libSDL3.so.0" >/dev/null || { say "cvs2-game does not use the SDL3 beside it"; exit 1; }
-    start='Start cvs2-launcher. It needs WebKitGTK 4.1 (Debian and Ubuntu: libwebkit2gtk-4.1-0).'
+    env -u LD_LIBRARY_PATH ldd "$G/cvs2-game" | grep -F "$G/libSDL3.so.0" >/dev/null || { say "cvs2-game does not use the SDL3 beside it"; exit 1; }
+    start='Start CvS2. It needs WebKitGTK 4.1 (Debian and Ubuntu: libwebkit2gtk-4.1-0).'
 else
-    cp "$(dirname "$GAME_BIN")/SDL3.dll" "$D/"
-    start='Start cvs2-launcher.exe. It needs the WebView2 runtime, which is part of Windows 11.'
+    cp "$(dirname "$GAME_BIN")/SDL3.dll" "$G/"
+    start='Start CvS2.exe. It needs the WebView2 runtime, which is part of Windows 11.'
 fi
 cat > "$D/README.txt" <<EOF
 Capcom vs. SNK 2, native port. $start

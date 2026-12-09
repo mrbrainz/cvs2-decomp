@@ -84,6 +84,9 @@ int nh_player_mode(void);
 int nh_reports_on(void);                       /* P208: PORT_NO_REPORTS not set */
 uint32_t *nh_gpu_last_frame(int *w, int *h);   /* P208 (wasm_host_hal.c) */
 void nh_present(uint32_t rgba, uint32_t w, uint32_t h);   /* import port_host_present */
+void nh_cpu_present(const void *rgba, int w, int h);   /* P103 (wasm_host_hal.c): shows it when there is no GPU */
+void nh_no_gpu_notice(void);                   /* P103: the game draws on the CPU; a dialog the first time */
+void nh_no_window(void);                       /* P103: not even that window opened; a player run ends */
 void nh_install_crash_handlers(void);
 void nh_frame(uint32_t frame);                 /* import port_host_frame */
 const char *nh_report(const char *kind, const char *message);
