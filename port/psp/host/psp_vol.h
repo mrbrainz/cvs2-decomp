@@ -16,5 +16,7 @@ void psp_vol_free(void *p);       /* either kind */
 int psp_vol_owns(const void *p);
 void psp_vol_stats(unsigned *used_kb, unsigned *peak_kb, unsigned *fallbacks);
 void psp_vol_drop_caches(void);   /* psp_gpu_bridge.c: the caches forget all pool memory */
+void psp_snd_drop_pool(void);     /* psp_snd_bridge.c: sound packs in the pool stopped and dropped */
+int psp_snd_reload_dropped(void); /* psp_snd_bridge.c: and loaded again from the disc */
 
 #endif

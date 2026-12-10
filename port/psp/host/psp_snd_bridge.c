@@ -1,4 +1,5 @@
 /* PSP live streaming ADX/VAG audio bridge (clang o32). */
+#include "psp_vol.h"
 #include "psp_snd_bridge.h"
 #include "psp_snd.h"
 #include "psp_audio_hw.h"
@@ -87,6 +88,8 @@ typedef struct {
     PspTmsndPack packs[PACK_SLOTS];
     PspSeTrack trk[PACK_SLOTS][SE_TRACKS];
     int port_vol[PACK_SLOTS];
+    int pack_entry[PACK_SLOTS];     /* P233: AFS entry + 1 of each loaded pack (0 = none) */
+    int pack_dropped[PACK_SLOTS];   /* entry + 1 of a pack dropped with the volatile pool, to load again */
     int se_disabled;
     uint32_t se_serial;
     uint32_t frame;
@@ -315,10 +318,11 @@ static void pack_free(int slot) {
         psp_snd_vag_stop_all();
         B->packs[slot].voices_played = 0;
     }
-    free(B->packs[slot].d);
+    psp_vol_free(B->packs[slot].d);
     free(B->packs[slot].vags);
     free(B->packs[slot].vag_state);
     memset(&B->packs[slot], 0, sizeof(B->packs[slot]));
+    B->pack_entry[slot] = 0;
 }
 
 static int pack_parse_header(PspTmsndPack *pk) {
@@ -369,7 +373,7 @@ static int pack_load_afs(int slot, int entry) {
     uint32_t sz = afs->entries[entry].size;
     if (sz < 32u) return -1;
 
-    uint8_t *buf = (uint8_t *)malloc(sz);
+    uint8_t *buf = (uint8_t *)psp_vol_alloc(sz);   /* P233: the volatile pool on a PSP-1000 */
     if (!buf) return -1;
 
     int rd_ok = -1;
@@ -382,7 +386,7 @@ static int pack_load_afs(int slot, int entry) {
         }
     }
     if (rd_ok != 0) {
-        free(buf);
+        psp_vol_free(buf);
         return -1;
     }
 
@@ -395,7 +399,7 @@ static int pack_load_afs(int slot, int entry) {
         }
     }
     if (pack_len < 32u || pack_len > sz) {
-        free(buf);
+        psp_vol_free(buf);
         return -1;
     }
 
@@ -406,7 +410,33 @@ static int pack_load_afs(int slot, int entry) {
         pack_free(slot);
         return -1;
     }
+    B->pack_entry[slot] = entry + 1;
     return 0;
+}
+
+/* P233: the volatile pool is about to be given back: stop the voices and drop the packs kept in it. */
+void psp_snd_drop_pool(void) {
+    int slot;
+    if (!B) return;
+    for (slot = 0; slot < PACK_SLOTS; slot++) {
+        if (!B->packs[slot].d || !psp_vol_owns(B->packs[slot].d)) continue;
+        B->packs[slot].voices_played = 1;   /* pack_free stops every mixer voice first */
+        B->pack_dropped[slot] = B->pack_entry[slot];
+        B->packs[slot].d = NULL;            /* pool memory: nothing to free */
+        pack_free(slot);
+    }
+}
+
+/* After the pool is held again: load the dropped packs from the disc. Returns how many. */
+int psp_snd_reload_dropped(void) {
+    int slot, n = 0;
+    if (!B) return 0;
+    for (slot = 0; slot < PACK_SLOTS; slot++) {
+        if (!B->pack_dropped[slot]) continue;
+        if (pack_load_afs(slot, B->pack_dropped[slot] - 1) == 0) n++;
+        B->pack_dropped[slot] = 0;
+    }
+    return n;
 }
 
 static const PspVagSample *pack_get_vag(int slot, uint32_t idx) {
@@ -736,7 +766,7 @@ void psp_snd_bridge_shutdown(void) {
         psp_snd_shutdown();
     }
     for (int i = 0; i < PACK_SLOTS; i++) {
-        free(B->packs[i].d);
+        psp_vol_free(B->packs[i].d);
         free(B->packs[i].vags);
         free(B->packs[i].vag_state);
     }

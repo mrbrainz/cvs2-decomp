@@ -33,7 +33,7 @@ static int psp_vol_suspended(void) { return psp_plat_suspended(); }
 static uint32_t *vol;
 static int vol_size, probe = -1;
 static unsigned frames;
-static int held;
+static int held, reload_due;
 int psp_vol_pool_on;   /* switch VOL_TEX (psp_memprofile.c) */
 
 /* ---- pool: first-fit, 16-byte blocks with an in-band header, neighbours merged on free ---- */
@@ -146,6 +146,7 @@ static void give_back(const char *why) {
     int rc;
     if (psp_vol_pool_on) {
         psp_vol_drop_caches();
+        psp_snd_drop_pool();
         printf("[vol] pool given back for %s: %u KB in use, peak %u KB, %u heap fallbacks\n", why,
                pool_used >> 10, pool_peak >> 10, pool_fallbacks);
     } else {
@@ -184,7 +185,7 @@ void psp_vol_reacquire(const char *why) {
         return;
     }
     held = 1;
-    if (psp_vol_pool_on) { pool_reset(); return; }
+    if (psp_vol_pool_on) { pool_reset(); reload_due = 1; return; }
     printf("[vol] taken back (%s, %u frames later)\n", why, frames - released_at);
     psp_vol_probe_check(why);   /* what the system wrote while it was free */
     fill();
@@ -196,6 +197,11 @@ void psp_vol_tick(int woke) {
     if (!held && released_for && released_for[0] == 's' && released_for[1] == 'l') {
         if (woke) psp_vol_reacquire("after wake");
         else if (frames - released_at > 300u && !psp_vol_suspended()) psp_vol_reacquire("sleep did not come");
+    }
+    if (reload_due && held) {   /* a frame after taking it back: sound packs from the disc */
+        int n = psp_snd_reload_dropped();
+        reload_due = 0;
+        printf("[vol] %d sound packs loaded again after %s\n", n, released_for ? released_for : "?");
     }
     if (probe > 0 && held && (woke || frames % 300u == 0)) psp_vol_probe_check(woke ? "after wake" : "frame");
 }
