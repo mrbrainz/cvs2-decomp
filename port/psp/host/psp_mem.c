@@ -90,12 +90,48 @@ uintptr_t port_mem_guest_addr(uintptr_t p) {
     return 0x800000u + (p - flFMS.bottom0);
 }
 
-void *flAllocMemory(int size) { return fms_alloc(size, 0); }
-void *flAllocMemoryS(int size) { return fms_alloc(size, 1); }
+/* P234: FMS_LOG=1 in env.txt logs each flFMS allocation of 32 KB or more with its caller (what fills the heap). */
+static int fms_log = -1;
+static struct { uintptr_t p; unsigned n; uintptr_t ra; } fms_big[8];   /* scanned by psp_mem_hwm_report */
+static unsigned fms_nbig;
+static void *fms_alloc_logged(int size, int from_top, void *ra) {
+    void *p = fms_alloc(size, from_top);
+    if (fms_log < 0) { const char *e = getenv("FMS_LOG"); fms_log = e && *e && *e != '0'; }
+    if (fms_log && p && size >= (32 << 10) && fms_nbig < 8) {
+        fms_big[fms_nbig].p = (uintptr_t)p; fms_big[fms_nbig].n = (unsigned)size; fms_big[fms_nbig++].ra = (uintptr_t)ra;
+    }
+    if (fms_log && size >= (32 << 10))
+        printf("[fms] %s %d KB at +%u KB, caller %08x\n", from_top ? "top" : "bottom", size >> 10,
+               p ? (unsigned)(((uintptr_t)p - flFMS.bottom0) >> 10) : 0u, (unsigned)(uintptr_t)ra);
+    return p;
+}
+void *flAllocMemory(int size) { return fms_alloc_logged(size, 0, __builtin_return_address(0)); }
+void *flAllocMemoryS(int size) { return fms_alloc_logged(size, 1, __builtin_return_address(0)); }
 int flGetFrame(FMSFrame *f) { fms_check(); f->ptr = flFMS.bottom; f->index = 0; return 1; }
 void flReleaseFrame(FMSFrame *f) { if (f->index == 0) flFMS.bottom = f->ptr; else flFMS.top = f->ptr; }
 
 /* System memory handles */
+/* P234: with FMS_LOG=1, live and highest live bytes per calling function (who holds the handles). */
+static struct { uintptr_t ra; unsigned live, peak, n; } hcall[48];
+static unsigned char *handle_who;   /* index into hcall + 1, per handle; FMS_LOG only */
+static int hcall_log = -1;
+static void hcall_add(int h, uintptr_t ra, int sz) {
+    unsigned i;
+    if (hcall_log < 0) { const char *e = getenv("FMS_LOG"); hcall_log = e && *e && *e != '0'; }
+    if (!hcall_log) return;
+    if (!handle_who && !(handle_who = calloc(0x3000, 1))) { hcall_log = 0; return; }
+    if (sz < 0) {   /* release */
+        if (!handle_who[h]) return;
+        i = handle_who[h] - 1u; handle_who[h] = 0;
+        hcall[i].live -= (unsigned)-sz;
+        return;
+    }
+    for (i = 0; i < 48 && hcall[i].ra && hcall[i].ra != ra; i++) {}
+    if (i == 48) return;
+    hcall[i].ra = ra; hcall[i].live += (unsigned)sz; hcall[i].n++;
+    if (hcall[i].live > hcall[i].peak) hcall[i].peak = hcall[i].live;
+    handle_who[h] = (unsigned char)(i + 1u);
+}
 #define MAX_HANDLES 0x3000
 static void *handles[MAX_HANDLES];
 static uint32_t handle_sizes[MAX_HANDLES];
@@ -120,6 +156,7 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
             handle_bytes_live += sz;
             if (handle_bytes_live > handle_bytes_peak) handle_bytes_peak = handle_bytes_live;
             if ((unsigned)sz > handle_largest) handle_largest = (unsigned)sz;
+            hcall_add(i, (uintptr_t)__builtin_return_address(0), (int)sz);
             return i;
         }
     }
@@ -133,6 +170,7 @@ void *flPS2GetSystemBuffAdrs(int h) { return (h > 0 && h < MAX_HANDLES) ? handle
 
 int flPS2ReleaseSystemMemory(int h) {
     if (h <= 0 || h >= MAX_HANDLES || !handles[h]) return 0;
+    hcall_add(h, 0, -(int)handle_sizes[h]);
     free(handles[h]);
     handles[h] = 0;
     handle_bytes_live -= handle_sizes[h];
@@ -258,4 +296,26 @@ void psp_mem_hwm_report(const char *when, int scan_pages) {
     printf("[hwm] %s: live arena floor = %u KB (flFMS %u + handles_incl_tmp %u + clay %u; TmpBuff %u)\n",
            when, floor_kb, fms_combined_peak >> 10, (unsigned)(handle_bytes_peak >> 10),
            clay_b_peak >> 10, (2u * tmp.size) >> 10);
+    if (scan_pages && fms_log > 0) {   /* P234: written part of each big flFMS block (heap starts zeroed) */
+        unsigned b;
+        for (b = 0; b < fms_nbig; b++) {
+            unsigned o, w = 0, hi = 0;
+            for (o = 0; o + PG <= fms_big[b].n; o += PG) {
+                const uint32_t *q = (const uint32_t *)(const void *)(fms_big[b].p + o);
+                unsigned k = 0;
+                while (k < PG / 4u && !q[k]) k++;
+                if (k < PG / 4u) { w += PG; hi = o + PG; }
+            }
+            printf("[fms] %s: block %u KB (caller %08x): written %u KB, highest %u KB\n", when, fms_big[b].n >> 10,
+                   (unsigned)fms_big[b].ra, w >> 10, hi >> 10);
+        }
+    }
+    if (hcall_log > 0) {
+        unsigned c;
+        printf("[handles] %s: psp_mem_hwm_report at %08x\n", when, (unsigned)(uintptr_t)&psp_mem_hwm_report);
+        for (c = 0; c < 48 && hcall[c].ra; c++)
+            if (hcall[c].peak >= (64u << 10))
+                printf("[handles] %s: caller %08x live %u KB, highest %u KB, %u allocs\n", when, (unsigned)hcall[c].ra,
+                       hcall[c].live >> 10, hcall[c].peak >> 10, hcall[c].n);
+    }
 }

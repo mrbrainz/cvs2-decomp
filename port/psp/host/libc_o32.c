@@ -310,6 +310,10 @@ float fmaxf(float a, float b) { return a != a ? b : b != b ? a : a > b ? a : b; 
 void __attribute__((noreturn)) abort(void) {
     psp_log("[host] abort() called\n");
     psp_mem_report("at abort");
+    {   /* -DCVS2_PSP_HEAPMAP=ON: who holds the heap when it ran out */
+        extern void psp_heapmap_dump(void) __attribute__((weak));
+        if (psp_heapmap_dump) psp_heapmap_dump();
+    }
     extern void sceKernelExitGame(void);
     sceKernelExitGame();
     for (;;) {}

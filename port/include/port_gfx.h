@@ -137,6 +137,7 @@ extern unsigned port_gs_test;             /* last TEST value sent, 0 = none (no 
 void port_gs_send_test(int zope);
 float *port_zbuffer(void);                /* flWidth x flHeight, larger = nearer */
 void port_zbuffer_clear(void);
+extern int port_cpu_fb_lazy;   /* P234: CPU frame and Z buffers made on first use (host_render.c) */
 /* Shared rasteriser: frame pixels, GS Z, STQ (st normalised), RGBA bytes with 0x80 = 1.0 (Gouraud). */
 typedef struct { float x, y, z, q, s, t; unsigned char c[4]; } PortVtx;
 void port_draw_triangle(const PortVtx v[3], const void *sampler);   /* sampler from port_bind_texture or NULL */

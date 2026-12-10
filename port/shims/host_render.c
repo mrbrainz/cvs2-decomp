@@ -151,11 +151,21 @@ uint32_t *port_framebuffer(void) {
     if (port_gpu_active()) port_gpu_sync();
     return p;
 }
+/* P234: 1 = the CPU frame buffer is made on first use instead of at flInitialize (PSP-1000 profile, where the GE
+   draws and a 640x448 buffer costs 1,120 KB it never uses); 0 = at flInitialize, as before. Either way the buffer
+   starts as flInitialize's fill(0) left it. */
+int port_cpu_fb_lazy;
+static int fb_fill_due;
 uint32_t *port_framebuffer_raw(void) {
     if (!fb || fb_w != flWidth + 2 * port_wide || fb_h != flHeight) {
         free(fb);
         fb_w = flWidth + 2 * port_wide; fb_h = flHeight;
         fb = calloc((size_t)fb_w * (size_t)fb_h, 4);
+        if (fb && fb_fill_due) {   /* flInitialize's fill(0), put off */
+            size_t i, n = (size_t)fb_w * (size_t)fb_h;
+            for (i = 0; i < n; i++) fb[i] = 0xFF000000u;
+        }
+        fb_fill_due = 0;
     }
     return fb;
 }
@@ -443,8 +453,8 @@ int flInitialize(void) {
     port_ctx2_ad_chain();   /* start value, UNVERIFIED */
     memset(flTexture, 0, sizeof flTexture);
     memset(flPalette, 0, sizeof flPalette);
-    port_framebuffer();
-    fill(0);
+    if (port_cpu_fb_lazy && !fb) fb_fill_due = 1;   /* P234: made, and filled, on first use */
+    else { port_framebuffer(); fill(0); }
     return 1;
 }
 /* GS DISPLAY offset; the host shifts the presented image by (x, y) frame pixels. */

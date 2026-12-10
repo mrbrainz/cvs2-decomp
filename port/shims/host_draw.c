@@ -180,7 +180,12 @@ float *port_zbuffer(void) {
     if (n != zbuf_n) { free(zbuf); zbuf = calloc((size_t)n, sizeof *zbuf); zbuf_n = zbuf ? n : 0; }
     return zbuf;
 }
-void port_zbuffer_clear(void) { float *z = port_zbuffer(); if (z) memset(z, 0, (size_t)zbuf_n * sizeof *z); }
+/* P234: with port_cpu_fb_lazy a buffer not made yet stays unmade (calloc gives it cleared when first used). */
+void port_zbuffer_clear(void) {
+    float *z;
+    if (port_cpu_fb_lazy && !zbuf) return;
+    if ((z = port_zbuffer())) memset(z, 0, (size_t)zbuf_n * sizeof *z);
+}
 /* 1 if the pixel at index i with source alpha `as` and depth z is drawn (and its Z written). */
 static int test_pass(unsigned t, int i, int as, float z) {
     float *zb;

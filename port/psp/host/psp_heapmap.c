@@ -66,6 +66,7 @@ void psp_heapmap_dump(void) {
     int i, k, m = 0;
     for (i = 0; i < N; i++) if (tab[i].p > 1) idx[m++] = i;
     qsort(idx, (size_t)m, sizeof *idx, by_addr);
+    printf("[heapmap] psp_heapmap_dump at %08x (caller addresses are relative to the loaded PRX)\n", (unsigned)(uintptr_t)&psp_heapmap_dump);
     printf("[heapmap] %d live blocks, %d untracked, span %08x-%08x\n", m, lost,
            m ? (unsigned)tab[idx[0]].p : 0, m ? (unsigned)(tab[idx[m - 1]].p + tab[idx[m - 1]].n) : 0);
     for (k = 0; k + 1 < m; k++) {
