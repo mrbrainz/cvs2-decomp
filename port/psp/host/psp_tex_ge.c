@@ -27,6 +27,7 @@ typedef struct {
     uint8_t    *ram_swz;
     uint32_t    ram_swz_cap;
     unsigned    ram_seq;    /* g_use_seq of the last draw that reads ram_swz */
+    unsigned    last_use;   /* g_use_seq of the last bind or touch, RAM or EDRAM (P233 trim) */
     uint8_t     swizzled;
     uint8_t     valid;
     uint8_t     dirty;
@@ -376,6 +377,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
     }
 
     if (out_swizzled) *out_swizzled = s->swizzled;
+    s->last_use = g_use_seq;
 
     if (s->voff != 0u) {
         g_log.hits++;
@@ -411,6 +413,7 @@ const void *psp_tex_ge_bind_tex(int slot, const void *src_pix, int width, int he
 void psp_tex_ge_touch(int tex_slot, int pal_slot)
 {
     if (g_tex && tex_slot >= 0 && tex_slot < PSP_TEX_GE_MAX_TEX) {
+        g_tex[tex_slot].last_use = g_use_seq;
         if (g_tex[tex_slot].voff == 0u) g_tex[tex_slot].ram_seq = g_use_seq;
         else g_tex[tex_slot].vused = g_vr_epoch;
     }
@@ -533,11 +536,33 @@ void psp_tex_ge_invalidate_all(void)
     }
 }
 
+/* P233 (PSP-1000, VOL_TEX): free the RAM copies of textures not drawn for ~4 s. On a 2000+ they are kept for
+   good; on a 1000 they filled the 4 MB pool and spilled into the game's heap. The slot is left dirty, so a later
+   bind converts it again from the game's pixels. */
+#define TRIM_AGE 240u
+static unsigned g_trim_frames, g_trimmed;
+static void trim_stale_ram(void)
+{
+    int i;
+    if (!psp_vol_pool_on || !g_tex || ++g_trim_frames % 60u) return;
+    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
+        PspGeTexSlot *s = &g_tex[i];
+        if (!s->ram_swz || g_use_seq - s->last_use < TRIM_AGE || in_use(s->ram_seq)) continue;
+        psp_vol_free(s->ram_swz);
+        s->ram_swz = NULL;
+        s->ram_swz_cap = 0;
+        s->dirty = 1;
+        g_trimmed++;
+    }
+}
+unsigned psp_tex_ge_trimmed(void) { return g_trimmed; }
+
 void psp_tex_ge_frame_end(int force_drop)
 {
     int i;
     uint32_t allocated = g_layout.tex_next - g_layout.tex_base;
 
+    trim_stale_ram();
     g_use_seq++;
     if (!g_tex) {
         g_vr_epoch++;

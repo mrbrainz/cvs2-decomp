@@ -316,7 +316,9 @@ void psp_mem_hwm_report(const char *when, int scan_pages) {
         if (psp_vol_pool_on) {
             unsigned u, pk, fb;
             psp_vol_stats(&u, &pk, &fb);
-            printf("[vol] %s: pool %u KB in use, peak %u KB, %u heap fallbacks\n", when, u, pk, fb);
+            extern unsigned psp_tex_ge_trimmed(void);
+            printf("[vol] %s: pool %u KB in use, peak %u KB, %u heap fallbacks, %u texture copies trimmed\n", when,
+                   u, pk, fb, psp_tex_ge_trimmed());
         }
     }
     if (hcall_log > 0) {
