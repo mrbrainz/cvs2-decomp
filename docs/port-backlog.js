@@ -430,7 +430,7 @@
     "order": 100,
     "phase": "Q7",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / PSP",
     "read": [
