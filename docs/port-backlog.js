@@ -4,7 +4,7 @@
  "name": "Port",
  "data": {
   "title": "Port backlog",
-  "updated": "2026-12-07",
+  "updated": "2026-12-10",
   "baseline": "native source port plays every mode on macOS; active tickets ordered for a public release",
   "sizes": {
    "XS": "under 1 hour",
@@ -424,6 +424,196 @@
     "note": "2026-12-08 (b6c7bea4): saves go through sceUtilitySavedata; works in PPSSPP. Strict psp_parity 10 of 12: arcade and groove_edit have 16 differences each, the same as the 7 December runs. Left: the real PSP (import of the old saves, autosave, sleep/wake and HOME exit during a save, replays, RESET SAVE DATA).",
     "category": "PSP",
     "origin": "User request (2026-12-07)"
+   },
+   {
+    "id": "P234",
+    "order": 100,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "port/psp/host/psp_memprofile.c",
+     "port/psp/host/psp_heapmap.c"
+    ],
+    "title": "PSP-1000: model profile, per-feature switches, heap map and right-sized heaps",
+    "description": "Groundwork for every PSP-1000 ticket (P233, P235-P241). psp_memprofile.c only labels a PSP-1000 'psp1000-unsupported' (boot largest block < 32 MB); the fight needs 21.6 MB of malloc against ~15.7 MB free on a 1000 (README 'Why PSP-1000 is Unsupported'). (1) A real psp1000 profile picked at boot; the 2000+ profile runs the current code unchanged. (2) One switch per alternative, each forceable in env.txt, plus a heap cap that limits a 2000+ to the 1000's user heap, so a PSP-2003 can run the 1000 configuration for A/B. (3) The degradation check used before any alternative becomes the 2000+ path: on the 2003, nine-stage VS sweep and Survival London late frames per 300, load times, audio underruns, sleep/wake, autosave and the save dialog, and SHOT_AT pictures, each equal or better. (4) Build with -DCVS2_PSP_HEAPMAP=ON and name what holds the 9.7 MB of flFMS already in use at the title (UNVERIFIED which files; record the callers and files) and the 5.6 MB of handles. (5) Right-size flFMS (12 MB reserved, 9.8 MB peak) and TmpBuff for the 1000 profile.",
+    "done_when": "2000+ boot, P68 and psp_parity results unchanged with the switches off; the 1000 profile is chosen on a PSP-1000 and can be forced on the 2003 with the heap cap; the A/B check is written down in port/psp/README.md and runs from one command or env.txt set; the flFMS and handle contents are listed by file with sizes in the README; the 1000 profile's flFMS size is set from the measured peak with a stated margin.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P233",
+    "order": 101,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "port/psp/host/psp_power.c",
+     "port/psp/host/psp_save.c",
+     "port/psp/host/psp_memprofile.c"
+    ],
+    "title": "PSP-1000: use the 4 MB volatile partition for rebuildable data",
+    "description": "The PSP has a 4 MB 'volatile' partition at 0x08400000 that sceKernelVolatileMemLock gives a user-mode program (PSPSDK; used by DaedalusX64, AGS, xash3d-fwgs per PPSSPP PR 16052). Measured on a PSP-3000 (6.6.1, nakagawa-recomp PR 1153): a second Lock blocks (no nesting), TryLock while held returns 0x802b0200, any thread's Unlock releases it. UNVERIFIED: the PPSSPP author says sleep/hibernate waits for it to be unlocked, so the contents should be taken as lost across sleep; unknown whether the savedata, message or OSK dialogs use it on a 1000. First, on the user's PSP-1000 (and the 2003): a probe that holds the lock through sleep/wake and through a sceUtilitySavedata save and a message dialog, and records what happens and whether the contents survive. Then: one owner module takes the lock once and runs a pool in it; only data that can be rebuilt goes there (textures, clay, sprite/sound caches, reloaded from the ISO as after a dialog today); the power callback (psp_power.c) and the dialog paths release it before sleep or a dialog and relock and rebuild after; game state and flFMS never go there. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "Probe results for sleep/wake and dialogs on the PSP-1000 written in port/psp/README.md; with the pool on, a PSP-1000 (or the 2003 under P234's heap cap) plays the P68 fight and Survival London with sleep/wake mid-fight, an autosave and HOME -> Exit working and no bad picture after resume; the README RAM table shows the pool's use.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P235",
+    "order": 102,
+    "phase": "Q7",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "port/psp/host/psp_main.c",
+     "port/psp/host/psp_platform.c"
+    ],
+    "title": "PSP-1000: unload system modules the game never uses",
+    "description": "Find which firmware modules are loaded with the EBOOT that CvS2 never calls (network, Wi-Fi, USB, browser, others: list them from the module list at boot, UNVERIFIED which are present) and stop or unload them on the 1000 profile to get kernel or user memory back (expected 0.5-1 MB, UNVERIFIED). Check that save dialogs, sleep/wake and HOME -> Exit still work with them gone. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "The modules unloaded and the memory gained, measured on the PSP-1000, are in port/psp/README.md; boot, a fight, an autosave, sleep/wake and HOME -> Exit work on the PSP-1000 with them unloaded.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P236",
+    "order": 103,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/pack/psp_pack.py",
+     "port/psp/host/psp_ss.c",
+     "port/psp/README.md"
+    ],
+    "title": "PSP-1000: character sprites shrunk at pack time",
+    "description": "The PSP shows the 448-line game on 272 lines (~60% scale), so full-size character sprites are mostly wasted. psp_pack.py (which already reads the player's disc) writes a second, shrunk copy of the character sprite data (about 0.6x, palette-aware so 4-bit and 8-bit sprites keep their palettes) into the packed data; the 1000 profile loads it and psp_ss.c stretches the texture coordinates back. Hitboxes and game logic do not change (they never read pixels). HUD, fonts and menus stay full size. No disc bytes in the EBOOT (release rule): the shrunk copy is built from the player's disc on their machine. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "On the 1000 profile character sprite memory is measured and reduced (number in the README); the fight looks right on the PSP-1000 (SHOT_AT pictures compared with the 2000+ path, differences only in sprite sharpness); check_release_eboot.py passes; the 2000+ path is unchanged.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P237",
+    "order": 104,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "port/psp/host/psp_clay.c",
+     "port/psp/pack/psp_pack.py"
+    ],
+    "title": "PSP-1000: flat stages instead of the 3D stages",
+    "description": "The 3D stages cost the 1.3 MB clay peak plus their textures, and ~5 ms of CPU a frame (flExecuteClay). For the 1000 profile, draw each stage from pre-made layers instead: a few parallax layers per stage (or a short looping video decoded by the Media Engine) made from the player's own disc. Open question for the ticket: how the layers are made on the player's machine without shipping disc data, given psp_pack.py is Python and the stages are drawn by the game (e.g. the desktop CvS2.app renders them during packing, or a capture mode in the native build). Animated parts and camera movement must still read right. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "All nine stages draw as flat stages on the PSP-1000 with no clay allocated; memory saved and frame times in the README; SHOT_AT pictures of each stage looked at by the user; check_release_eboot.py passes; the 2000+ path is unchanged.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P238",
+    "order": 105,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "port/psp/host/psp_gu_2d.c",
+     "port/psp/host/psp_ss.c"
+    ],
+    "title": "PSP-1000: 16-bit colour and data in spare video memory",
+    "description": "The 16-bit colour mode (COLOR16=1) already runs fights at ~65 fps and leaves ~976 KB of EDRAM for the texture cache (README). On the 1000 profile, use 16-bit framebuffers and move palettes, the HUD atlas or other fixed GPU data from main RAM into the spare video memory. 32-bit colour stays the 2000+ path (P180 picture); this is expected to stay 1000-only. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "With the 1000 profile main RAM saved is measured (README); fights on the PSP-1000 run at 60 fps with no texture or palette faults; the 2000+ path is unchanged.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P239",
+    "order": 106,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/README.md",
+     "docs/mechanics.md",
+     "port/psp/host/psp_adx_stream.c"
+    ],
+    "title": "PSP-1000: keep only the fighters on screen loaded, load the next during the KO",
+    "description": "A 3v3 fight may keep all six characters' data resident (UNVERIFIED: find how and when the game loads team members and ratio characters; give addresses). On the 1000 profile, keep the two fighters on screen and load the next one on the background loader thread from the KO and win pose, from the UMD or Memory Stick. No pause may be added between rounds; if the load can't finish in time, say so in the ticket note before going further. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "How team members are loaded is written up with addresses; on the PSP-1000 3v3 VS and arcade fights play through with only two characters resident, no added pause between rounds (time measured from KO to next round on both profiles) and the memory saved in the README.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P240",
+    "order": 107,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P234",
+     "P239"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "docs/chardata.md",
+     "tools/framedata.py",
+     "port/psp/host/psp_ss.c",
+     "port/psp/README.md"
+    ],
+    "title": "PSP-1000: stream character sprite frames ahead of use, guided by frame data",
+    "description": "Keep each character's sprite data compressed in RAM (stronger than the game's own, e.g. LZ4, LZMA for cold data) and decode only the frames about to be drawn into a small cache. Prefetch from the frame data (tools/framedata.py export, 4,131 moves): when a character enters a state, queue the next frames of that move and its likely follow-ups (cancels, chains). Measure the cache size needed per character and the misses in a fight. Builds on P239. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "On the PSP-1000 a 3v3 fight runs with the cache on, no visible sprite misses or late frames from decoding (misses and late frames counted over Survival London and the P68 fight), and character sprite memory measured and in the README.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
+   },
+   {
+    "id": "P241",
+    "order": 108,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P234"
+    ],
+    "row": "Port / PSP",
+    "read": [
+     "port/psp/host/psp_snd.c",
+     "port/psp/host/psp_adx_stream.c",
+     "port/psp/pack/psp_pack.py"
+    ],
+    "title": "PSP-1000: stream voices and keep only short effects resident",
+    "description": "Find how much RAM the sound banks take in a fight (UNVERIFIED). On the 1000 profile keep short, frequent effects (hits, guards, blocks) resident and stream voices from the disc image on the existing stream thread; psp_pack.py may also resample voices to 22 kHz. No late sound: a voice must start on the frame it does today, so prefetch by state if needed. Policy (user, 2026-12-10): the PSP-2000+ path stays as it is. This is a PSP-1000 alternative behind its own switch (P234); it becomes the 2000+ path too only if an A/B on the PSP-2003 shows no degradation (P234's check).",
+    "done_when": "Sound bank memory before and after on the 1000 profile in the README; on the PSP-1000 a fight and Survival London play with 0 audio underruns and voices on time (checked by ear by the user and by the sound request log); the 2000+ path is unchanged.",
+    "category": "PSP",
+    "origin": "User request (2026-12-10): PSP-1000 support, ideas 1-9"
    }
   ],
   "completed_ids": [
