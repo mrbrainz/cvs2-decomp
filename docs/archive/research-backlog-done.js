@@ -58,6 +58,28 @@
   "note": ""
  },
  {
+  "id": "D86",
+  "order": 1,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D85"
+  ],
+  "row": "Frame data",
+  "read": [
+   "tools/fd_export.py (geometry)",
+   "tools/fd_disc.py",
+   "docs/chardata.md \"Frame data schema v1 (D51)\" and \"Projectiles (1.2.0, D85)\"",
+   "shell_char_set, pshlNN_set and the shell hit check (Hitck chain 0)"
+  ],
+  "title": "Frame data export: what proj boxes and proj sprite origins are measured from",
+  "description": "In the 1.2.0 export the proj records' boxes do not line up with their sprites. Ryu proj 0 (Hadouken): attack box [-33, 86, 18, 8], and its head, body and foot hurtboxes look like a standing character's (hurt_set 1), yet sprite 0's origin puts the sprite at about y = -16..16. Guile proj 0 (Sonic Boom) is the same: attack box y = 99, sprite oy -16. Find, with addresses: (1) what point a shell's attack and hurt boxes are measured from (shell position +0x3E/+0x42 plus which offset, and whether the shell hit check reads them as the character's do); (2) what point the shell sprite's origin is measured from (the draw path for Hitck objects); (3) whether shells really use the hurt_set table, or whether the export reads a record byte that means something else for a shell. Then either fix the exported proj boxes/hurtboxes or export the offset needed to line boxes and sprite up, per animation or per projectile.",
+  "done_when": "For Ryu proj 0 and Guile proj 0 the exported boxes, drawn with the documented offset (or as exported, if fixed), sit on the sprite as the game places them (checked against the native harness or PCSX2); the answer to (1)-(3) is in docs/chardata.md with addresses and in the frame data field docs; schema version bumped per its rules; tests pass.",
+  "origin": "User 2026-12-10: proj boxes in schema 1.2.0 don't line up with the proj sprites.",
+  "note": "2026-12-10: Done. Proj boxes were read through the character's tables; a shell has its own (pshl_tbl_set 0x299240: hit file u32[7] shell table -> +0x174 hurt sets, +0x160 hurt_tbl[0], +0x170 atk table, entry by type and +0x144). Boxes and sprite are both measured from the shell's position (hit_range_ck via pshl_pl_check; cptrans_bdogef 0x13DE80), so no offset between them; the offset to the thrower is now exported as projectiles[].pos (Hadouken [-87, 64], Sonic Boom [-64, 60]) with turned, and proj entries carry shell_table {source measured/type 0/none, variants}. Schema 1.3.0. Harness logs shell tables/dir (fd_harness.c sh); framedata_shells.py --throwers. 811 proj: 290 measured, 401 type 0, 120 none. docs/chardata.md \"Projectile boxes (1.3.0, D86)\"."
+ },
+ {
   "id": "D01",
   "order": 2,
   "phase": "T1",

@@ -491,6 +491,32 @@ class Projectiles(unittest.TestCase):
         self.assertEqual([b["frame"] for b in crusher["boxes"]], [12, 24])
         self.assertEqual((crusher["startup"], crusher["total"], crusher["adv_hit"]), (12, None, None))
 
+    def test_proj_boxes_from_shell_tables(self):
+        """D86: proj boxes come from the shell's pshl_tbl_set tables, measured from the shell's position (the sprite's
+        origin too): Hadouken / Sonic Boom boxes sit around y 0, not at a standing character's height."""
+        h, s = self.by[0][("proj", 0)], self.by[3][("proj", 0)]
+        r = h["geometry"]["records"]
+        self.assertEqual(h["shell_table"], {"source": "measured", "variants": 1})
+        self.assertEqual((r[0]["hurt"], r[0]["atk"]["box"], r[2]["atk"]["box"]),
+                         ({"head": [14, 0, 24, 16]}, [27, -5, 32, 5], [0, -5, 5, 5]))
+        self.assertEqual(s["geometry"]["records"][0]["atk"]["box"], [1, -5, 24, 5])
+        self.assertEqual(self.by[0][(2, 6)]["projectiles"][0]["pos"], [-87, 64])     # pshl00_00_int: 87 ahead, 64 up
+        self.assertEqual(self.by[3][(2, 8)]["projectiles"][0]["pos"], [-64, 60])
+        self.assertEqual(self.by[0][("proj", 6)]["shell_table"]["variants"], 3)   # Shinkuu Hadouken: one per level
+        for c in self.doc["characters"]:
+            for m in c["moves"]:
+                if m["kind"] == "proj":
+                    self.assertIn(m["shell_table"]["source"], ("measured", "type 0", "none"), (c["id"], m["no"]))
+                    if m["shell_table"]["source"] == "none":
+                        self.assertFalse(m["boxes"] or any(g["hurt"] for g in m["geometry"]["records"]))
+                    for g in m["geometry"]["records"]:
+                        self.assertLessEqual(set(g["hurt"]), {"head"})
+                else:
+                    self.assertNotIn("shell_table", m)
+                for sp in m.get("projectiles", []):
+                    self.assertEqual(len(sp["pos"]), 2)
+                    self.assertIsInstance(sp["turned"], bool)
+
     def test_links_both_ways(self):
         n = 0
         for cid, moves in self.by.items():

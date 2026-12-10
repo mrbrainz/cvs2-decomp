@@ -45,27 +45,6 @@
   ],
   "activities": [
    {
-    "id": "D86",
-    "order": 1,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D85"
-    ],
-    "row": "Frame data",
-    "read": [
-     "tools/fd_export.py (geometry)",
-     "tools/fd_disc.py",
-     "docs/chardata.md \"Frame data schema v1 (D51)\" and \"Projectiles (1.2.0, D85)\"",
-     "shell_char_set, pshlNN_set and the shell hit check (Hitck chain 0)"
-    ],
-    "title": "Frame data export: what proj boxes and proj sprite origins are measured from",
-    "description": "In the 1.2.0 export the proj records' boxes do not line up with their sprites. Ryu proj 0 (Hadouken): attack box [-33, 86, 18, 8], and its head, body and foot hurtboxes look like a standing character's (hurt_set 1), yet sprite 0's origin puts the sprite at about y = -16..16. Guile proj 0 (Sonic Boom) is the same: attack box y = 99, sprite oy -16. Find, with addresses: (1) what point a shell's attack and hurt boxes are measured from (shell position +0x3E/+0x42 plus which offset, and whether the shell hit check reads them as the character's do); (2) what point the shell sprite's origin is measured from (the draw path for Hitck objects); (3) whether shells really use the hurt_set table, or whether the export reads a record byte that means something else for a shell. Then either fix the exported proj boxes/hurtboxes or export the offset needed to line boxes and sprite up, per animation or per projectile.",
-    "done_when": "For Ryu proj 0 and Guile proj 0 the exported boxes, drawn with the documented offset (or as exported, if fixed), sit on the sprite as the game places them (checked against the native harness or PCSX2); the answer to (1)-(3) is in docs/chardata.md with addresses and in the frame data field docs; schema version bumped per its rules; tests pass.",
-    "origin": "User 2026-12-10: proj boxes in schema 1.2.0 don't line up with the proj sprites."
-   },
-   {
     "id": "D53",
     "order": 6,
     "phase": "T5",
@@ -206,7 +185,8 @@
    "D81",
    "D82",
    "D83",
-   "D85"
+   "D85",
+   "D86"
   ]
  },
  "archive": "archive/research-backlog-done.js"

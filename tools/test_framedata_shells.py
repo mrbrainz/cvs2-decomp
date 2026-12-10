@@ -1,10 +1,10 @@
 """D85: tools/framedata_shells.py (spawn detection on harness rows; no boots)."""
 import unittest
-from framedata_shells import plays, spawns, table
+from framedata_shells import plays, proj_tables, spawns, table
 
 
-def row(flip, kind, no, sh=()):
-    return {'flip': flip, 'p1': {'kind': kind, 'no': no}, 'sh': [list(s) for s in sh]}
+def row(flip, kind, no, sh=(), x=0, y=0):
+    return {'flip': flip, 'p1': {'kind': kind, 'no': no, 'x': x, 'y': y}, 'sh': [list(s) for s in sh]}
 
 
 STARTS = {0x100: 0, 0x200: 7}       # frame offset of a proj list entry's first record -> proj no
@@ -29,6 +29,31 @@ class Spawns(unittest.TestCase):
         got = spawns([row(1, 2, 6), row(2, 2, 6, [(5, 0x999, 0, 0, 0)])], STARTS)
         self.assertEqual(got[0]['chain'], [])
         self.assertEqual(table(got), {})
+
+
+class Positions(unittest.TestCase):
+    """D86: spawn position in the thrower's box coordinates, and the shell tables per proj animation."""
+    def test_pos_mirrored_by_the_throwers_dir(self):
+        # facing right (dir 1): a shell 87 to the right is in front, x < 0 in box coordinates
+        right = spawns([row(1, 2, 6, x=-100), row(2, 2, 6, [(5, 0x100, 1, -13, 64, 1, 1, 10, 20, 30, 0)], x=-100)], STARTS)
+        left = spawns([row(1, 2, 6, x=100), row(2, 2, 6, [(5, 0x100, 1, 13, 64, 0, 0, 10, 20, 30, 0)], x=100)], STARTS)
+        turned = spawns([row(1, 2, 6), row(2, 2, 6, [(5, 0x100, 1, -5, 0, 0, 1, 10, 20, 30, 0)])], STARTS)
+        self.assertEqual((right[0]['pos'], left[0]['pos'], turned[0]['pos']), ([-87, 64, 0], [-87, 64, 0], [5, 0, 1]))
+        self.assertEqual(table(right), {'2/6': [[2, [[0, 0]], [-87, 64, 0]]]})
+
+    def test_tables_first_flip_per_proj(self):
+        rows = [row(1, 2, 6), row(2, 2, 6, [(5, 0x100, 1, 0, 0, 0, 0, 10, 20, 30, 2)]),
+                row(3, 2, 6, [(5, 0x100, 1, 0, 0, 0, 0, 11, 20, 30, 1)]),        # +0x144 changed: still proj 0's first
+                row(4, 2, 6, [(5, 0x200, 1, 0, 0, 0, 0, 12, 20, 30, 1)])]
+        got = spawns(rows, STARTS)
+        self.assertEqual(got[0]['tables'], {0: [10, 20, 30, 2], 7: [12, 20, 30, 1]})
+        again = spawns([row(1, 2, 7), row(2, 2, 7, [(6, 0x100, 1, 0, 0, 0, 0, 13, 20, 30, 3)])], STARTS)
+        self.assertEqual(proj_tables(got + again), {'0': [[10, 20, 30, 2], [13, 20, 30, 3]], '7': [[12, 20, 30, 1]]})
+
+    def test_old_rows_have_no_pos(self):
+        got = spawns([row(1, 2, 6), row(2, 2, 6, [(5, 0x100, 1, 0, 0)])], STARTS)
+        self.assertEqual((got[0]['pos'], got[0]['tables']), (None, {}))
+        self.assertEqual(table(got), {'2/6': [[2, [[0, 0]]]]})
 
 
 class Table(unittest.TestCase):

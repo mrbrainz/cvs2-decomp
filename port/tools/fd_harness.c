@@ -45,7 +45,9 @@
  * +0x0A0 cd (CHAR_DATA+0x14 anim file).
  * D85: "sh" lists the attacker's shells (projectiles) after the frame: every object on Hitck chain 0 (Pull_hitck(0, 0x80,
  * ...): the chain pshl_pl_check / pshl_pshl_check hit-check, src/dm.c) whose +0x018 owner is the attacker, as
- * [object address, frame offset in the anim file, frame byte 9 atk_idx, pos_x, pos_y]. */
+ * [object address, frame offset in the anim file, frame byte 9 atk_idx, pos_x, pos_y, dir +0x0A4, the owner's dir,
+ * then D86: the shell's tables as offsets in the hit file (cd+0x18): atk_tbl +0x170, hurt_sets +0x174, hurt_tbl[0]
+ * +0x160 (pshl_tbl_set 0x299240, src/pl_2960A0.c), and +0x144 (the entry index pshl_tbl_set reads)]. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -282,8 +284,12 @@ static int shells(const unsigned char *w) {    /* D85: see the header; -> number
     for (o = (uintptr_t)Hitck_chain_top; o; o = rd32(o + 0xC)) {
         uintptr_t frame = rd32(o + 0xB8), cd = rd32(o + 0xA0), anim = cd ? rd32(cd + 0x14) : 0;
         if (rd32(o + 0x18) != (uint32_t)(uintptr_t)w) continue;
-        fprintf(out, "%s[%lu,%ld,%d,%d,%d]", n++ ? "," : "", (unsigned long)o, anim && frame ? (long)(frame - anim) : -1L,
-                frame ? ((const unsigned char *)frame)[9] : 0, rd16(o + 0x3E), rd16(o + 0x42));
+        uintptr_t hit = cd ? rd32(cd + 0x18) : 0;
+        fprintf(out, "%s[%lu,%ld,%d,%d,%d,%d,%d,%ld,%ld,%ld,%d]", n++ ? "," : "", (unsigned long)o,
+                anim && frame ? (long)(frame - anim) : -1L, frame ? ((const unsigned char *)frame)[9] : 0,
+                rd16(o + 0x3E), rd16(o + 0x42), ((const signed char *)o)[0xA4], ((const signed char *)w)[0xA4],
+                hit ? (long)(rd32(o + 0x170) - hit) : -1L, hit ? (long)(rd32(o + 0x174) - hit) : -1L,
+                hit ? (long)(rd32(o + 0x160) - hit) : -1L, rd16(o + 0x144));
     }
     fputc(']', out);
     return n;

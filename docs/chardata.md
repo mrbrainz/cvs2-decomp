@@ -6,7 +6,7 @@ Moved from NOTES.md.
 - **Loading** (`load_player` 0x199140 / `load_req_player`): character id = PLW+0x54A (copied to +0x001). Slot base = `RAM_FREE_WORK_START` + slot × 0x180000 + 0x200000 (PLW+0x54C). `LoadBin(file, dest, 1)` for `pl_pak_tbl[ch]` (→ base), `pl_tbl_tbl[ch]` (→ base+0x150000, animations), `pl_hit_tbl[ch]` (→ base+0x15A000, boxes), `em_tbl_tbl[ch]` (→ base+0x167000, CPU AI). Tables at 0x3CC150/1B0/210/270, 48 × u16 each (48 characters; files 347..490 in groups of 3, AI 299..346).
 - **File numbers** (`LoadBin` 0x13C5C0): `(afs << 16) | entry`, afs 0 ⇒ 2, i.e. `ADXF_OpenAfs(2, entry)` = `disc/PS2/AFS02.AFS`. AFS header: `AFS\0`, count, then (offset, size) pairs. `disc/PS2/0FLIST.DIR` lists afs00..03. `tools/afs.py`.
 - PLW+0xA0 = `CHAR_DATA*` = `&pl_table_bin[slot]` (64 bytes); `load_tex_player` (0x1407B0) sets +0x14 anim, +0x18 hit, +0x1C em to the load addresses. All file-internal pointers are u32 offsets from the file start.
-- **Hit file** (`pl_type_set` 0x272A10): u32[0] → 4-byte entries (PLW+0x3A8, indexed by frame+0x0A); u32[1] → 8-byte **hurt sets** (PLW+0x174; bytes 0/1/2 = head/body/foot box index, 0 = none; bytes 3..7 unknown); u32[2] → u32[5] offsets: head, body, foot HITBOX tables (PLW+0x160/164/168), a 4th box table (PLW+0x16C, unknown use), ATKBOX table (PLW+0x170). u32[3..6] used elsewhere (not traced).
+- **Hit file** (`pl_type_set` 0x272A10): u32[0] → 4-byte entries (PLW+0x3A8, indexed by frame+0x0A); u32[1] → 8-byte **hurt sets** (PLW+0x174; bytes 0/1/2 = head/body/foot box index, 0 = none; bytes 3..7 unknown); u32[2] → u32[5] offsets: head, body, foot HITBOX tables (PLW+0x160/164/168), a 4th box table (PLW+0x16C, unknown use), ATKBOX table (PLW+0x170). u32[3..6] used elsewhere (not traced). u32[7] → the **shell table** (D86): u32 offsets per shell type → 12-byte entries `{hurt sets, hurt table, ATKBOX table}` indexed by +0x144; `pshl_tbl_set` 0x299240 / `pshl_tbl_set2` put them in a shell's +0x174, +0x160 (`hurt_tbl[0]` only) and +0x170. Blanka, Vega, Cammy and Vice have none.
 - **Anim file**: u32[0] → u32 kind offsets (PLW+0x3A0); kind → u32 offsets per animation number → 20-byte `PL_FRAME` records. pl00 has 12 kind slots but only 4 distinct lists (4..11 alias 0..3). `pl_char_set(wk, kind, no)` (0x1A31F0) stores kind/no at +0x210/+0x23C, `frame = anim + list[no]`, then `char_set3` (0x1A33C0) copies frame fields to PLW (+0xB0..0xB6), sets `hurt_idx = hurt_sets + hurt_set*8` and PLW+0x3A4, plays frame sound.
 - **Playback** (`pl_char_move` 0x1A3110): if the current frame has flag 0x40, hold (+0xB3 = 0xFF). Else decrement +0xB2; at 0 advance 20 bytes; if the previous frame had flag 0x80 the record reached is a jump: `frame = anim + *(u32*)frame` (loops). Returns +0xB3 & 0x80 (animation ended).
 - Guard animations: `pl_char_set(wk, 1, 12)` standing, `(1, 15)` crouching (grd_enable_ck auto-guard).
@@ -1087,7 +1087,8 @@ animations; effect animations are not exported):
 | `stun`, `stun_counter` | stun points on hit, and on a counter hit (×120%) | live (D59) |
 | `guard_damage` | guard-bar loss on a standing guard, no groove modifier; null = none | live (D59) |
 | `meter`, `meter_start` | gauge units {hit_first [L, M, H], hit_combo, guard}; gain on starting the special | live (D59) |
-| `projectiles[]` | (1.2.0) the projectiles this animation throws: `proj` (the `proj` animation the shell starts in), `frame` (this animation's frame, 1-based like `startup`, on which the shell first exists), `chain` [[proj no, frames after the spawn], …] (every proj animation the shell plays, e.g. its die animation); a move with no attack box of its own takes the first `frame` as `startup` (`recovery` = `total` − `startup`, `active` null; `chain` timings depend on the harness gap, 200) | harness (D85, tools/framedata_shells.json) |
+| `projectiles[]` | (1.2.0) the projectiles this animation throws: `proj` (the `proj` animation the shell starts in), `frame` (this animation's frame, 1-based like `startup`, on which the shell first exists), `chain` [[proj no, frames after the spawn], …] (every proj animation the shell plays, e.g. its die animation); a move with no attack box of its own takes the first `frame` as `startup` (`recovery` = `total` − `startup`, `active` null; `chain` timings depend on the harness gap, 200); (1.3.0) `pos` [x, y] where the shell first exists, in this animation's box coordinates (x < 0 in front, y up; add it to the thrower's position the way a box is added), `turned` true when the shell faces the other way from the thrower (its boxes and sprite then mirror the other way) | harness (D85, D86; tools/framedata_shells.json) |
+| `shell_table` | (1.3.0, `proj` only) where the projectile's boxes come from: `source` `measured` (the tables the shell ran with on the harness), `type 0` (no measured throw reaches this animation: `pshl_tbl_set(wk, 0)` with +0x144 = 0, the hit file's first entry) or `none` (the hit file has no shell table: no hurt or attack boxes); `variants` = distinct attack tables the harness saw (Shinkuu Hadouken: one per super level, same geometry, other damage level; the export uses the first) | harness (D86) / ELF |
 | `spawned_by[]` | (1.2.0, `proj` only) the animations that throw this projectile: `kind`, `no`, `frame` (as in `projectiles[]`), `step` (its place in the shell's chain, 0 = spawned in it), `after` (frames from the spawn); empty where no measured move throws it | harness (D85) |
 | `geometry` | the animation's records as stored: `records[]` (frame, t, flags, spr, hurt boxes, atk box), `end` (hold, loop, cut), `loop_to` | derived (D60) |
 
@@ -1106,6 +1107,30 @@ Tatsumaki and Shin Shouryuken parts), +2 kind 0. 260 throwing animations link to
 2/7-9) spawns no shell: its hit is Bison's own boxes (frames 12, 24); his projectile is Psycho Vanish's (2/35-37).
 On 13 of 14 pilot throwers the spawn frame is the first record with byte 3 (`frm_03`) set; Guile's Sonic Hurricane
 (2/22) spawns from code on frame 59. Short list-tail `proj` entries (Bison proj 1, Ryu proj 13) are exported as stored.
+
+**Projectile boxes (1.3.0, D86).** In 1.2.0 a `proj` animation's boxes were read through the character's own tables,
+so Hadouken (Ryu proj 0) showed a standing character's head, body and foot and attack box `[-33, 86, 18, 8]` while
+its sprite sits at y ±25. A shell uses the record's bytes 8 and 9 as a character does (`shell_char_set` /
+`shell_char_move`: `hurt_idx = hurt_sets + frame[8] * 8`), but through its own tables: `pshl_tbl_set` 0x299240
+(src/pl_2960A0.c) sets +0x174 hurt sets, +0x160 `hurt_tbl[0]` and +0x170 the attack table from the hit file's shell
+table (u32[7]; type = a code constant in each `pshlNN` init, entry = +0x144, e.g. `pshl00_00_int`: Hadouken and
+Shakunetsu type 0/1 entry 0, Shinkuu type 2 entry strength + 2). Only `hurt_tbl[0]` is set, so `hurt` has `head`
+only: the box the shell-vs-shell clash check reads (`*hurt_idx`, `pshl_pshl_check` 0x14CAD0, src/dm.c). Both are measured from the shell's
+position: a shell attacking a player goes through `pshl_pl_check` 0x14CFB0 → `pl_ck_sub` and `hit_range_ck` 0x14D510 (box centre + `pos_x`/`pos_y`,
+x mirrored by `dir`), and the sprite is drawn at the same position (`draw_work_stack`: players `cptrans_player`
+0x13DD50 at `pos_x + shake_x, pos_y`; shells, chain id ≠ 0xFF, `cptrans_bdogef` 0x13DE80 at `pos_x, pos_y`; both flip
+with `dir` and scale by 2 × `scale`). So no offset is needed between a proj animation's boxes and its sprite: as for a
+character, box units are sprite pixels with y flipped (sprite frame (0,0) = the position; Ryu standing LP sprite 311
+spans y −99..2 against a head hurtbox to 96; Hadouken sprite 0 spans x −8..68, y ±25 against hurtbox `[14, 0, 24, 16]`
+and attack box `[27, -5, 32, 5]`). The offset a consumer needs is between thrower and shell: `projectiles[].pos`
+(Hadouken `[-87, 64]` = `pshl00_00_int`: 87 ahead, 64 up; Sonic Boom `[-64, 60]`). The harness logs each shell's
+tables, `dir` and position (fd_harness.c "sh"; `framedata_shells.py --throwers` replays only the throwing inputs).
+Results (2026-12-10, `--throwers` over all 48 characters): of 811 `proj` animations 290 use measured tables (every
+one a measured move throws), 401 type 0 and 120 none (Blanka, Vega, Cammy, Vice); 500 have attack boxes; 55 saw more
+than one attack table (super levels, hits left: same geometry, other damage level). The 260 throwing animations and
+their spawn frames are unchanged from D85 apart from character 30 2/41 (67 -> 68, one frame, run to run); chain
+`after` values moved in 20 (when the shell connects). Spawn positions: every link has one; 10 shells face away from
+their thrower (`turned`, characters 28, 30, 38). Proj hurt indices past the end of the hit file give no box.
 
 **Not covered (v1).** Moves the harness could not start keep the disc numbers (no decoded input, CPU-only; D72;
 Shin Akuma and God Rugal are measured since D79). Moves that outlast the harness's 200-frame record have no measured total (D72).
