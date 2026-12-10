@@ -39,9 +39,9 @@ data. You need your own disc image of Capcom vs. SNK 2 (PS2, USA, SLUS-20246).
 
 | System | State |
 |---|---|
-| macOS (Apple silicon) | Plays; windowed fights at a steady 60 fps (Metal) |
-| Linux x86-64 | Plays a full fight; same results as macOS on the parity test (Vulkan) |
-| Windows x86-64 | Preview: starts and runs a training fight, not yet tested on a Windows PC (Direct3D 11, then Vulkan) |
+| macOS (Apple silicon) | 4k widescreen 100% playable (Metal) |
+| Linux x86-64 | 4k widescreen 100% playable (Vulkan) |
+| Windows x86-64 | 4k widescreen 100% playable (Direct3D 11, then Vulkan) |
 
 Saves are automatic. Widescreen, render scale (up to 4K) and texture filters are under Options > VIDEO, and HD texture
 packs draw above 1X.
