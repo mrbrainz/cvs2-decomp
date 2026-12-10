@@ -14,6 +14,7 @@
 #include "psp_fpu.h"
 #include "psp_disc.h"
 #include "psp_mem.h"
+#include "psp_vol.h"
 #include "psp_memprofile.h"
 #include "psp_settings.h"
 #include "psp_1p.h"
@@ -358,6 +359,7 @@ int cvs2_psp_run(void) {
     psp_disc_open();
     load_pad_script();
     psp_mem_profile();
+    psp_vol_probe_start();
     psp_prof_init();
 
     if (live_mode) {

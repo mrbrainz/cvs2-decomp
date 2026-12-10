@@ -5,6 +5,7 @@
  * One operation at a time, driven per frame by psp_save_dialog_frame(); the
  * blocking calls (AUTOLOAD / AUTOSAVE / AUTODELETE) spin on vblank. The
  * parameters are static: the utility's threads use them until it is done. */
+#include "psp_vol.h"
 #include <pspkernel.h>
 #include <pspdisplay.h>
 #include <psputility.h>
@@ -137,6 +138,7 @@ static void op_end(int result)
     if (result) dlg.base.result = result;
     if (dlg_locked) sceKernelPowerUnlock(0);
     dlg_on = dlg_locked = psp_save_busy = 0;
+    psp_vol_reacquire("after save");
 }
 
 static int op_start(int mode, const char *save_name, void *buf, unsigned cap, unsigned size)
@@ -153,6 +155,7 @@ static int op_start(int mode, const char *save_name, void *buf, unsigned cap, un
     psp_save_busy = mode == PSP_UTILITY_SAVEDATA_AUTOSAVE;
     dlg_on = 1;
     dlg_closing = dlg_idle = 0;
+    psp_vol_release("save");   /* P233: the savedata utility needs the volatile memory on a PSP-1000 (UNVERIFIED) */
     r = sceUtilitySavedataInitStart(&dlg);
     if (r < 0) op_end(r);
     return r < 0 ? r : 0;

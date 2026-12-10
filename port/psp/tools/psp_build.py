@@ -444,7 +444,7 @@ def build_all(args):
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
         'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
         'psp_settings.c', 'psp_1p.c', 'psp_keycfg.c', 'psp_staff.c', 'psp_parity.c',
-        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c', 'psp_power.c',
+        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c', 'psp_power.c', 'psp_vol.c',
         'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):

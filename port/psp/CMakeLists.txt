@@ -115,6 +115,8 @@ add_custom_command(
           "${PSP_DIR}/host/psp_prof.h"
           "${PSP_DIR}/host/psp_power.c"
           "${PSP_DIR}/host/psp_power.h"
+          "${PSP_DIR}/host/psp_vol.c"
+          "${PSP_DIR}/host/psp_vol.h"
           "${PSP_DIR}/host/psp_entry.h"
           "${PSP_DIR}/host/psp_crash.h"
           "${PSP_DIR}/cmake/psp-fp-cc.pl"

@@ -12,6 +12,7 @@
 #include "psp_gu_mesh.h"
 #include "psp_platform.h"
 #include "psp_tex_ge.h"
+#include "psp_vol.h"
 
 static int psp_power_sleeping;
 static int psp_power_was_paused;
@@ -32,6 +33,7 @@ void psp_power_tick(void) {
         if (!psp_power_sleeping) {
             psp_power_was_paused = psp_audio_hw_is_paused();
             psp_power_sleeping = 1;
+            psp_vol_sleep();   /* P233: the kernel will not sleep while the volatile memory is held */
             psp_audio_hw_pause(1);
             psp_gu_2d_flush();
         }
@@ -46,4 +48,5 @@ void psp_power_tick(void) {
         psp_power_sleeping = 0;
         psp_power_was_paused = 0;
     }
+    psp_vol_tick(woke);
 }
