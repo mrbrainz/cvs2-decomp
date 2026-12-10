@@ -5,6 +5,8 @@
  * All large tables/caches are heap-allocated in psp_gpu_bridge_init()
  * so static .bss remains minimal (< 1 KB).
  */
+#include "psp_vol.h"
+#include "psp_power.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -155,6 +157,29 @@ void psp_gpu_bridge_init(int color16)
     g_active         = 1;
 }
 
+/* P233: the volatile pool is about to be given back (save dialog, sleep). GE idle, every cached texture
+   forgotten (the bridge looks textures up on each draw, so they are made again), pool memory dropped. */
+void psp_vol_drop_caches(void)
+{
+    int i;
+    if (!g_active) return;
+    psp_power_edram_lost();   /* GE synced, psp_tex_ge slots dirty, meshes reset: as after a dialog */
+    psp_tex_ge_drop_pool();
+    if (g_cache) {
+        for (i = 0; i < TEX_CACHE_SLOTS; i++) {
+            TexCacheEntry *e = &g_cache[i];
+            if (e->tex_buf && psp_vol_owns(e->tex_buf)) { e->tex_buf = NULL; e->buf_cap = 0; }
+            if (e->clut_buf && psp_vol_owns(e->clut_buf)) { e->clut_buf = NULL; e->clut_cap = 0; }
+            e->valid = 0;
+        }
+    }
+    if (g_idx_ht) memset(g_idx_ht, 0, IDX_HT_SIZE * sizeof *g_idx_ht);
+    memset(g_key, 0, sizeof g_key);
+    memset(g_used, 0, sizeof g_used);
+    g_last_bound_tex = 0;
+    g_hal_state_valid = 0;
+}
+
 void psp_gpu_bridge_shutdown(void)
 {
     int i;
@@ -162,9 +187,9 @@ void psp_gpu_bridge_shutdown(void)
 
     if (g_cache) {
         for (i = 0; i < TEX_CACHE_SLOTS; i++) {
-            free(g_cache[i].tex_buf);
+            psp_vol_free(g_cache[i].tex_buf);
             g_cache[i].tex_buf = NULL;
-            free(g_cache[i].clut_buf);
+            psp_vol_free(g_cache[i].clut_buf);
             g_cache[i].clut_buf = NULL;
         }
         free(g_cache);
@@ -598,15 +623,18 @@ uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, s
         clut_need    = 0;
     }
 
+    /* P233: staging in the volatile pool on a PSP-1000 (the heap otherwise); rewritten below, so not copied */
     if (e->buf_cap < need_bytes) {
-        void *nb = realloc(e->tex_buf, need_bytes);
+        void *nb = psp_vol_alloc(need_bytes);
         if (!nb) return 0;
+        psp_vol_free(e->tex_buf);
         e->tex_buf = nb;
         e->buf_cap = need_bytes;
     }
     if (clut_need > 0 && e->clut_cap < clut_need) {
-        uint32_t *nc = (uint32_t *)realloc(e->clut_buf, clut_need);
+        uint32_t *nc = (uint32_t *)psp_vol_alloc(clut_need);
         if (!nc) return 0;
+        psp_vol_free(e->clut_buf);
         e->clut_buf = nc;
         e->clut_cap = clut_need;
     }

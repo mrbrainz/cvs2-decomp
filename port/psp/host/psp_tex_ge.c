@@ -1,6 +1,7 @@
 /* PSP GE swizzled textures, CSM1 CLUT upload, epoch-based dirty tracking,
  * and 2 MB EDRAM partition / cache (compiled as clang o32).
  */
+#include "psp_vol.h"
 #include <malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -117,7 +118,7 @@ void psp_tex_ge_shutdown(void)
     int i;
     if (g_tex) {
         for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++) {
-            free(g_tex[i].ram_swz);
+            psp_vol_free(g_tex[i].ram_swz);
         }
         free(g_tex);
         g_tex = NULL;
@@ -301,9 +302,9 @@ void psp_tex_ge_upload_clut(const uint32_t *ge_clut_16aligned, int ncolors)
 static uint8_t *ensure_ram_swz(PspGeTexSlot *s, uint32_t bytes)
 {
     if (s->ram_swz_cap < bytes) {
-        uint8_t *nb = (uint8_t *)memalign(16, bytes);
+        uint8_t *nb = (uint8_t *)psp_vol_alloc(bytes);   /* P233: the volatile pool on a PSP-1000 */
         if (!nb) return NULL;
-        free(s->ram_swz);
+        psp_vol_free(s->ram_swz);
         s->ram_swz = nb;
         s->ram_swz_cap = bytes;
     }
@@ -495,6 +496,20 @@ void psp_tex_ge_invalidate_pal(int slot)
         g_pal[slot].dirty = 1;
         psp_tex_ge_pgen[slot]++;
     }
+}
+
+/* P233: the volatile pool is about to be given back: forget the RAM copies kept in it (the slots are dirty
+   after psp_tex_ge_invalidate_all, so the next bind makes them again). */
+void psp_tex_ge_drop_pool(void)
+{
+    int i;
+    if (!g_tex) return;
+    for (i = 0; i < PSP_TEX_GE_MAX_TEX; i++)
+        if (g_tex[i].ram_swz && psp_vol_owns(g_tex[i].ram_swz)) {
+            g_tex[i].ram_swz = NULL;
+            g_tex[i].ram_swz_cap = 0;
+            g_tex[i].dirty = 1;
+        }
 }
 
 void psp_tex_ge_invalidate_all(void)

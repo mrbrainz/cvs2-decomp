@@ -110,6 +110,7 @@ const uint32_t *psp_tex_ge_bind_pal(int slot, const uint32_t *src_clut, int ncol
 void psp_tex_ge_invalidate_tex(int slot);
 void psp_tex_ge_invalidate_pal(int slot);
 void psp_tex_ge_invalidate_all(void);
+void psp_tex_ge_drop_pool(void);   /* P233: before the volatile pool is given back */
 
 /* End-of-frame cache retention check:
  * Retains a full EDRAM cache across frames while >= 50% of allocated bytes were used

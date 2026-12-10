@@ -21,10 +21,12 @@
 #define STEP (64u << 10)
 
 extern int port_cpu_fb_lazy;   /* host_render.c */
+extern int psp_vol_pool_on;    /* psp_vol.c */
 
 /* One PSP-1000 alternative: env name (PSP_SW_<name>), default per profile, the variable it sets. */
 static const struct { const char *name; int on_2000, on_1000; int *var; } switches[] = {
     {"LAZY_FB", 0, 1, &port_cpu_fb_lazy},   /* CPU frame and Z buffers made on first use (2x 1,120 KB) */
+    {"VOL_TEX", 0, 1, &psp_vol_pool_on},    /* texture caches in the 4 MB volatile memory (P233); 1000 only (user) */
 };
 static void *ballast;   /* PSP_HEAP_CAP_KB: held for the whole run */
 

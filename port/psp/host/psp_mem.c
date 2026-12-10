@@ -310,6 +310,15 @@ void psp_mem_hwm_report(const char *when, int scan_pages) {
                    (unsigned)fms_big[b].ra, w >> 10, hi >> 10);
         }
     }
+    {
+        extern int psp_vol_pool_on;
+        extern void psp_vol_stats(unsigned *used_kb, unsigned *peak_kb, unsigned *fallbacks);
+        if (psp_vol_pool_on) {
+            unsigned u, pk, fb;
+            psp_vol_stats(&u, &pk, &fb);
+            printf("[vol] %s: pool %u KB in use, peak %u KB, %u heap fallbacks\n", when, u, pk, fb);
+        }
+    }
     if (hcall_log > 0) {
         unsigned c;
         printf("[handles] %s: psp_mem_hwm_report at %08x\n", when, (unsigned)(uintptr_t)&psp_mem_hwm_report);
