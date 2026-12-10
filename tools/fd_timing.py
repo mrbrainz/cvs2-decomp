@@ -128,6 +128,36 @@ def frame_numbers(summ, stun, code=None, hs_rec=None, exit_frames=END_FRAMES):
 
 
 
+
+def record_numbers(summ, stun, exit_frames=END_FRAMES):
+    """D85: numbers for an animation frame_numbers gives none for (no attack box in its records, or records that loop
+    with no code-driven total): projectile throws, other no-box specials and the projectile animations themselves.
+    total = the records to the 0x40 hold (or a self-loop) + exit_frames, None where they loop or are cut; boxes[] the
+    attack boxes as the records play straight through, with str and new_hit as frame_numbers gives them and advantage
+    null (a projectile's advantage depends on when it was thrown, a loop's on which pass connects); str / hitstun /
+    blockstun from the first box; startup = the first box's frame, active and recovery None (a loop has no last box).
+    With no box startup stays None: fd_export sets it to the projectile's spawn frame (framedata_shells.json)."""
+    t, total, boxes, prev = 0, None, [], None
+    for tm, fl, ai, st, kd, _, grp in summ:
+        tm = tm & 0xFF or 256
+        if ai and st < 63:
+            if not (prev and prev[0] == ai and prev[1] == t):
+                new = prev is None or prev[1] != t or grp & 0x80 or (prev[2] & 0x7F) != grp
+                boxes.append({"frame": t + 1, "atk": ai, "str": st, "new_hit": bool(new), "adv_hit": None, "adv_block": None})
+            prev = (ai, t + tm, grp)
+        if fl & 0x40:
+            total = t + exit_frames
+            break
+        if fl & 0x80:
+            break
+        t += tm
+    st = boxes[0]["str"] if boxes else None
+    hs, gs = stun[st] if st is not None else (None, None)
+    s0 = boxes[0]["frame"] if boxes else None
+    return {"startup": s0, "startup_community": s0 and s0 - 1, "active": None, "recovery": None, "total": total,
+            "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": None, "adv_block": None, "adv_counter": None,
+            "hits": sum(b["new_hit"] for b in boxes), "boxes": boxes, "adv_hit_last": None, "adv_block_last": None}
+
 ADV_EXTRA = 1   # defender: list + terminator frame + exit frames, net of the attacker's END_FRAMES
 
 

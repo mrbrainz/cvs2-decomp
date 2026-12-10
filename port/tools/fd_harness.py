@@ -167,7 +167,7 @@ def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None
     return run_moves(binary, out, [(inp, dist)], guard, frames, p1, plugin)[0].get(0, [])
 
 
-def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin=''):
+def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin='', shells=False):
     """Moves [(input, dist), ...] in one boot (D64): ({move index: rows}, run.log text). dist None = no walk; a move
     the harness skips (never neutral, walk never reaches the gap) has no rows and a '[fd] skip move N' log line."""
     out = pathlib.Path(out)
@@ -191,6 +191,8 @@ def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin=''):
         (out / 'save' / 'plugins.json').write_text(json.dumps({'format': 1, 'enabled': [plugin]}))
         env.setdefault('PORT_PLUGIN_DIR', os.environ.get('CVS2_PLUGIN_DIR') or
                        str(pathlib.Path.home() / 'Library/Application Support/cvs2/plugins'))
+    if shells:
+        env['PORT_FD_SHELLS'] = '1'                  # D85: a move's record lasts until the attacker's shells are gone
     if guard:
         # training guard mode Sys+0x12E[1] (D64): 2 = always guard: player_move_main sets auto_grd_timer[1] = 2 every
         # frame outside super freeze (src/dm.c:105) and grd_enable_ck then guards high or low as the box needs; the

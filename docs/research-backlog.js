@@ -45,26 +45,6 @@
   ],
   "activities": [
    {
-    "id": "D85",
-    "order": 1,
-    "phase": "T3",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Frame data",
-    "read": [
-     "tools/fd_export.py",
-     "tools/fd_timing.py (frame_numbers)",
-     "port/tools/fd_harness.c",
-     "docs/chardata.md \"Frame data schema v1 (D51)\""
-    ],
-    "title": "Frame data export: projectile moves and every projectile, linked both ways",
-    "description": "tools/framedata.py export --json drops any animation whose own records have no attack box (fd_timing.frame_numbers: 'if not act ... return None'; fd_export.dump then skips it). Moves whose hit comes from a projectile or an object attached to the character are missing: Ryu's Hadouken, Guile's Sonic Boom and (to confirm) Bison's Psycho Crusher; Ryu exports 41 animations, his only specials Shouryuken and Shinku Tatsumaki. Projectile animations (the 'proj' list, header u32[2], pshlNN shell_char_set) are exported only when their records have an attack box, so most are missing (Ryu has none), and the few exported (Guile proj 7-9, Bison proj 1) are not linked to the move that throws them. Wanted: (1) export those animations with records/geometry and whatever timing applies: startup runs to the frame the projectile spawns; hit and block advantage stay null unless the projectile's own numbers give them; (2) export every projectile animation with its records and attack boxes; (3) link each projectile to its spawning move in both directions (move: proj no and spawn frame; projectile: its spawning moves) so a consumer can play the two together; (4) document the new fields in docs/chardata.md and bump the schema version (minor: fields added).",
-    "done_when": "The export has Ryu's Hadouken, Guile's Sonic Boom and Bison's Psycho Crusher, each with its projectile linked and that projectile's attack boxes present; tests pass; schema version bumped and the fields documented.",
-    "origin": "User 2026-12-10: frame data export leaves out projectile moves and most projectiles.",
-    "note": ""
-   },
-   {
     "id": "D53",
     "order": 6,
     "phase": "T5",
@@ -204,7 +184,8 @@
    "D80",
    "D81",
    "D82",
-   "D83"
+   "D83",
+   "D85"
   ]
  },
  "archive": "archive/research-backlog-done.js"

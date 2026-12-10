@@ -1055,8 +1055,8 @@ on the disc, the matched C in src/). Three levels of checking, per field below:
 `--harness`. `characters[]`: `id` (0..47, the game's character number), `code`, `name`, `stun_threshold`
 (pl_piyo_tbl 0x3D0480; live), `moves[]`.
 
-**Per move** (one entry per animation; `kind` 2 special/super, 3 normal, 0/1 shared and system, `proj`/`eff` projectile
-and effect animations):
+**Per move** (one entry per animation; `kind` 2 special/super, 3 normal, 0/1 shared and system, `proj` projectile
+animations; effect animations are not exported):
 
 | field | meaning | checked |
 |---|---|---|
@@ -1087,7 +1087,25 @@ and effect animations):
 | `stun`, `stun_counter` | stun points on hit, and on a counter hit (×120%) | live (D59) |
 | `guard_damage` | guard-bar loss on a standing guard, no groove modifier; null = none | live (D59) |
 | `meter`, `meter_start` | gauge units {hit_first [L, M, H], hit_combo, guard}; gain on starting the special | live (D59) |
+| `projectiles[]` | (1.2.0) the projectiles this animation throws: `proj` (the `proj` animation the shell starts in), `frame` (this animation's frame, 1-based like `startup`, on which the shell first exists), `chain` [[proj no, frames after the spawn], …] (every proj animation the shell plays, e.g. its die animation); a move with no attack box of its own takes the first `frame` as `startup` (`recovery` = `total` − `startup`, `active` null; `chain` timings depend on the harness gap, 200) | harness (D85, tools/framedata_shells.json) |
+| `spawned_by[]` | (1.2.0, `proj` only) the animations that throw this projectile: `kind`, `no`, `frame` (as in `projectiles[]`), `step` (its place in the shell's chain, 0 = spawned in it), `after` (frames from the spawn); empty where no measured move throws it | harness (D85) |
 | `geometry` | the animation's records as stored: `records[]` (frame, t, flags, spr, hurt boxes, atk box), `end` (hold, loop, cut), `loop_to` | derived (D60) |
+
+**Projectiles (1.2.0, D85).** Every `proj` animation is exported, with its records and attack boxes, and every
+animation that throws one, also when its own records have no attack box (Hadouken, Sonic Boom). Their numbers come
+from the records (`fd_timing.record_numbers`) wherever `frame_numbers` gives none (no attack box, or records that
+loop, e.g. Psycho Crusher): `startup` = the first box's frame (for a `proj` animation counted from the spawn), `active`
+and `recovery` null, `total` to the hold record (null for a loop), `boxes[]` with `str`/`new_hit` and null advantage,
+`str`/`hitstun`/`blockstun` of the first box; advantages stay null (they depend on when the projectile, or which pass
+of a loop, connects). A thrower with no box of its own takes the spawn frame as `startup` (`projectiles[]`). The links come from the native harness
+(`python3 tools/framedata_shells.py --bin BIN`, committed as tools/framedata_shells.json: animation numbers and frame
+counts only), so the export from the disc alone has them.
+Results (2026-12-10, all 48 characters): 2,834 -> 4,131 moves: +684 `proj` animations, +226 throwing animations
+with no box of their own, +385 labelled specials whose boxed records loop or never reach a hold (Psycho Crusher, Ryu's
+Tatsumaki and Shin Shouryuken parts), +2 kind 0. 260 throwing animations link to a projectile. Psycho Crusher (Bison
+2/7-9) spawns no shell: its hit is Bison's own boxes (frames 12, 24); his projectile is Psycho Vanish's (2/35-37).
+On 13 of 14 pilot throwers the spawn frame is the first record with byte 3 (`frm_03`) set; Guile's Sonic Hurricane
+(2/22) spawns from code on frame 59. Short list-tail `proj` entries (Bison proj 1, Ryu proj 13) are exported as stored.
 
 **Not covered (v1).** Moves the harness could not start keep the disc numbers (no decoded input, CPU-only; D72;
 Shin Akuma and God Rugal are measured since D79). Moves that outlast the harness's 200-frame record have no measured total (D72).

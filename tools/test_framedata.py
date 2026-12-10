@@ -40,9 +40,12 @@ class ExportSnapshot(unittest.TestCase):
         first, second = self.export(), self.export()
         self.assertEqual(first, second)
         s = summary(first)
-        self.assertEqual((s["characters"], s["moves"]), (48, 2834))  # D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals; D81: +3 God Rugal 2/14-16; D74: +3 Dhalsim slides
+        self.assertEqual((s["characters"], s["moves"]), (48, 4131))  # D85: +684 proj animations, +226 projectile throwers, +385 labelled specials whose boxed records loop (Psycho Crusher, Tatsumaki), +2 kind 0; D73: +12 Cammy/Dan jump normals; D72: +12 Dhalsim plain jump normals; D81: +3 God Rugal 2/14-16; D74: +3 Dhalsim slides
         # D58: the community (SuperCombo) convention counts the frames before the first active frame
         for m in (m for c in first["characters"] for m in c["moves"]):
+            if m["startup"] is None:  # D85: projectile animations, and no-box throws no measured move links
+                self.assertIsNone(m["startup_community"], (m["kind"], m["no"]))
+                continue
             self.assertEqual(m["startup_community"], m["startup"] - 1, (m["kind"], m["no"]))
         # D74: pl05 picks the normal by back held, not by range (pl05_nml_p00/k00, pl05_sit_p00/k00)
         dhalsim = {m["no"]: m for m in next(c for c in first["characters"] if c["id"] == 5)["moves"] if m["kind"] == 3}
@@ -450,6 +453,58 @@ class Geometry(unittest.TestCase):
                          [(1, {}, None), (3, {}, None), (5, {}, 36)])
         self.assertEqual(dp[2]["atk"]["box"], [-39, 47, 19, 24])
         self.assertEqual(dp[0]["spr"], 526)
+
+
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class Projectiles(unittest.TestCase):
+    """D85: every proj animation, the moves that throw them, and the links both ways (tools/framedata_shells.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = ExportSnapshot.export(None)
+        cls.by = {c["id"]: {(m["kind"], m["no"]): m for m in c["moves"]} for c in cls.doc["characters"]}
+
+    def test_every_projectile_exported(self):  # every proj list entry with records (Victor proj 3 ends the file)
+        sys.path.insert(0, str(ROOT / "tools"))
+        os.chdir(ROOT)
+        import fd_export
+        for c in self.doc["characters"]:
+            anim = fd_export.entry(fd_export.elf_u16(fd_export.PL_TBL_TBL + c["id"] * 2))
+            kinds, lists, bound = fd_export.anim_lists(anim)
+            ks = dict((k, o) for k, o in lists if not isinstance(k, int))["proj"]
+            want = [no for no in range(bound(ks)) if fd_export.u32(anim, ks + 4 * no) + 20 <= len(anim)]
+            self.assertEqual(sorted(m["no"] for m in c["moves"] if m["kind"] == "proj"), want, c["code"])
+
+    def test_done_when(self):
+        hadouken, sonic, crusher = self.by[0][(2, 6)], self.by[3][(2, 8)], self.by[10][(2, 7)]
+        self.assertEqual(hadouken["projectiles"][0]["proj"], 0)
+        self.assertEqual((hadouken["startup"], hadouken["active"], hadouken["hits"]), (13, None, 0))  # frm_03 record
+        self.assertEqual(sonic["projectiles"][0]["proj"], 0)
+        self.assertEqual(sonic["startup"], 14)
+        for cid, m in ((0, hadouken), (3, sonic)):
+            p = self.by[cid][("proj", m["projectiles"][0]["proj"])]
+            self.assertTrue(p["boxes"] and any(r["atk"] for r in p["geometry"]["records"]), cid)
+            self.assertIn({"kind": 2, "no": m["no"], "frame": m["projectiles"][0]["frame"], "step": 0, "after": 0},
+                          p["spawned_by"])
+        # Psycho Crusher throws no shell (harness: nothing on Hitck chain 0): Bison's own boxes hit; its records loop
+        self.assertNotIn("projectiles", crusher)
+        self.assertEqual([b["frame"] for b in crusher["boxes"]], [12, 24])
+        self.assertEqual((crusher["startup"], crusher["total"], crusher["adv_hit"]), (12, None, None))
+
+    def test_links_both_ways(self):
+        n = 0
+        for cid, moves in self.by.items():
+            for key, m in moves.items():
+                for sp in m.get("projectiles", []):
+                    for step, (p, after) in enumerate(sp["chain"]):
+                        e = {"kind": m["kind"], "no": m["no"], "frame": sp["frame"], "step": step, "after": after}
+                        self.assertIn(e, moves[("proj", p)]["spawned_by"], (cid, key))
+                        n += 1
+                for e in m.get("spawned_by", []):
+                    src = moves[(e["kind"], e["no"])]
+                    self.assertTrue(any(sp["frame"] == e["frame"] and e["step"] < len(sp["chain"]) and sp["chain"][e["step"]][0] == key[1]
+                                        for sp in src["projectiles"]), (cid, key, e))
+        self.assertGreater(n, 20)
 
 
 if __name__ == "__main__":

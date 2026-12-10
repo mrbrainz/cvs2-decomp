@@ -28,6 +28,8 @@
  *   PORT_FD_PLAIN=1        P88: no test aids (turbo, guard bar and stun as the game has them), so the pads alone replay
  *                          the run; a '|' move still makes the dummy HUMAN
  *   PORT_FD_VS=1           P225: a versus fight: both pads play, so a '|' move writes nothing to CS_Train_Work
+ *   PORT_FD_SHELLS=1       D85: a move's record also waits until the attacker has no shell left ("sh" below), so a
+ *                          projectile still flying never shows up in the next move's rows
  *   PORT_FD_PAD=file       P88: "flip mask0 mask1" whenever the pads the harness holds change; the flip is
  *                          PORT_BOOT_PAD's (port/tools/char_sweep.py writes the pad script from it)
  *                          and two moves in a row that cannot start end the run ("[fd] stuck at move N")
@@ -40,7 +42,10 @@
  * (PL_FRAME, byte 9 atk_idx), +0x0B3 frm_flags, +0x144 vital, +0x14D hitstop, +0x14E hitstop2, +0x153 hit_flag,
  * +0x187 dm_kind, +0x18E guard_flag, +0x1A4 super_freeze, +0x042 pos_y,
  * +0x200 sp_id, strength, +0x210 anim_kind, +0x23C anim_no, +0x3A0 anim_kinds,
- * +0x0A0 cd (CHAR_DATA+0x14 anim file). */
+ * +0x0A0 cd (CHAR_DATA+0x14 anim file).
+ * D85: "sh" lists the attacker's shells (projectiles) after the frame: every object on Hitck chain 0 (Pull_hitck(0, 0x80,
+ * ...): the chain pshl_pl_check / pshl_pshl_check hit-check, src/dm.c) whose +0x018 owner is the attacker, as
+ * [object address, frame offset in the anim file, frame byte 9 atk_idx, pos_x, pos_y]. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,6 +57,7 @@ extern unsigned char SystemWork[];
 extern SELECT_WORK SelectWork;
 extern CS_TRAIN_WORK CS_Train_Work;
 extern s32 cursor_point[][2];
+extern void *Hitck_chain_top;
 void port_pad_set_keys(int port, unsigned buttons);
 
 enum { WAIT, WALK, SETTLE, INPUT, RECORD };
@@ -64,6 +70,7 @@ static long dist = -1, guard = -1, move_dist[MAX_MOVES];
 static uint32_t unlock;
 static FILE *out, *padlog;
 static int me, plain, vs, last_skip = -2;        /* P88: the attacker's slot; no test aids; last move skipped in WAIT */
+static int wait_shells, nsh;                     /* D85: PORT_FD_SHELLS; the attacker's shells this flip */
 
 static uint32_t rd32(uintptr_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
 static int16_t rd16(uintptr_t a) { int16_t v; memcpy(&v, (const void *)a, 2); return v; }
@@ -93,6 +100,7 @@ static void init(void) {
     me = (p = getenv("PORT_FD_SIDE")) && *p == '1';
     plain = (p = getenv("PORT_FD_PLAIN")) && *p == '1';
     vs = (p = getenv("PORT_FD_VS")) && *p == '1';
+    wait_shells = (p = getenv("PORT_FD_SHELLS")) && *p == '1';
     if ((p = getenv("PORT_FD_PAD")) && !(padlog = fopen(p, "w"))) { perror(p); exit(2); }
     p = getenv("PORT_FD_INPUT");
     while (p && *p && nmoves < MAX_MOVES) {
@@ -267,6 +275,20 @@ static void player(const unsigned char *w) {
             rd16(wa + 0x200), (signed char)((const PLW *)w)->strength);
 }
 
+static int shells(const unsigned char *w) {    /* D85: see the header; -> number of shells */
+    int n = 0;
+    uintptr_t o;
+    fputs(",\"sh\":[", out);
+    for (o = (uintptr_t)Hitck_chain_top; o; o = rd32(o + 0xC)) {
+        uintptr_t frame = rd32(o + 0xB8), cd = rd32(o + 0xA0), anim = cd ? rd32(cd + 0x14) : 0;
+        if (rd32(o + 0x18) != (uint32_t)(uintptr_t)w) continue;
+        fprintf(out, "%s[%lu,%ld,%d,%d,%d]", n++ ? "," : "", (unsigned long)o, anim && frame ? (long)(frame - anim) : -1L,
+                frame ? ((const unsigned char *)frame)[9] : 0, rd16(o + 0x3E), rd16(o + 0x42));
+    }
+    fputc(']', out);
+    return n;
+}
+
 /* state after the frame's logic */
 void fd_on_flip(void) {
     init();
@@ -291,8 +313,9 @@ void fd_on_flip(void) {
     player(plw(me));
     fputs(",\"p2\":", out);
     player(plw(!me));
+    nsh = shells(plw(me));
     fputs("}\n", out);
-    quiet = neutral(plw(me)) && neutral(plw(!me)) ? quiet + 1 : 0;
+    quiet = neutral(plw(me)) && neutral(plw(!me)) && !(wait_shells && nsh) ? quiet + 1 : 0;
     /* a move ends after PORT_FD_FRAMES flips, or once both players have been neutral for 4 flips from 10 flips after
        its last input frame (D64: shorter runs; summary() needs only each side's first neutral flip) */
     if (state == RECORD && (flip_n >= (unsigned)last_input_flip + frames

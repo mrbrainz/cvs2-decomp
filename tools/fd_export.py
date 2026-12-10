@@ -7,10 +7,51 @@ import contextlib, json, os, re, struct
 from afs import entry
 from fd_disc import ATCK_LEVEL_TBL, NAMES, PL_HIT_TBL, PL_PIYO_TBL, PL_TBL_TBL, atk_extras, box, elf_u16, stun_tables, u32
 from fd_labels import SYS_ANIM, all_labels, move_input, move_name, nml_labels
-from fd_timing import CODE_DRIVEN, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
+from fd_timing import CODE_DRIVEN, record_numbers, END_FRAMES, SAME_FRAME_EXIT, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
-SCHEMA_VERSION = "1.1.0"  # D51: major = a field removed or its meaning changed, minor = fields added, patch = values fixed
+SCHEMA_VERSION = "1.2.0"  # D51: major = a field removed or its meaning changed, minor = fields added, patch = values fixed
+
+
+# D85: projectiles each move throws, measured on the native harness (tools/framedata_shells.py writes it):
+# {character id: {"kind/no": [[frame, [[proj no, frames after the spawn], ...]], ...]}}
+SHELLS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "framedata_shells.json")
+def _shells():
+    if not os.path.exists(SHELLS_FILE):
+        return {}
+    with open(SHELLS_FILE) as f:
+        return {int(c): v for c, v in json.load(f)["characters"].items()}
+
+
+SHELLS = _shells()
+
+
+def link_projectiles(ch, rec):
+    """D85: move <-> projectile links for one character's records (SHELLS). The move gets projectiles[] {proj, frame
+    (its animation frame, 1-based, on which the shell first exists), chain [[proj no, frames after the spawn]]}; a move
+    without an attack box of its own takes the first spawn frame as startup (recovery = total - startup). Each
+    projectile animation in a chain gets spawned_by[] {kind, no, frame, step (its place in the chain), after}."""
+    by = {(m["kind"], m["no"]): m for m in rec}
+    for key, spawns in sorted(SHELLS.get(ch, {}).items()):
+        k, no = key.split("/")
+        m = by.get((int(k) if k.isdigit() else k, int(no)))
+        if m is None:
+            continue
+        m["projectiles"] = [{"proj": ch_[0][0], "frame": f, "chain": ch_} for f, ch_ in spawns]
+        if m["startup"] is None:
+            m["startup"] = spawns[0][0]
+            m["startup_community"] = spawns[0][0] - 1
+            m["recovery"] = m["total"] - m["startup"] if m["total"] is not None else None
+        for f, chain in spawns:
+            for step, (p, after) in enumerate(chain):
+                pm = by.get(("proj", p))
+                if pm is not None:
+                    e = {"kind": m["kind"], "no": m["no"], "frame": f, "step": step, "after": after}
+                    if e not in pm.setdefault("spawned_by", []):
+                        pm["spawned_by"].append(e)
+    for m in rec:
+        if m["kind"] == "proj":
+            m["spawned_by"] = sorted(m.get("spawned_by", []), key=lambda e: (e["step"], e["kind"], e["no"], e["frame"]))
 
 
 def export_json(out):
@@ -57,20 +98,22 @@ def unlabelled_report(doc):
     return out
 
 
-def export_doc():
-    """The export document (meta + characters); kept in export_doc.last for the caller's summary line."""
+def export_doc(every=False):
+    """The export document (meta + characters); kept in export_doc.last for the caller's summary line. every: also
+    the kind-2 animations with no frame numbers that throw nothing (D85: framedata_shells.py's candidates)."""
     lv = {}
     chars = []
     for ch in range(len(NAMES)):
         rec = []
         with open(os.devnull, "w") as f, contextlib.redirect_stdout(f):
-            dump(ch, None, rec)
+            dump(ch, None, rec, every)
         for r in rec:
             l = r.pop("dmg_level")
             if l is not None and l not in lv:
                 lv[l] = [elf_u16(ATCK_LEVEL_TBL + l * 32 + i) & 0xFF for i in range(32)]
             r["damage"] = None if l is None else {
                 "level": l, "col16": lv[l][16] * 100, "min": lv[l][0] * 100, "max": lv[l][31] * 100}
+        link_projectiles(ch, rec)
         if ch == 16:
             for r in rec:
                 if (r["kind"], r["no"]) == (2, 0xF):
@@ -94,6 +137,7 @@ def export_doc():
                       "stun: points added to the defender's stun counter (+0x19E) on hit (piyo_calc 0x148380), x120% on a counter hit (stun_counter); none on guard; a dizzy happens when the counter reaches the character's stun_threshold (pl_piyo_tbl 0x3D0480, +0x19F; +3 after each dizzy, cap 150); the counter resets to 0 after 180 frames without being hit or guarding (+0x20A, damage_set / timer_dec_sub)",
                       "guard_damage: guard bar (+0x1A9, max 48; P 38, K 43) lost on a standing guard with no groove modifier (damage_set 0x148620); null = the box never damages the bar; airborne guard x150% before halving",
                       "meter: attacker gauge units (+0x1E2) from sp_point_set 0x14BD40 -> super_add: hit_first = [L, M, H] by attacker strength (+0x142), hit_combo = later hits of a combo, guard = guarded; C, A (not during a custom combo), P and N only (super_add ignores S and K); meter_start = super_add on starting the special (its handler, hit or whiff; 0 for normals); the defender gains 2 per hit taken outside MAX (damage_point_set 0x14BE80 -> super_calc; K instead by level + 2, scaled by its life); hitstun/blockstun from hit_back lists",
+                      "projectiles (1.2.0, D85): every proj animation (pshlNN shell_char_set list, header u32[2]) and every animation that throws one are exported, also with no attack box of their own; projectiles[] on the thrower = proj, frame (its animation frame on which the shell first exists, 1-based as startup) and chain (proj animations the shell plays, frames after the spawn, at the harness gap 200); spawned_by[] on the proj = the same links back (step = place in the chain); measured on the native harness (tools/framedata_shells.json); a thrower with no box takes the spawn frame as startup. Animations frame_numbers gives nothing for (no box, or looping records such as Psycho Crusher) have record-based numbers: startup = first box frame, active/recovery null, total to the hold record, advantages null",
                       "labels UNVERIFIED unless the name comes from the code (handler names)",
                       "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); entries split by the strength written in them and by air-only checkers (+0x157), follow-ups and other hand-traced entries from tools/framedata_names.json \"cmdlist\" (indices and code evidence only); name_source code: Counter Attack (guard-cancel checkers), Taunt (Start checkers), Throw (throw handlers); ' / ' still joins names one animation serves (Hibiki's Going My Way routes)",
                       "alias_of: an unlabelled animation number whose list entry points at a labelled animation's frame data (same move, number set by no code)",
@@ -103,24 +147,9 @@ def export_doc():
     return export_doc.last
 
 
-def dump(ch, only, rec=None):
-    print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
-    cache = all_labels()
-    labels = {**nml_labels(ch), **SYS_ANIM}
-    for key, v in cache["char"][ch].items():
-        labels.setdefault(key, v)
-    for key, v in cache["shared"].items():
-        labels.setdefault(key, v)
-    for key, v in cache["list"][ch].items():
-        labels.setdefault(key, v)
-    anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
-    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
-
-    stun = stun_tables()
-    hurtsets = u32(hit, 4)
-    attr_tbl = u32(hit, 0)  # frame attribute records (pl_type_set 0x272A10 -> PLW+0x3A8)
-    tbls = [u32(hit, u32(hit, 8) + 4 * i) for i in range(5)]  # head, body, foot, ?, atk
-
+def anim_lists(anim):
+    """An anim file -> (kinds, lists, bound): kind list offsets, [(kind or "proj"/"eff", list offset)], and
+    bound(list offset) = its number of entries."""
     kind_tbl = u32(anim, 0)
     kinds = []
     o = kind_tbl
@@ -142,6 +171,41 @@ def dump(ch, only, rec=None):
                 end = e
             n += 1
         return (end - ks) // 4
+
+    return kinds, lists, bound
+
+
+def proj_starts(ch):
+    """D85: {frame offset in the anim file: proj no} for the character's projectile list (pshlNN shell_char_set
+    sets frame = anim + list[no]; the lowest no where entries share records)."""
+    anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
+    kinds, lists, bound = anim_lists(anim)
+    ks = dict((k, o) for k, o in lists if not isinstance(k, int))["proj"]
+    out = {}
+    for no in range(bound(ks)):
+        out.setdefault(u32(anim, ks + 4 * no), no)
+    return out
+
+
+def dump(ch, only, rec=None, every=False):
+    print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
+    cache = all_labels()
+    labels = {**nml_labels(ch), **SYS_ANIM}
+    for key, v in cache["char"][ch].items():
+        labels.setdefault(key, v)
+    for key, v in cache["shared"].items():
+        labels.setdefault(key, v)
+    for key, v in cache["list"][ch].items():
+        labels.setdefault(key, v)
+    anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
+    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
+
+    stun = stun_tables()
+    hurtsets = u32(hit, 4)
+    attr_tbl = u32(hit, 0)  # frame attribute records (pl_type_set 0x272A10 -> PLW+0x3A8)
+    tbls = [u32(hit, u32(hit, 8) + 4 * i) for i in range(5)]  # head, body, foot, ?, atk
+
+    kinds, lists, bound = anim_lists(anim)
 
     # PL_FRAME+0x12 = attached effect animation (efctNN/free*_char_set: ef_char_set(ef,
     # anim + hdr[3], owner frame+0x12) while the owner's frame has it non-zero)
@@ -252,23 +316,30 @@ def dump(ch, only, rec=None):
             fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec, ef)
             if fd:
                 print("  = " + fd)
-                if rec is not None:
+            # D85: also every projectile animation, any animation that throws one (framedata_shells.json) and every
+            # labelled special with an attack box (Psycho Crusher) when the records give no frame_numbers (no attack
+            # box, or a loop): record_numbers; every = all kind 2 (the candidates tools/framedata_shells.py plays)
+            boxed = k == 2 and (k, no) in labels and any(x[2] for x in summ)  # a labelled special whose records loop
+            if rec is not None and geo["records"] and (fd or boxed or k == "proj" or f"{k}/{no}" in SHELLS.get(ch, {}) or (every and k == 2)):
+                if fd:
                     n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec, ef)
                     freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
                     if freeze:
                         _freeze_numbers(n, freeze, ch)
                     elif n:
                         knockdown_boxes(n, ch)
-                    # the frame list frame_numbers used: a code-driven timeline replaces summ
-                    used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
-                    lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
-                    ai0 = next((x[2] for x in used if x[2]), None)
-                    extra = atk_extras(hit[tbls[4] + 32 * ai0: tbls[4] + 32 * ai0 + 32]) if ai0 else {
-                        "stun": None, "guard_damage": None, "meter": None}
-                    extra["meter_start"] = cache["meter"][ch].get((k, no)) if k == 2 else 0 if k == 3 else None
-                    rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
-                                "alias_of": alias and f"{alias[0]}/{alias[1]}",
-                                "name": nm and nm[1], "name_source": nm and nm[0],
-                                "input": inp and inp[0], "input_checked": inp and inp[1],
-                                **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None),
-                                **extra, "geometry": geo})
+                else:
+                    n = record_numbers(summ, stun, ef)
+                # the frame list frame_numbers used: a code-driven timeline replaces summ
+                used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
+                lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
+                ai0 = next((x[2] for x in used if x[2]), None)
+                extra = atk_extras(hit[tbls[4] + 32 * ai0: tbls[4] + 32 * ai0 + 32]) if ai0 else {
+                    "stun": None, "guard_damage": None, "meter": None}
+                extra["meter_start"] = cache["meter"][ch].get((k, no)) if k == 2 else 0 if k == 3 else None
+                rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
+                            "alias_of": alias and f"{alias[0]}/{alias[1]}",
+                            "name": nm and nm[1], "name_source": nm and nm[0],
+                            "input": inp and inp[0], "input_checked": inp and inp[1],
+                            **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None),
+                            **extra, "geometry": geo})
