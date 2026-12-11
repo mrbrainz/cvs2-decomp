@@ -76,6 +76,7 @@ static void test_settings_first_run(void) {
         CHECK(strstr(buf, "buttons=stock") != NULL);
         CHECK(strstr(buf, "log=off") != NULL);
         CHECK(strstr(buf, "crash_prx=off") != NULL);
+        CHECK(strstr(buf, "run_txt=off") != NULL);
     }
 
     uxtest_report("settings_first_run", fails == before, created, s.screen_mode);
@@ -102,6 +103,7 @@ static void test_settings_reload_and_apply(void) {
         fprintf(f, "buttons=l_3p_r_3k\n");
         fprintf(f, "log=on\n");
         fprintf(f, "crash_prx=on\n");
+        fprintf(f, "run_txt=on\n");
         fclose(f);
     }
 
@@ -121,6 +123,7 @@ static void test_settings_reload_and_apply(void) {
     CHECK(psp_settings_unlock_all() == 1);
     CHECK(psp_settings_log_enabled() == 1);
     CHECK(psp_settings_crash_prx() == 1);
+    CHECK(psp_settings_run_txt() == 1);
     CHECK(psp_log_screen == 1);
 
     /* Reset psp_log_screen so screen output stays clean for remaining reports */
@@ -172,6 +175,7 @@ static void test_settings_validation(void) {
         fprintf(f, "buttons=bogus\n");
         fprintf(f, "log=maybe\n");
         fprintf(f, "crash_prx=maybe\n");
+        fprintf(f, "run_txt=maybe\n");
         fclose(f);
     }
 
@@ -182,6 +186,7 @@ static void test_settings_validation(void) {
     CHECK(s.buttons_preset == PSP_BUTTONS_STOCK);
     CHECK(s.log_enabled == 0);
     CHECK(s.crash_prx == 0);
+    CHECK(s.run_txt == 0);
 
     uxtest_remove_file(path);
     uxtest_report("settings_validation", fails == before, s.screen_mode, s.buttons_preset);

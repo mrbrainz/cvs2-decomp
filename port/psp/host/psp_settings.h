@@ -29,11 +29,12 @@ typedef struct PspSettings {
     uint8_t macro_r;         /* PspPadMacro for R trigger */
     uint8_t analog_deadzone; /* 0..127 (default 16) */
     int log_enabled;         /* 0 = off, 1 = on (line-closed cvs2_psp.log + screen) */
+    int run_txt;             /* 0 = off, 1 = on (cvs2_run.txt: a session that just stops is reported at the next start) */
     int crash_prx;           /* 0 = off, 1 = on (cvs2exc.prx in the game folder catches CPU crashes) */
 } PspSettings;
 
 /* Populate s with P179 defaults:
- * screen=stretch, color=32, unlock=stock, buttons=stock, log=off, crash_prx=off. */
+ * screen=stretch, color=32, unlock=stock, buttons=stock, log=off, crash_prx=off, run_txt=off. */
 void psp_settings_default(PspSettings *s);
 
 /* Write s to path as settings.txt. Returns 0 on success, -1 on error. */
@@ -61,6 +62,7 @@ int psp_settings_color16(void);
 int psp_settings_unlock_all(void);
 int psp_settings_log_enabled(void);
 int psp_settings_crash_prx(void);
+int psp_settings_run_txt(void);
 
 /* Canonical string names for serialization/logging. */
 const char *psp_settings_screen_name(int screen_mode);

@@ -6,7 +6,8 @@
  *  - a freeze: no game frame for FREEZE_POLLS. The game is left running, a
  *    recovery is noted. Also when HOME, Exit finds the game stuck;
  *  - a session that just stopped (battery, hard hang): cvs2_run.txt, written at
- *    each change of scene, is still there at the next start.
+ *    each change of scene, is still there at the next start (settings.txt
+ *    run_txt=on only).
  * Nothing here allocates: the heap may be what broke.
  * tools/crash_report.py names the addresses. */
 #include <pspkernel.h>
@@ -42,6 +43,7 @@ static volatile unsigned scene_n, frames;
 static volatile int ended, home;
 static SceUID main_thid = -1, crash_thid = -1, report_thid = -1;
 static int reports, run_on;
+static volatile int run_set, run_txt;   /* settings.txt run_txt, once it is read */
 
 void psp_crash_note(const char *s) {
     unsigned n = ring_n;
@@ -253,7 +255,7 @@ static void crash(void) {
 /* ---- the report thread ---- */
 
 static void write_run(void) {
-    if (!run_on || !out_open(run_path, PSP_O_TRUNC)) return;
+    if (!run_txt || !out_open(run_path, PSP_O_TRUNC)) return;
     state();
     last_log();
     out_close();
@@ -287,12 +289,19 @@ static int report_thread(SceSize args, void *argp) {
     int still = 0, frozen = 0, stuck = 0;   /* stuck: frozen, kept after HOME */
     (void)args;
     (void)argp;
-    last_session();
-    write_run();
     while (!ended) {
         sceKernelDelayThread(POLL_US);
         if (S.crashed) crash();
         if (ended) break;
+        if (run_set) {
+            run_set = 0;
+            if (run_txt) {
+                last_session();
+                write_run();
+            } else {
+                sceIoRemove(run_path);   /* left by a session that had it on */
+            }
+        }
         if (scene_n != scene_seen) {
             scene_seen = scene_n;
             write_run();
@@ -318,7 +327,7 @@ static int report_thread(SceSize args, void *argp) {
             break;
         }
     }
-    if (run_on) sceIoRemove(run_path);
+    if (run_txt) sceIoRemove(run_path);
     return 0;
 }
 
@@ -380,6 +389,12 @@ void psp_crash_prx(int on) {
     if (!run_on) return;
     if (on) load_prx();
     else sceIoRemove(prx_path);   /* left by a session that had it on */
+}
+
+void psp_crash_run(int on) {
+    if (!run_on) return;
+    run_txt = on;
+    run_set = 1;   /* the report thread does the rest */
 }
 
 void psp_crash_home(void) {

@@ -354,6 +354,7 @@ int cvs2_psp_run(void) {
     } else {
         psp_log_start(1);
     }
+    psp_crash_run(psp_settings_run_txt());
     psp_crash_prx(psp_settings_crash_prx());
     psp_staff_init(1);
     psp_disc_open();
