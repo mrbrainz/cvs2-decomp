@@ -552,6 +552,7 @@ static void trim_stale_ram(void)
         s->ram_swz = NULL;
         s->ram_swz_cap = 0;
         s->dirty = 1;
+        psp_tex_ge_tgen[i]++;   /* a mesh keeps the GE words of its last bind: they may hold the freed address */
         g_trimmed++;
     }
 }
