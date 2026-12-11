@@ -15,6 +15,8 @@
 #include "psp_entry.h"
 #include "psp_mem.h"
 #include "psp_memprofile.h"
+#include "psp_pool.h"
+#include "psp_vol.h"
 
 typedef struct { uintptr_t mem, bottom0, top0, bottom, top, align; } FMS;
 typedef struct { uintptr_t ptr; int index; } FMSFrame;
@@ -110,6 +112,20 @@ void *flAllocMemoryS(int size) { return fms_alloc_logged(size, 1, __builtin_retu
 int flGetFrame(FMSFrame *f) { fms_check(); f->ptr = flFMS.bottom; f->index = 0; return 1; }
 void flReleaseFrame(FMSFrame *f) { if (f->index == 0) flFMS.bottom = f->ptr; else flFMS.top = f->ptr; }
 
+static void psp_mem_pools_report(const char *when) {
+    extern unsigned psp_tex_ge_trimmed(void);
+    unsigned u, pk, x;
+    if (psp_vol_pool_on) {
+        psp_vol_stats(&u, &pk, &x);
+        printf("[vol] %s: pool %u KB in use, peak %u KB, %u heap fallbacks, %u texture copies trimmed\n", when,
+               u, pk, x, psp_tex_ge_trimmed());
+    }
+    if (psp_spare_on) {
+        psp_spare_stats(&u, &pk, &x);
+        printf("[mem] %s: spare %u KB in use, peak %u KB of %u KB\n", when, u, pk, x);
+    }
+}
+
 /* System memory handles */
 /* P234: with FMS_LOG=1, live and highest live bytes per calling function (who holds the handles). */
 static struct { uintptr_t ra; unsigned live, peak, n; } hcall[48];
@@ -147,7 +163,8 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
     (void)type;
     for (i = 1; i < MAX_HANDLES; i++) {
         if (!handles[i]) {
-            void *p = calloc(1, sz);
+            void *p = psp_spare_calloc(sz);   /* P233, PSP-1000 */
+            if (!p) p = calloc(1, sz);
             if (!p) break;
             handles[i] = p;
             handle_sizes[i] = (uint32_t)sz;
@@ -161,8 +178,23 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
         }
     }
     handle_oom_count++;
+    psp_mem_pools_report("oom");
     printf("[hwm] OOM flPS2GetSystemMemoryHandle(size=%d, live=%d, bytes=%llu KB)\n",
            size, handles_live, (unsigned long long)(handle_bytes_live >> 10));
+    abort();
+}
+
+/* A handle on memory that stays the caller's (size 0: released without a free). SS_SHARE: the fighters' sprite sets,
+   which stay in the game's flFMS for as long as their handles are drawn (README "PSP-1000"). */
+int psp_mem_borrow(const void *p) {
+    int i;
+    for (i = 1; i < MAX_HANDLES; i++)
+        if (!handles[i]) {
+            handles[i] = (void *)p;
+            handle_sizes[i] = 0;
+            if (++handles_live > handles_peak) handles_peak = handles_live;
+            return i;
+        }
     abort();
 }
 
@@ -170,8 +202,10 @@ void *flPS2GetSystemBuffAdrs(int h) { return (h > 0 && h < MAX_HANDLES) ? handle
 
 int flPS2ReleaseSystemMemory(int h) {
     if (h <= 0 || h >= MAX_HANDLES || !handles[h]) return 0;
-    hcall_add(h, 0, -(int)handle_sizes[h]);
-    free(handles[h]);
+    if (handle_sizes[h]) {   /* 0: borrowed */
+        hcall_add(h, 0, -(int)handle_sizes[h]);
+        if (!psp_spare_free(handles[h])) free(handles[h]);
+    }
     handles[h] = 0;
     handle_bytes_live -= handle_sizes[h];
     handle_sizes[h] = 0;
@@ -310,17 +344,7 @@ void psp_mem_hwm_report(const char *when, int scan_pages) {
                    (unsigned)fms_big[b].ra, w >> 10, hi >> 10);
         }
     }
-    {
-        extern int psp_vol_pool_on;
-        extern void psp_vol_stats(unsigned *used_kb, unsigned *peak_kb, unsigned *fallbacks);
-        if (psp_vol_pool_on) {
-            unsigned u, pk, fb;
-            psp_vol_stats(&u, &pk, &fb);
-            extern unsigned psp_tex_ge_trimmed(void);
-            printf("[vol] %s: pool %u KB in use, peak %u KB, %u heap fallbacks, %u texture copies trimmed\n", when,
-                   u, pk, fb, psp_tex_ge_trimmed());
-        }
-    }
+    psp_mem_pools_report(when);
     if (hcall_log > 0) {
         unsigned c;
         printf("[handles] %s: psp_mem_hwm_report at %08x\n", when, (unsigned)(uintptr_t)&psp_mem_hwm_report);

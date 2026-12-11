@@ -26,6 +26,7 @@
 #include <psppower.h>
 
 #include "psp_vol.h"
+#include "psp_pool.h"
 #include "psp_platform.h"
 
 static int psp_vol_suspended(void) { return psp_plat_suspended(); }
@@ -36,62 +37,26 @@ static unsigned frames;
 static int held, reload_due;
 int psp_vol_pool_on;   /* switch VOL_TEX (psp_memprofile.c) */
 
-/* ---- pool: first-fit, 16-byte blocks with an in-band header, neighbours merged on free ---- */
-typedef struct { uint32_t size, free; uint32_t pad[2]; } Blk;   /* size includes the header */
-static uint8_t *pool;
-static uint32_t pool_size, pool_used, pool_peak, pool_fallbacks;
+static PspPool pool;
+static uint32_t pool_fallbacks;
 
-static void pool_reset(void) {
-    Blk *b = (Blk *)pool;
-    b->size = pool_size; b->free = 1;
-    pool_used = 0;
-}
-
-int psp_vol_owns(const void *p) {
-    return pool && (const uint8_t *)p >= pool && (const uint8_t *)p < pool + pool_size;
-}
+int psp_vol_owns(const void *p) { return psp_pool_owns(&pool, p); }
 
 void *psp_vol_alloc(size_t n) {
-    uint32_t need = (uint32_t)((n + sizeof(Blk) + 15u) & ~(size_t)15u);
-    uint8_t *q;
-    if (held && pool && psp_vol_pool_on) {
-        for (q = pool; q < pool + pool_size; q += ((Blk *)q)->size) {
-            Blk *b = (Blk *)q;
-            if (!b->free || b->size < need) continue;
-            if (b->size - need >= 64u) {
-                Blk *r = (Blk *)(q + need);
-                r->size = b->size - need; r->free = 1;
-                b->size = need;
-            }
-            b->free = 0;
-            pool_used += b->size;
-            if (pool_used > pool_peak) pool_peak = pool_used;
-            return q + sizeof(Blk);
-        }
-    }
+    void *p = held && psp_vol_pool_on ? psp_pool_alloc(&pool, n) : NULL;
+    if (p) return p;
     pool_fallbacks++;
     return memalign(16, n);
 }
 
 void psp_vol_free(void *p) {
-    Blk *b, *nb;
     if (!p) return;
-    if (!psp_vol_owns(p)) { free(p); return; }
-    if (!held) return;   /* the pool was given back: nothing of it is live */
-    b = (Blk *)((uint8_t *)p - sizeof(Blk));
-    b->free = 1;
-    pool_used -= b->size;
-    nb = (Blk *)((uint8_t *)b + b->size);   /* merge with the next free block */
-    if ((uint8_t *)nb < pool + pool_size && nb->free) b->size += nb->size;
-    {   /* and with the previous one: walk from the start (a few hundred blocks at most) */
-        uint8_t *q, *prev = NULL;
-        for (q = pool; q < (uint8_t *)b; q += ((Blk *)q)->size) prev = q;
-        if (prev && ((Blk *)prev)->free) ((Blk *)prev)->size += b->size;
-    }
+    if (!psp_vol_owns(p)) free(p);
+    else if (held) psp_pool_free(&pool, p);   /* not held: given back, nothing of it is live */
 }
 
 void psp_vol_stats(unsigned *used_kb, unsigned *peak_kb, unsigned *fallbacks) {
-    *used_kb = pool_used >> 10; *peak_kb = pool_peak >> 10; *fallbacks = pool_fallbacks;
+    *used_kb = pool.used >> 10; *peak_kb = pool.peak >> 10; *fallbacks = pool_fallbacks;
 }
 static unsigned released_at;
 static const char *released_for;
@@ -118,9 +83,9 @@ void psp_vol_probe_start(void) {
     vol_size = sz;
     held = 1;
     if (probe) { fill(); printf("[vol] probe: %d KB filled, held\n", sz >> 10); return; }
-    pool = (uint8_t *)p;
-    pool_size = (uint32_t)sz;
-    pool_reset();
+    pool.base = (uint8_t *)p;
+    pool.size = (uint32_t)sz;
+    psp_pool_reset(&pool);
 }
 
 void psp_vol_probe_check(const char *when) {
@@ -148,7 +113,7 @@ static void give_back(const char *why) {
         psp_vol_drop_caches();
         psp_snd_drop_pool();
         printf("[vol] pool given back for %s: %u KB in use, peak %u KB, %u heap fallbacks\n", why,
-               pool_used >> 10, pool_peak >> 10, pool_fallbacks);
+               pool.used >> 10, pool.peak >> 10, pool_fallbacks);
     } else {
         psp_vol_probe_check(why[0] == 's' && why[1] == 'a' ? "before save" : "before sleep");
     }
@@ -185,7 +150,7 @@ void psp_vol_reacquire(const char *why) {
         return;
     }
     held = 1;
-    if (psp_vol_pool_on) { pool_reset(); reload_due = 1; return; }
+    if (psp_vol_pool_on) { psp_pool_reset(&pool); reload_due = 1; return; }
     printf("[vol] taken back (%s, %u frames later)\n", why, frames - released_at);
     psp_vol_probe_check(why);   /* what the system wrote while it was free */
     fill();

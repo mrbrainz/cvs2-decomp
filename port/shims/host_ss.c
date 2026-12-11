@@ -78,6 +78,10 @@ int check_cache(unsigned char *table, int n, int key) {
     return n - free_i;
 }
 
+#ifdef __PSP__
+extern int psp_ss_share;                   /* psp_memprofile.c, switch SS_SHARE */
+int psp_mem_borrow(const void *p);         /* psp_mem.c: a handle on memory it does not own */
+#endif
 int flCreateSSHandle(const unsigned char *data, int mode) {
     int i, j;
     for (i = 0; i < 16; i++) {
@@ -87,8 +91,14 @@ int flCreateSSHandle(const unsigned char *data, int mode) {
         PLContext c;
         if (SeqSpHandle[i][0]) continue;
         size = rd32(data + 0x14);
-        h = flPS2GetSystemMemoryHandle(size, 1);
-        memcpy(flPS2GetSystemBuffAdrs(h), data, (size_t)size);
+#ifdef __PSP__
+        if (psp_ss_share && !((uintptr_t)data & 15u)) h = psp_mem_borrow(data);   /* P233: no second copy on the PSP-1000 */
+        else
+#endif
+        {
+            h = flPS2GetSystemMemoryHandle(size, 1);
+            memcpy(flPS2GetSystemBuffAdrs(h), data, (size_t)size);
+        }
         if (mode != 1) {   /* PS2 quirk: the copy stays allocated and the slot stays free */
             fprintf(stderr, "flCreateSSHandle: mode %d -> 0\n", mode);
             return 0;

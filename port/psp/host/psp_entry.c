@@ -157,3 +157,9 @@ int main(int argc, char **argv) {
     sceKernelExitGame();
     return 0;
 }
+
+/* A block of the user partition outside newlib's heap (psp_spare.c), or NULL. */
+void *psp_user_block(unsigned n) {
+    SceUID id = sceKernelAllocPartitionMemory(PSP_MEMORY_PARTITION_USER, "cvs2_spare", PSP_SMEM_Low, n, NULL);
+    return id >= 0 ? sceKernelGetBlockHeadAddr(id) : NULL;
+}

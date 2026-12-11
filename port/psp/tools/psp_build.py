@@ -240,7 +240,22 @@ def nm_syms(nm_bin, paths, flags):
     return out
 
 
-def emit_bss_guest_image_s(path, symbols, aliases, size, lo=guest_image.LO):
+def guest_gap(symbols, aliases, size, used=(), lo=guest_image.LO, margin=1024):
+    """The widest hole between the symbols the port uses in the image: (start, end) offsets, 0, 0 when under 64 KB.
+    used: more offsets in use (the end of the disc's bytes, what the data's pointer words point at). P233: psp_spare.c lends it to the PSP-1000's handles."""
+    spans = sorted([(symbols[n][0] - lo, symbols[n][0] - lo + (symbols[n][2] or 4)) for n in aliases]
+                   + [(o, o + 4) for o in used] + [(size, size)])
+    spans = [s for s in spans if 0 <= s[0] <= size]
+    end, best = 0, (0, 0)
+    for a, b in spans:
+        if a - end > best[1] - best[0]:
+            best = (end, a)
+        end = max(end, b)
+    start, stop = (best[0] + margin + 63) // 64 * 64, (best[1] - margin) // 64 * 64
+    return (start, stop) if stop - start >= 65536 else (0, 0)
+
+
+def emit_bss_guest_image_s(path, symbols, aliases, size, lo=guest_image.LO, used=()):
     """Emit zero-initialised .bss.port_guest_image assembly (0 disc bytes in binary)."""
     lines = [
         '\t.section\t.bss.port_guest_image,"aw",@nobits',
@@ -249,6 +264,13 @@ def emit_bss_guest_image_s(path, symbols, aliases, size, lo=guest_image.LO):
         'port_guest_image:',
         '\t.space\t%d' % size,
         '\t.size\tport_guest_image, %d' % size,
+    ]
+    start, end = guest_gap(symbols, aliases, size, used, lo)
+    lines += [
+        '\t.globl\tport_guest_gap',
+        '\t.set\tport_guest_gap, port_guest_image+%d' % start,
+        '\t.globl\tport_guest_gap_end',
+        '\t.set\tport_guest_gap_end, port_guest_image+%d' % end,
     ]
     for name in sorted(aliases):
         address, _, length = symbols[name]
@@ -444,7 +466,7 @@ def build_all(args):
         'psp_fpu.c', 'psp_math_vfpu.c', 'psp_disc.c', 'psp_pad.c', 'psp_vblank.c',
         'psp_tex_ge.c', 'psp_gu_2d.c', 'psp_gu_mesh.c', 'psp_saveui.c',
         'psp_settings.c', 'psp_1p.c', 'psp_keycfg.c', 'psp_staff.c', 'psp_parity.c',
-        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c', 'psp_power.c', 'psp_vol.c',
+        'psp_gpu_bridge.c', 'psp_snd_bridge.c', 'psp_prof.c', 'psp_power.c', 'psp_vol.c', 'psp_spare.c',
         'psp_adx_stream.c', 'psp_vag_mix.c', 'psp_snd.c',
     ]
     if getattr(args, 'heapmap', False):
@@ -585,7 +607,7 @@ def build_all(args):
         'psp_log', 'psp_log_start', 'psp_game_dir', 'psp_mem_report', 'psp_fseeko_shim',
         'psp_lseek_shim', 'psp_read_file_range', 'psp_mkdir_shim', 'psp_eboot_path',
         'psp_gu_shown', 'psp_crash_frame', 'psp_crash_scene', 'psp_crash_test', 'psp_crash_prx', 'psp_crash_run',
-        'port_asm_hole', 'port_guest_image', 'port_guest_image_init',
+        'port_asm_hole', 'port_guest_image', 'port_guest_image_init', 'port_guest_gap', 'port_guest_gap_end', 'psp_user_block',
         'port_data_unresolved', '__dso_handle', '_gp',
         '__real_fseeko', '__real_lseek', '__real_fputs', '__real_fputc',
         '__real_puts', '__real_putchar',
@@ -639,7 +661,7 @@ def build_all(args):
 
     sym_path = ROOT_DIR / 'config' / 'symbol_addrs.txt'
     listed = data_init.load_symbols(str(sym_path))
-    (calls, exact, inside), _, _ = guest_image.read_list((ROOT_DIR / guest_image.LIST).read_text(), listed)
+    (calls, exact, inside), image_bytes, _ = guest_image.read_list((ROOT_DIR / guest_image.LIST).read_text(), listed)
     symbols = guest_image.add_auto_data(listed, need)
 
     aliases = {n for n in need if n in symbols and not symbols[n][1] and guest_image.LO <= symbols[n][0] < guest_image.HI}
@@ -663,7 +685,8 @@ def build_all(args):
     print(f'psp_build: guest_image: {len(aliases)} aliases, {len(data_relocs)} data relocs, '
           f'{len(calls)} calls, {len(moved)} moved, {len(unresolved)} unresolved')
 
-    emit_bss_guest_image_s(out / 'guest_image.s', symbols, aliases, guest_image.HI - guest_image.LO)
+    emit_bss_guest_image_s(out / 'guest_image.s', symbols, aliases, guest_image.HI - guest_image.LO,
+                           used=[image_bytes - 4] + [symbols[n][0] - guest_image.LO for n in (*exact.values(), *inside.values())])
     run([clang, *MIPS_O32_FLAGS, '-c', out / 'guest_image.s', '-o', out / 'guest_image.o'])
 
     emit_psp_guest_fixups(out / 'guest_fixups.c', calls, moved, data_relocs, unresolved)

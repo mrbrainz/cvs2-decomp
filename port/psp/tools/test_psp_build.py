@@ -152,6 +152,14 @@ define dso_local range(i32 0, 2) i32 @na_check(ptr nofree noundef captures(none)
         # (vs 5.13 MB pre-P14 baseline; 34.5 MB free RAM remains in PPSSPP).
         self.assertLess(bss_size, 3_500_000)
 
+    def test_guest_gap(self):
+        syms = {'a': (0x1000, False, 0x100), 'b': (0x41000, False, 16), 'dead': (0x2000, False, 64)}
+        self.assertEqual(psp_build.guest_gap(syms, {'a', 'b'}, 0x41000, lo=0x1000), (0x100 + 1024, 0x40000 - 1024))
+        # a used word inside splits it; a hole under 64 KB is not lent out
+        start, end = psp_build.guest_gap(syms, {'a', 'b'}, 0x41000, used=[0x8000], lo=0x1000)
+        self.assertGreater(start, 0x8004)
+        self.assertEqual(psp_build.guest_gap(syms, {'a', 'b'}, 0x41000, used=range(0, 0x40000, 0x8000), lo=0x1000), (0, 0))
+
     def test_parse_args_function_sections_flag(self):
         base = ['--out', '/tmp/out', '--clang', '/tmp/clang', '--pspdev', '/tmp/pspdev']
         args_default = psp_build.parse_args(base)
