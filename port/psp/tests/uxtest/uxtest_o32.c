@@ -104,6 +104,7 @@ static void test_settings_reload_and_apply(void) {
         fprintf(f, "log=on\n");
         fprintf(f, "crash_prx=on\n");
         fprintf(f, "run_txt=on\n");
+        fprintf(f, "dpad_fix=on\n");
         fclose(f);
     }
 
@@ -142,6 +143,7 @@ static void test_settings_reload_and_apply(void) {
     psp_pad_get_config(&pc);
     CHECK(pc.macro_l == PSP_PAD_MACRO_3P);
     CHECK(pc.macro_r == PSP_PAD_MACRO_3K);
+    CHECK(pc.dpad_fix == 1);
     CHECK(pc.stretch_mode == 0); /* 0 = 4:3 fit in PspPadConfig */
 
     memset(&raw, 0, sizeof raw);

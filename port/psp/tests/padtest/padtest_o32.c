@@ -255,6 +255,17 @@ static void test_six_button_and_macros(void) {
         raw.lx = raw.ly = 0x80;
     }
 
+    /* dpad_fix: down, nothing, left + punch -> down, nothing, down-left, left + punch */
+    {
+        const uint32_t D = PSP_PAD_CTRL_DOWN, L = PSP_PAD_CTRL_LEFT, R = PSP_PAD_CTRL_RIGHT, P = PSP_PAD_CTRL_SQUARE;
+        const uint32_t in[] = {D, 0, 0, L | P, L, 0, 0, 0, 0, 0, 0, 0, D, R, D | R, R, L, R, D};
+        const uint32_t want[] = {D, 0, 0, D | L, L | P, 0, 0, 0, 0, 0, 0, 0, D, D | R, D | R, R, L, R, D | R};
+        unsigned k;
+        psp_pad_reset_state();
+        for (k = 0; k < sizeof in / sizeof in[0]; k++) CHECK(psp_pad_bridge(in[k]) == want[k]);
+        psp_pad_reset_state();
+    }
+
     /* D-pad + analog deadzone */
     raw.buttons = PSP_PAD_CTRL_UP | PSP_PAD_CTRL_LEFT;
     raw.lx = 0x85; /* within deadzone 16 -> 0x80 */

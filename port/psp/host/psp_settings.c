@@ -119,6 +119,7 @@ void psp_settings_default(PspSettings *s) {
     s->crash_prx = 0;
     s->run_txt = 0;
     s->nub = PSP_PAD_NUB_AUTO;
+    s->dpad_fix = 0;
 }
 
 static const char *nub_name(int nub) {
@@ -164,6 +165,7 @@ int psp_settings_save(const PspSettings *s, const char *path) {
     fputs("crash_prx=", f); fputs(s->crash_prx ? "on" : "off", f); fputc('\n', f);
     fputs("run_txt=", f); fputs(s->run_txt ? "on" : "off", f); fputc('\n', f);
     fputs("nub=", f); fputs(nub_name(s->nub), f); fputc('\n', f);
+    fputs("dpad_fix=", f); fputs(s->dpad_fix ? "on" : "off", f); fputc('\n', f);
     fclose(f);
     return 0;
 }
@@ -223,6 +225,9 @@ int psp_settings_load_or_create(PspSettings *s, const char *path, int *created) 
         } else if (ieq(k, "run_txt")) {
             if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->run_txt = 1;
             else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->run_txt = 0;
+        } else if (ieq(k, "dpad_fix")) {
+            if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->dpad_fix = 1;
+            else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->dpad_fix = 0;
         } else if (ieq(k, "nub")) {
             if (ieq(v, "auto")) s->nub = PSP_PAD_NUB_AUTO;
             else if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->nub = PSP_PAD_NUB_ON;
@@ -241,6 +246,7 @@ void psp_settings_to_pad_config(const PspSettings *s, PspPadConfig *out) {
     out->macro_r = s->macro_r;
     out->analog_deadzone = s->analog_deadzone;
     out->nub = (uint8_t)s->nub;
+    out->dpad_fix = s->dpad_fix ? 1 : 0;
     /* PspPadConfig uses 1 = 16:9 stretch, 0 = 4:3 fit. */
     out->stretch_mode = (s->screen_mode == PSP_GU_2D_SCREEN_STRETCH) ? 1 : 0;
 }
@@ -271,6 +277,8 @@ void psp_settings_apply(const PspSettings *s) {
         append_str(msg, sizeof msg, s->run_txt ? "on" : "off");
         append_str(msg, sizeof msg, " nub=");
         append_str(msg, sizeof msg, nub_name(s->nub));
+        append_str(msg, sizeof msg, " dpad_fix=");
+        append_str(msg, sizeof msg, s->dpad_fix ? "on" : "off");
         append_str(msg, sizeof msg, "\n");
         psp_log(msg);
     }

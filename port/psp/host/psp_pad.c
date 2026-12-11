@@ -9,7 +9,8 @@ static PspPadConfig pad_cfg = {
     PSP_PAD_MACRO_NONE,
     16,
     0,
-    PSP_PAD_NUB_AUTO
+    PSP_PAD_NUB_AUTO,
+    0
 };
 int psp_pad_nub_auto;
 
@@ -31,6 +32,7 @@ void psp_pad_config_default(PspPadConfig *cfg) {
     cfg->analog_deadzone = 16;
     cfg->stretch_mode = 0;
     cfg->nub = PSP_PAD_NUB_AUTO;
+    cfg->dpad_fix = 0;
 }
 
 static uint8_t parse_macro(const char *v) {
@@ -82,6 +84,8 @@ void psp_pad_get_config(PspPadConfig *cfg) {
     *cfg = pad_cfg;
 }
 
+static struct { uint32_t last, prev, held_back; unsigned gap; } br;   /* psp_pad_bridge */
+
 void psp_pad_reset_state(void) {
     memset(&pad_cur, 0, sizeof pad_cur);
     pad_cur.axes[0] = 0x80;
@@ -90,6 +94,7 @@ void psp_pad_reset_state(void) {
     pad_cur.axes[3] = 0x80;
     pad_cur.stretch_mode = pad_cfg.stretch_mode ? 1 : 0;
     prev_combo = 0;
+    memset(&br, 0, sizeof br);
     stretch_toggle_pending = 0;
 }
 
@@ -119,6 +124,33 @@ static uint32_t nub_dirs(uint8_t lx, uint8_t ly) {
 
 static int nub_on(void) {
     return pad_cfg.nub == PSP_PAD_NUB_ON || (pad_cfg.nub == PSP_PAD_NUB_AUTO && psp_pad_nub_auto);
+}
+
+/* dpad_fix: a worn d-pad (a PSP-1000's, 2026-12-11: 0 of 27 fireballs had their diagonal) gives down, nothing for 1-3
+   frames, then left. When down and left / right follow each other in at most BRIDGE neutral frames, the first frame of
+   the second one is sent as the diagonal. An attack pressed on that frame waits for the next, so the motion ends on
+   the side as it was played. */
+#define BRIDGE 6
+#define ATTACKS (PSP_PAD_CTRL_SQUARE | PSP_PAD_CTRL_TRIANGLE | PSP_PAD_CTRL_CROSS | PSP_PAD_CTRL_CIRCLE | \
+                 PSP_PAD_CTRL_LTRIGGER | PSP_PAD_CTRL_RTRIGGER)
+
+uint32_t psp_pad_bridge(uint32_t buttons) {
+    const uint32_t side = PSP_PAD_CTRL_LEFT | PSP_PAD_CTRL_RIGHT;
+    uint32_t dir = buttons & DPAD, out = buttons | br.held_back;
+    br.held_back = 0;
+    if (!dir) {
+        if (br.gap <= BRIDGE) br.gap++;
+    } else {
+        if (br.gap <= BRIDGE && ((br.last == PSP_PAD_CTRL_DOWN && (dir == PSP_PAD_CTRL_LEFT || dir == PSP_PAD_CTRL_RIGHT)) ||
+                                 (dir == PSP_PAD_CTRL_DOWN && br.last && !(br.last & ~side)))) {
+            br.held_back = buttons & ~br.prev & ATTACKS;
+            out = (out & ~br.held_back) | br.last;
+        }
+        br.last = dir;
+        br.gap = 0;
+    }
+    br.prev = buttons;
+    return out;
 }
 
 void psp_pad_decode(const PspPlatCtrl *raw, PspPadState *out) {
@@ -249,6 +281,7 @@ void psp_pad_poll(void) {
     PspPlatCtrl raw;
     if (psp_plat_ctrl_read(&raw) < 0)
         return;
+    if (pad_cfg.dpad_fix) raw.buttons = psp_pad_bridge(raw.buttons);
     psp_pad_decode(&raw, &pad_cur);
     pad_log(&raw);
 }

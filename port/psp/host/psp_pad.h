@@ -64,6 +64,7 @@ typedef struct PspPadConfig {
     uint8_t analog_deadzone;  /* 0..127 around 0x80 (default 16) */
     uint8_t stretch_mode;     /* 0 = 4:3 fit, 1 = 16:9 stretch */
     uint8_t nub;              /* PspPadNub: the analog nub as a second d-pad */
+    uint8_t dpad_fix;         /* 1 = fill in a down diagonal the d-pad skips (psp_pad_bridge) */
 } PspPadConfig;
 
 typedef struct PspPadState {
@@ -85,6 +86,7 @@ void psp_pad_reset_state(void);
 void psp_pad_decode(const PspPlatCtrl *raw, PspPadState *out);
 
 /* Live polling via psp_plat_ctrl_read(). */
+uint32_t psp_pad_bridge(uint32_t buttons);   /* dpad_fix on one frame of PSP buttons */
 void psp_pad_poll(void);
 uint16_t psp_pad_buttons(void);
 void psp_pad_analog(uint8_t out[4]);

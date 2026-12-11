@@ -1190,9 +1190,32 @@ static COLD float near_w(const float m[16], const float bb[6])
     return best;
 }
 
-/* clip: the guard-band matrix of a mesh that goes through the clipper, or NULL */
-static OUTLINE void depth_map(const float m[16], const float bb[6], const float *clip)
+/* Smallest w of the triangles draw_clipped will draw (after clip_vertices); 0 when one reaches the eye. For a mesh
+ * around the eye: near_w knows only its box. Windmills' sky dome took the line from its far side to depth 1 at the
+ * eye, which put the sky behind the white backdrop (PSP-1000, 2026-12-11). */
+static COLD float drawn_w(const PspGuMesh *m)
 {
+    float best = 0.0f;
+    uint32_t r, k;
+    int j;
+    for (r = 0; r < m->nrange; r++) {
+        const uint16_t *idx = m->idx_ram + m->ranges[r].first_idx;
+        for (k = 0; k + 2 < m->ranges[r].count; k += 3) {
+            if (cl_code[idx[k]] & cl_code[idx[k + 1]] & cl_code[idx[k + 2]]) continue;
+            for (j = 0; j < 3; j++) {
+                const float w = cl_pos[idx[k + (uint32_t)j] * 4u + 3u];
+                if (w < NEAR_W) return 0.0f;
+                if (best == 0.0f || w < best) best = w;
+            }
+        }
+    }
+    return best;
+}
+
+/* clip: the guard-band matrix of a mesh that goes through the clipper, or NULL */
+static OUTLINE void depth_map(const PspGuMesh *pm, const float m[16], const float *clip)
+{
+    const float *bb = pm->bb;
     const float cx = (bb[0] + bb[3]) * 0.5f, cy = (bb[1] + bb[4]) * 0.5f, cz = (bb[2] + bb[5]) * 0.5f;
     const float ex = bb[3] - cx, ey = bb[4] - cy, ez = bb[5] - cz;
     const float w = cx * m[3] + cy * m[7] + cz * m[11] + m[15];
@@ -1205,7 +1228,11 @@ static OUTLINE void depth_map(const float m[16], const float bb[6], const float 
             lo = zpersp(w + rw);
             hi = zpersp(w - rw);
             if (RARE(clip && hi > psp_gu_2d_zfar)) {
-                const float nw = near_w(clip, bb);
+                float nw = near_w(clip, bb);
+                if (nw == 0.0f || zpersp(nw) > psp_gu_2d_zfar) {
+                    const float dw = drawn_w(pm);
+                    if (dw > nw) nw = dw;
+                }
                 if (nw > w - rw) hi = zpersp(nw);
             }
         } else {
@@ -1482,7 +1509,7 @@ int psp_gu_mesh_execute(FLClay *c)
         psp_gu_disable(GU_CLIP_PLANES);
         psp_gu_disable(GU_CULL_FACE);
     }
-    depth_map(&screen_mat[0][0], m->bb, clip ? &clip_mat[0][0] : NULL);
+    depth_map(m, &screen_mat[0][0], clip ? &clip_mat[0][0] : NULL);
     p = *psp_gu_curp;
     if (!g_exec.view_valid || !same_words(g_exec.view, flMATRIX[33], 16)) {
         p = ge_mat43(p, 0x3C, &flMATRIX[33][0][0]);
