@@ -233,6 +233,8 @@ def tail_results(text, values, voids):
 #       +0x74); pet1e_mov reads a1 as the owner and erased the pet when it got 0 (arcade: one object fewer drawn,
 #       owner+0x3C9 never set). pet1e_mvNN -> pet1e_mvNN_jmp: a tail jump (or a call after an early-return branch)
 #       with a0/a1 = (pet, owner) untouched (pet1e_mv00 +0x14), the mvNN_00.. callees read a1 (mv00_00 +0x28)
+#       pet1e_mv02 -> pet1e_ere_ck: a1 is still the owner at the jal (pet1e_mv02 +0x14); clang passed a null owner, so the
+#       hawk flying back read 0x3C0: a bus error on a real PSP, and on the desktop the Mamahaha call was not seen
 PET1E_MV = (('mv00', '72', 'wk'), ('mv01', '117', 'wk'), ('mv03', '168', 'wk'), ('mv04', '217', 'arg0'),
             ('mv05', '246', 'arg0'), ('mv06', '280', 'arg0'), ('mv07', '306', 'wk'), ('mv08', '331', 'wk'),
             ('mv09', '356', 'wk'), ('mv0a', '379', 'arg0'), ('mv0b', '423', 'wk'), ('mv0c', '445', 'wk'))
@@ -241,6 +243,7 @@ SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hi
                'pet1e': (('pet1e_jmp_tbl__48[wk->routine_0](wk);', 'pet1e_jmp_tbl__48[wk->routine_0](wk, temp_a1, temp_a2);'),)
                + tuple(('void pet1e_%s(PLW *wk) {' % mv, 'void pet1e_%s(PLW *wk, PLW *arg1) {' % mv)
                        for mv, _, p0 in PET1E_MV if p0 == 'wk')
+               + (('    if (pet1e_ere_ck(arg0) == 0) {', '    if (pet1e_ere_ck(arg0, arg1) == 0) {'),)
                + tuple(('pet1e_%s_jmp__%s[' % (mv, n), None, p0) for mv, n, p0 in PET1E_MV)}
 
 

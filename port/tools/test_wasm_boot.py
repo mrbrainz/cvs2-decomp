@@ -70,6 +70,14 @@ class Fix(unittest.TestCase):
         body = out['cmd'].split('s32 chg_ck_shot(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {')[1]
         self.assertNotIn('return;', body[:body.index('\n}\n')])
 
+    def test_the_hawk_flying_back_gets_its_owner(self):
+        # pet1e_ere_ck() in pet1e_mv02 reads a1 (the owner); run over the real source, as the build does
+        src = pathlib.Path(__file__).resolve().parents[2] / 'src'
+        text = (src / 'pet1e.c').read_text()
+        out = wasm_fix.short_calls('pet1e', live_args.native_copy(text, live_args.names_in([text]), 'pet1e', 'pet1e.c'))
+        body = out[out.index('void pet1e_mv02(PLW *arg0, PLW *arg1) {'):]
+        self.assertIn('pet1e_ere_ck(arg0, arg1)', body[:body.index('\n}\n')])
+
     def test_static_guest_functions_are_exported(self):
         src = 'static void demo(void);\nstatic s32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n'
         out = wasm_fix.export_statics(src, {'demo'})
