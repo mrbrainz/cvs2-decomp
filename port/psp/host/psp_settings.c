@@ -118,6 +118,11 @@ void psp_settings_default(PspSettings *s) {
     s->log_enabled = 0;
     s->crash_prx = 0;
     s->run_txt = 0;
+    s->nub = PSP_PAD_NUB_AUTO;
+}
+
+static const char *nub_name(int nub) {
+    return nub == PSP_PAD_NUB_ON ? "on" : nub == PSP_PAD_NUB_OFF ? "off" : "auto";
 }
 
 const char *psp_settings_screen_name(int screen_mode) {
@@ -158,6 +163,7 @@ int psp_settings_save(const PspSettings *s, const char *path) {
     fputs("log=", f); fputs(s->log_enabled ? "on" : "off", f); fputc('\n', f);
     fputs("crash_prx=", f); fputs(s->crash_prx ? "on" : "off", f); fputc('\n', f);
     fputs("run_txt=", f); fputs(s->run_txt ? "on" : "off", f); fputc('\n', f);
+    fputs("nub=", f); fputs(nub_name(s->nub), f); fputc('\n', f);
     fclose(f);
     return 0;
 }
@@ -217,6 +223,10 @@ int psp_settings_load_or_create(PspSettings *s, const char *path, int *created) 
         } else if (ieq(k, "run_txt")) {
             if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->run_txt = 1;
             else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->run_txt = 0;
+        } else if (ieq(k, "nub")) {
+            if (ieq(v, "auto")) s->nub = PSP_PAD_NUB_AUTO;
+            else if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->nub = PSP_PAD_NUB_ON;
+            else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->nub = PSP_PAD_NUB_OFF;
         }
     }
     fclose(f);
@@ -230,6 +240,7 @@ void psp_settings_to_pad_config(const PspSettings *s, PspPadConfig *out) {
     out->macro_l = s->macro_l;
     out->macro_r = s->macro_r;
     out->analog_deadzone = s->analog_deadzone;
+    out->nub = (uint8_t)s->nub;
     /* PspPadConfig uses 1 = 16:9 stretch, 0 = 4:3 fit. */
     out->stretch_mode = (s->screen_mode == PSP_GU_2D_SCREEN_STRETCH) ? 1 : 0;
 }
@@ -242,7 +253,7 @@ void psp_settings_apply(const PspSettings *s) {
     psp_pad_set_config(&pad_cfg);
     psp_log_screen = s->log_enabled ? 1 : 0;
     {
-        char msg[160];
+        char msg[200];
         msg[0] = 0;
         append_str(msg, sizeof msg, "[settings] screen=");
         append_str(msg, sizeof msg, psp_settings_screen_name(s->screen_mode));
@@ -258,6 +269,8 @@ void psp_settings_apply(const PspSettings *s) {
         append_str(msg, sizeof msg, s->crash_prx ? "on" : "off");
         append_str(msg, sizeof msg, " run_txt=");
         append_str(msg, sizeof msg, s->run_txt ? "on" : "off");
+        append_str(msg, sizeof msg, " nub=");
+        append_str(msg, sizeof msg, nub_name(s->nub));
         append_str(msg, sizeof msg, "\n");
         psp_log(msg);
     }

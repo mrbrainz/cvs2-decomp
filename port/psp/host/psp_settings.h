@@ -30,6 +30,7 @@ typedef struct PspSettings {
     uint8_t analog_deadzone; /* 0..127 (default 16) */
     int log_enabled;         /* 0 = off, 1 = on (line-closed cvs2_psp.log + screen) */
     int run_txt;             /* 0 = off, 1 = on (cvs2_run.txt: a session that just stops is reported at the next start) */
+    int nub;                 /* PspPadNub: auto (on for the PSP-1000), on, off */
     int crash_prx;           /* 0 = off, 1 = on (cvs2exc.prx in the game folder catches CPU crashes) */
 } PspSettings;
 

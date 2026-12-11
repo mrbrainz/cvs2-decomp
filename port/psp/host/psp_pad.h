@@ -55,11 +55,15 @@ typedef enum PspPadMacro {
     PSP_PAD_MACRO_3K   = 2
 } PspPadMacro;
 
+typedef enum PspPadNub { PSP_PAD_NUB_AUTO = 0, PSP_PAD_NUB_ON = 1, PSP_PAD_NUB_OFF = 2 } PspPadNub;
+extern int psp_pad_nub_auto;   /* what AUTO means: switch NUB (psp_memprofile.c), on for the PSP-1000 */
+
 typedef struct PspPadConfig {
     uint8_t macro_l;          /* PspPadMacro for L trigger (default NONE -> HK/R2) */
     uint8_t macro_r;          /* PspPadMacro for R trigger (default NONE -> HP/R1) */
     uint8_t analog_deadzone;  /* 0..127 around 0x80 (default 16) */
     uint8_t stretch_mode;     /* 0 = 4:3 fit, 1 = 16:9 stretch */
+    uint8_t nub;              /* PspPadNub: the analog nub as a second d-pad */
 } PspPadConfig;
 
 typedef struct PspPadState {
@@ -86,5 +90,8 @@ uint16_t psp_pad_buttons(void);
 void psp_pad_analog(uint8_t out[4]);
 int psp_pad_stretch_mode(void);
 int psp_pad_stretch_toggled(void);
+
+/* PAD_LOG=1 in env.txt: the directions held before each attack press, written to `path` at the end of the run. */
+void psp_pad_log_write(const char *path);
 
 #endif

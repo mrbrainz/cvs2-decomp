@@ -97,6 +97,11 @@ static void finish(void) {
         psp_snd_bridge_shutdown();
         psp_gpu_bridge_shutdown();
     }
+    {
+        char p[224];
+        snprintf(p, sizeof p, "%s/cvs2_pad.txt", psp_game_dir());
+        psp_pad_log_write(p);
+    }
     psp_parity_finish();
     psp_mem_hwm_report("final", 1);
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n",

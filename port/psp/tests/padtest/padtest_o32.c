@@ -226,6 +226,35 @@ static void test_six_button_and_macros(void) {
     port_pad_set_keys(0, 0);
     mlPADGetALL();
 
+    /* The nub as a second d-pad: off by default here, eight sectors, the d-pad wins */
+    {
+        static const struct { uint8_t x, y; unsigned want; } nub[] = {
+            {0x80, 0x80, 0}, {0x9C, 0x70, 0}, {0xFF, 0x80, PS2_HARD_RIGHT}, {0x00, 0x90, PS2_HARD_LEFT},
+            {0x80, 0xFF, PS2_HARD_DOWN}, {0x88, 0x00, PS2_HARD_UP}, {0xD0, 0xD0, PS2_HARD_DOWN | PS2_HARD_RIGHT},
+            {0x30, 0xC0, PS2_HARD_DOWN | PS2_HARD_LEFT}, {0x30, 0x30, PS2_HARD_UP | PS2_HARD_LEFT}};
+        PspPadConfig nc;
+        unsigned k;
+        psp_pad_get_config(&nc);
+        memset(&raw, 0, sizeof raw);
+        raw.lx = 0xFF; raw.ly = 0x80;
+        psp_pad_decode(&raw, &st);
+        CHECK(st.buttons == 0);
+        nc.nub = PSP_PAD_NUB_ON;
+        psp_pad_set_config(&nc);
+        for (k = 0; k < sizeof nub / sizeof nub[0]; k++) {
+            raw.lx = nub[k].x; raw.ly = nub[k].y;
+            psp_pad_decode(&raw, &st);
+            CHECK(st.buttons == nub[k].want);
+        }
+        raw.buttons = PSP_PAD_CTRL_UP;
+        psp_pad_decode(&raw, &st);
+        CHECK(st.buttons == PS2_HARD_UP);
+        nc.nub = PSP_PAD_NUB_AUTO;
+        psp_pad_set_config(&nc);
+        memset(&raw, 0, sizeof raw);
+        raw.lx = raw.ly = 0x80;
+    }
+
     /* D-pad + analog deadzone */
     raw.buttons = PSP_PAD_CTRL_UP | PSP_PAD_CTRL_LEFT;
     raw.lx = 0x85; /* within deadzone 16 -> 0x80 */

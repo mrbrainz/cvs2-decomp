@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include "psp_memprofile.h"
 #include "psp_pool.h"
+#include "psp_pad.h"
 
 #define MB (1u << 20)
 #define KB (1u << 10)
@@ -31,6 +32,7 @@ static const struct { const char *name; int on_2000, on_1000; int *var; } switch
     {"VOL_TEX", 0, 1, &psp_vol_pool_on},    /* texture caches in the 4 MB volatile memory (P233); 1000 only (user) */
     {"SPARE_RAM", 0, 1, &psp_spare_on},     /* system memory handles in unused user RAM (P233, psp_spare.c) */
     {"SS_SHARE", 0, 1, &psp_ss_share},      /* sprite sets drawn from the loaded file, not a copy (P233, host_ss.c) */
+    {"NUB", 0, 1, &psp_pad_nub_auto},      /* the nub moves the fighter too: its d-pad misses diagonals (UNVERIFIED) */
 };
 static void *ballast;   /* PSP_HEAP_CAP_KB: held for the whole run */
 
