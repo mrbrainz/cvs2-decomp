@@ -239,7 +239,7 @@ void port_on_input(void) {
         port_pad_set_keys(0, psp_pad_buttons());
         port_pad_set_keys(1, 0);
         if (psp_pad_stretch_toggled())
-            psp_gu_2d_set_screen_mode(psp_pad_stretch_mode() ? PSP_GU_2D_SCREEN_STRETCH : PSP_GU_2D_SCREEN_FIT);
+            psp_gu_2d_set_screen_mode(psp_settings_wide_mode(psp_pad_stretch_mode()));
     } else {
         scripted_pad();
     }
@@ -427,6 +427,8 @@ int cvs2_psp_run(void) {
         int color16 = (c16 && *c16) ? (*c16 != '0') : psp_settings_color16();
         psp_gpu_bridge_init(color16);
         psp_settings_apply_video();
+        if (getenv("WIDESCREEN"))   /* scripted runs draw the 4:3 picture pulled wide, as their baselines */
+            psp_gu_2d_set_screen_mode(*getenv("WIDESCREEN") == '1' ? PSP_GU_2D_SCREEN_WIDE : PSP_GU_2D_SCREEN_STRETCH);
         psp_snd_bridge_init(1);
         psp_vblank_init();
     }

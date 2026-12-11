@@ -1470,12 +1470,65 @@ static COLD const PspGuMesh *rebuild(FLClay *c)
     return psp_gu_mesh_build(c) ? psp_gu_mesh_lookup(c) : NULL;
 }
 
+/* ---- 16:9 (port/shims/host_wide.c), out of the per-model path ---- */
+void (*psp_gu_mesh_warp)(float *x, float *y);
+
+static COLD void measure(const PspGuMesh *m, const float s[16])
+{
+    const float *bb = m->bb;
+    const float cx = (bb[0] + bb[3]) * 0.5f, cy = (bb[1] + bb[4]) * 0.5f, cz = (bb[2] + bb[5]) * 0.5f;
+    const float w = cx * s[3] + cy * s[7] + cz * s[11] + s[15];
+    const float x = cx * s[0] + cy * s[4] + cz * s[8] + s[12];
+    const float r = (bb[3] - cx) * fabsf(s[0]) + (bb[4] - cy) * fabsf(s[4]) + (bb[5] - cz) * fabsf(s[8]);
+    PspGu2dMapping map;
+    if (w <= 0.0f) return;
+    psp_gu_2d_get_mapping(&map);
+    psp_gu_2d_spans((((x - r) / w + 1.0f) * 240.0f - map.xo) / map.sx, (((x + r) / w + 1.0f) * 240.0f - map.xo) / map.sx);
+}
+
+static COLD const void *warp_vertices(const PspGuMesh *m, const FLClay *c, const float s[16])
+{
+    static const float ident[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+    const size_t stride = (c->type & 0x100000u) ? 0x28u : (c->kind == FL_CLAY_KIND_ST ? 0x24u : 0x1Cu);
+    const unsigned char *src = (const unsigned char *)c->ml.verts;
+    PspGu2dMapping map;
+    PspGuVtxUnlit *d;
+    uint32_t i, *p;
+    if (m->nverts > 2048) return NULL;
+    psp_gu_2d_reserve(m->nverts * (uint32_t)sizeof *d + 8192u + m->nrange * 256u);
+    d = (PspGuVtxUnlit *)psp_gu_get_memory((int)align16(m->nverts * (uint32_t)sizeof *d));
+    psp_gu_2d_get_mapping(&map);
+    for (i = 0; i < m->nverts; i++, src += stride) {
+        const float x = rd_f32(src, 0), y = rd_f32(src, 4), z = rd_f32(src, 8);
+        float X = x * s[0] + y * s[4] + z * s[8] + s[12], Y = x * s[1] + y * s[5] + z * s[9] + s[13];
+        float Z = x * s[2] + y * s[6] + z * s[10] + s[14], W = x * s[3] + y * s[7] + z * s[11] + s[15];
+        if (W < NEAR_W) W = NEAR_W;
+        X = ((X / W + 1.0f) * 240.0f - map.xo) / map.sx;
+        Y = ((1.0f - Y / W) * 136.0f - map.yo) / map.sy;
+        psp_gu_mesh_warp(&X, &Y);
+        d[i].x = (X * map.sx + map.xo) / 240.0f - 1.0f;
+        d[i].y = 1.0f - (Y * map.sy + map.yo) / 136.0f;
+        d[i].z = ((Z / W + 1.0f) * g_exec.zk + g_exec.zc) * 0.9999f;
+        d[i].c = argb_to_abgr(rd_u32(src, 0x18));
+        d[i].u = (c->kind == FL_CLAY_KIND_ST) ? rd_f32(src, 0x1C) : 0.0f;
+        d[i].v = (c->kind == FL_CLAY_KIND_ST) ? rd_f32(src, 0x20) : 0.0f;
+    }
+    p = ge_mat43(*psp_gu_curp, 0x3C, ident);
+    p = ge_mat43(p, 0x3A, ident);
+    *p++ = GE_W(0x3E, 0);
+    for (i = 0; i < 16; i++) *p++ = GE_F(0x3F, ident[i]);
+    *psp_gu_curp = p;
+    g_exec.view_valid = g_exec.proj_valid = 0;
+    return d;
+}
+
 int psp_gu_mesh_execute(FLClay *c)
 {
     const PspGuMesh *m;
     PSP_FMATRIX w_mat, clip_mat, screen_mat;
     uint32_t st, r_idx, *p;
     int lit, matcol, env, map_mode, side, clip = 0;
+    const void *verts;
 
     if (!c) return 0;
     m = psp_gu_mesh_lookup(c);
@@ -1489,7 +1542,11 @@ int psp_gu_mesh_execute(FLClay *c)
     psp_flmatMul(w_mat, flMATRIX[0], flMATRIX[33]);
     if (RARE(!g_proj_set)) memcpy(g_proj, flPS2CLIPPROJ, sizeof g_proj);
     psp_flmatMul(screen_mat, w_mat, (float (*)[4])g_proj);
-    side = bbox_planes(&screen_mat[0][0], m->bb);
+    if (RARE(psp_gu_2d_measure)) {
+        measure(m, &screen_mat[0][0]);
+        if (psp_gu_2d_measure == 2) return 1;
+    }
+    side = psp_gu_mesh_warp ? 1 : bbox_planes(&screen_mat[0][0], m->bb);
     if (side < 0) {
         G_stats.bbox_rejected++;
         return 1;
@@ -1517,6 +1574,8 @@ int psp_gu_mesh_execute(FLClay *c)
         g_exec.view_valid = 1;
     }
     *psp_gu_curp = ge_mat43(p, 0x3A, &flMATRIX[0][0][0]);
+    verts = NULL;
+    if (RARE(psp_gu_mesh_warp != NULL)) verts = warp_vertices(m, c, &screen_mat[0][0]);
 
     st       = c->state;
     env      = (c->shader == 48) || ((st & 0xFF000000u) == 0x01000000u);
@@ -1549,6 +1608,12 @@ int psp_gu_mesh_execute(FLClay *c)
         g_exec.valid = 1;
 
         G_stats.ranges_drawn++;
+        if (RARE(verts != NULL)) {
+            *psp_gu_curp = ge_draw(*psp_gu_curp, GU_TRIANGLES, GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_INDEX_16BIT | GU_TRANSFORM_3D,
+                                   rng->count, m->idx_ge + rng->first_idx, verts);
+            ge_drawn();
+            continue;
+        }
         if (RARE(clip)) {
             G_stats.tris_submitted += draw_clipped(m, rng, (st & 0x40u) != 0);
             continue;

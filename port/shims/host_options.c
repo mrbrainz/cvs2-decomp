@@ -386,9 +386,9 @@ void op_model_008(void *wk) {
 static unsigned rgb_of(const float *c) {
     return (unsigned)(c[0] * 255) << 16 | (unsigned)(c[1] * 255) << 8 | (unsigned)(c[2] * 255);
 }
-#if defined(__wasm__)
+#if defined(__wasm__) || defined(__PSP__)
 void port_wide_work(void *wk, int kind, void (*draw)(void *, int));   /* host_wide.c */
-#else   /* PSP: no 16:9 */
+#else
 #define port_wide_work(wk, kind, draw) draw(wk, kind)
 #endif
 static void work_model(void *wk, int kind);

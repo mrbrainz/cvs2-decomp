@@ -9,16 +9,7 @@
 __attribute__((weak)) int psp_log_screen;
 __attribute__((weak)) void psp_log(const char *s) { (void)s; }
 
-static PspSettings g_settings = {
-    PSP_GU_2D_SCREEN_STRETCH,
-    0,
-    0,
-    PSP_BUTTONS_STOCK,
-    PSP_PAD_MACRO_NONE,
-    PSP_PAD_MACRO_NONE,
-    16,
-    0
-};
+static PspSettings g_settings = { .screen_mode = PSP_GU_2D_SCREEN_STRETCH, .buttons_preset = PSP_BUTTONS_STOCK, .analog_deadzone = 16 };
 
 static int ieq(const char *a, const char *b) {
     while (*a && *b) {
@@ -111,6 +102,7 @@ static int parse_buttons_preset(const char *v, int *out_preset) {
 void psp_settings_default(PspSettings *s) {
     if (!s) return;
     s->screen_mode = PSP_GU_2D_SCREEN_STRETCH;
+    s->widescreen = 1;
     s->color16 = 0;
     s->unlock_all = 0;
     apply_buttons_preset(s, PSP_BUTTONS_STOCK);
@@ -158,6 +150,7 @@ int psp_settings_save(const PspSettings *s, const char *path) {
     if (!f) return -1;
     fputs("# Capcom vs. SNK 2 PSP settings\n", f);
     fputs("screen=", f); fputs(psp_settings_screen_name(s->screen_mode), f); fputc('\n', f);
+    fputs("widescreen=", f); fputs(s->widescreen ? "on" : "off", f); fputc('\n', f);
     fputs("color=", f); fputs(s->color16 ? "16" : "32", f); fputc('\n', f);
     fputs("unlock=", f); fputs(s->unlock_all ? "all" : "stock", f); fputc('\n', f);
     fputs("buttons=", f); fputs(psp_settings_buttons_name(s->buttons_preset), f); fputc('\n', f);
@@ -216,6 +209,9 @@ int psp_settings_load_or_create(PspSettings *s, const char *path, int *created) 
                 if (dz > 127) dz = 127;
                 s->analog_deadzone = (uint8_t)dz;
             }
+        } else if (ieq(k, "widescreen")) {
+            if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->widescreen = 1;
+            else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->widescreen = 0;
         } else if (ieq(k, "log")) {
             if (ieq(v, "on") || ieq(v, "1") || ieq(v, "true")) s->log_enabled = 1;
             else if (ieq(v, "off") || ieq(v, "0") || ieq(v, "false")) s->log_enabled = 0;
@@ -263,6 +259,8 @@ void psp_settings_apply(const PspSettings *s) {
         msg[0] = 0;
         append_str(msg, sizeof msg, "[settings] screen=");
         append_str(msg, sizeof msg, psp_settings_screen_name(s->screen_mode));
+        append_str(msg, sizeof msg, " widescreen=");
+        append_str(msg, sizeof msg, s->widescreen ? "on" : "off");
         append_str(msg, sizeof msg, " color=");
         append_str(msg, sizeof msg, s->color16 ? "16" : "32");
         append_str(msg, sizeof msg, " unlock=");
@@ -285,11 +283,14 @@ void psp_settings_apply(const PspSettings *s) {
 }
 
 void psp_settings_apply_video(void) {
-    psp_gu_2d_set_screen_mode(g_settings.screen_mode);
+    psp_gu_2d_set_screen_mode(psp_settings_wide_mode(g_settings.screen_mode == PSP_GU_2D_SCREEN_STRETCH));
 }
 
 const PspSettings *psp_settings_get(void) { return &g_settings; }
 int psp_settings_screen_mode(void) { return g_settings.screen_mode; }
+int psp_settings_wide_mode(int stretch) {
+    return !stretch ? PSP_GU_2D_SCREEN_FIT : g_settings.widescreen ? PSP_GU_2D_SCREEN_WIDE : PSP_GU_2D_SCREEN_STRETCH;
+}
 int psp_settings_color16(void) { return g_settings.color16; }
 int psp_settings_unlock_all(void) { return g_settings.unlock_all; }
 int psp_settings_log_enabled(void) { return g_settings.log_enabled; }

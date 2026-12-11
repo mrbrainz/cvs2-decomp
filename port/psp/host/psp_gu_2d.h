@@ -21,16 +21,25 @@ extern "C" {
 
 #define PSP_GU_2D_SCREEN_STRETCH 0  /* 480x272 (x*0.75, y*(272/448)) - default */
 #define PSP_GU_2D_SCREEN_FIT     1  /* 4:3 362x272 pillarboxed at x_off=59 */
+#define PSP_GU_2D_SCREEN_WIDE    2  /* 480x272 shows 854x448: PSP_GU_2D_MARGIN columns left and right of the game's 640 */
+#define PSP_GU_2D_MARGIN 107
 
 typedef struct {
-    int   mode;    /* PSP_GU_2D_SCREEN_STRETCH or PSP_GU_2D_SCREEN_FIT */
+    int   mode;    /* PSP_GU_2D_SCREEN_* */
     int   x_off;   /* 0 (stretch) or 59 (fit) */
     int   y_off;   /* 0 */
-    int   out_w;   /* 480 (stretch) or 362 (fit) */
+    int   out_w;   /* 480 (stretch, wide) or 362 (fit) */
     int   out_h;   /* 272 */
-    float sx;
-    float sy;
+    float sx, sy;  /* screen = virtual * sx + xo; with the view (psp_gu_2d_set_view) */
+    float xo, yo;
 } PspGu2dMapping;
+
+/* Where the draws go in the wide frame (port/shims/host_wide.c): virtual x -> ax * x + bx, y -> ay * y + by, shown
+ * from column c0 to c1 (-107 .. 747). Ignored off SCREEN_WIDE. */
+typedef struct {
+    float ax, bx, ay, by;
+    float c0, c1;
+} PspGu2dView;
 
 typedef struct {
     int      enable;
@@ -110,6 +119,20 @@ void psp_gu_2d_set_screen_mode(int mode);
 int  psp_gu_2d_get_screen_mode(void);
 void psp_gu_2d_get_mapping(PspGu2dMapping *out);
 void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy);
+void psp_gu_2d_set_view(const PspGu2dView *v);
+extern unsigned psp_gu_2d_map_gen;   /* changes with the mapping */
+/* Copies columns s0..s1 of the picture drawn so far to d0..d1 (screen pixels, full height), stretched or mirrored.
+ * gaps: only where the depth buffer is still clear. The caller's state is lost: bind and set it again. */
+void psp_gu_2d_copy_columns(float d0, float d1, float s0, float s1, int gaps);
+/* 1: what is drawn widens psp_gu_2d_span (virtual columns before the view); 2: the same and nothing is drawn. */
+extern int   psp_gu_2d_measure;
+extern float psp_gu_2d_span[2];
+static inline void psp_gu_2d_spans(float a, float b)
+{
+    if (a > b) { float t = a; a = b; b = t; }
+    if (a < psp_gu_2d_span[0]) psp_gu_2d_span[0] = a;
+    if (b > psp_gu_2d_span[1]) psp_gu_2d_span[1] = b;
+}
 
 /* Frame boundaries */
 void psp_gu_2d_begin_frame(void);

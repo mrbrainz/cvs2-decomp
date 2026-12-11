@@ -86,6 +86,8 @@ void psp_gu_mesh_set_sampler(int linear, int repeat);
 int  psp_gu_mesh_build(FLClay *c);
 void psp_gu_mesh_release(FLClay *c);
 int  psp_gu_mesh_execute(FLClay *c);
+/* Set: models' vertices (virtual 640x448 columns and rows) are moved by it, on the CPU (menu panels in 16:9). */
+extern void (*psp_gu_mesh_warp)(float *x, float *y);
 
 void psp_gu_mesh_stats(PspGuMeshStats *out);
 const PspGuMesh *psp_gu_mesh_lookup(const FLClay *c);

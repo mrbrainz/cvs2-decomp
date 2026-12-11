@@ -26,6 +26,7 @@ Optional runtime env vars (`env.txt`):
 
 On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/GAME/CVS2/settings.txt`):
 - `screen=stretch|fit` (default `stretch`)
+- `widescreen=on|off` (default `on`, also for an older `settings.txt` without the line): with `screen=stretch` the 16:9 picture of the desktop port (854x448 on 480x272, right shapes, more of the stage; docs/native-port.md "Widescreen"); `off` pulls the 4:3 picture wide. `screen=fit` is 4:3 with black sides whatever it says. Scripted runs draw the pulled picture, as their baselines, unless `WIDESCREEN=1` in `env.txt`.
 - `color=32|16` (default `32`, `GU_PSM_8888` vs `GU_PSM_5650`)
 - `unlock=stock|all` (default `stock`; `all` enables Shin Akuma, Ultimate Rugal, EX characters, and stages 8–9 via `psp_1p_init()`)
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)
@@ -34,7 +35,7 @@ On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/
 - `run_txt=off|on` (default `off`: the game never writes `cvs2_run.txt`, and removes one left in the game folder; `on` keeps it while the game runs, so a session that just stopped is reported at the next start). An older `settings.txt` needs the line added.
 - `nub=auto|on|off` (default `auto`: on for the PSP-1000): the analog nub moves like the d-pad, in eight directions; a pressed d-pad wins.
 - `dpad_fix=off|on` (default `off`, every model; add the line to an older `settings.txt`): for a d-pad that skips its down diagonals. When down and left or right follow each other within 6 frames, the first frame of the second is sent as the diagonal, and an attack pressed on that frame comes one frame later. Measured 2026-12-11 with `PAD_LOG`: on the user's PSP-1000 none of 27 fireballs had a diagonal (1-3 neutral frames instead); on the PSP-2003 57 of 59 did.
-- `L+R+Select` switches stretch/fit in play. `pad_deadzone` does nothing (`psp_pad_analog` has no caller). `PAD_LOG=1` in `env.txt` writes `cvs2_pad.txt` at the end of a live run: frames per direction, and for each attack press the directions before it (numpad digits x frames, `n` = from the nub) and the vblanks lost so far. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
+- `L+R+Select` switches widescreen (or stretch) and fit in play. `pad_deadzone` does nothing (`psp_pad_analog` has no caller). `PAD_LOG=1` in `env.txt` writes `cvs2_pad.txt` at the end of a live run: frames per direction, and for each attack press the directions before it (numpad digits x frames, `n` = from the nub) and the vblanks lost so far. Scripted runs ignore `settings.txt` unless `SETTINGS=1`.
 - CONTROLLER SETTINGS (Options and the pause menu, `psp_keycfg.c`) shows player 1 only: the face buttons, `R` (the game's R1, H punch) and `L` (R2, H kick). L1, L2 and VIBRATE are hidden.
 - `VS MODE` and `REPLAY` are greyed out (`psp_1p.c`): one pad, and only VS MODE records replays.
   The d-pad moves are our own there, so every open mode can be reached, and the menu's layers are 6 times as far apart

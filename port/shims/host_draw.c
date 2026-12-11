@@ -286,7 +286,11 @@ void port_wide_submit(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int 
 void port_wide_full(float *x0, float *x1);
 #else
 #define port_wide_submit(prim, st, v, n) port_gpu_submit(prim, st, v, n)
+#if defined(__PSP__)
+void port_wide_full(float *x0, float *x1);
+#else
 #define port_wide_full(x0, x1) ((void)0)
+#endif
 #endif
 static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1,
                        const unsigned char col[4], const Sampler *tex) {

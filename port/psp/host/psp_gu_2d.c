@@ -32,6 +32,8 @@ static struct {
     int           list_half;
     int           screen_mode;
     PspGu2dMapping map;
+    PspGu2dView   view;
+    float         base_sx, base_xo;   /* map without the view */
     int           scissor[4];
 
     /* Batch state */
@@ -87,8 +89,11 @@ static float clamp_z(float z)
     return z;
 }
 
+unsigned psp_gu_2d_map_gen = 1;
+
 static void update_mapping(void)
 {
+    psp_gu_2d_map_gen++;
     G.map.mode = G.screen_mode;
     if (G.screen_mode == PSP_GU_2D_SCREEN_FIT) {
         G.map.x_off = 59;
@@ -103,12 +108,32 @@ static void update_mapping(void)
     }
     G.map.sx = (float)G.map.out_w / (float)PSP_GU_2D_VIRT_W;
     G.map.sy = (float)G.map.out_h / (float)PSP_GU_2D_VIRT_H;
+    G.map.xo = (float)G.map.x_off;
+    G.map.yo = (float)G.map.y_off;
+    if (G.screen_mode == PSP_GU_2D_SCREEN_WIDE) {
+        const float sx = (float)PSP_GU_2D_SCR_W / (float)(PSP_GU_2D_VIRT_W + 2 * PSP_GU_2D_MARGIN), sy = G.map.sy;
+        G.base_sx = sx;
+        G.base_xo = (float)PSP_GU_2D_MARGIN * sx;
+        G.map.sx  = sx * G.view.ax;
+        G.map.xo  = sx * G.view.bx + G.base_xo;
+        G.map.sy  = sy * G.view.ay;
+        G.map.yo  = sy * G.view.by;
+    }
 }
 
 static void apply_scissor_hw(void)
 {
     int x0, y0, x1, y1;
     if (!G.list_open) return;
+    if (G.screen_mode == PSP_GU_2D_SCREEN_WIDE) {   /* the game's own scissor is always the whole picture */
+        x0 = (int)(G.view.c0 * G.base_sx + G.base_xo + 0.5f);
+        x1 = (int)(G.view.c1 * G.base_sx + G.base_xo + 0.5f);
+        if (x0 < 0) x0 = 0;
+        if (x1 > PSP_GU_2D_SCR_W) x1 = PSP_GU_2D_SCR_W;
+        if (x1 < x0) x1 = x0;
+        psp_gu_scissor(x0, 0, x1 - x0, PSP_GU_2D_SCR_H);
+        return;
+    }
     x0 = (int)floorf((float)G.scissor[0] * G.map.sx + (float)G.map.x_off);
     y0 = (int)floorf((float)G.scissor[1] * G.map.sy + (float)G.map.y_off);
     x1 = (int)ceilf((float)(G.scissor[0] + G.scissor[2]) * G.map.sx + (float)G.map.x_off);
@@ -121,6 +146,22 @@ static void apply_scissor_hw(void)
     if (y1 < y0) y1 = y0;
     psp_gu_scissor(x0, y0, x1 - x0, y1 - y0);
 }
+
+static const PspGu2dView view_all = { 1, 0, 1, 0, -PSP_GU_2D_MARGIN, PSP_GU_2D_VIRT_W + PSP_GU_2D_MARGIN };
+
+void psp_gu_2d_set_view(const PspGu2dView *v)
+{
+    int clip;
+    if (G.screen_mode != PSP_GU_2D_SCREEN_WIDE || memcmp(v, &G.view, sizeof *v) == 0) return;
+    psp_gu_2d_flush();
+    clip = v->c0 != G.view.c0 || v->c1 != G.view.c1;
+    G.view = *v;
+    update_mapping();
+    if (clip) apply_scissor_hw();
+}
+
+int   psp_gu_2d_measure;
+float psp_gu_2d_span[2];
 
 static inline unsigned list_used(void)
 {
@@ -376,10 +417,11 @@ void psp_gu_2d_shutdown(void)
 
 void psp_gu_2d_set_screen_mode(int mode)
 {
-    int next = (mode == PSP_GU_2D_SCREEN_FIT) ? PSP_GU_2D_SCREEN_FIT : PSP_GU_2D_SCREEN_STRETCH;
+    int next = (mode == PSP_GU_2D_SCREEN_FIT || mode == PSP_GU_2D_SCREEN_WIDE) ? mode : PSP_GU_2D_SCREEN_STRETCH;
     if (next == G.screen_mode) return;
     psp_gu_2d_flush();
     G.screen_mode = next;
+    G.view = view_all;
     update_mapping();
     apply_scissor_hw();
 }
@@ -396,8 +438,8 @@ void psp_gu_2d_get_mapping(PspGu2dMapping *out)
 
 void psp_gu_2d_map_xy(float vx, float vy, float *ox, float *oy)
 {
-    if (ox) *ox = vx * G.map.sx + (float)G.map.x_off;
-    if (oy) *oy = vy * G.map.sy + (float)G.map.y_off;
+    if (ox) *ox = vx * G.map.sx + G.map.xo;
+    if (oy) *oy = vy * G.map.sy + G.map.yo;
 }
 
 float psp_gu_2d_zfar = 0.999f * PSP_GU_2D_DEPTH_SPLIT, psp_gu_2d_zmax;
@@ -836,8 +878,12 @@ void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr)
     uint32_t c;
     float x[2], y[2], u[2], t[2], z;
     int i;
-    float sx = G.map.sx, sy = G.map.sy, xo = (float)G.map.x_off, yo = (float)G.map.y_off;
+    float sx = G.map.sx, sy = G.map.sy, xo = G.map.xo, yo = G.map.yo;
     if (!spr || !G.inited) return;
+    if (psp_gu_2d_measure) {
+        psp_gu_2d_spans(spr->x0, spr->x1);
+        if (psp_gu_2d_measure == 2) return;
+    }
 
     x[0] = spr->x0 * sx + xo; y[0] = spr->y0 * sy + yo;
     x[1] = spr->x1 * sx + xo; y[1] = spr->y1 * sy + yo;
@@ -857,6 +903,48 @@ void psp_gu_2d_draw_spr_t(const PspGu2dSprT *spr)
     }
 }
 
+void psp_gu_2d_copy_columns(float d0, float d1, float s0, float s1, int gaps)
+{
+    static const int c[6] = { 0, 1, 1, 0, 1, 0 }, r[6] = { 0, 0, 1, 0, 1, 1 };
+    const PspGu2dBlend blend = G.blend;
+    const PspGu2dTest test = G.test;
+    Gu2dVtx *v;
+    int i;
+    if (!G.inited) return;
+    psp_gu_2d_flush();
+    memset(&G.blend, 0, sizeof G.blend);
+    memset(&G.test, 0, sizeof G.test);
+    G.test.depth_enable = gaps;
+    G.test.depth_func   = GU_GEQUAL;   /* at depth 0: where nothing was drawn */
+    G.textured     = 1;
+    G.tex_slot     = -1;
+    G.pal_slot     = -1;
+    G.tex_ptr      = (const void *)(uintptr_t)(PSP_GE_EDRAM_BASE + psp_gu_drawn());
+    G.tex_w        = 512;
+    G.tex_h        = 512;
+    G.tex_psm      = G.color16 ? GU_PSM_5650 : GU_PSM_8888;
+    G.tex_swz      = 0;
+    G.clut_ptr     = NULL;
+    G.clut_ncolors = 0;
+    G.linear       = 1;
+    G.clamp_u      = G.clamp_v = 1;
+    G.hw_tex_valid = 0;
+    v = alloc_verts(6);
+    for (i = 0; i < 6; i++) {
+        v[i].x = c[i] ? d1 : d0;
+        v[i].u = c[i] ? s1 : s0;
+        v[i].y = v[i].v = r[i] ? (float)PSP_GU_2D_SCR_H : 0.0f;
+        v[i].z = 0.0f;
+        v[i].c = 0xFFFFFFFFu;
+    }
+    psp_gu_2d_flush();
+    G.blend        = blend;
+    G.test         = test;
+    G.textured     = 0;
+    G.tex_ptr      = NULL;
+    G.hw_tex_valid = 0;
+}
+
 void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr)
 {
     static const int cx[6] = { 0, 1, 1, 0, 1, 0 };
@@ -866,6 +954,10 @@ void psp_gu_2d_draw_spr_f(const PspGu2dSprF *spr)
     float x[2], y[2], z;
     int i;
     if (!spr || !G.inited) return;
+    if (psp_gu_2d_measure) {
+        psp_gu_2d_spans(spr->x0, spr->x1);
+        if (psp_gu_2d_measure == 2) return;
+    }
 
     psp_gu_2d_unbind_tex();
     psp_gu_2d_map_xy(spr->x0, spr->y0, &x[0], &y[0]);
@@ -890,9 +982,14 @@ void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri)
     float sx, sy, xo, yo;
     int i;
     if (!tri || !G.inited) return;
+    if (psp_gu_2d_measure) {
+        psp_gu_2d_spans(tri->x[0], tri->x[1]);
+        psp_gu_2d_spans(tri->x[2], tri->x[2]);
+        if (psp_gu_2d_measure == 2) return;
+    }
 
     sx = G.map.sx; sy = G.map.sy;
-    xo = (float)G.map.x_off; yo = (float)G.map.y_off;
+    xo = G.map.xo; yo = G.map.yo;
     v = alloc_verts(3);
     for (i = 0; i < 3; i++) {
         v[i].x = tri->x[i] * sx + xo;
@@ -906,8 +1003,13 @@ void psp_gu_2d_draw_tri_t(const PspGu2dTriT *tri)
 
 void psp_gu_2d_quad(const int x[4], const int y[4], float z, float u0, float v0, float u1, float v1, uint32_t abgr)
 {
-    const float sx = G.map.sx * (1.0f / 16), sy = G.map.sy * (1.0f / 16), xo = (float)G.map.x_off, yo = (float)G.map.y_off;
-    Gu2dVtx *v = alloc_verts(6);
+    const float sx = G.map.sx * (1.0f / 16), sy = G.map.sy * (1.0f / 16), xo = G.map.xo, yo = G.map.yo;
+    Gu2dVtx *v;
+    if (psp_gu_2d_measure) {
+        psp_gu_2d_spans((float)x[0] * (1.0f / 16), (float)x[3] * (1.0f / 16));
+        if (psp_gu_2d_measure == 2) return;
+    }
+    v = alloc_verts(6);
     v[0].u = u0; v[0].v = v0; v[0].c = abgr; v[0].x = (float)x[0] * sx + xo; v[0].y = (float)y[0] * sy + yo; v[0].z = z;
     v[1].u = u1; v[1].v = v0; v[1].c = abgr; v[1].x = (float)x[1] * sx + xo; v[1].y = (float)y[1] * sy + yo; v[1].z = z;
     v[2].u = u0; v[2].v = v1; v[2].c = abgr; v[2].x = (float)x[2] * sx + xo; v[2].y = (float)y[2] * sy + yo; v[2].z = z;

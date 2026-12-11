@@ -1351,7 +1351,7 @@ it is unlocked nine rows share the height of eight. DISPLAY ADJUST stays, but it
 ### Widescreen (P145, 2026-12-08)
 
 A true 16:9 picture: Options, VIDEO, WIDESCREEN or `widescreen=on` in game.ini; off by default. Desktop program with the GPU
-path only: the CPU raster and the PSP stay 4:3 (`port_wide` is the constant 0 outside the wasm module).
+path, and the PSP (below); the CPU raster stays 4:3 (`port_wide` is the constant 0 outside the wasm module).
 
 - **Frame.** 854x448: 107 columns more on each side of the game's 640, same pixel shape (854/640 x 4/3 = 1.779). The game
   keeps its screen coordinates and projections; port/shims/host_wide.c adds the offset when a vertex goes to the HAL and
@@ -1391,6 +1391,14 @@ Frame time headless with readback, a fight at the left end, off -> on: st00 15.3
 The fill is the stage's own art, not new art: its joint shows at the ends of the scroll on st04, st05 and st08 (and faintly
 in st08's sky elsewhere). Test aid: `PORT_BOOT_SCROLL=frame:ff00ff` steps the fight camera through its range and draws the
 stage alone over that colour. `make -C port videotest` covers the option (live, saved, next start, off again).
+
+**PSP** (2026-12-11; `widescreen=on` in settings.txt, the default; port/psp/README.md). The same rules in host_wide.c, but the GE
+transforms the models, so a placement is a change of the screen mapping (`psp_gu_2d_set_view`), not of the vertices. A HUD
+work's side comes from its last frame, or a first pass that only measures (`psp_gu_2d_measure`); panels whose ends move
+alone go through the CPU (`psp_gu_mesh_warp`). The sides are not a second drawing of the stage (too slow on hardware: London
+257 late frames of 3,600 against 29): after the stage, `port_wide_sides` copies the 4:3 picture stretched by 854/640 from the
+frame buffer into the side strips where the depth is still 0 (`psp_gu_2d_copy_columns`), and desert and ice clear to a sky
+colour (`port_wide_clear`) for the art's soft edges. A faint straight joint shows at their far edges. PPSSPP frames of the nine VS stages, arcade, survival, options and the selects were looked at beside the desktop's.
 
 ### Native picture acceptance (P154, 2026-12-06)
 

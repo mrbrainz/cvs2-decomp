@@ -126,6 +126,7 @@ void psp_gu_present(int hold)
 }
 
 /* EDRAM offset of the picture last presented */
+unsigned psp_gu_drawn(void) { return (unsigned)gu_draw_buffer.frame_buffer; }   /* of the one being drawn */
 unsigned psp_gu_shown(void) { return (unsigned)gu_draw_buffer.disp_buffer; }
 
 void psp_gu_present_drawn(void)

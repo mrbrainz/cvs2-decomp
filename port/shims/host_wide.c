@@ -1,4 +1,4 @@
-/* P145: the 16:9 picture of the desktop game (docs/native-port.md "Widescreen"). The frame is 854 columns instead of 640 and
+/* P145: the 16:9 picture of the desktop game and the PSP (docs/native-port.md "Widescreen"). The frame is 854 columns instead of 640 and
  * the game goes on drawing in its own coordinates, 0..640 in the middle: what its projections put left and right of the 4:3
  * picture now shows. Only drawing is touched here; functions of this file win over the matched ones, which stay linked as
  * <name>__matched. What the game laid out for 640 columns:
@@ -7,13 +7,19 @@
  *   menu backdrop, wipe      enlarged to cover the frame (undistorted; the backdrop keeps its flames at the bottom)
  *   menu bars at the edge    their outer ends move out to the frame edge
  *   stages                   where the art ends inside the frame, the same art stretched to the frame's width lies behind (under) */
-#if defined(__wasm__)
+#if defined(__wasm__) || defined(__PSP__)
 #include <string.h>
 #include "port_gfx.h"
 #include "port_hal.h"
 
+#ifdef __PSP__
+#include "psp_gu_2d.h"
+#include "psp_gu_mesh.h"
+#define port_wide psp_wide                                 /* the header's is 0 here */
+#else
 __attribute__((import_module("env"), import_name("port_hal_host_video"))) int port_hal_host_video(int op, int value);
 void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n);
+#endif
 
 #define MARGIN 107                                         /* wasm_host_hal.c VID_WIDE_W */
 #define ZOOM ((640 + 2 * MARGIN) / 640.0f)
@@ -21,9 +27,15 @@ int port_wide, port_wide_probe;
 static int lo, hi;                                         /* columns open left of 0 and right of 640 */
 static int narrow;                                         /* a 4:3 scene: nothing beyond its edges */
 static int easy_select;                                    /* frames since that screen ran */
+static void view(void);                                    /* after a change of lo, hi, how, move_x, mirror (PSP) */
 void port_wide_begin_frame(void) {
+#ifdef __PSP__
+    port_wide = psp_gu_2d_get_screen_mode() == PSP_GU_2D_SCREEN_WIDE ? MARGIN : 0;
+#else
     port_wide = port_hal_host_video(3, 0) & 0x40 ? MARGIN : 0;
+#endif
     lo = hi = narrow ? 0 : port_wide;
+    view();
     if (easy_select) easy_select--;
 }
 
@@ -31,6 +43,9 @@ void port_wide_begin_frame(void) {
 static enum { PLAIN, BACKDROP, WIPE, EDGES, UNDER, MIRROR, HUD, SIDES, SLANT, SLANT2 } how;   /* from HUD on: held */
 static float move_x;
 static int mirror;                                         /* MIRROR: the axis, from x 640 */
+#ifndef __PSP__
+static void view(void) {}
+static void hud_end(void) {}
 typedef struct { PortHalPrim prim; PortHalState st; PortHalVertex v[3]; int n; } Held;
 static Held held[1024];
 static int nheld;
@@ -66,9 +81,66 @@ void port_wide_submit(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int 
     memcpy(h->v, v, (size_t)n * sizeof *v);
     nheld++;
 }
+#else
+/* PSP: the GE transforms the models, so a placement is a change of the screen mapping (psp_gu_2d_set_view); panels whose
+   ends move by themselves go through the CPU (psp_gu_mesh_warp). */
+extern signed char stage_type;
+static void view(void) {
+    PspGu2dView v = { 1, move_x, 1, 0, (float)-lo, (float)(640 + hi) };
+    if (!port_wide) return;
+    if (how == BACKDROP || how == WIPE) { v.ax = ZOOM; v.bx = 320 - 320 * ZOOM; }
+    if (how == BACKDROP) { v.ay = ZOOM; v.by = 448 - 448 * ZOOM; }
+    if (how == WIPE) { v.ay = ZOOM; v.by = 224 - 224 * ZOOM; }
+    psp_gu_2d_set_view(&v);
+}
+static int sides_due, sides_due_mirror;                                      /* stage_under's fill, when the stage is drawn */
+void psp_gpu_bridge_copy_columns(float d0, float d1, float s0, float s1, int gaps);
+void port_wide_sides(void) {                               /* before each Z-only flClear: the one after the stage */
+    const float k = 480 / 854.0f, m = MARGIN * k;          /* to PSP pixels */
+    if (!sides_due) return;
+    sides_due = 0;
+    if (sides_due_mirror < MARGIN) {
+        const float x = (640 + MARGIN + (float)sides_due_mirror) * k;
+        psp_gpu_bridge_copy_columns(x, 480, x, 2 * x - 480, 0);
+    }
+    psp_gpu_bridge_copy_columns(0, m, 240 - 240 / ZOOM, 240 - (240 - m) / ZOOM, 1);
+    psp_gpu_bridge_copy_columns(480 - m, 480, 240 + (240 - m) / ZOOM, 240 + 240 / ZOOM, 1);
+}
+/* The stage's soft edges blend into the clear colour: the sky's where they show (read off the picture). */
+unsigned port_wide_clear(unsigned argb) {
+    if (!sides_due) return argb;
+    return stage_type == 2 ? 0xFF3C78D2 : stage_type == 5 ? 0xFF5AA0EB : argb;
+}
+static float span0, span1;                                 /* SLANT: the work's columns */
+static void warp(float *x, float *y) {
+    if (how == EDGES) { *x += *x < 4 ? -MARGIN - 4 : *x > 636 ? MARGIN + 4 : 0; return; }
+    if (span0 + span1 < 640 ? *x > span0 + 6 : *x < span1 - 6) return;
+    *x += span0 + span1 < 640 ? -MARGIN : MARGIN;
+    *y += how == SLANT2 && span0 + span1 >= 640 ? -MARGIN : MARGIN;
+}
+static void span(void *wk, int kind, void (*draw)(void *, int), int mode) {
+    psp_gu_2d_span[0] = 1e9f;
+    psp_gu_2d_span[1] = -1e9f;
+    psp_gu_2d_measure = mode;
+    draw(wk, kind);
+    psp_gu_2d_measure = 0;
+}
+/* A HUD work's shift stays until something else is drawn: most of them follow each other. */
+static int hud_view;
+static void hud_end(void) {
+    if (!hud_view) return;
+    hud_view = 0;
+    move_x = 0;
+    view();
+}
+static float hud_side(void) {
+    const float s = psp_gu_2d_span[0] + psp_gu_2d_span[1];
+    return s < 600 ? -MARGIN : s > 680 ? MARGIN : 0;
+}
+#endif
 /* flps0D00: a rectangle over the whole 4:3 picture covers the whole frame */
 void port_wide_full(float *x0, float *x1) {
-    if (port_wide && *x0 <= 0 && *x1 >= (float)flWidth) { if (!port_wide_probe) lo = hi = port_wide; *x0 -= (float)port_wide; *x1 += (float)port_wide; }
+    if (port_wide && *x0 <= 0 && *x1 >= (float)flWidth) { if (!port_wide_probe) lo = hi = port_wide; *x0 -= (float)port_wide; *x1 += (float)port_wide; view(); }
 }
 
 /* ---- which grid (camera) the game draws on ---- */
@@ -78,12 +150,15 @@ static void stage_under(void);
 static void grid_set(int g) {
     grid = g;
     lo = hi = narrow ? 0 : port_wide;                      /* ends stage_under's cut */
+    hud_end();
     if (port_wide_probe) { lo = -320; hi = -319; }         /* nothing but the stage */
+    view();
 }
 void camera_set_on_stage_grid__matched(int cam);
 void camera_set_on_stage_grid(int cam) {
     if (port_wide_probe) { lo = hi = port_wide; flClear(1, (unsigned)port_wide_probe); }
     if (narrow) lo = hi = 0;
+    view();
     camera_set_on_stage_grid__matched(cam);
     grid = G_STAGE;
     if (in_fight && port_wide) stage_under();
@@ -101,9 +176,13 @@ GRID(gauge, (void), (), G_GAUGE)
 static int story;                                          /* Dm21_set to Dm25_set ran for this draw */
 static void scene(void (*draw)(void), int is43) {
     if (is43) narrow = 1;
+#ifdef __PSP__
+    if (is43) { lo = hi = 0; view(); }
+#endif
     draw();
     narrow = story = 0;
     lo = hi = port_wide;
+    view();
 }
 #define STORY(n) int Dm##n##_set__matched(void); int Dm##n##_set(void) { story = 1; return Dm##n##_set__matched(); }
 STORY(21) STORY(22) STORY(23) STORY(24) STORY(25)
@@ -115,6 +194,7 @@ void draw_game__matched(void);
 void draw_game(void) {
     in_fight = 1;
     draw_game__matched();
+    hud_end();
     in_fight = 0;
     grid = G_OTHER;
 }
@@ -150,11 +230,45 @@ static int work_how(const unsigned char *w, int kind, int set, int id) {
 void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
     const unsigned char *w = wk;
     const int set = (int)(*(unsigned char *const *)(w + 0x2C) - model_work), id = *(const short *)(w + 0x88);
+#ifndef __PSP__
     float x0 = 1e9f, x1 = -1e9f;
     int i, k;
+#endif
     if (!port_wide) { draw(wk, kind); return; }
     if (grid == G_STAGE && in_fight && id == skip_back) return;   /* stage_under drew it */
     how = work_how(w, kind & 0xFF, set, id);
+#ifdef __PSP__
+    if (how != HUD) hud_end();
+    if (how == PLAIN) { draw(wk, kind); return; }
+    if (how == HUD) {                                      /* its side: measured first, then every 8th time */
+        static struct { const void *wk; int id, n; float side; } seen[64];
+        const unsigned k = (unsigned)((uintptr_t)wk >> 4) * 2654435761u >> 26;
+        if (seen[k].wk != wk || seen[k].id != id) {
+            span(wk, kind, draw, 2);
+            seen[k].wk = wk;
+            seen[k].id = id;
+            seen[k].n = (int)k;
+            seen[k].side = hud_side();
+        }
+        how = PLAIN;
+        if (!hud_view || move_x != seen[k].side) { move_x = seen[k].side; view(); }
+        hud_view = 1;
+        if (++seen[k].n & 7) draw(wk, kind);
+        else { span(wk, kind, draw, 1); seen[k].side = hud_side(); }
+        return;
+    } else {
+        if (how == SIDES || how == SLANT || how == SLANT2) {
+            span(wk, kind, draw, 2);
+            span0 = psp_gu_2d_span[0];
+            span1 = psp_gu_2d_span[1];
+        }
+        if (how == SIDES) move_x = span0 + span1 < 640 ? -79 : 79;
+        if (how == EDGES || how == SLANT || how == SLANT2) psp_gu_mesh_warp = warp;
+        view();
+        draw(wk, kind);
+        psp_gu_mesh_warp = 0;
+    }
+#else
     draw(wk, kind);
     for (i = 0; i < nheld; i++)
         for (k = 0; k < held[i].n; k++) {
@@ -175,8 +289,10 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
     }
     for (i = 0; i < nheld; i++) place(held[i].prim, &held[i].st, held[i].v, held[i].n);
     nheld = 0;
+#endif
     move_x = 0;
     how = PLAIN;
+    view();
 }
 
 /* ---- stage art that ends inside the wide frame ----
@@ -204,10 +320,22 @@ static void stage_under(void) {
     unsigned char *w;
     int i;
     skip_back = -1;
+#ifdef __PSP__
+    sides_due = 0;
+#endif
     if (st < 0 || st >= 11 || !under[st].n) return;
     if (under[st].back >= 0)
         for (w = Work_chain_top[7]; w; w = *(unsigned char **)(w + 0xC))
             if (work_id(w) == under[st].back) draw_work_model_sub(w, 7);
+#ifdef __PSP__
+    /* a second drawing is too slow here: port_wide_sides stretches the finished stage's picture into its gaps instead */
+    skip_back = under[st].back;
+    if (skip_back >= 0) flClear(0, 0);
+    sides_due = 1;
+    sides_due_mirror = st == 2 ? 49 + (192 - *(const short *)(scroll_work + 6) - *(const short *)(scroll_work + 0x52)) * 15 / 16 : MARGIN;
+    (void)i;
+    return;
+#endif
     in_under = UNDER;
     for (i = 0; i < (under[st].n < 0 ? 1 : under[st].n); i++)
         for (w = Work_chain_top[7]; w; w = *(unsigned char **)(w + 0xC))
@@ -221,23 +349,29 @@ static void stage_under(void) {
     if (st == 2 && mirror < port_wide) {
         lo = -640 - mirror;
         in_under = MIRROR;
+        view();
         for (w = Work_chain_top[7]; w; w = *(unsigned char **)(w + 0xC))
             if (work_id(w) == 0) draw_work_model_sub(w, 7);
         in_under = PLAIN;
         lo = port_wide;
         hi = mirror;
+        view();
         flClear(0, 0);
     }
 }
 /* the fighters' names (draw_playe_name) and nothing else is text on the gauge grid: SerifuDraw comes next */
 void FontPut__matched(float z, void *node);
 void FontPut(float z, void *node) {
+    hud_end();
     if (port_wide && grid == G_GAUGE) move_x = *(short *)node < 320 ? -MARGIN : MARGIN;
+    view();
     FontPut__matched(z, node);
     move_x = 0;
+    view();
 }
 void SerifuDraw__matched(void);
 void SerifuDraw(void) {
+    hud_end();
     grid = G_OTHER;
     SerifuDraw__matched();
 }

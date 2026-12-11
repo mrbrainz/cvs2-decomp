@@ -22,6 +22,7 @@ typedef enum PspButtonsPreset {
 
 typedef struct PspSettings {
     int screen_mode;         /* PSP_GU_2D_SCREEN_STRETCH (0) or PSP_GU_2D_SCREEN_FIT (1) */
+    int widescreen;          /* 1 = screen=stretch shows the 16:9 picture (more of the stage), 0 = the 4:3 one pulled wide */
     int color16;             /* 0 = 32-bit (GU_PSM_8888), 1 = 16-bit (GU_PSM_5650) */
     int unlock_all;          /* 0 = stock, 1 = all (Shin Akuma/Ultimate Rugal/EX/stages 8-9) */
     int buttons_preset;      /* PspButtonsPreset */
@@ -60,6 +61,7 @@ void psp_settings_apply_video(void);
 /* Global active settings accessors (updated by psp_settings_apply). */
 const PspSettings *psp_settings_get(void);
 int psp_settings_screen_mode(void);
+int psp_settings_wide_mode(int stretch);   /* PSP_GU_2D_SCREEN_* for stretch (1) or fit (0) */
 int psp_settings_color16(void);
 int psp_settings_unlock_all(void);
 int psp_settings_log_enabled(void);

@@ -30,12 +30,13 @@ extern unsigned char flPs2State[];
  * inverse of the GE viewport (240, 136, depth 0..65535) on top of that. */
 static void clay_projection(void) {
     static float last[16];   /* the camera rarely changes between models */
-    static int valid, mode;
+    static int valid;
+    static unsigned gen;
     float p[16];
     PspGu2dMapping m;
     int field, offx, offy, r;
     float zs, ky, kx, cx, cy;
-    if (valid && mode == psp_gu_2d_get_screen_mode()) {
+    if (valid && gen == psp_gu_2d_map_gen) {
         const uint32_t *a = (const uint32_t *)last, *b = (const uint32_t *)flPS2VIEWPROJ;
         for (r = 0; r < 16 && a[r] == b[r]; r++) {}
         if (r == 16) return;
@@ -49,8 +50,8 @@ static void clay_projection(void) {
     psp_gu_2d_get_mapping(&m);
     kx = m.sx / 240.0f;
     ky = m.sy * (float)field / 136.0f;
-    cx = ((float)m.x_off - (float)(0x800 - (flWidth >> 1) + offx) * m.sx - 240.0f) / 240.0f;
-    cy = ((float)m.y_off - (float)((0x800 - (flHeight >> 1)) * field + offy) * m.sy - 136.0f) / 136.0f;
+    cx = (m.xo - (float)(0x800 - (flWidth >> 1) + offx) * m.sx - 240.0f) / 240.0f;
+    cy = (m.yo - (float)((0x800 - (flHeight >> 1)) * field + offy) * m.sy - 136.0f) / 136.0f;
     for (r = 0; r < 4; r++) {
         const float *s = flPS2VIEWPROJ[r];
         p[r * 4 + 0] = s[0] * kx + s[3] * cx;
@@ -60,7 +61,7 @@ static void clay_projection(void) {
     }
     memcpy(last, flPS2VIEWPROJ, sizeof last);
     psp_gu_mesh_set_projection(p);
-    mode = psp_gu_2d_get_screen_mode();
+    gen = psp_gu_2d_map_gen;
     valid = 1;
 }
 

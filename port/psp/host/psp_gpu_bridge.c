@@ -58,6 +58,9 @@ typedef struct {
 } TexCacheEntry;
 
 extern int port_psp_fast_boot;
+void port_wide_begin_frame(void);
+void port_wide_sides(void);
+unsigned port_wide_clear(unsigned argb);
 
 static TexCacheEntry *g_cache;
 static int16_t       *g_idx_ht;
@@ -246,7 +249,17 @@ void port_hal_decode_test(uint64_t t, PortHalState *st)
 void port_gpu_clear(int mode, unsigned argb)
 {
     if (!port_gpu_active()) return;
+    if (mode == 0) port_wide_sides();
+    else if (mode == 1) argb = port_wide_clear(argb);   /* the stage's own, before it draws */
     psp_gu_2d_clear(mode, (uint32_t)argb);
+}
+
+/* psp_gu_2d_copy_columns for host_wide.c */
+void psp_gpu_bridge_copy_columns(float d0, float d1, float s0, float s1, int gaps)
+{
+    psp_gu_2d_copy_columns(d0, d1, s0, s1, gaps);
+    g_hal_state_valid = g_mesh_state = g_ss_state = g_tri_state = 0;
+    g_last_bound_tex = 0;
 }
 
 static int next_pow2(int v)
@@ -333,6 +346,7 @@ void port_gpu_flip(void)
     }
 
     psp_gu_2d_begin_frame();
+    port_wide_begin_frame();   /* host_wide.c */
     psp_ss_frame();
     g_flips++;
 }
