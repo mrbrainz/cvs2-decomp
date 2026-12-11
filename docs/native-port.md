@@ -1361,7 +1361,9 @@ path, and the PSP (below); the CPU raster stays 4:3 (`port_wide` is the constant
   scroll limits (`ScrollInit` 0x2C0D00: x +-0xC0, y 0 to 0x20) and fighters' walls (`pl_range_ck` 0x274A10: scroll +-0xA0)
   are the game's, so fighters still turn at the 4:3 edges. The P68 state trace is the same with the option on and off.
 - **Fight HUD.** Drawn on the gauge grid (`draw_game`, src/draw_1788B0.c): each work moves to the frame edge on its side; the
-  timer and round calls stay in the middle. Names go with their bars (`FontPut` from `draw_playe_name`).
+  timer and round calls stay in the middle, and so does every work that lies inside the timer's diamond (columns 256 to 384:
+  groove badge 0x21, groove points 0x3E). The top bars (gauge set ids 0 to 0x11: life, red, frame, grey, the green bar) are
+  stretched by 365/258 about their inner end (column 280, right 360), so they still run into the diamond (user 2026-12-11). Names go with their bars (`FontPut` from `draw_playe_name`).
 - **Fades, super flash.** A flat `flps0D00` quad over 0 to 640 covers the frame.
 - **Diamond wipe and menu backdrop.** Enlarged evenly by 854/640 (wipe: chain 9, src/screen.c, about the centre; backdrop:
   permanent model set `model_work`+0x60 ids 0-6, about the bottom edge). Menus and text are centred at their own size; the

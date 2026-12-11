@@ -42,6 +42,13 @@ void port_wide_begin_frame(void) {
 /* How the draws are placed in the wide frame. Some wait for the end of their work: its side depends on all of it. */
 static enum { PLAIN, BACKDROP, WIPE, EDGES, UNDER, MIRROR, HUD, SIDES, SLANT, SLANT2 } how;   /* from HUD on: held */
 static float move_x;
+/* HUD: what lies inside the timer's diamond stays there; the top bars (ids 0 to 0x11 of the gauge set: life, its red, frame and
+   grey, the green bar under it) are stretched about their inner end, so their ends still run into the diamond. */
+#define BAR_IN 280                                         /* a left bar's inner end; the right's is 640 - BAR_IN */
+#define BAR_K ((BAR_IN - 22 + MARGIN) / (float)(BAR_IN - 22))   /* its outer end (22) moves out by MARGIN */
+static float stretch_a;                                    /* the axis, 0: none */
+static float hud_move(float x0, float x1) { return x0 >= 256 && x1 <= 384 ? 0 : x0 + x1 < 600 ? -MARGIN : x0 + x1 > 680 ? MARGIN : 0; }
+static int hud_bar;                                        /* the work drawn is a top bar */
 static int mirror;                                         /* MIRROR: the axis, from x 640 */
 #ifndef __PSP__
 static void view(void) {}
@@ -64,6 +71,7 @@ static void place(PortHalPrim prim, PortHalState *st, PortHalVertex *v, int n) {
         else if (how == UNDER) x = 320 + (x - 320) * ZOOM;
         else if (how == MIRROR) x = 2 * (640.0f + mirror) - x;
         else if (how == EDGES) x += x < 4 ? -MARGIN - 4 : x > 636 ? MARGIN + 4 : 0;
+        else if (stretch_a) x = stretch_a + (x - stretch_a) * BAR_K;
         v[i].x = x + move_x + (float)port_wide;
     }
     if (how == UNDER) {                                    /* the 4:3 part is covered anyway: the two side strips only */
@@ -89,6 +97,7 @@ static void view(void) {
     PspGu2dView v = { 1, move_x, 1, 0, (float)-lo, (float)(640 + hi) };
     if (!port_wide) return;
     if (how == BACKDROP || how == WIPE) { v.ax = ZOOM; v.bx = 320 - 320 * ZOOM; }
+    if (stretch_a) { v.ax = BAR_K; v.bx = stretch_a - stretch_a * BAR_K; }
     if (how == BACKDROP) { v.ay = ZOOM; v.by = 448 - 448 * ZOOM; }
     if (how == WIPE) { v.ay = ZOOM; v.by = 224 - 224 * ZOOM; }
     psp_gu_2d_set_view(&v);
@@ -130,12 +139,11 @@ static int hud_view;
 static void hud_end(void) {
     if (!hud_view) return;
     hud_view = 0;
-    move_x = 0;
+    move_x = stretch_a = 0;
     view();
 }
 static float hud_side(void) {
-    const float s = psp_gu_2d_span[0] + psp_gu_2d_span[1];
-    return s < 600 ? -MARGIN : s > 680 ? MARGIN : 0;
+    return hud_move(psp_gu_2d_span[0], psp_gu_2d_span[1]);
 }
 #endif
 /* flps0D00: a rectangle over the whole 4:3 picture covers the whole frame */
@@ -237,6 +245,7 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
     if (!port_wide) { draw(wk, kind); return; }
     if (grid == G_STAGE && in_fight && id == skip_back) return;   /* stage_under drew it */
     how = work_how(w, kind & 0xFF, set, id);
+    hud_bar = how == HUD && set == 0x40 && id <= 0x11;
 #ifdef __PSP__
     if (how != HUD) hud_end();
     if (how == PLAIN) { draw(wk, kind); return; }
@@ -251,7 +260,10 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
             seen[k].side = hud_side();
         }
         how = PLAIN;
-        if (!hud_view || move_x != seen[k].side) { move_x = seen[k].side; view(); }
+        {
+            const float m = hud_bar ? 0 : seen[k].side, a = hud_bar && seen[k].side ? (seen[k].side < 0 ? BAR_IN : 640 - BAR_IN) : 0;
+            if (!hud_view || move_x != m || stretch_a != a) { move_x = m; stretch_a = a; view(); }
+        }
         hud_view = 1;
         if (++seen[k].n & 7) draw(wk, kind);
         else { span(wk, kind, draw, 1); seen[k].side = hud_side(); }
@@ -275,7 +287,8 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
             if (held[i].v[k].x < x0) x0 = held[i].v[k].x;
             if (held[i].v[k].x > x1) x1 = held[i].v[k].x;
         }
-    if (how == HUD) move_x = x0 + x1 < 600 ? -MARGIN : x0 + x1 > 680 ? MARGIN : 0;
+    if (how == HUD) move_x = hud_move(x0, x1);
+    if (how == HUD && hud_bar && move_x) { stretch_a = move_x < 0 ? BAR_IN : 640 - BAR_IN; move_x = 0; }
     if (how == SIDES) move_x = x0 + x1 < 640 ? -79 : 79;   /* they end 28 columns outside the 4:3 picture */
     if (how == SLANT || how == SLANT2) {                   /* panels with 45 degree sides that fall outwards (SLANT2: the right one's rise) */
         const int left = x0 + x1 < 640;
@@ -289,6 +302,7 @@ void port_wide_work(void *wk, int kind, void (*draw)(void *, int)) {
     }
     for (i = 0; i < nheld; i++) place(held[i].prim, &held[i].st, held[i].v, held[i].n);
     nheld = 0;
+    stretch_a = 0;
 #endif
     move_x = 0;
     how = PLAIN;
