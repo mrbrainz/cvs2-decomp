@@ -20,6 +20,7 @@ ELF 3C0D6A 3C0D94  port/third_party/newlib (kf_rem_pio2.c) (part): ELF 0x3C0D61 
 ELF 3C0DF0 3C0E30  newlib maths or chance: ELF 0x3C0DEF T+0x37
 ELF 3C0F00 3C0F20  port/third_party/newlib (sf_atan.c) (part): ELF 0x3C0F00 atanhi_003C0F00+0x0
 ELF 3C119E 3C1260  launcher (Rust): ELF 0x3C1198 __mprec_tens+0x0
+ELF 3C16A3 3C17A8  libgcc __clz_tab in the PSP EBOOT (user 2026-12-12, psp-v0.2.0): ELF 0x3C16A3 zeroes_13+0x3E3, the same 256-byte table
 ELF 3C1ABE 3C1B30  port/shims/host_ss.c (part): ELF 0x3C1AA9 __clz_tab_003C19A8+0x101
 ELF 3C1F40 3C1F4A  launcher (Rust): ELF 0x3C1F32 anon_501+0x32
 ELF 3C2030 3C2070  port/shims/host_paddec.c (part): ELF 0x3C202E anon_205+0x1E
