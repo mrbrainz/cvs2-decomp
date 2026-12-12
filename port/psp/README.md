@@ -2,6 +2,10 @@
 
 Relocatable PSP PRX (`EBOOT.PBP`, `MEMSIZE=1`, `PSP_HEAP_SIZE_KB(-1024)`), compiled as MIPS o32 Allegrex via Homebrew LLVM `clang` + PSPSDK `psp-gcc`, with `0` disc bytes in the binary (`port_guest_image` is `.bss` loaded at runtime from `SLUS_202.46`).
 
+## Models
+
+Every PSP with custom firmware runs the same `EBOOT.PBP`, and PPSSPP too. It picks a memory profile at boot ("PSP-1000" below): `psp2000+` on a PSP-2000 or later (the 64 MB models), `psp1000` on a PSP-1000 (32 MB), which turns on the PSP-1000 alternatives (spare and volatile memory, sprite sets without a copy, the analog nub as a d-pad). Checked on real hardware: a PSP-2003 (all modes, sleep and wake, saves) and a PSP-1000 (arcade, 3-on-3, sleep and autosave; the nine-stage VS sweep at the 2003's speed, P242). Released for both models in psp-v0.2.0.
+
 ## Build & Run (PPSSPP)
 
 ```bash

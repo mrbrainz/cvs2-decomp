@@ -58,8 +58,11 @@ The PSP release is an **EBOOT builder**: it makes the PSP game from your disc im
 3. Copy the `CVS2` folder it makes into `PSP/GAME/` on your memory stick (about 220 MB free needed).
 4. Play it from Game > Memory Stick, or open `CVS2/EBOOT.PBP` in PPSSPP.
 
-It needs a PSP with custom firmware (the PSP-1000 too, since psp-v0.2.0), or PPSSPP. On a PSP-2003 it runs in
-32-bit colour at 333 MHz, all nine stages draw, and fights run near 60 fps. Sleep, wake and HOME > Exit work.
+It needs any PSP with custom firmware, or PPSSPP. On a PSP-2003 it runs in 32-bit colour at 333 MHz, all nine
+stages draw, and fights run near 60 fps. Sleep, wake and HOME > Exit work. The PSP-1000 is supported since psp-v0.2.0:
+the game finds the smaller model by itself and fits in its memory (arcade and 3-on-3 fights, sleep and autosave
+checked on a real PSP-1000), at about the same speed; its analog nub works as a second d-pad. The picture is 16:9
+widescreen by default (`widescreen=off` for 4:3).
 Settings are in `PSP/GAME/CVS2/settings.txt` ([port/psp/README.md](port/psp/README.md)). Don't share the built EBOOT:
 it contains data from your disc.
 
