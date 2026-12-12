@@ -195,7 +195,7 @@ jobs:
           mkdir -p ci/wabt && tar -xzf ci/wabt.tgz -C ci/wabt --strip-components=1
           curl -fsSL -o ci/sdl.zip "https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-devel-3.4.20-VC.zip"
           echo "1ec3009655ee37b1f73e52b3b120acc5afd8abaf9532f3303b1bf1dfe91b5969  ci/sdl.zip" | sha256sum -c
-          unzip -q ci/sdl.zip -d ci
+          python -m zipfile -e ci/sdl.zip ci   # the runner image has no unzip (2026-12-12)
           cygpath -w "$PWD/ci/wabt/bin" >> "$GITHUB_PATH"
           echo "SDL3_DIR=$(cygpath -m "$PWD/ci/SDL3-3.4.20")" >> "$GITHUB_ENV"
       - name: Host layer test
