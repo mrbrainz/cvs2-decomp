@@ -27,6 +27,7 @@ Optional runtime env vars (`env.txt`):
 On first run, `psp_settings.c` creates `settings.txt` next to `EBOOT.PBP` (`PSP/GAME/CVS2/settings.txt`):
 - `screen=stretch|fit` (default `stretch`)
 - `widescreen=on|off` (default `on`, also for an older `settings.txt` without the line): with `screen=stretch` the 16:9 picture of the desktop port (854x448 on 480x272, right shapes, more of the stage; docs/native-port.md "Widescreen"); `off` pulls the 4:3 picture wide. `screen=fit` is 4:3 with black sides whatever it says. Scripted runs draw the pulled picture, as their baselines, unless `WIDESCREEN=1` in `env.txt`.
+  Cost, late frames of 3,600 over the VS sweep pads off -> on (about 21 of them before the fight in every run; 0 audio underruns), 2026-12-12: PSP-2003 London 29 -> 29, Shanghai 31 -> 53, ice 26 -> 27, festival 26 -> 30, desert 25 -> 26, windmills 25 -> 26, rooftop 24 -> 27, arena 24 -> 24, training 23 -> 24 (GameTrans +1.0 to +2.2 ms); PSP-1000 within 3 of these but Shanghai 30 -> 50.
 - `color=32|16` (default `32`, `GU_PSM_8888` vs `GU_PSM_5650`)
 - `unlock=stock|all` (default `stock`; `all` enables Shin Akuma, Ultimate Rugal, EX characters, and stages 8–9 via `psp_1p_init()`)
 - `buttons=stock|l_3p_r_3k|l_3k_r_3p|l_3p|r_3p|l_3k|r_3k` (default `stock`; maps L/R triggers to 3P/3K macros)

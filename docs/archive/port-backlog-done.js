@@ -4350,5 +4350,25 @@
   "done_when": "Escape opens a confirmation and the game waits (no freeze report); F12 and window close quit at once; Escape, F11 and F12 cannot be bound in game.ini or the launcher; SELECT on the mode select opens an EXIT GAME? YES/NO panel whose YES quits and NO returns to the menu; P68 trace unchanged.",
   "note": "2026-12-09: built (ada670ac). Escape: SDL message box \"Quit the game?\" (Keep playing / Quit) in wasm_host_hal.c pump_events, freeze watchdog held while open (nh_hold_watchdog); F12 -> nh_quit. Mode select: cs_main_menu03 override in host_options.c (desktop only), SELECT (Psw 0x4000) opens the panel in the menu's own nfDisp/yes_no_disp_yu style, hint 'SELECT: EXIT GAME' right of the title bar (user asked for top right), YES fades 20 frames then port_hal_host_video op 4. Checks: make -C port test, playertest on this build, launchertest, paritytest, P68 trace equal on 2600 flips, scripted headless YES and NO runs with frames. User confirmed on a Steam Deck 2026-12-09 (added as a non-Steam game, Gamepad layout): controls right, SELECT -> EXIT GAME works, widescreen on from Options VIDEO. Launched from Konsole in Desktop Mode, Steam's desktop layout sends keys instead (B/Menu = Escape, d-pad = player 2's arrows). Doc: docs/native-port.md 'Quitting (P231)'.",
   "origin": "User 2026-12-09, after the first Steam Deck run: B and Menu quit the game; asked for a confirmation on Escape, an exit option on the mode select and F12 as the instant quit."
+ },
+ {
+  "id": "P242",
+  "order": 109,
+  "phase": "Q7",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / PSP",
+  "read": [
+   "port/shims/host_wide.c",
+   "port/psp/host/psp_gu_2d.c",
+   "docs/native-port.md"
+  ],
+  "title": "PSP: the desktop's 16:9 widescreen (P145), on by default",
+  "description": "Port the desktop widescreen picture to the PSP (854x448 shown on 480x272), on by default, widescreen=on|off in settings.txt. The GE transforms the models, so placements are changes of the screen mapping; the stage's side strips are filled from the frame buffer instead of a second drawing of the stage.",
+  "done_when": "All nine VS stages, arcade, survival, training, color edit and the opening right in PPSSPP; late frames on the PSP-1000 and PSP-2003 close to widescreen off; the desktop picture unchanged apart from the HUD fix the user asked for.",
+  "category": "PSP",
+  "origin": "User request (2026-12-11): port widescreen to the PSP, on by default; HUD diamond and stretched bars (user 2026-12-11)",
+  "note": "2026-12-12: ddfea4dc widescreen, fded2ddd fight HUD (diamond badges stay, top bars stretched into the timer, desktop too). PSP-1000 late frames of 3,600 off/on: London 28/31, Shanghai 30/50, others within 3; 0 underruns. User: HUD looks fantastic. PSP-2003 off/on: London 29/29, Shanghai 31/53, others within 4 (README)."
  }
 ];
