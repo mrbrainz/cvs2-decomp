@@ -3,8 +3,8 @@ CvS2 PSP
 
 You need: your own PS2 disc image of Capcom vs. SNK 2: Mark of the Millennium 2001
 (USA, SLUS-20246): .iso, .bin/.cue, .cso, .zso, or a .zip of one of these;
-and a PSP-2000 or later with custom firmware (or PPSSPP). The PSP-1000 does not
-have enough memory. About 220 MB free on the memory stick.
+and any PSP with custom firmware, PSP-1000 included (or PPSSPP). About 220 MB
+free on the memory stick.
 
 1. Drag your disc image onto the builder (or open the builder and choose it).
    First time only, see "Opening the builder" below.
